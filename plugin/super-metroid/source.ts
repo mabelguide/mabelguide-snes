@@ -1,7 +1,15 @@
 import type { Bytes, GameState } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { AREAS, EVENT_BYTES, EXPLORED_BYTES, RAM, TAKEN_BYTES } from './addresses.js';
-import { ENEMIES_AT, ENEMIES_BYTES, enemiesIn, learn, type FullHealth, type RoomNow } from './enemies.js';
+import {
+    ENEMIES_AT,
+    ENEMIES_BYTES,
+    enemiesIn,
+    learn,
+    type FullHealth,
+    type RoomNow,
+    type SeenHurt,
+} from './enemies.js';
 import {
     BEEN_IN,
     BOSSES_SET,
@@ -202,14 +210,18 @@ export const source: GamePlugin = {
         /* the room she was seen to come into, once she is in it: who is there started there */
         let entered: number | null = null;
         let isComingIn = false;
+        const hurt: SeenHurt = new Set();
         const follow = ({ room, hers, enemies }: Raw): void => {
             const doing = hers.readUInt16LE(0);
             if (COMING_IN.has(doing)) isComingIn = true;
             if (!PLAYING.has(doing)) return;
             const id = room.readUInt16LE(0);
-            if (isComingIn) entered = id;
+            if (isComingIn) {
+                entered = id;
+                hurt.clear();
+            }
             isComingIn = false;
-            if (entered === id) learn(enemies, full);
+            if (entered === id) learn(enemies, full, hurt);
         };
         return {
             poll: () => {

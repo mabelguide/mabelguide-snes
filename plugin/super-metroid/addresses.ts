@@ -73,6 +73,8 @@ export const ENEMY = {
     y: 0x06,
     is: 0x0e,
     health: 0x14,
+    /** counts down while it flashes from a hit */
+    flash: 0x24,
     /** which part of a thing of several parts it is, in some kinds */
     part: 0x3e,
     /** bits of `is` */

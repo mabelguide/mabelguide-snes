@@ -13,9 +13,17 @@ export interface Enemy {
     /** the first is the one its picture and its numbers are of */
     readonly kinds: readonly [number, ...number[]];
     readonly tip: string;
+    /** its health is no guide: nothing at all hurts it, or it counts hits, of whatever kind */
+    readonly outlasts?: 'everything' | 'by hits';
 }
 
-type Row = readonly [key: string, name: string, kinds: Enemy['kinds'], tip: string];
+type Row = readonly [
+    key: string,
+    name: string,
+    kinds: Enemy['kinds'],
+    tip: string,
+    outlasts?: Enemy['outlasts'],
+];
 
 const PIPES =
     'Comes out of a pipe, and another as soon as it is gone: a good place to shoot for energy and missiles.';
@@ -31,7 +39,7 @@ const CRAWLERS: readonly Row[] = [
     ['yard', 'Yard', [0xdbbf], 'A snail. Any shot sees to it, or a bomb in its way.'],
     ['owtch', 'Owtch', [0xd03f], 'Spikes on legs. Your plain beam and missiles do nothing; a charged shot does. Or jump over it.'],
     ['cacatac', 'Cacatac', [0xcfff], 'Walks slowly and throws needles all round it. Any shot, from a distance.'],
-    ['tatori', 'Tatori', [0xcf3f], 'A great turtle with its young on its back. Nothing hurts it. Leave it in peace, and stand on it if it lets you.'],
+    ['tatori', 'Tatori', [0xcf3f], 'A great turtle with its young on its back. Nothing hurts it. Leave it in peace, and stand on it if it lets you.', 'everything'],
 ];
 
 const FLIERS: readonly Row[] = [
@@ -85,8 +93,8 @@ const STANDING: readonly Row[] = [
     ['namihe', 'Namihe', [0xe73f], 'A face in the wall that spits fire across as you come level. No shot does anything: jump the fire and go by.'],
     ['alcoon', 'Alcoon', [0xe9bf], 'Comes up out of the ground, walks at you and spits fire. A missile does twice its usual harm.'],
     ['yapping-maw', 'Yapping Maw', [0xe7bf], 'Bites on a long neck and holds you. Only a super missile kills it. Keep out of its reach, or freeze it.'],
-    ['kago', 'Kago', [0xe7ff], 'A nest that never moves. Each shot at it lets out a bug that leaps at you. Leave it alone, or give it a power bomb.'],
-    ['robot', 'Work Robot', [0xe8ff, 0xe93f], 'Nothing destroys it. It walks once the power is back: stand on it, or step round it.'],
+    ['kago', 'Kago', [0xe7ff], 'A nest that never moves. Each shot at it lets out a bug that leaps at you. It counts the shots, not how strong they are: about eleven of any kind and it is gone. Or leave it alone.', 'by hits'],
+    ['robot', 'Work Robot', [0xe8ff, 0xe93f], 'Nothing destroys it. It walks once the power is back: stand on it, or step round it.', 'everything'],
     ['spiked-lizard', 'Spiked lizard', [0xe0ff], 'It spits, and throws its spikes. A missile does twice its usual harm.'],
     ['zebetite', 'Zebetite', [0xe27f], 'A pillar that bars the way and mends itself. Only missiles and super missiles do anything: don’t stop until it breaks.'],
     ['shaktool', 'Shaktool', [0xf07f], 'Digs a way through the sand for you. Follow it, and let it go ahead.'],
@@ -96,7 +104,7 @@ const SWIMMERS: readonly Row[] = [
     ['skultera', 'Skultera', [0xd6ff], 'A fish that swims to and fro. It takes a lot of shots, so swim past, or use missiles.'],
     ['powamp', 'Powamp', [0xe8bf], 'Drifts up and down on its own balloon. Shoot it and it bursts, throwing spikes all round: do it from far off.'],
     ['evir', 'Evir', [0xe63f], 'Hangs in the water and shoots thorns from its tail. Any shot; it can be frozen.'],
-    ['oum', 'Oum', [0xd37f], 'Nothing hurts it. It rolls at you in its shell: jump over it, or stand on it.'],
+    ['oum', 'Oum', [0xd37f], 'Nothing hurts it. It rolls at you in its shell: jump over it, or stand on it.', 'everything'],
 ];
 
 const PIRATES: readonly Row[] = [
@@ -118,7 +126,13 @@ export const ENEMIES: readonly Enemy[] = [
     ...STANDING,
     ...SWIMMERS,
     ...PIRATES,
-].map(([key, name, kinds, tip]) => ({ key, name, kinds, tip }));
+].map(([key, name, kinds, tip, outlasts]) => ({
+    key,
+    name,
+    kinds,
+    tip,
+    ...(outlasts ? { outlasts } : {}),
+}));
 
 /** The enemy each kind of the cartridge's is, by its number. */
 export const ENEMY_OF_KIND: ReadonlyMap<number, Enemy> = new Map(

@@ -44,6 +44,15 @@ export class LivingCartridge {
         this.bytes.set(list.flatMap(wide), at(address));
     }
 
+    /** Has a room with one state more than its usual choose that one by a check with nothing after it. */
+    chosenBy(room: number, check: number): void {
+        const head = at((0x8f0000 | room) + 11);
+        const state = this.bytes.slice(head + 3, head + 5);
+        /* the event's number goes, so the usual state comes a byte sooner */
+        this.bytes.copyWithin(head + 4, head + 5, head + 5 + 2 + 26);
+        this.bytes.set([...wide(check), ...state], head);
+    }
+
     record(kind: number, { health = 15, touch = 5, hurts }: FakeRecord = {}): void {
         /* its colours are red from the second on, in its own bank */
         this.words(0xa00000 | (kind + 2), 0xa000, health, touch);

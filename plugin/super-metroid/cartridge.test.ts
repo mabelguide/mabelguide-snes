@@ -124,6 +124,10 @@ describe.runIf(ROM)('the real cartridge', () => {
             const { actors } = ActorNotesFileSchema.parse(JSON.parse(need(json[0], 'no notes')));
             for (const { key, name } of ENEMIES)
                 expect(actors[key], key).toMatchObject({ name, picture: pictureId(key) });
+            /* and those said to outlast everything are all whom every weapon is said to do nothing to */
+            expect(ENEMIES.filter(e => e.outlasts === 'everything').map(e => e.key)).toEqual(
+                ENEMIES.filter(e => actors[e.key]?.immuneTo?.includes('Every weapon')).map(e => e.key),
+            );
             const bosses = [...new Set(BOSSES.flatMap(({ notes }) => notes ?? []))];
             expect([...pictures].sort()).toEqual([...ENEMIES.map(e => e.key), ...bosses].map(pictureId).sort());
         },

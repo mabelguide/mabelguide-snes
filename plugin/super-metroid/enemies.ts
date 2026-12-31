@@ -7,7 +7,8 @@ import { toWorld } from './places.js';
 /*
  * Who is in the room with her: the game keeps 32 at most, each where it is and with the health it
  * has left. How much it started with is only in the cartridge, so that is learnt here, from the
- * most seen of its kind in a room she was seen to come into, where nothing has been hurt yet.
+ * most seen of its kind in a room she was seen to come into. She can have shot one before the first
+ * look at the room, so one seen to flash from a hit tells nothing until the next room.
  */
 
 const SCREEN_PX = 256;
@@ -19,6 +20,8 @@ const NO_HEALTH = 0x7fff;
 type Actor = NonNullable<GameState['enemies']>[number];
 /** The most health seen of each kind, by its number. */
 export type FullHealth = Map<number, number>;
+/** The places, of the 32, of those seen hurt since she came into the room. */
+export type SeenHurt = Set<number>;
 
 /** The room she is in: its number, its place on the area's map and its size, in screens. */
 export interface RoomNow {
@@ -36,6 +39,7 @@ interface Slot {
     readonly y: number;
     readonly is: number;
     readonly health: number;
+    readonly flash: number;
     readonly part: number;
 }
 
@@ -49,15 +53,18 @@ function slotsIn(bytes: Bytes): Slot[] {
             y: word(ENEMY.y),
             is: word(ENEMY.is),
             health: word(ENEMY.health),
+            flash: word(ENEMY.flash),
             part: word(ENEMY.part),
         };
     }).filter(({ kind, is }) => kind !== 0 && (is & ENEMY.gone) === 0);
 }
 
-/** Takes note of the most health seen of each kind: for a room nobody has shot in yet. */
-export function learn(bytes: Bytes, full: FullHealth): void {
-    for (const { kind, health } of slotsIn(bytes))
-        full.set(kind, Math.max(full.get(kind) ?? 0, health));
+/** Takes note of the most health seen of each kind, among those not seen hurt. */
+export function learn(bytes: Bytes, full: FullHealth, hurt: SeenHurt): void {
+    for (const { number, kind, health, flash } of slotsIn(bytes)) {
+        if (flash > 0) hurt.add(number);
+        if (!hurt.has(number)) full.set(kind, Math.max(full.get(kind) ?? 0, health));
+    }
 }
 
 const bossOf = (kind: number) => BOSSES.find(({ being }) => being === kind);
@@ -104,7 +111,7 @@ export function enemiesIn(bytes: Bytes, room: RoomNow, full: FullHealth): Actor[
                 label: shortName(enemy),
                 notes: enemy.key,
                 ...placeOf(slot),
-                ...healthOf(slot, full),
+                ...(enemy.outlasts ? {} : healthOf(slot, full)),
             },
         ];
     });

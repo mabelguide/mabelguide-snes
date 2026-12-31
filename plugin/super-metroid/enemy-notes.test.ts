@@ -85,6 +85,19 @@ describe('the page of each enemy', () => {
         expect(page(cart, 'geemer-grey').immuneTo).toHaveLength(6);
     });
 
+    it('SMETROID-47: what nothing hurts has no number, and what counts hits has no word on weapons either', () => {
+        const cart = livingCartridge();
+        const [OUM, KAGO] = [0xd37f, 0xe7ff];
+        cart.lives(FIRST, OUM, KAGO);
+        cart.record(OUM, { health: 300, hurts: hurts({}, 0) });
+        cart.record(KAGO, { health: 1600, hurts: hurts({ 0x0f: 8 }, 0) });
+        expect(page(cart, 'oum')).not.toHaveProperty('hp');
+        expect(page(cart, 'oum').immuneTo).toEqual(['Every weapon']);
+        for (const field of ['hp', 'immuneTo', 'weakTo'])
+            expect(page(cart, 'kago')).not.toHaveProperty(field);
+        expect(page(cart, 'kago').tip).toContain('of any kind');
+    });
+
     it('SMETROID-47: what no shot is meant to finish has no number', () => {
         const cart = livingCartridge();
         cart.record(GEEMER, { health: 0x7fff, touch: 0 });
@@ -113,6 +126,31 @@ describe('the page of each enemy', () => {
         expect(isNamed(grey, inCave)).toBe(false);
         expect(isNamed(grey, { ...inCave, bytes: { [0xd820]: 1 } })).toBe(true);
         expect(isNamed(grey, { bytes: { [0xd820]: 1 } })).toBe(false);
+    });
+
+    const chosenBy = (check: number) => {
+        const cart = livingCartridge();
+        cart.lives(FIRST, GEEMER);
+        cart.words(0x8fc8e1, 0x9a00);
+        cart.lives(0x9a00, GREY_GEEMER);
+        cart.chosenBy(CAVE, check);
+        return cart;
+    };
+
+    it.each<[string, number, Readonly<Record<number, number>>, Readonly<Record<number, number>>]>([
+        ['the Morph Ball and missiles', 0xe652, { 0x9a4: 4 }, { 0x9a4: 4, 0x9c8: 5 }],
+        ['missiles and the Morph Ball', 0xe652, { 0x9c8: 5 }, { 0x9a4: 4, 0x9c8: 5 }],
+        ['power bombs', 0xe669, { 0x9a4: 4, 0x9c8: 5 }, { 0x9d0: 5 }],
+    ])('SMETROID-34: one that comes only once she has %s isn’t named before', (_, check, before, after) => {
+        const grey = page(chosenBy(check), 'geemer-grey');
+        const inCave = { room: CAVE, at: [9, 4] } as const;
+        expect(isNamed(grey, inCave)).toBe(false);
+        expect(isNamed(grey, { ...inCave, words: before })).toBe(false);
+        expect(isNamed(grey, { ...inCave, words: after })).toBe(true);
+    });
+
+    it('SMETROID-34: a room chosen by a check with no condition here stops the build', () => {
+        expect(() => fileIn(chosenBy(0xe678))).toThrow('e678');
     });
 
     it('SMETROID-34: one that comes only in the flight at the end has its page then', () => {

@@ -72,14 +72,16 @@ function numbersOf(rom: Rom, kind: number): ActorFacts {
 
 function factsOf(rom: Rom, enemy: Enemy, met: readonly Meeting[], isDrawn: boolean): ActorFacts {
     const [kind] = enemy.kinds;
-    const { weakTo, immuneTo, canFreeze } = hurtsOf(rom, kind);
+    const { canFreeze, ...hurts } = hurtsOf(rom, kind);
+    /* one that counts hits goes by none of what the cartridge says of weapons */
+    const { weakTo, immuneTo } = enemy.outlasts === 'by hits' ? { weakTo: [], immuneTo: [] } : hurts;
     const touch = rom.word((ROM.enemies | kind) + ENEMY_RECORD.touch);
     return {
         name: enemy.name,
         seenWhen: { any: met.map(m => m.when) },
         ...(isDrawn ? { picture: pictureId(enemy.key) } : {}),
         filters: { [AREA_FILTER]: [...new Set(met.map(m => m.place))] },
-        ...numbersOf(rom, kind),
+        ...(enemy.outlasts ? {} : numbersOf(rom, kind)),
         stats: [
             ...(touch > 0 ? [{ label: 'Damage by touch', value: `${touch} in your first suit` }] : []),
             { label: 'Can be frozen', value: canFreeze ? 'Yes' : 'No' },
@@ -96,18 +98,35 @@ interface Meeting {
     readonly when: Condition;
 }
 
+const holds = (counter: string): Condition => ({ counter, gte: 1 });
+
+/** What the game looks at to choose a state of a room; nothing for the one it has otherwise. */
+function chosenWhen({ check, argument }: RoomState, area: number): Condition | undefined {
+    switch (check) {
+        case STATE_CHECK.otherwise:
+            return undefined;
+        case STATE_CHECK.event:
+            return happened(argument);
+        case STATE_CHECK.boss:
+            return bossBeaten(area, argument);
+        case STATE_CHECK.morphBallAndMissiles:
+            return { all: [{ has: 'morph_ball' }, holds('missilesMax')] };
+        case STATE_CHECK.powerBombs:
+            return holds('powerBombsMax');
+        default:
+            /* taken for “always”, it would name who lives there before she can have met them */
+            throw new Error(`enemies in a room chosen by ${check.toString(16)}, which has no condition`);
+    }
+}
+
 /**
  * When a kind is in a room, beside her having been there: always, or only once something has
- * happened. A state the game chooses by anything else says no more than the room does.
+ * happened.
  */
 function sinceOf(room: Room, kind: number, livesIn: (state: RoomState) => ReadonlySet<number>) {
     const states = room.states.filter(state => livesIn(state).has(kind));
     if (states.length === 0) return undefined;
-    const since = states.map(({ check, argument }): Condition | undefined => {
-        if (check === STATE_CHECK.event) return happened(argument);
-        if (check === STATE_CHECK.boss) return bossBeaten(room.area, argument);
-        return undefined;
-    });
+    const since = states.map(state => chosenWhen(state, room.area));
     const known = since.filter(condition => condition !== undefined);
     return { also: known.length < since.length ? [] : known };
 }

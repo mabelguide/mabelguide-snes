@@ -20,6 +20,7 @@ export interface FakeEnemy {
     readonly y?: number;
     readonly is?: number;
     readonly health?: number;
+    readonly flash?: number;
     readonly part?: number;
 }
 
@@ -71,13 +72,15 @@ export class FakeGame {
         this.session = source.createSession(this.memory);
     }
 
-    enemy({ kind, x = 100, y = 100, is = 0x2000, health = 20, part = 0, slot }: FakeEnemy, i = 0): void {
+    enemy(options: FakeEnemy, i = 0): void {
+        const { kind, x = 100, y = 100, is = 0x2000, health = 20, flash = 0, part = 0, slot } = options;
         const at = 0xf78 + (slot ?? i) * 0x40;
         this.word(at, kind);
         this.word(at + 0x02, x);
         this.word(at + 0x06, y);
         this.word(at + 0x0e, is);
         this.word(at + 0x14, health);
+        this.word(at + 0x24, flash);
         this.word(at + 0x3e, part);
     }
 

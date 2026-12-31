@@ -58,7 +58,8 @@ what there is to find in them. The same day: Items with the game's own pictures,
   fought, waits outside the room or isn't there yet is left out, and a failed read shows no state at all.
 - **SMETROID-44** A boss is the same mark as its pin, also while it hides, with its picture where it can be drawn.
 - **SMETROID-45** An enemy's health is as the game has it. It is shown as a bar where its full health is known: once she
-  was seen to come into the room. One the game gives no real end to has none.
+  was seen to come into the room, from one not hurt yet. One the game gives no real end to, or that no weapon wears
+  down, has none.
 
 ## What to do next
 
@@ -85,6 +86,7 @@ what there is to find in them. The same day: Items with the game's own pictures,
 - **SMETROID-46** Each enemy's picture is the game's own, made on the player's PC by the cartridge's own routines. One that
   can't be drawn has none.
 - **SMETROID-47** An enemy's page has its health, what its touch costs, what hurts it most, what does nothing to it and
-  whether it can be frozen, read from the player's cartridge. The list can be kept to one area, and opens on hers.
+  whether it can be frozen, read from the player's cartridge. What nothing hurts has no health there, and one that
+  counts hits says so in place of weapons. The list can be kept to one area, and opens on hers.
 - **SMETROID-35** The story so far goes no further than she has, and a move is told of once she can make it.
   No entry names a thing she hasn't got.

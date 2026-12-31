@@ -32,6 +32,7 @@ describe.runIf(CARTRIDGE && RUN)('a whole run of the real game', () => {
             const game = new FakeGame();
             const met = new Set<string>();
             const wrong: string[] = [];
+            const short = new Map<string, string>();
             for (const file of files) {
                 game.ram.set(fs.readFileSync(path.join(dir, file)));
                 const state = game.state();
@@ -42,11 +43,18 @@ describe.runIf(CARTRIDGE && RUN)('a whole run of the real game', () => {
                     met.add(notes ?? label);
                     if (kind === undefined) wrong.push(`${file}: ${label} isn't in this room`);
                     const most = rom.word((ROM.enemies | (kind ?? 0)) + ENEMY_RECORD.health);
+                    if (health?.full !== undefined && health.full < most)
+                        short.set(notes ?? label, `${health.full} of ${most}`);
                     if (Math.max(health?.left ?? 0, health?.full ?? 0) > most)
                         wrong.push(`${file}: ${label} has more health than its kind`);
                 }
             }
             expect(wrong).toEqual([]);
+            /*
+             * One shot between two files a second apart was hurt before it was first seen: that is told
+             * of here and not refused, for Mabel looks many times a second.
+             */
+            for (const [who, learnt] of short) console.warn(`learnt too little health: ${who}, ${learnt}`);
             /* a run that met nobody would have shown nothing */
             expect(met.size).toBeGreaterThan(0);
         },

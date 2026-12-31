@@ -114,6 +114,31 @@ describe('how much of its health one has left', () => {
         expect(healthOf(game)).toEqual([{ left: 5, full: 30 }]);
     });
 
+    it('SMETROID-45: one already shot at the first look, or shot later, teaches no full health', () => {
+        const game = new FakeGame();
+        goInto(game, 0x92fd, [{ kind: GEEMER, health: 10, flash: 6 }]);
+        expect(healthOf(game)).toEqual([{ left: 10 }]);
+        /* it has stopped flashing, and is no less hurt */
+        game.enemy({ kind: GEEMER, health: 10 });
+        expect(healthOf(game)).toEqual([{ left: 10 }]);
+        /* another of its kind, not hurt, tells for both */
+        game.enemy({ kind: GEEMER, health: 15 }, 1);
+        expect(healthOf(game)).toEqual([{ left: 10, full: 15 }, { left: 15, full: 15 }]);
+        /* the same place in the next room is somebody else */
+        goInto(game, 0x96ba, [{ kind: RIPPER, health: 200 }, { kind: 0 }]);
+        expect(healthOf(game)).toEqual([{ left: 200, full: 200 }]);
+    });
+
+    it('SMETROID-45: what no weapon wears down has no health and no bar', () => {
+        const kinds = ENEMIES.filter(e => e.outlasts).flatMap(e => e.kinds);
+        expect(kinds).toHaveLength(5);
+        const game = new FakeGame({ size: [2, 2] });
+        goInto(game, 0x92fd, kinds.map(kind => ({ kind, health: 800 })));
+        const there = enemiesOf(game.state());
+        expect(there).toHaveLength(kinds.length);
+        for (const enemy of there) expect(enemy).not.toHaveProperty(BAR);
+    });
+
     it('SMETROID-45: a save loaded is a room come into; the pause screen is not', () => {
         const game = new FakeGame({ enemies: [{ kind: GEEMER, health: 7 }] });
         expect(healthOf(game)).toEqual([{ left: 7 }]);
