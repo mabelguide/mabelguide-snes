@@ -52,6 +52,9 @@ what there is to find in them. The same day: Items with the game's own pictures,
 - **SMETROID-31** Other orders are common. What she found early isn't asked for again, and whichever of the four bosses
   is left is what is next, however far she is.
 - **SMETROID-32** A chapter is named once it has begun, and a step further on is counted, not read out.
+- **SMETROID-37** A step lasts until what it warns of is behind her: the Bombs until the statue that held them is beaten,
+  the Super Missiles until she has some, not once the fight before them is won. Whoever gets round one isn't kept at it:
+  what comes after ends it too.
 - **SMETROID-36** While a step is next, the Map marks where it is, also in a room she hasn't seen.
 
 ## Ref

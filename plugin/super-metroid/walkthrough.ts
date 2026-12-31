@@ -6,13 +6,13 @@ import {
     CROCOMIRE,
     DRAYGON,
     ESCAPING,
+    FIRST_STATUE,
     GLASS_BROKEN,
     GOLD_STATUE,
     KRAID,
     METROIDS_GONE,
     PHANTOON,
     RIDLEY,
-    SPORE_SPAWN,
     THE_FOUR,
     TUBE_BROKEN,
     WAY_DOWN_OPEN,
@@ -37,6 +37,8 @@ export interface Step {
     readonly text: string;
     /** any of these: its own first, then what makes it needless. None: the game never says it is done */
     readonly over: readonly Condition[];
+    /** what it gives, where that isn't what ends it */
+    readonly shows?: string;
     readonly place: string;
     readonly spot: Spot;
 }
@@ -102,7 +104,9 @@ const ARRIVAL: Chapter = {
             id: 'bombs',
             title: 'Take the Bombs',
             text: 'Ride back up: the place has woken. High on the right of the big cave by your ship, roll through a gap to a red door. The statue in there gets up once you’ve taken what it holds. Missiles hurt it.',
-            over: [has('bombs'), POWER_BOMBS, ...FAR_IN],
+            /* the fight begins once she has them. Whoever gets out without it has one of the rest next */
+            over: [FIRST_STATUE, has('charge_beam'), SUPERS, POWER_BOMBS, ...FAR_IN],
+            shows: 'bombs',
             place: 'crateria',
             spot: { pin: 'item7-r9804' },
         },
@@ -126,7 +130,7 @@ const GREEN: Chapter = {
             id: 'plant',
             title: 'Win some Super Missiles',
             text: 'The red door at the pink cave’s top right leads to a hall, and a hatch in that hall’s ceiling to a fight. Afterwards leave at the top and keep going: the floor gives way over what you came for.',
-            over: [SUPERS, SPORE_SPAWN, ...FAR_IN],
+            over: [SUPERS, ...FAR_IN],
             place: 'brinstar',
             spot: { pin: 'item14-r9b5b' },
         },
@@ -421,8 +425,10 @@ const isOver = ({ over }: Step): Condition | undefined =>
     over.length === 0 ? undefined : { any: [...over, ESCAPING] };
 
 /* a step that gives her something is drawn with it */
-const showing = ({ over: [first] }: Step) =>
-    first && 'has' in first ? { shows: [{ item: first.has }] } : {};
+const showing = ({ shows, over: [first] }: Step) => {
+    const item = shows ?? (first && 'has' in first ? first.has : undefined);
+    return item === undefined ? {} : { shows: [{ item }] };
+};
 
 export const WALKTHROUGH: Walkthrough = {
     chapters: CHAPTERS.map(({ id, title, begun, steps }) => ({

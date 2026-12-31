@@ -135,6 +135,79 @@ describe('the step that is next', () => {
         expect(next(cold)).toBe('cold');
     });
 
+    it('SMETROID-37: a step lasts until what it warns of is behind her', () => {
+        const armed = { gear: 0x1004, items: [26, 34, 7], events: [0] };
+        /* she holds the bombs, and what held them has just got up */
+        expect(next(armed)).toBe('bombs');
+        expect(next({ ...armed, beaten: [[0, 4]] })).toBe('charge');
+        /* the one in the ceiling is dead, and what she came for lies further on */
+        const plant = [[0, 4], [1, 2]] as const;
+        expect(next({ ...EARLY, beams: 0x1000, beaten: plant })).toBe('plant');
+        expect(next({ ...WITH_SUPERS, beaten: plant })).toBe('boots');
+    });
+
+    it('SMETROID-37: nobody is kept at a step she got round', () => {
+        const past = { gear: 0x1004, items: [26, 34, 7], events: [0] };
+        /* out of the statue's room with it still standing, and on */
+        expect(next({ ...past, beams: 0x1000 })).toBe('plant');
+        expect(next({ ...past, items: [...past.items, 14] })).toBe('boots');
+        /* super missiles from another place than the step's own, or none at all and the giant dead */
+        expect(next({ ...EARLY, items: [...EARLY.items, 31] })).toBe('boots');
+        expect(next({ ...EARLY, beaten: [[0, 4], KRAID] })).toBe('varia');
+    });
+
+    it('SMETROID-37: played in the usual order every step comes up once, in turn', () => {
+        const [has, seen]: [{ -readonly [K in 'gear' | 'beams']: number } & { items: number[]; events: number[]; beaten: [number, number][] }, string[]] = [
+            { gear: 0, beams: 0, items: [], events: [], beaten: [] },
+            [need(next({ area: 6 }), 'nothing is next')],
+        ];
+        const look = (area = 1) => {
+            const step = next({ ...has, area });
+            if (step !== undefined && step !== seen.at(-1)) seen.push(step);
+        };
+        const way: ReadonlyArray<() => void> = [
+            () => (has.gear |= 0x0004),
+            () => has.items.push(34),
+            () => has.events.push(0x00),
+            () => (has.gear |= 0x1000),
+            () => has.beaten.push([0, 4]),
+            () => (has.beams |= 0x1000),
+            () => has.beaten.push([1, 2]),
+            () => has.items.push(14),
+            () => (has.gear |= 0x0100),
+            () => has.beaten.push([1, 1]),
+            () => (has.gear |= 0x0001),
+            () => (has.gear |= 0x2000),
+            () => (has.beams |= 0x0001),
+            () => (has.beams |= 0x0002),
+            () => has.items.push(40),
+            () => has.beaten.push([2, 2]),
+            () => (has.gear |= 0x4000),
+            () => has.beaten.push([3, 1]),
+            () => (has.gear |= 0x0020),
+            () => has.events.push(0x0b),
+            () => has.beaten.push([4, 2]),
+            () => has.beaten.push([4, 1]),
+            () => (has.gear |= 0x0200),
+            () => has.events.push(0x0c),
+            () => has.beaten.push([2, 4]),
+            () => (has.gear |= 0x0008),
+            () => has.beaten.push([2, 1]),
+            () => has.events.push(0x0a),
+            () => has.events.push(0x10, 0x11, 0x12, 0x13),
+            () => has.events.push(0x02),
+            () => has.events.push(0x0e),
+        ];
+        look(0);
+        look();
+        for (const go of way) {
+            go();
+            look();
+        }
+        /* she has had the beam the end asks for since long before */
+        expect(seen).toEqual(STEPS.map(s => s.id).filter(id => id !== 'cold'));
+    });
+
     it('SMETROID-30: only the run home is never done', () => {
         expect(STEPS.filter(s => s.over.length === 0).map(s => s.id)).toEqual(['home']);
         expect(WALKTHROUGH.chapters.at(-1)?.steps.at(-1)).not.toHaveProperty('done');
