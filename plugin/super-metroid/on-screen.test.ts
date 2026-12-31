@@ -84,5 +84,12 @@ describe('the page of what is on the screen', () => {
         /* a number is some 22 of the game's pixels across on a phone */
         for (const [i, a] of places.entries())
             for (const b of places.slice(i + 1)) expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(24);
+        /* what they point at: the tanks and the energy, the three kinds of shot, the little map. An iPad's
+         * number is some 27 across */
+        const drawn = [[80, 8, 104, 32], [112, 8, 128, 32], [136, 8, 152, 32], [208, 8, 248, 32]];
+        const past = (v: number, from = 0, to = 0) => Math.max(from - v, 0, v - to);
+        for (const [x, y] of places)
+            for (const [left, top, right, bottom] of [...drawn, [48, 24, 64, 32], [8, 16, 40, 24]])
+                expect(Math.hypot(past(x, left, right), past(y, top, bottom))).toBeGreaterThan(13.5);
     });
 });

@@ -51,7 +51,7 @@ interface Part {
 }
 
 const PARTS: readonly Part[] = [
-    { label: 'Tanks', px: [58, 14], text: 'Each square is 99 energy more. A dark one is empty.' },
+    { label: 'Tanks', px: [66, 7], text: 'Each square is 99 energy more. A dark one is empty.' },
     { label: 'Energy', px: [48, 46], text: 'What is left of the tank you are on. At nothing, with no square lit, you die. It beeps from 30 down.' },
     { label: 'Missiles', px: [84, 46], text: 'How many you have left. The picture comes with the first you find.' },
     { label: 'Super missiles', px: [116, 46], text: 'The same, for these. Some doors open to nothing less.' },
