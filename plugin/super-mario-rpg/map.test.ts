@@ -92,6 +92,14 @@ describe('a room’s picture', () => {
     });
 });
 
+describe('a room with no way out of its own', () => {
+    it('SMRPG-02: is drawn from where the others set him down', () => {
+        const built = buildOf('mushroom-kingdom').find(o => o.kind === 'image' && o.id === 'room-52');
+        if (built?.kind !== 'image') throw new Error('no picture');
+        expect([built.width, built.height]).toEqual([FIELD_AT.width, FIELD_AT.height]);
+    });
+});
+
 describe('what is marked', () => {
     it('SMRPG-04: a spot of the game falls on its own spot of the picture', () => {
         const { affine, viewBox } = layerOf('Outside');
@@ -117,6 +125,19 @@ describe('what is marked', () => {
 
     it('SMRPG-05: a way under water stands where it lies, not on the surface', () => {
         expect(pinCalled('To Bandit’s Way').world).toEqual(worldOf(POND.column * 32, POND.row * 8));
+    });
+
+    it('SMRPG-05: a pipe one goes down is a way out, once it is there', () => {
+        const pipes = pinsOf('Mario’s House').filter(({ label }) => label === 'To Mushroom Way');
+        expect(pipes.map(({ world }) => world)).toEqual([worldOf(3 * 32, 80)]);
+    });
+
+    it('SMRPG-10: a way that may bring him back where he is names no place', () => {
+        const at = worldOf(2 * 32, 48);
+        const there = pinsOf('Mario’s House').filter(({ world }) => String(world) === String(at));
+        expect(there.map(({ label, opensPlace }) => [label, opensPlace])).toEqual([
+            ['Where this leads depends on the ways taken before', undefined],
+        ]);
     });
 
     it('SMRPG-06: a chest says what is in it only after a tap, and only where the game says so', () => {

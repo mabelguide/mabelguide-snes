@@ -16,7 +16,7 @@ export interface PlacePlan {
     readonly floors: readonly FloorPlan[];
 }
 
-/** From the first fight to the sewers: the rest of the 510 rooms is not sorted yet. */
+/** From the first fight to Yo’ster Isle: the rest of the 510 rooms is not sorted yet. */
 export const PLACES: readonly PlacePlan[] = [
     {
         id: 'bowsers-keep',
@@ -93,6 +93,89 @@ export const PLACES: readonly PlacePlan[] = [
             { name: 'Great Steps', rooms: [60] },
             { name: 'Water Switch', rooms: [301] },
             { name: 'Far End', rooms: [302, 303] },
+        ],
+    },
+    {
+        id: 'midas-river',
+        name: 'Midas River',
+        floors: [{ name: 'Landing', rooms: [67] }],
+    },
+    {
+        id: 'tadpole-pond',
+        name: 'Tadpole Pond',
+        floors: [
+            { name: 'The Pond', rooms: [75] },
+            { name: 'Lined Water', rooms: [74] },
+        ],
+    },
+    {
+        id: 'rose-way',
+        name: 'Rose Way',
+        floors: [
+            { name: 'The Lake', rooms: [79] },
+            { name: 'North Path', rooms: [80] },
+            { name: 'Winding Path', rooms: [82] },
+            { name: 'Five Chests', rooms: [81] },
+            { name: 'Last Clearing', rooms: [66] },
+        ],
+    },
+    {
+        id: 'rose-town',
+        name: 'Rose Town',
+        floors: [
+            { name: 'Town', rooms: [84, 83] },
+            { name: 'Inn', rooms: [86, 85, 99] },
+            { name: 'Inn, Upstairs', rooms: [96, 95] },
+            { name: 'Item Shop', rooms: [87] },
+            { name: 'West House', rooms: [90, 89] },
+            { name: 'East House', rooms: [91] },
+            { name: 'House on the Hill', rooms: [94, 93] },
+            { name: 'House on the Hill, Upstairs', rooms: [98, 97] },
+            { name: 'Gardener’s House, Outside', rooms: [417] },
+            { name: 'Gardener’s House', rooms: [418] },
+        ],
+    },
+    {
+        id: 'forest-maze',
+        name: 'Forest Maze',
+        floors: [
+            { name: 'First Clearing', rooms: [224] },
+            { name: 'Lit Stump', rooms: [226] },
+            { name: 'First Burrow', rooms: [233] },
+            { name: 'Lone Stump', rooms: [228] },
+            { name: 'Seven Stumps', rooms: [225] },
+            { name: 'Under the Seven Stumps', rooms: [242] },
+            { name: 'Far Stump', rooms: [229] },
+            { name: 'Second Burrow', rooms: [236] },
+            { name: 'Third Burrow', rooms: [235] },
+            { name: 'Way to the Crossroads', rooms: [227] },
+            { name: 'Crossroads', rooms: [230] },
+            { name: 'Hidden Clearing', rooms: [231] },
+            { name: 'Hidden Burrow', rooms: [234] },
+            { name: 'Six Stumps', rooms: [232] },
+        ],
+    },
+    {
+        id: 'pipe-vault',
+        name: 'Pipe Vault',
+        floors: [
+            { name: 'Outside', rooms: [55] },
+            { name: 'Lava Room', rooms: [123] },
+            { name: 'Stairs Up', rooms: [127] },
+            { name: 'Row of Pipes', rooms: [124] },
+            { name: 'Goomba Game', rooms: [143] },
+            { name: 'Row of Coins', rooms: [125] },
+            { name: 'Blocks and a Red Pipe', rooms: [129] },
+            { name: 'Four Red Pipes', rooms: [126] },
+            { name: 'Moving Platforms', rooms: [128] },
+        ],
+    },
+    {
+        id: 'yoster-isle',
+        name: 'Yo’ster Isle',
+        floors: [
+            { name: 'The Pipe', rooms: [33] },
+            { name: 'Race Track', rooms: [34] },
         ],
     },
 ];

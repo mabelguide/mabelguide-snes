@@ -1,6 +1,6 @@
 # Super Mario RPG
 
-**The first piece, not offered in the app.** The maps of six places build from the player's cartridge; nothing is read from the running
+**The first piece, not offered in the app.** The maps of thirteen places build from the player's cartridge; nothing is read from the running
 game yet, and nothing here has been seen beside it.
 
 ## What stands in the way
@@ -29,7 +29,8 @@ No player's guide was read.
 
 ## Map
 
-- **Six places, 41 floors:** Bowser's Keep as it is at the start, Mario's Pad, Mushroom Way, Mushroom Kingdom, Bandit's Way and Kero Sewers.
+- **Thirteen places, 84 floors:** Bowser's Keep as it is at the start, Mario's Pad, Mushroom Way, Mushroom Kingdom, Bandit's Way, Kero
+  Sewers, Midas River's landing, Tadpole Pond, Rose Way, Rose Town, Forest Maze, Pipe Vault and Yo'ster Isle.
   The game has 510 rooms; the others draw too, but have no place or name yet.
 - **One floor, several numbers.** The story gives a room a new number when it changes what is in it. Rooms whose pictures are the same to
   the pixel are one floor; the town under attack differs only in its picture's details, and is drawn as it is in peace.
@@ -57,6 +58,9 @@ None of it was seen in a run of ours. "Twice" is the disassembly's reading of th
 
 ## Limitations
 
+- **Not shown:** the river itself in Midas River: its falls and tunnels are ridden down, and share one sheet.
+- **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
+- **By design:** the Crossroads in the Forest Maze doesn't say which way is right. Each way counts those taken before it.
 - **Not shown:** where he is, what he carries, HP, the story, and whether a chest is empty.
 - **Not shown:** what is in a chest whose own script decides it: the castle's vault and one in the sewers.
 - **Can be wrong:** in the keep's throne room the picture goes past the floor, for the chandeliers above it are part of the same sheet.

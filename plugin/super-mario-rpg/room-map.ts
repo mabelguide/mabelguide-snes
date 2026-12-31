@@ -6,7 +6,8 @@ import { CELL_HIGH, CELL_WIDE, groundOf, type Cell } from './ground.js';
 import { partOf, type Part } from './part.js';
 import { floorId, toWorld, type FloorPlan, type PlacePlan } from './places.js';
 import { pinsOf, type PlannedFloor } from './room-pins.js';
-import { floorsOf, roomOf, waysOf } from './rooms.js';
+import { floorsOf, roomOf, waysOf, type Spot } from './rooms.js';
+import { leadsOf } from './scripts.js';
 
 /* A place as the app's Map has it: a floor for each of its rooms, a pixel of the game to a unit. */
 
@@ -18,13 +19,25 @@ export interface DrawnFloor extends PlannedFloor {
     readonly part: Part;
 }
 
-export function drawFloor(rom: Cartridge, store: GraphicsStore, plan: FloorPlan): DrawnFloor {
+/** Where the ways of a place's own rooms set him down in a room: some rooms are only come into. */
+const arrivalsIn = (rom: Cartridge, place: PlacePlan, { rooms }: FloorPlan): Spot[] =>
+    place.floors
+        .flatMap(floor => floor.rooms)
+        .flatMap(n => [
+            ...waysOf(rom, n),
+            ...floorsOf(rom, n).flatMap(({ event }) => leadsOf(rom, event)),
+        ])
+        .flatMap(({ to, arrives }) =>
+            to.kind === 'room' && arrives && rooms.includes(to.number) ? [arrives] : [],
+        );
+
+export function drawFloor(rom: Cartridge, store: GraphicsStore, place: PlacePlan, plan: FloorPlan): DrawnFloor {
     const [first] = plan.rooms;
     const room = roomOf(rom, first);
     const graphics = store.of(room);
     /* a way out of any state of the room is a spot he can stand on */
     const spots = plan.rooms.flatMap(n => [...waysOf(rom, n), ...floorsOf(rom, n)].map(({ at }) => at));
-    const cells = groundOf(rom, store, graphics, spots);
+    const cells = groundOf(rom, store, graphics, [...spots, ...arrivalsIn(rom, place, plan)]);
     return { plan, cells, part: partOf(paintRoom(graphics, room), room, cells) };
 }
 
@@ -74,7 +87,7 @@ const layerOf = (rom: Cartridge, place: PlacePlan, floor: DrawnFloor): MapLayer 
 
 export function placeOutputs(rom: Cartridge, place: PlacePlan): AssetOutput[] {
     const store = new GraphicsStore(rom);
-    const floors = place.floors.map(plan => drawFloor(rom, store, plan));
+    const floors = place.floors.map(plan => drawFloor(rom, store, place, plan));
     const [first] = floors;
     if (!first) return [];
     return [

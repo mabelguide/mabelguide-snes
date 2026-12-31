@@ -39,6 +39,8 @@ function heldBy(rom: Cartridge, { event, holds }: Thing): string | undefined {
 }
 
 interface Way extends Pick<Leads, 'to'> {
+    /** its event may also bring him back to the same room: it counts the ways he took before */
+    readonly depends?: boolean;
     readonly at: { readonly x: number; readonly y: number };
 }
 
@@ -62,9 +64,17 @@ function exitsOf(rom: Cartridge, cells: readonly Cell[], room: number): Way[] {
             const along = ((squares - 1) * 16) / 2;
             return { to, at: { x: first.x + along, y: first.y + (goesDown ? along : -along) / 2 } };
         }),
-        ...floorsOf(rom, room).flatMap(({ event, at }) =>
-            leadsOf(rom, event).map(({ to }) => ({ to, at: onGround(at) })),
-        ),
+        ...floorsOf(rom, room).flatMap(({ event, at }): Way[] => {
+            const leads = leadsOf(rom, event);
+            const [first] = leads;
+            if (first && leads.some(({ to }) => to.kind === 'room' && to.number === room))
+                return [{ to: first.to, at: onGround(at), depends: true }];
+            return leads.map(({ to }) => ({ to, at: onGround(at) }));
+        }),
+        /* a pipe or the like that he goes into; one the story brings later isn't there yet */
+        ...thingsOf(rom, room)
+            .filter(({ kind, isThere }) => kind === 'thing' && isThere)
+            .flatMap(({ event, at }) => leadsOf(rom, event).map(({ to }) => ({ to, at: pixelOf(at) }))),
     ];
 }
 
@@ -78,6 +88,7 @@ const isDead = (from: number, { to }: Way): boolean =>
 
 /** A way to a room that isn't sorted yet. */
 const UNSORTED = 'A way out';
+const DEPENDS = 'Where this leads depends on the ways taken before';
 
 const NEAR_PX = 48;
 const isNear = (a: Way['at'], b: Way['at']): boolean =>
@@ -90,12 +101,13 @@ function wayPins(
 ): MapLandmark[] {
     const pins: Array<{ readonly label: string; readonly opens: string | null; readonly at: Way['at'] }> = [];
     const exits = floor.rooms.flatMap(room => exitsOf(rom, cells, room).filter(way => !isDead(room, way)));
-    for (const { to, at } of exits) {
-        const there = to.kind === 'room' ? floorWith(to.number) : undefined;
+    for (const { to, at, depends } of exits) {
+        const there = to.kind === 'room' && !depends ? floorWith(to.number) : undefined;
         if (there?.floor === floor) continue;
         const isWithin = there?.place === place;
         const room = there ? `To ${isWithin ? there.floor.name : there.place.name}` : UNSORTED;
-        const label = to.kind === 'world' ? 'To the map of the world' : room;
+        const known = to.kind === 'world' ? 'To the map of the world' : room;
+        const label = depends ? DEPENDS : known;
         /* the same way in another state of the room, or a spot beside it */
         const isSame = (pin: { readonly label: string }): boolean =>
             pin.label === label || label === UNSORTED;

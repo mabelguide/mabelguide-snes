@@ -80,12 +80,14 @@ const LEAVES = 5;
 const REDDENS = 6;
 const ASKS_FIRST = 7;
 const DIVES = 8;
+const MAY_COME_BACK = 9;
 const HIDDEN = 1546;
 /** the 21st thing one can carry */
 const COOKIE = 20;
 
 const TO_WORLD = 0x4000;
 const IN_A_ROW = 0x8000;
+const IS_THERE = 0x80;
 
 export const MADE_ROOMS: Readonly<Record<number, MadeUpRoom>> = {
     16: {
@@ -117,13 +119,30 @@ export const MADE_ROOMS: Readonly<Record<number, MadeUpRoom>> = {
             ...[0x20, ...spot(1, 9)],
         ],
     },
-    189: { entry: REDDENS, ways: [...word(16), ...spot(2, 12), ...spot(2, 6)] },
+    189: {
+        entry: REDDENS,
+        ways: [...word(16), ...spot(2, 12), ...spot(2, 6)],
+        /* a spot whose event may bring him back here, or not */
+        floors: [...word(MAY_COME_BACK), ...spot(2, 6)],
+        things: [
+            0,
+            /* two pipes, the second not there yet */
+            ...[0x01, 0, 0, ...word(0), 0, ...word(LEAVES)],
+            ...[0, ...spot(IS_THERE | 3, 10)],
+            ...[0, ...spot(1, 10)],
+        ],
+    },
+    /* a room with no way out of its own in either state, and the one that leads into it */
+    52: { ways: [] },
+    494: { ways: [] },
+    49: { ways: [...word(52), ...spot(2, 12), ...spot(2, 6)] },
 };
 
 const EVENTS: Readonly<Record<number, readonly number[]>> = {
     /* somebody's own orders first, which are passed over; then to room 203 */
     [LEAVES]: [16, 0x02, 0x68, 0x68, 0x68, ...word(203), ...spot(4, 4), 0xfe],
     [DIVES]: [0x68, ...word(76), ...spot(4, 4), 0xfe],
+    [MAY_COME_BACK]: [0x68, ...word(189), ...spot(4, 4), 0x68, ...word(76), ...spot(4, 4), 0xfe],
     [REDDENS]: [0x8a, 0x01, 33, 0xfe],
     /* the same colours, but only where the story has come so far */
     [ASKS_FIRST]: [0xd8, 0, 0, 0, 0x8a, 0x01, 33, 0xfe],
