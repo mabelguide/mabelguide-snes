@@ -1,0 +1,240 @@
+{
+  "gameId": "secret-of-mana",
+  "title": "Secret of Mana",
+  "displayName": "Secret of Mana",
+  "builds": [
+    {
+      "id": "SNES-Secret-of-MANA.51FC.v0",
+      "label": "US cartridge",
+      "verification": "unit_only"
+    }
+  ],
+  "map": {
+    "status": "partial",
+    "assetSource": "local_files",
+    "geometry": "vector_surfaces",
+    "layers": "per_room",
+    "actors": {
+      "enemies": "none",
+      "npcs": "none",
+      "rivalsOrPlayers": "none"
+    }
+  },
+  "vitals": [
+    "hp",
+    "mp"
+  ],
+  "icons": "none",
+  "reference": [],
+  "features": {
+    "map.render": {
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the drawings beside the game's own screen on the maps that could be compared"
+    },
+    "map.outline": {
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the hero walked by it from the stream to the sword and out to the next map"
+    },
+    "map.hybrid": {
+      "state": "no"
+    },
+    "map.tilt3d": {
+      "state": "no"
+    },
+    "map.rotate": {
+      "state": "no"
+    },
+    "map.heightShading": {
+      "state": "no"
+    },
+    "map.floors": {
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the fallen log, the stream and the way home, as he went from one to the next"
+    },
+    "map.floorNames": {
+      "state": "no"
+    },
+    "map.floorsBelow": {
+      "state": "no"
+    },
+    "map.wholeMap": {
+      "state": "no"
+    },
+    "map.everyArea": {
+      "state": "no"
+    },
+    "map.playerPosition": {
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: walks at the stream and a flight over the world"
+    },
+    "map.playerHeading": {
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: four ways on foot, and the compass in a flight"
+    },
+    "map.follow": {
+      "state": "yes"
+    },
+    "map.fogOfWar": {
+      "state": "no"
+    },
+    "map.secretAreasHidden": {
+      "state": "no"
+    },
+    "map.enemies": {
+      "state": "no"
+    },
+    "map.enemyPictures": {
+      "state": "no"
+    },
+    "map.enemyHealthBars": {
+      "state": "no"
+    },
+    "map.enemyTips": {
+      "state": "no"
+    },
+    "map.bosses": {
+      "state": "no"
+    },
+    "map.bossTips": {
+      "state": "no"
+    },
+    "map.people": {
+      "state": "no"
+    },
+    "map.rivals": {
+      "state": "no"
+    },
+    "map.items": {
+      "state": "no"
+    },
+    "map.exits": {
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: one way out taken led where its mark says"
+    },
+    "map.stairLinks": {
+      "state": "no"
+    },
+    "map.pointsOfInterest": {
+      "state": "no"
+    },
+    "map.clearsFound": {
+      "state": "no"
+    },
+    "map.nextMarked": {
+      "state": "no"
+    },
+    "map.routes": {
+      "state": "no"
+    },
+    "map.notes": {
+      "state": "yes"
+    },
+    "items.carried": {
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the sword, once pulled out"
+    },
+    "items.equipment": {
+      "state": "no"
+    },
+    "items.counts": {
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: money before and after a won fight"
+    },
+    "items.vitals": {
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: HP down with a hit and MP with a spell, as the meters and the status page had them"
+    },
+    "items.level": {
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: level 1 on the status page; no level was gained"
+    },
+    "items.gamePictures": {
+      "state": "no"
+    },
+    "items.details": {
+      "state": "no"
+    },
+    "items.whereToFind": {
+      "state": "no"
+    },
+    "items.showOnMap": {
+      "state": "no"
+    },
+    "missions.main": {
+      "state": "no"
+    },
+    "missions.walkthrough": {
+      "state": "no"
+    },
+    "missions.side": {
+      "state": "no"
+    },
+    "missions.optionalBosses": {
+      "state": "no"
+    },
+    "missions.requirements": {
+      "state": "no"
+    },
+    "missions.collectibles": {
+      "state": "no"
+    },
+    "missions.showOnMap": {
+      "state": "no"
+    },
+    "missions.timeline": {
+      "state": "no"
+    },
+    "ref.controls": {
+      "state": "no"
+    },
+    "ref.controllerPicture": {
+      "state": "no"
+    },
+    "ref.onScreen": {
+      "state": "no"
+    },
+    "ref.howToPlay": {
+      "state": "no"
+    },
+    "ref.moves": {
+      "state": "no"
+    },
+    "ref.moveButtons": {
+      "state": "no"
+    },
+    "ref.enemies": {
+      "state": "no"
+    },
+    "ref.enemyPictures": {
+      "state": "no"
+    },
+    "ref.enemyWeaknesses": {
+      "state": "no"
+    },
+    "ref.enemyFilters": {
+      "state": "no"
+    },
+    "ref.storySoFar": {
+      "state": "no"
+    },
+    "ref.backstory": {
+      "state": "no"
+    },
+    "ref.people": {
+      "state": "no"
+    },
+    "ref.fillsInAsYouPlay": {
+      "state": "no"
+    },
+    "chat.knowsYourGame": {
+      "state": "yes",
+      "seen": "In tests only: what is read is handed to the chat in words. Not asked in the app yet"
+    },
+    "chat.suggestions": {
+      "state": "no"
+    },
+    "chat.hints": {
+      "state": "no"
+    }
+  }
+}

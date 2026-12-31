@@ -17,6 +17,7 @@ import { FakeGame as FakeFantasy } from './final-fantasy-vi/running.fixtures.js'
 import { TOLD_NAMES as FANTASY_NAMES } from './final-fantasy-vi/story.fixtures.js';
 import { FakeGame as FakeMarioRpg } from './super-mario-rpg/running.fixtures.js';
 import { TOLD_NAMES as MARIO_RPG_NAMES } from './super-mario-rpg/story.fixtures.js';
+import { FakeGame as FakeMana } from './secret-of-mana/running.fixtures.js';
 import { FakeGame as FakeMetroid } from './super-metroid/running.fixtures.js';
 
 /** Names a page may say though the pack gates a thing of that name, by game. */
@@ -82,7 +83,9 @@ it(
         expect(seen).toMatchObject({ locationId: 'crateria', counters: { energy: 99 } });
         const refs = [...catalogueFlagRefs(metroidPack.catalogue)];
         expect(refs.filter(f => !(f in seen.flags))).toEqual([]);
-        expect(metroidPack.catalogue.flagSets.filter(s => !(s in (seen.flagSets ?? {})))).toEqual([]);
+        expect(metroidPack.catalogue.flagSets.filter(s => !(s in (seen.flagSets ?? {})))).toEqual(
+            [],
+        );
 
         const fantasy = plugin.live.sources.find(s => s.gameId === 'final-fantasy-vi');
         const fantasyPack = plugin.live.packs.find(p => p.id === 'final-fantasy-vi');
@@ -96,7 +99,9 @@ it(
         expect(there.locationId).toMatch(/^map-/);
         const asked = [...catalogueFlagRefs(fantasyPack.catalogue)];
         expect(asked.filter(f => !(f in there.flags))).toEqual([]);
-        expect(fantasyPack.catalogue.flagSets.filter(s => !(s in (there.flagSets ?? {})))).toEqual([]);
+        expect(fantasyPack.catalogue.flagSets.filter(s => !(s in (there.flagSets ?? {})))).toEqual(
+            [],
+        );
         const earthbound = plugin.live.sources.find(s => s.gameId === 'earthbound');
         const earthboundPack = plugin.live.packs.find(p => p.id === 'earthbound');
         const onett = new FakeEarthbound();
@@ -108,7 +113,19 @@ it(
         if (!all || !earthboundPack) throw new Error('no state, or no pack, for EarthBound');
         const told = [...catalogueFlagRefs(earthboundPack.catalogue)];
         expect(told.filter(f => !(f in all.flags))).toEqual([]);
-        expect(earthboundPack.catalogue.flagSets.filter(s => !(s in (all.flagSets ?? {})))).toEqual([]);
+        expect(earthboundPack.catalogue.flagSets.filter(s => !(s in (all.flagSets ?? {})))).toEqual(
+            [],
+        );
+        const mana = plugin.live.sources.find(s => s.gameId === 'secret-of-mana');
+        const manaPack = plugin.live.packs.find(p => p.id === 'secret-of-mana');
+        const stream = mana?.createSession(new FakeMana().memory)?.poll();
+        if (!stream || !manaPack) throw new Error('no state, or no pack, for Secret of Mana');
+        expect(stream).toMatchObject({ locationId: 'below-the-falls', counters: { hero1_hp: 40 } });
+        const named = [...catalogueFlagRefs(manaPack.catalogue)];
+        expect(named.filter(f => !(f in stream.flags))).toEqual([]);
+        expect(manaPack.catalogue.flagSets.filter(s => !(s in (stream.flagSets ?? {})))).toEqual(
+            [],
+        );
         const marioRpg = plugin.live.sources.find(s => s.gameId === 'super-mario-rpg');
         const marioRpgPack = plugin.live.packs.find(p => p.id === 'super-mario-rpg');
         const pad = new FakeMarioRpg();

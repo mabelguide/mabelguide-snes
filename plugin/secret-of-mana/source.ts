@@ -1,0 +1,252 @@
+import type { Bytes, GameState } from '@mabelguide/sdk';
+import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
+import { HERO, MAPS, MOMENT_BYTES, RAM } from './addresses.js';
+import { TRACKED, type EvidenceGroup } from './evidence.js';
+import { GAME_ID, US_BUILD } from './game-id.js';
+import { partOf, WORLD } from './gazetteer.js';
+import { GIRL, HEROES, SPELLS, SPIRITS, SPRITE, WEAPONS } from './names.js';
+import { flightHeading, headingOf, MENUS, toWorld, WORLD_ROOM } from './places.js';
+
+/* The running game, read from the console's work RAM. Any read failing gives no sample. */
+
+type Tracked = ReadonlySet<EvidenceGroup>;
+
+const WORK_RAM = 0x7e0000n;
+const HERO_KIND = 0x80;
+const LEAVING = 0xc0;
+const FULL_BRIGHTNESS = 15;
+const NO_WEAPON = 0xff;
+const FORGED = 0x3f;
+const WEAPON_KIND = 0x07;
+const FLIES_ITSELF = 0x0f;
+const WORLD_PLACES = 4096;
+
+export const HERO_KEYS = ['level', 'hp', 'maxHp', 'mp', 'maxMp', 'weapon'] as const;
+/** A hero's own counter, by number from one. */
+export const heroCounter = (who: number, key: (typeof HERO_KEYS)[number]): string =>
+    `hero${who}_${key}`;
+/** How far a kind of weapon is forged, from one: left out before the first of its kind is found. */
+export const weaponCounter = (kind: number): string => `weapon${kind}`;
+/** The spells of the girl (2) or the sprite (3): a byte for each spirit, as the game has them. */
+export const spellSet = (who: number): string => `spells${who}`;
+
+interface Hero {
+    readonly who: number;
+    readonly level: number;
+    readonly hp: number;
+    readonly maxHp: number;
+    readonly mp: number;
+    readonly maxMp: number;
+    readonly weaponKind: number;
+    readonly spells: readonly number[];
+}
+
+interface Raw {
+    readonly isInFlight: boolean;
+    /** a scene of the story, or a shot from a cannon */
+    readonly fliesItself: boolean;
+    readonly isSeen: boolean;
+    readonly isLeaving: boolean;
+    readonly map: number;
+    readonly worldX: number;
+    readonly worldY: number;
+    readonly heading: number;
+    readonly x: number;
+    readonly y: number;
+    readonly facing: number;
+    /** null while no game is on */
+    readonly party: readonly Hero[] | null;
+    readonly money: number;
+    /** for each kind how often it was forged, null before it is found */
+    readonly weapons: readonly (number | null)[];
+}
+
+function heroAt(heroes: Bytes, index: number): Hero | null {
+    const at = index * HERO.bytes;
+    if (heroes.readUInt8(at + HERO.state) === 0) return null;
+    return {
+        who: index + 1,
+        level: heroes.readUInt8(at + HERO.level) + 1,
+        hp: heroes.readUInt16LE(at + HERO.hp),
+        maxHp: heroes.readUInt16LE(at + HERO.maxHp),
+        mp: heroes.readUInt8(at + HERO.mp),
+        maxMp: heroes.readUInt8(at + HERO.maxMp),
+        weaponKind: heroes.readUInt8(at + HERO.weaponKind) & WEAPON_KIND,
+        spells: SPIRITS.map((_, spirit) => heroes.readUInt8(at + HERO.spells + spirit)),
+    };
+}
+
+/** The console is filled with one byte before a game is begun, and the list of saves has nobody with
+ * any HP: the first hero has to be himself, and able to stand. */
+function partyIn(heroes: Bytes): readonly Hero[] | null {
+    const isBegun =
+        heroes.readUInt8(HERO.kind) === HERO_KIND && heroes.readUInt16LE(HERO.maxHp) > 0;
+    if (!isBegun) return null;
+    return HEROES.map((_, i) => heroAt(heroes, i)).filter(hero => hero !== null);
+}
+
+function readRaw(memory: GameMemory): Raw | null {
+    const at = (offset: number, length: number): Bytes | null =>
+        memory.read(WORK_RAM + BigInt(offset), length);
+    const screen = at(RAM.screen, 1);
+    const moment = at(RAM.moment, MOMENT_BYTES);
+    const heroes = at(RAM.heroes, HEROES.length * HERO.bytes);
+    const weapons = at(RAM.weapons, WEAPONS.length);
+    const orbs = at(RAM.orbs, WEAPONS.length);
+    const money = at(RAM.money, 3);
+    if (!screen || !moment || !heroes || !weapons || !orbs || !money) return null;
+    const word = (offset: number): number => moment.readUInt16LE(offset - RAM.moment);
+    const byte = (offset: number): number => moment.readUInt8(offset - RAM.moment);
+    /* the led one's record, or the first's where the word is none of the three */
+    const led = Math.floor(word(RAM.leader) / HERO.bytes) % HEROES.length;
+    const record = led * HERO.bytes;
+    const brightness = byte(RAM.brightness);
+    return {
+        isInFlight: screen.readUInt8(0) === 0,
+        fliesItself: (byte(RAM.flight) & FLIES_ITSELF) !== 0,
+        isSeen: brightness > 0 && brightness <= FULL_BRIGHTNESS,
+        isLeaving: (byte(RAM.leaving) & LEAVING) !== 0,
+        map: word(RAM.map),
+        worldX: word(RAM.worldX),
+        worldY: word(RAM.worldY),
+        heading: word(RAM.heading),
+        x: heroes.readUInt16LE(record + HERO.x),
+        y: heroes.readUInt16LE(record + HERO.y),
+        facing: heroes.readUInt8(record + HERO.facing),
+        party: partyIn(heroes),
+        money: money.readUInt16LE(0) + (money.readUInt8(2) << 16),
+        weapons: WEAPONS.map((_, kind) => {
+            /* the sword is in the pack from the start: it is found once an orb may be had for it */
+            const [form, orb] = [weapons.readUInt8(kind), orbs.readUInt8(kind)];
+            return form === NO_WEAPON || orb === 0 ? null : form & FORGED;
+        }),
+    };
+}
+
+const outOfPlay = (asOf: number): GameState => ({
+    phase: 'title',
+    provenance: { source: 'ram', asOf },
+    locationId: MENUS,
+    position: null,
+    objectives: {},
+    flags: {},
+});
+
+function countersOf(
+    { money, weapons }: Raw,
+    party: readonly Hero[],
+    tracked: Tracked,
+): Record<string, number> {
+    const counters: Record<string, number> = {};
+    if (tracked.has('money')) counters.money = money;
+    for (const hero of party) {
+        if (tracked.has('party'))
+            for (const key of ['level', 'hp', 'maxHp', 'mp', 'maxMp'] as const)
+                counters[heroCounter(hero.who, key)] = hero[key];
+        /* before the first weapon is found the game has one down for him all the same */
+        if (tracked.has('weapons') && (weapons[hero.weaponKind] ?? null) !== null)
+            counters[heroCounter(hero.who, 'weapon')] = hero.weaponKind;
+    }
+    if (tracked.has('weapons'))
+        for (const [kind, forged] of weapons.entries())
+            if (forged !== null) counters[weaponCounter(kind)] = forged + 1;
+    return counters;
+}
+
+function whereIn(raw: Raw): Pick<GameState, 'locationId' | 'position'> {
+    if (raw.isInFlight && raw.fliesItself) return { locationId: MENUS, position: null };
+    if (raw.isInFlight) {
+        const [x, y, z] = toWorld(raw.worldX % WORLD_PLACES, raw.worldY % WORLD_PLACES);
+        const headingDeg = flightHeading(raw.heading);
+        return { locationId: WORLD, position: { x, y, z, headingDeg, roomId: WORLD_ROOM } };
+    }
+    const place = partOf(raw.map)?.place;
+    /* a scene of the story's own, where nobody walks, is nowhere on a map */
+    if (place === undefined) return { locationId: MENUS, position: null };
+    const [x, y, z] = toWorld(raw.x, raw.y);
+    const headingDeg = headingOf(raw.facing);
+    return {
+        locationId: place,
+        position: headingDeg === undefined ? null : { x, y, z, headingDeg, roomId: raw.map },
+    };
+}
+
+function spellsIn(party: readonly Hero[]): Pick<GameState, 'flagSets' | 'inventory'> {
+    const of = (who: number): number[] =>
+        /* somebody who isn't there has none: a list left out reads as not known */
+        [...(party.find(hero => hero.who === who)?.spells ?? SPIRITS.map(() => 0))];
+    const sets = { [GIRL]: of(GIRL), [SPRITE]: of(SPRITE) };
+    return {
+        flagSets: { [spellSet(GIRL)]: sets[GIRL], [spellSet(SPRITE)]: sets[SPRITE] },
+        inventory: SPELLS.filter(
+            ({ who, index, mask }) => ((sets[who][index] ?? 0) & mask) !== 0,
+        ).map(({ id }) => id),
+    };
+}
+
+function stateOf(raw: Raw, party: readonly Hero[], asOf: number, tracked: Tracked): GameState {
+    const { locationId, position } = whereIn(raw);
+    return {
+        phase: 'in_stage',
+        provenance: { source: 'ram', asOf },
+        locationId,
+        position: tracked.has('position') ? position : null,
+        objectives: {},
+        flags: {},
+        ...(tracked.has('spells') ? spellsIn(party) : { flagSets: {} }),
+        counters: countersOf(raw, party, tracked),
+    };
+}
+
+type Look = { readonly says: GameState | null } | null;
+
+class Session {
+    private last: GameState | null = null;
+
+    constructor(
+        private readonly memory: GameMemory,
+        private readonly tracked: Tracked,
+    ) {}
+
+    /** null when any of it can't be read, or before there is anything to say */
+    sample(): GameState | null {
+        const { last } = this;
+        const frame = (): number | null =>
+            this.memory.read(WORK_RAM + BigInt(RAM.frames), 2)?.readUInt16LE(0) ?? null;
+        /* a look the game moved on under may be of two moments: nothing of it is kept */
+        const sample = seqlockSample(frame, () => {
+            this.last = last;
+            return this.look();
+        });
+        if (sample) return sample.value.says;
+        this.last = last;
+        return null;
+    }
+
+    private look(): Look {
+        const raw = readRaw(this.memory);
+        if (!raw || !this.tracked.has('place')) return null;
+        const asOf = Date.now();
+        if (!raw.party || raw.map >= MAPS) {
+            this.last = null;
+            return { says: outOfPlay(asOf) };
+        }
+        /* the next map's number is there before the heroes are: what was last so stands */
+        if (raw.isSeen && !raw.isLeaving) this.last = stateOf(raw, raw.party, asOf, this.tracked);
+        return { says: this.last };
+    }
+}
+
+export const sourceFor = (tracked: Tracked): GamePlugin => ({
+    gameId: GAME_ID,
+    stateSchemaVersion: 2,
+    capabilities: ['stats', 'location', 'inventory', 'map_2d'],
+    supportedBuildIds: new Map([[US_BUILD, { region: 'US' }]]),
+    executableHints: ['retroarch', 'snes9x', 'snes9x-x64.exe'],
+    createSession: memory => {
+        const session = new Session(memory, tracked);
+        return { poll: () => session.sample(), close: () => {} };
+    },
+});
+
+export const source: GamePlugin = sourceFor(TRACKED);

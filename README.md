@@ -16,12 +16,13 @@ You need your own cartridge file, and only the version named here is read.
 | [Final Fantasy VI](plugin/final-fantasy-vi/README.md) | US version 1.1, sold as Final Fantasy III | The World Map, and every town, cave and building a room at a time, with ways out, chests, shops and save points | The party, its gear and the bag; the story step by step, with side quests; what each person can do, and the enemies you have fought |
 | [EarthBound](plugin/earthbound/README.md) | US | Every town, road, cave and house, with doors, presents and what they hold, telephones, shops and their prices, and the Sanctuaries | Everyone's HP and PP as the meters roll, what each carries and wears, money, the bank and what is in storage; the story step by step; a short manual |
 | [Super Mario RPG](plugin/super-mario-rpg/README.md) | US | The whole game's thirty-four places, room by room, with ways out, treasure chests, save blocks and, if you ask for them, hidden chests | The story step by step, with side quests; a manual with each special move and its timed press, and every enemy and its weaknesses; HP, what everyone wears and carries, and coins |
+| [Secret of Mana](plugin/secret-of-mana/README.md) | US | Every town, wood, cave and palace, with ways out, and the world seen from above. No chests yet | HP, MP, level and money, weapon levels and spells. No story steps and no manual yet |
 
 The maps and pictures are made on your own PC from your own file. None are in this repository.
 
 ## What has been seen working, and what hasn't
 
-**Nobody has played any of these games through with Mabel beside them yet.** Each was run on a PC in short stretches, and what
+**Nobody has played any of these games through with Mabel beside them yet.** Each but the last was run on a PC in short stretches, and what
 Mabel read was set beside the game's own screen:
 
 - **A Link to the Past:** the start of a new game, and saves from a recorded playthrough put in place at several points. Your place,
@@ -36,6 +37,8 @@ Mabel read was set beside the game's own screen:
   gear, money, the bank, what is in storage and one present agreed. No story step or Sanctuary was seen to tick in play.
 - **Super Mario RPG:** three short runs, and our own play again on a laptop, all in its first hour. Your place, HP in and out of a fight, what is worn and
   carried, coins and the first steps of the story agreed with the game's screen. Everything past Bandit's Way is unseen in play.
+- **Secret of Mana:** not run on a gaming PC yet. In the emulator's core alone, in the first quarter of an hour of a new game, the place, HP, MP, money,
+  weapons and spells agreed.
 
 Each game's own page (its name above) says what was run, when, and what is known to be missing or wrong.
 
@@ -56,7 +59,7 @@ yarn check-and-commit -m "feat(game): what changed" <path>...   # the check, the
 yarn audit:deps  # known advisories and licences of every locked package (needs the network; CI runs it)
 ```
 
-Each game has a folder: `plugin/a-link-to-the-past/`, `plugin/super-metroid/`, `plugin/final-fantasy-vi/`, `plugin/earthbound/` and `plugin/super-mario-rpg/`. In it are its
+Each game has a folder: `plugin/a-link-to-the-past/`, `plugin/super-metroid/`, `plugin/final-fantasy-vi/`, `plugin/earthbound/`, `plugin/super-mario-rpg/` and `plugin/secret-of-mana/`. In it are its
 live reader (`source.ts`, run by `plugin/live.ts`), what the app shows (`pack.ts`) and what is built from the player's cartridge (`extractor.ts`,
 run by `plugin/assets.ts`). `plugin/console/` is the console, and knows no game: its cartridges, tiles and colours, and its processor
 and memory, so that a cartridge's own loading routines can draw its maps. What each game promises is in `docs/specs/`.
@@ -80,6 +83,7 @@ run is under Verification in each game's README.
 | [Final Fantasy VI](plugin/final-fantasy-vi/README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (4) |
 | [EarthBound](plugin/earthbound/README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side) | ref (1) |
 | [Super Mario RPG](plugin/super-mario-rpg/README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side+collectibles) | ref (3) |
+| [Secret of Mana](plugin/secret-of-mana/README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom | player (heading+room) | exits, notes | items (full); no missions | — |
 
 <!-- mabel:support-table:end -->
 

@@ -1,0 +1,127 @@
+import { Bytes, type GameState } from '@mabelguide/sdk';
+import type { GameMemory } from '@mabelguide/sdk/plugin';
+import { ALL_GROUPS, type EvidenceGroup } from './evidence.js';
+import { US_BUILD } from './game-id.js';
+import { sourceFor } from './source.js';
+
+/*
+ * A running game, made up: work RAM with what a test puts in it, and every read it was asked. The
+ * offsets are written out, not the reader's own, so a slip in its table shows.
+ */
+
+const WORK_RAM = 0x7e0000;
+const HEROES = 0xe000;
+const HERO_BYTES = 0x200;
+/* what the console's memory is filled with before a game is begun */
+const FILLED = 0x55;
+
+export interface FakeHero {
+    level?: number;
+    hp?: number;
+    maxHp?: number;
+    mp?: number;
+    maxMp?: number;
+    weapon?: number;
+    spells?: readonly number[];
+}
+
+export class FakeGame {
+    readonly ram = new Uint8Array(0x20000);
+    readonly reads: number[] = [];
+    /** the read, counted from 0, that fails */
+    failing = -1;
+    /** the clock goes on at every read */
+    isRunning = false;
+    private readonly session;
+
+    constructor(tracked: ReadonlySet<EvidenceGroup> = ALL_GROUPS) {
+        this.ram[0x29] = 9;
+        this.bright(15);
+        this.ram.fill(0xff, 0xcc54, 0xcc5c);
+        this.join(1, { level: 3, hp: 40, maxHp: 60 });
+        this.goTo(128, 500, 440);
+        this.session = sourceFor(tracked).createSession(this.memory);
+    }
+
+    word(offset: number, value: number): void {
+        this.ram.set([value & 0xff, (value >> 8) & 0xff], offset);
+    }
+
+    /** the title: the memory as it is before anything is put in it */
+    title(): void {
+        this.ram.fill(FILLED);
+    }
+    bright(level: number): void {
+        this.ram[0xe6] = level;
+    }
+    /** the next map's number is there while the last one is still seen */
+    leaveFor(map: number): void {
+        this.word(0xdc, map);
+        this.ram[0xff] = 0x40;
+    }
+    goTo(map: number, x: number, y: number, facing = 0): void {
+        this.word(0xdc, map);
+        this.ram[0xff] = 0;
+        this.at(1, x, y, facing);
+    }
+    at(who: number, x: number, y: number, facing = 0): void {
+        const at = HEROES + (who - 1) * HERO_BYTES;
+        this.word(at + 2, x);
+        this.word(at + 4, y);
+        this.ram[at + 0x10] = facing;
+    }
+    ledBy(who: number): void {
+        this.word(0xd4, (who - 1) * HERO_BYTES);
+    }
+    /** in flight: which of the flights that go by themselves, 0 for the player's own */
+    fly(x: number, y: number, heading: number, show = 0): void {
+        this.ram[0x29] = 0;
+        this.ram[0xe3] = 0x80 | show;
+        this.word(0xf6, heading);
+        this.word(0xfa, x);
+        this.word(0xfc, y);
+    }
+
+    join(who: number, has: FakeHero): void {
+        const at = HEROES + (who - 1) * HERO_BYTES;
+        this.ram[at] = 1;
+        this.ram[at + 0x180] = 0x7f + who;
+        this.ram[at + 0x181] = (has.level ?? 1) - 1;
+        this.word(at + 0x182, has.hp ?? 10);
+        this.word(at + 0x184, has.maxHp ?? 10);
+        this.ram[at + 0x186] = has.mp ?? 0;
+        this.ram[at + 0x187] = has.maxMp ?? 0;
+        this.ram.set(has.spells ?? [0, 0, 0, 0, 0, 0, 0, 0], at + 0x1c8);
+        this.ram[at + 0x1e4] = has.weapon ?? 1;
+    }
+    leave(who: number): void {
+        this.ram[HEROES + (who - 1) * HERO_BYTES] = 0;
+    }
+    money(amount: number): void {
+        this.ram.set([amount & 0xff, (amount >> 8) & 0xff, amount >> 16], 0xcc6a);
+    }
+    /** a kind of weapon: how often it was forged, in whose hands (the high bits), and orbs so far */
+    weapon(kind: number, forged: number, orbs: number, holder = 1): void {
+        this.ram[0xcc54 + kind] = (holder << 6) | forged;
+        this.ram[0xcfc0 + kind] = orbs;
+    }
+
+    readonly memory: GameMemory = {
+        buildId: US_BUILD,
+        commandLine: [],
+        moduleBase: 0n,
+        read: (address, length) => {
+            const at = Number(address) - WORK_RAM;
+            if (this.reads.push(at) - 1 === this.failing) return null;
+            if (this.isRunning) this.ram[0xf4] = ((this.ram[0xf4] ?? 0) + 1) & 0xff;
+            return new Bytes(this.ram.slice(at, at + length));
+        },
+        isValidRange: () => true,
+        resolveSymbol: () => null,
+        refreshMappings: () => {},
+    };
+
+    look(): GameState | null {
+        return this.session?.poll() ?? null;
+    }
+}

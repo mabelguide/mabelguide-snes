@@ -7,6 +7,8 @@ import { finalFantasyViExtractor } from './final-fantasy-vi/extractor.js';
 import { GAME_ID as FINAL_FANTASY_VI } from './final-fantasy-vi/game-id.js';
 import { superMarioRpgExtractor } from './super-mario-rpg/extractor.js';
 import { GAME_ID as SUPER_MARIO_RPG } from './super-mario-rpg/game-id.js';
+import { secretOfManaExtractor } from './secret-of-mana/extractor.js';
+import { GAME_ID as SECRET_OF_MANA } from './secret-of-mana/game-id.js';
 import { superMetroidExtractor } from './super-metroid/extractor.js';
 import { GAME_ID as SUPER_METROID } from './super-metroid/game-id.js';
 
@@ -18,6 +20,7 @@ const assets: PluginAssetsModule = {
         [FINAL_FANTASY_VI, finalFantasyViExtractor],
         [EARTHBOUND, earthboundExtractor],
         [SUPER_MARIO_RPG, superMarioRpgExtractor],
+        [SECRET_OF_MANA, secretOfManaExtractor],
     ]),
 };
 export default assets;

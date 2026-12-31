@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "gameId": "secret-of-mana",
+  "requiresStateSchema": 2,
+  "title": "Secret of Mana",
+  "capabilities": ["map_2d", "location", "stats", "inventory"],
+  "items": {},
+  "locations": {
+    "menus": {
+      "name": "Menus"
+    }
+  }
+}

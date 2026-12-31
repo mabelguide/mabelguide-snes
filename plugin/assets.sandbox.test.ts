@@ -18,6 +18,9 @@ import { GAME_ID as FINAL_FANTASY_VI } from './final-fantasy-vi/game-id.js';
 import { madeUpCartridge as fakeMarioRpg } from './super-mario-rpg/cartridge.fixtures.js';
 import { superMarioRpgExtractor } from './super-mario-rpg/extractor.js';
 import { GAME_ID as SUPER_MARIO_RPG } from './super-mario-rpg/game-id.js';
+import { madeUpCartridge as fakeMana } from './secret-of-mana/cartridge.fixtures.js';
+import { secretOfManaExtractor } from './secret-of-mana/extractor.js';
+import { GAME_ID as SECRET_OF_MANA } from './secret-of-mana/game-id.js';
 import { fakeCartridge as fakeMetroid } from './super-metroid/cartridge.fixtures.js';
 import { superMetroidExtractor } from './super-metroid/extractor.js';
 import { GAME_ID as SUPER_METROID } from './super-metroid/game-id.js';
@@ -30,7 +33,7 @@ const stillClock = (): number => 0;
 
 /* The extractor as the core runs it: bundled, in the asset sandbox, reading the file by range. */
 it(
-    'ALTTP-01, SMETROID-01, FFVI-01, EB-01, SMRPG-01: lists each game’s maps and builds one in the sandbox from the file on disk',
+    'ALTTP-01, SMETROID-01, FFVI-01, EB-01, SMRPG-01, MANA-01: lists each game’s maps and builds one in the sandbox from the file on disk',
     async () => {
         const out = fs.mkdtempSync(path.join(os.tmpdir(), 'snes-assets-'));
         await buildPlugin({ srcDir: path.resolve(__dirname), outDir: out, testedWith: ['test'] });
@@ -67,6 +70,7 @@ it(
                 FINAL_FANTASY_VI,
                 EARTHBOUND,
                 SUPER_MARIO_RPG,
+                SECRET_OF_MANA,
             ]);
             expect(sandbox.list(GAME_ID, 'folder').assets.map(a => a.id)).toEqual([
                 'item-pictures',
@@ -88,7 +92,12 @@ it(
             const { assets } = other.sandbox.list(SUPER_METROID, 'folder');
             expect(assets.map(a => a.id)).toEqual(['item-pictures', ...PLACES.map(p => p.id)]);
             const { outputs } = other.sandbox.build(SUPER_METROID, 'crateria');
-            expect(outputs.map(o => o.kind).sort()).toEqual(['floorplan', 'image', 'location', 'mesh']);
+            expect(outputs.map(o => o.kind).sort()).toEqual([
+                'floorplan',
+                'image',
+                'location',
+                'mesh',
+            ]);
         } finally {
             other.close();
         }
@@ -132,6 +141,22 @@ it(
         } finally {
             fifth.close();
         }
+
+        const mana = path.join(gameDir, 'mana.sfc');
+        fs.writeFileSync(mana, fakeMana());
+        const flown = open(mana);
+        try {
+            const { assets } = flown.sandbox.list(SECRET_OF_MANA, 'folder');
+            expect(assets.map(a => a.id)).toEqual(
+                expect.arrayContaining(['below-the-falls', 'world']),
+            );
+            const { outputs } = flown.sandbox.build(SECRET_OF_MANA, 'below-the-falls');
+            expect(new Set(outputs.map(o => o.kind))).toEqual(
+                new Set(['floorplan', 'image', 'location']),
+            );
+        } finally {
+            flown.close();
+        }
     },
     BUILD_AND_SANDBOX_TIMEOUT_MS,
 );
@@ -146,6 +171,7 @@ it('makes what the core takes', () => {
     outputs.push(...earthboundExtractor().buildAsset('place-81', [fileOf(fakeEarthbound())]));
     for (const id of ['lists', 'enemies', 'marios-pad'])
         outputs.push(...superMarioRpgExtractor().buildAsset(id, [fileOf(fakeMarioRpg())]));
-    expect(outputs.length).toBeGreaterThan(7);
+    outputs.push(...secretOfManaExtractor().buildAsset('world', [fileOf(fakeMana())]));
+    expect(outputs.length).toBeGreaterThan(30);
     expect(outputs.every(isValidAssetOutput)).toBe(true);
 });

@@ -1,0 +1,294 @@
+import fs from 'node:fs';
+import {
+    checkCatalogue,
+    evaluate,
+    noLabelsContext,
+    themeProblems,
+    type GameState,
+} from '@mabelguide/sdk';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { need } from '../console/need.js';
+import { ALL_GROUPS, TRACKED } from './evidence.js';
+import { SPIRITS } from './names.js';
+import { pack } from './pack.js';
+import { FakeGame } from './running.fixtures.js';
+import { source } from './source.js';
+
+afterEach(() => {
+    vi.useRealTimers();
+});
+
+const stateOf = (game: FakeGame): GameState => need(game.look(), 'no state');
+
+describe('a sample', () => {
+    it('MANA-20: is nothing at all when any of it cannot be read', () => {
+        const whole = new FakeGame();
+        stateOf(whole);
+        /* the clock; the screen, the moment, the heroes, weapons, orbs, money; the clock again */
+        expect(whole.reads).toEqual([0xf4, 0x29, 0xd4, 0xe000, 0xcc54, 0xcfc0, 0xcc6a, 0xf4]);
+        for (const failing of whole.reads.slice(1).keys()) {
+            const game = new FakeGame();
+            game.failing = failing;
+            expect(game.look(), `read ${failing}`).toBeNull();
+            game.failing = -1;
+            expect(stateOf(game)).toEqual({ ...stateOf(whole), provenance: expect.anything() });
+        }
+    });
+
+    it('MANA-20: keeps nothing of a look the game moved on under', () => {
+        const game = new FakeGame();
+        stateOf(game);
+        game.goTo(131, 100, 100);
+        game.isRunning = true;
+        expect(game.look()).toBeNull();
+        game.isRunning = false;
+        game.bright(0);
+        expect(game.look()).toMatchObject({ locationId: 'below-the-falls' });
+    });
+
+    it('MANA-21: says nothing of what no run has proved', () => {
+        expect(new FakeGame(new Set()).look()).toBeNull();
+        const only = (...groups: ('position' | 'party' | 'money' | 'weapons' | 'spells')[]) => {
+            const game = new FakeGame(new Set(['place', ...groups]));
+            game.weapon(1, 0, 1);
+            return stateOf(game);
+        };
+        const { locationId, position, counters, flagSets } = only();
+        expect([locationId, position, counters, flagSets]).toEqual([
+            'below-the-falls',
+            null,
+            {},
+            {},
+        ]);
+        expect(only('position').position).not.toBeNull();
+        expect(only('money').counters).toEqual({ money: 0 });
+        expect(only('weapons').counters).toEqual({ hero1_weapon: 1, weapon1: 1 });
+        expect(Object.keys(only('party').counters ?? {})).toHaveLength(5);
+        expect(Object.keys(only('spells').flagSets ?? {})).toEqual(['spells2', 'spells3']);
+    });
+
+    it('MANA-21: what ships is what README names a run for', () => {
+        const readme = fs.readFileSync(new URL('README.md', import.meta.url), 'utf8');
+        const proved = readme.slice(readme.indexOf('### What the runs proved'));
+        expect(proved).toMatch(/^### What the runs proved/);
+        const named = [...proved.matchAll(/^\| `(\w+)`/gm)].map(([, group]) => group);
+        expect(new Set(named)).toEqual(TRACKED);
+        expect(TRACKED).toBe(ALL_GROUPS);
+        const heldAt = 1_700_000_000_000;
+        vi.useFakeTimers({ now: heldAt, toFake: ['Date'] });
+        const game = new FakeGame();
+        const session = need(source.createSession(game.memory), 'no session');
+        expect(session.poll()).toEqual(game.look());
+        expect(session.poll()?.provenance.asOf).toBe(heldAt);
+    });
+});
+
+describe('where one is', () => {
+    it.each([
+        ['up', 0, 0],
+        ['down', 1, 180],
+        ['right', 2, 90],
+        ['left', 0x82, 270],
+    ])('MANA-22: on the led hero’s spot, facing %s', (_, facing, headingDeg) => {
+        const game = new FakeGame();
+        game.join(3, {});
+        game.at(3, 700, 90, facing);
+        game.ledBy(3);
+        expect(stateOf(game).position).toEqual({ x: 700, y: 0, z: -90, headingDeg, roomId: 128 });
+    });
+
+    it('MANA-23: on the way to another map, what was last so stands', () => {
+        const game = new FakeGame();
+        stateOf(game);
+        game.leaveFor(131);
+        expect(stateOf(game)).toMatchObject({
+            locationId: 'below-the-falls',
+            position: { x: 500 },
+        });
+        for (const off of [0x8f, 0]) {
+            game.goTo(131, 30, 40);
+            game.bright(off);
+            expect(stateOf(game)).toMatchObject({ locationId: 'below-the-falls' });
+        }
+        game.bright(1);
+        expect(stateOf(game)).toMatchObject({ locationId: 'potos', position: { x: 30 } });
+        /* and with nothing told before it, nothing is made up */
+        const early = new FakeGame();
+        early.bright(0x8f);
+        expect(early.look()).toBeNull();
+    });
+
+    it.each([
+        [0, 0],
+        [256, 270],
+        [768, 90],
+        [1023, 0.3515625],
+    ])(
+        'MANA-24: in flight, over the world, its %i of 1024 steps being %f degrees',
+        (steps, deg) => {
+            const game = new FakeGame();
+            game.fly(1078, 1284, steps);
+            expect(stateOf(game)).toMatchObject({
+                locationId: 'world',
+                position: { x: 1078, z: -1284, headingDeg: deg, roomId: 512 },
+            });
+        },
+    );
+
+    it('MANA-24: a flight of the story’s own, or out of a cannon, shows no world', () => {
+        const game = new FakeGame();
+        game.fly(1078, 1284, 0, 1);
+        expect(stateOf(game)).toMatchObject({
+            phase: 'in_stage',
+            locationId: 'menus',
+            position: null,
+            counters: { hero1_hp: 40 },
+        });
+    });
+
+    it('MANA-25: a scene nobody walks about in is no place', () => {
+        const game = new FakeGame();
+        game.goTo(176, 520, 778);
+        expect(stateOf(game)).toMatchObject({ locationId: 'menus', position: null });
+        expect(pack.ui?.statusStrip?.(stateOf(game))).toBeNull();
+        expect(pack.describeState?.(stateOf(game))).toEqual([]);
+    });
+
+    it.each<[string, (g: FakeGame) => void]>([
+        ['as the console starts', g => g.title()],
+        ['with nobody who can stand', g => g.join(1, { hp: 0, maxHp: 0 })],
+        ['with somebody else in his place', g => g.ram.set([0x13], 0xe180)],
+        ['on a map there is none of', g => g.goTo(0x5555, 1, 1)],
+    ])('MANA-26: the title is no play: %s', (_, spoil) => {
+        const game = new FakeGame();
+        stateOf(game);
+        spoil(game);
+        const title = stateOf(game);
+        expect(title).toMatchObject({ phase: 'title', locationId: 'menus', position: null });
+        expect([title.counters, title.flagSets]).toEqual([undefined, undefined]);
+        /* and what was so before it is forgotten */
+        const after = new FakeGame();
+        stateOf(after);
+        after.title();
+        stateOf(after);
+        after.ram.set(new FakeGame().ram);
+        after.bright(0x8f);
+        expect(after.look()).toBeNull();
+    });
+});
+
+describe('what they have', () => {
+    const three = (): FakeGame => {
+        const game = new FakeGame();
+        game.join(1, { level: 12, hp: 87, maxHp: 304, weapon: 1 });
+        game.join(2, { level: 11, hp: 300, maxHp: 301, mp: 9, maxMp: 20, weapon: 5 });
+        game.join(3, { level: 10, hp: 0, maxHp: 290, mp: 3, maxMp: 30, weapon: 6 });
+        game.weapon(1, 0, 1);
+        game.weapon(5, 3, 4, 2);
+        return game;
+    };
+
+    it('MANA-30: level, HP and MP are of whoever is there, and gold is the party’s', () => {
+        const game = three();
+        game.money(0x012345);
+        expect(stateOf(game).counters).toEqual({
+            money: 0x012345,
+            hero1_level: 12,
+            hero1_hp: 87,
+            hero1_maxHp: 304,
+            hero1_mp: 0,
+            hero1_maxMp: 0,
+            hero1_weapon: 1,
+            hero2_level: 11,
+            hero2_hp: 300,
+            hero2_maxHp: 301,
+            hero2_mp: 9,
+            hero2_maxMp: 20,
+            hero2_weapon: 5,
+            hero3_level: 10,
+            hero3_hp: 0,
+            hero3_maxHp: 290,
+            hero3_mp: 3,
+            hero3_maxMp: 30,
+            weapon1: 1,
+            weapon5: 4,
+        });
+        game.leave(2);
+        const left = Object.keys(stateOf(game).counters ?? {});
+        expect(left.filter(key => key.startsWith('hero2'))).toEqual([]);
+        expect(left).toContain('hero3_hp');
+    });
+
+    it('MANA-31: a weapon is told of once it is found: the sword is in the pack from the start', () => {
+        const game = new FakeGame();
+        game.weapon(1, 0, 0);
+        game.weapon(2, 0, 0);
+        expect(Object.keys(stateOf(game).counters ?? {}).filter(k => /weapon/.test(k))).toEqual([]);
+        game.weapon(1, 0, 1);
+        expect(stateOf(game).counters).toMatchObject({ hero1_weapon: 1, weapon1: 1 });
+        /* the most there is: forged eight times */
+        game.weapon(1, 8, 8);
+        expect(stateOf(game).counters).toMatchObject({ weapon1: 9 });
+    });
+
+    it('MANA-32: each spell is told once its spirit gives it, and to whom', () => {
+        const game = three();
+        const known = () => {
+            const state = stateOf(game);
+            return pack.catalogue.items
+                .filter(item => evaluate(need(item.revealWhen, 'no gate'), state) === 'met')
+                .map(({ label, category }) => `${category ?? ''}: ${label}`);
+        };
+        expect(known()).toEqual([]);
+        /* her three are the bits from 3 on; the fifth spirit's first two come before its last */
+        game.join(2, { spells: [0x20, 0, 0, 0, 0, 0x18, 0, 0] });
+        expect(known()).toEqual(['Gnome: Defender', 'Dryad: Revivifier', 'Dryad: Wall']);
+        expect(stateOf(game).inventory).toEqual(['spell-2-0-2', 'spell-2-5-0', 'spell-2-5-1']);
+        game.join(3, { spells: [0x01, 0, 0, 0, 0, 0, 0x04, 0] });
+        expect(known().slice(3)).toEqual(['Gnome: Earth Slide', 'Shade: Dispel Magic']);
+        /* whoever isn't there has none, rather than "not known" */
+        game.leave(3);
+        expect(stateOf(game).flagSets?.spells3).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+        expect(known()).toHaveLength(3);
+    });
+});
+
+describe('the pack', () => {
+    it('MANA-33: is whole, and says where they are and how they are', () => {
+        expect(checkCatalogue(pack.catalogue)).toEqual([]);
+        expect(themeProblems(need(pack.theme, 'no theme'))).toEqual([]);
+        const game = new FakeGame();
+        game.join(2, { hp: 45, maxHp: 45 });
+        const strip = () =>
+            pack.ui?.statusStrip?.(stateOf(game), {
+                ...noLabelsContext(pack.catalogue),
+                locationName: id => (id === 'below-the-falls' ? 'Below the Falls' : undefined),
+            });
+        expect(strip()).toEqual({
+            label: 'Below the Falls',
+            detail: '40/60 · 45/45 HP',
+            detailShort: '40/60 · 45/45',
+            tone: 'normal',
+        });
+        game.join(2, { hp: 11, maxHp: 45 });
+        expect(strip()).toMatchObject({ tone: 'warning' });
+        game.goTo(131, 1, 1);
+        expect(strip()).toMatchObject({ label: 'Maps not built yet' });
+        expect(pack.describeState?.(stateOf(game))).toEqual([
+            'at Maps not built yet',
+            'Hero 40/60 HP',
+            'Girl 11/45 HP',
+            '0 GP',
+        ]);
+    });
+
+    it('MANA-32: with none known, the app is told so: a list left out reads as not reported', () => {
+        expect(stateOf(new FakeGame()).inventory).toEqual([]);
+    });
+
+    it('MANA-32: has the game’s 42 spells, three for each spirit and who has it', () => {
+        expect(SPIRITS).toHaveLength(8);
+        expect(pack.catalogue.items).toHaveLength(42);
+        expect(new Set(pack.catalogue.items.map(({ id }) => id)).size).toBe(42);
+    });
+});

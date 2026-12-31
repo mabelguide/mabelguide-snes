@@ -87,6 +87,21 @@
       "url": "https://datacrystal.tcrf.net/wiki/Super_Mario_RPG:RAM_map"
     },
     {
+      "name": "jeff-strutb/secretofmana (CC0 for its author’s own work)",
+      "for": "Secret of Mana: where the game keeps things, what the numbers mean and how maps are packed. Facts only, no code or text",
+      "url": "https://github.com/jeff-strutb/secretofmana"
+    },
+    {
+      "name": "travismills82/decompiled_secret_of_mana (MIT and AGPL-3.0)",
+      "for": "Secret of Mana: the same facts, read a second time against it. No code",
+      "url": "https://github.com/travismills82/decompiled_secret_of_mana"
+    },
+    {
+      "name": "Moppu/SecretOfManaRandomizer (LGPL-2.1)",
+      "for": "Secret of Mana: which map is which, checked against its list. No code",
+      "url": "https://github.com/Moppu/SecretOfManaRandomizer"
+    },
+    {
       "name": "RetroArch and its Snes9x core",
       "for": "The emulator the reads were confirmed in",
       "url": "https://github.com/libretro/snes9x"
@@ -220,6 +235,32 @@
           "name": "SUPER MARIO RPG",
           "kind": "image",
           "sha1": "a4f7539054c359fe3f360b0e6b72e394439fe9df"
+        }
+      ]
+    },
+    {
+      "id": "secret-of-mana",
+      "title": "Secret of Mana",
+      "aliases": ["som", "seiken-densetsu-2"],
+      "inputs": [
+        {
+          "label": "Secret of Mana (US) cartridge file: .sfc or .smc",
+          "folders": [
+            "~/ROMs/snes",
+            "~/roms/snes",
+            "~/Emulation/roms/snes",
+            "~/retrodeck/roms/snes",
+            "~/.local/share/chimera/content/snes"
+          ],
+          "extensions": [".sfc", ".smc"]
+        }
+      ],
+      "builds": [
+        {
+          "id": "SNES-Secret-of-MANA.51FC.v0",
+          "name": "Secret of MANA",
+          "kind": "image",
+          "sha1": "8133041a363e3cc68cedef40b49b6d20d03c505d"
         }
       ]
     }
