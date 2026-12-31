@@ -27,6 +27,7 @@ describe('the manual', () => {
     it('SMETROID-33: has a page for each of its parts', () => {
         expect(MANUAL.sections.map(s => s.title)).toEqual([
             'Story',
+            'Who is who',
             'How to play',
             'Doors',
             'Moves',
@@ -116,6 +117,38 @@ describe('the manual', () => {
         expect(named('so-far', events(0, 0x0a, 0x0b))).toEqual(['taken', 'awake', 'tube', 'four']);
         expect(named('so-far', events(0, 0x0a, 0x0b, 0x0e))).toHaveLength(
             section('so-far').entries.length,
+        );
+    });
+
+    it('SMETROID-42: nobody is told of before the game has shown them', () => {
+        const start = ['who-samus', 'who-hatchling', 'who-chozo'];
+        const landed = ['who-scientists', 'who-pirates', 'who-leader'];
+        /* on the station, before and in the room where he waits */
+        expect(named('who', { area: 6, room: 0xdf45, at: [12, 13] })).toEqual([...start, 'who-scientists']);
+        expect(named('who', { area: 6, room: 0xe0b5, at: [20, 16] })).toEqual([
+            ...start,
+            'who-scientists',
+            'who-leader',
+        ]);
+        expect(named('who')).toEqual([...start, ...landed]);
+        const met: ReadonlyArray<readonly [area: number, room: number, at: [number, number], id: string]> = [
+            [1, 0x9ad9, [11, 11], 'climbers'],
+            [1, 0x9cb3, [10, 12], 'runner'],
+            [0, 0xa66a, [17, 9], 'guards'],
+            [5, 0xdd58, [14, 18], 'brain'],
+        ];
+        for (const [area, , at, id] of met) {
+            /* the square alone, from another room of the area */
+            const { index, mask } = exploredBit(...at);
+            const bytes = { [0x7f7 + index]: mask };
+            expect(named('who', { area, room: 0x91f8, bytes }), id).toEqual([...start, ...landed, `who-${id}`]);
+        }
+        /* one of the four beaten is one of them met */
+        expect(named('who', { bytes: { [0xd829]: 1 } })).toContain('who-guards');
+        expect(named('who', { bytes: { [0xd829]: 1 } })).not.toContain('who-saved');
+        /* and on the way out, all of them */
+        expect(named('who', { bytes: { [0xd821]: 0x40 } })).toEqual(
+            section('who').entries.map(e => e.id).filter(id => id !== 'who-guards'),
         );
     });
 

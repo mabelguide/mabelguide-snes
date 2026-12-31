@@ -27,6 +27,7 @@
   "reference": [
     "backstory",
     "so-far",
+    "who",
     "how-to-play",
     "doors",
     "tricks",
@@ -246,7 +247,8 @@
       "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
     },
     "ref.people": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at an iPad's size with a save a player shared, 2026-12-31: not yet beside the running game"
     },
     "ref.fillsInAsYouPlay": {
       "state": "yes",

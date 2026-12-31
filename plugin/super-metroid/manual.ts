@@ -2,6 +2,7 @@ import type { Catalogue, Manual, ReferenceEntry } from '@mabelguide/sdk';
 import { beenIn } from './flags.js';
 import { BOSS_ENTRIES, FOE_ENTRIES } from './foes.js';
 import { BEAM_ENTRIES, WORN_ENTRIES } from './item-notes.js';
+import { PEOPLE_ENTRIES } from './people.js';
 import {
     ESCAPING,
     THE_FOUR,
@@ -173,6 +174,7 @@ const MOVES: Section = {
 export const REFERENCE: Section[] = [
     BACKSTORY,
     SO_FAR,
+    { id: 'who', title: 'Who is who', entries: PEOPLE_ENTRIES },
     HOW_TO_PLAY,
     DOORS,
     MOVES,
@@ -185,6 +187,7 @@ export const REFERENCE: Section[] = [
 export const MANUAL: Manual = {
     sections: [
         { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: 'so-far' },
+        { id: 'who', title: 'Who is who', kind: 'people', ref: 'who' },
         { id: 'play', title: 'How to play', kind: 'people', ref: 'how-to-play' },
         { id: 'ways', title: 'Doors', kind: 'obstacles', ref: 'doors' },
         { id: 'moves', title: 'Moves', kind: 'people', ref: 'tricks' },
