@@ -15,6 +15,9 @@ import { GAME_ID as EARTHBOUND } from './earthbound/game-id.js';
 import { madeUpCartridge as fakeFantasy, TOWN } from './final-fantasy-vi/cartridge.fixtures.js';
 import { finalFantasyViExtractor } from './final-fantasy-vi/extractor.js';
 import { GAME_ID as FINAL_FANTASY_VI } from './final-fantasy-vi/game-id.js';
+import { madeUpCartridge as fakeMarioRpg } from './super-mario-rpg/cartridge.fixtures.js';
+import { superMarioRpgExtractor } from './super-mario-rpg/extractor.js';
+import { GAME_ID as SUPER_MARIO_RPG } from './super-mario-rpg/game-id.js';
 import { fakeCartridge as fakeMetroid } from './super-metroid/cartridge.fixtures.js';
 import { superMetroidExtractor } from './super-metroid/extractor.js';
 import { GAME_ID as SUPER_METROID } from './super-metroid/game-id.js';
@@ -27,7 +30,7 @@ const stillClock = (): number => 0;
 
 /* The extractor as the core runs it: bundled, in the asset sandbox, reading the file by range. */
 it(
-    'ALTTP-01, SMETROID-01, FFVI-01, EB-01: lists each game’s maps and builds one in the sandbox from the file on disk',
+    'ALTTP-01, SMETROID-01, FFVI-01, EB-01, SMRPG-01: lists each game’s maps and builds one in the sandbox from the file on disk',
     async () => {
         const out = fs.mkdtempSync(path.join(os.tmpdir(), 'snes-assets-'));
         await buildPlugin({ srcDir: path.resolve(__dirname), outDir: out, testedWith: ['test'] });
@@ -58,7 +61,13 @@ it(
         };
         const { sandbox, close } = open(cartridge);
         try {
-            expect(sandbox.games()).toEqual([GAME_ID, SUPER_METROID, FINAL_FANTASY_VI, EARTHBOUND]);
+            expect(sandbox.games()).toEqual([
+                GAME_ID,
+                SUPER_METROID,
+                FINAL_FANTASY_VI,
+                EARTHBOUND,
+                SUPER_MARIO_RPG,
+            ]);
             expect(sandbox.list(GAME_ID, 'folder').assets.map(a => a.id)).toEqual([
                 'item-pictures',
                 'light-world',
@@ -107,6 +116,22 @@ it(
         } finally {
             newest.close();
         }
+
+        const star = path.join(gameDir, 'star.sfc');
+        fs.writeFileSync(star, fakeMarioRpg());
+        const fifth = open(star);
+        try {
+            const { assets } = fifth.sandbox.list(SUPER_MARIO_RPG, 'folder');
+            expect(assets.map(a => a.id)).toEqual(expect.arrayContaining(['enemies', 'marios-pad']));
+            const kinds = (id: string) => [
+                ...new Set(fifth.sandbox.build(SUPER_MARIO_RPG, id).outputs.map(o => o.kind)),
+            ];
+            expect(kinds('marios-pad').sort()).toEqual(['floorplan', 'image', 'location']);
+            expect(kinds('enemies')).toEqual(['notes']);
+            expect(kinds('lists')).toEqual(['notes']);
+        } finally {
+            fifth.close();
+        }
     },
     BUILD_AND_SANDBOX_TIMEOUT_MS,
 );
@@ -119,6 +144,8 @@ it('makes what the core takes', () => {
     outputs.push(...superMetroidExtractor().buildAsset('crateria', [fileOf(fakeMetroid())]));
     outputs.push(...finalFantasyViExtractor().buildAsset(`map-${TOWN}`, [fileOf(fakeFantasy())]));
     outputs.push(...earthboundExtractor().buildAsset('place-81', [fileOf(fakeEarthbound())]));
+    for (const id of ['lists', 'enemies', 'marios-pad'])
+        outputs.push(...superMarioRpgExtractor().buildAsset(id, [fileOf(fakeMarioRpg())]));
     expect(outputs.length).toBeGreaterThan(7);
     expect(outputs.every(isValidAssetOutput)).toBe(true);
 });

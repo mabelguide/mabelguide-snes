@@ -538,9 +538,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mabelguide/sdk@npm:^0.58.0":
-  version: 0.58.0
-  resolution: "@mabelguide/sdk@npm:0.58.0"
+"@mabelguide/sdk@npm:^0.61.0":
+  version: 0.61.0
+  resolution: "@mabelguide/sdk@npm:0.61.0"
   dependencies:
     "@jitl/quickjs-wasmfile-release-sync": "npm:0.31.0"
     esbuild: "npm:^0.24.0"
@@ -549,7 +549,7 @@ __metadata:
     zod: "npm:^3.24.1"
   bin:
     mabel-plugin: ./bin/mabel-plugin.mjs
-  checksum: 10c0/f8b67f468c4d146884e9d2792b4e2676eb474e7a866600e88f7de7171144fb73034ac8b213b70b9b8ed4b29e86223049c4090547bc021d95764e46ec11be29f8
+  checksum: 10c0/ade5f60e11c2e960bb0d9b0d9730f7988383ebc8fcb8e647d1d3aad22fb4f597ced07e36ce98689b991b5fbab2a8b9e853f10a01fb0560a87981d812640e4ec9
   languageName: node
   linkType: hard
 
@@ -1707,7 +1707,7 @@ __metadata:
   resolution: "mabelguide-snes@workspace:."
   dependencies:
     "@eslint/js": "npm:^9"
-    "@mabelguide/sdk": "npm:^0.58.0"
+    "@mabelguide/sdk": "npm:^0.61.0"
     "@types/node": "npm:^22.10.0"
     eslint: "npm:^9"
     typescript: "npm:~5.7.0"

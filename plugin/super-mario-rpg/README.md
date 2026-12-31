@@ -1,15 +1,19 @@
 # Super Mario RPG
 
+<!-- mabel:game-support:start -->
+
+| Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
+|---|---|---|---|---|---|---|---|
+| [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom | — | exits, items, objectives, POIs, notes | —; missions (side+collectibles) | ref (3) |
+
+**1.5 stars: 31%**
+
+Map 9 of 32, Items 0 of 9, Missions 6 of 8, Manual 6 of 14, Chat 0 of 3
+
+<!-- mabel:game-support:end -->
+
 The Map of its thirty-four places, what enemies, things and moves do, and the story in our own words. The maps and the lists are built from the
 player's cartridge. The running game is read too, but none of it is shown until a run beside the game's own screen has proved it.
-
-## What stands in the way
-
-The cartridge has a second processor of its own, the SA-1. The room he is in, where he stands and every mark of the story are kept in
-that chip's 2 KB (`00:3000` to `00:37FF`) and the cartridge's 32 KB (`40:0000` to `40:7FFF`), not in the console's own memory. The Mabel
-that is out refuses such a cartridge; the next one reads both. A plugin can't ask for that Mabel by today's sdk number, so **the next sdk
-release is this game's `minSdk`**: set it in `plugin/manifest.json` in the change that lists the game in `plugin/live.ts`,
-`plugin/assets.ts` and the manifest, and not before.
 
 ## Builds & Asset Extraction
 
@@ -28,6 +32,12 @@ This repo holds names, addresses and formats only: no pictures, maps or text of 
 | Data Crystal's page of the game | Not looked into, so treated as closed | Facts only: where the running game keeps things, a second time |
 
 No player's guide was read.
+
+### The cartridge's own processor
+
+The cartridge has a second processor of its own, the SA-1. The room he is in, where he stands and every mark of the story are kept in
+that chip's 2 KB (`00:3000` to `00:37FF`) and the cartridge's 32 KB (`40:0000` to `40:7FFF`), not in the console's own memory. A Mabel that
+reads both is needed, which sdk 0.61.0 stands for, so that is the plugin's `minSdk`.
 
 ## Map
 
@@ -50,7 +60,20 @@ No player's guide was read.
   its highest chest.
 - **Names** of the rooms are ours, by what is there or where it lies.
 
-## The story and Ref
+By design:
+
+- A door's mark is on the square he goes through, inside the doorway. The wall drawn before it can make it look up to a
+  door's width beside the door.
+- A chest with several coins is ticked at the first. The rest are gone once he leaves the room.
+- The Crossroads in the Forest Maze doesn't say which way is right. Each way counts those taken before it.
+- A menu, the map of the world, the mine cart and the like have nothing of the field in memory: his spot stays what it was.
+- Bowser's Keep from outside, Booster Tower's balcony, the volcano from outside and the beanstalks are drawn whole, with the
+  sky, for their pieces hang apart.
+
+## Vitals, Inventory, Missions & Reference
+
+Items is made for Mario's HP at the top, coins, Frog Coins and FP, then level, HP and what they wear of each who walks with him, and the bag. A
+card there opens what each thing does, and one the special moves learned. None of it is shown before its run ("What the runs proved").
 
 - **The story:** 53 steps in nine chapters, and 27 side quests. Their order and what ends each come from the cartridge's scripts: a mark set by the
   scene that ends it. The words are ours.
@@ -67,7 +90,38 @@ No player's guide was read.
 - **Known from the game, not from the cartridge,** and to be seen in play: that turning the control pad helps Sleepy Time, Mute, Terrorize, Poison Gas and
   Snowy; that the bonus that jumps up and down at a new level is worth more; and several of the tips against a boss.
 
-## Where the running game keeps things
+By design:
+
+- In the menu HP stays what it was until the menu closes, as the game keeps it.
+- Three things have a word of ours before their own name, for the game calls two of them the same: Lucky Hammer, Full Beetle
+  Box and Odd Mushroom.
+- Two enemies of one name are told apart by their HP or a number.
+
+## Limitations
+
+- **Not tracked:** whether the story ticks as it is played. No step was seen to in a run.
+- **Not tracked:** 23 of the 161 chests marked. Each is there again in a later state of its room, with a mark of its own in the game for each.
+- **Not shown:** the river itself in Midas River, and Booster Hill: they are ridden and run down. The ways there say "Down Midas River" and
+  "To Booster Hill" and open nothing.
+- **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
+- **Not shown:** where he is, what he carries, HP, the story, and whether a chest is empty: all of it is read, and waits for its run.
+- **Not shown:** how many of a thing are in the bag.
+- **Not shown:** what is in a chest whose own script decides it: the castle's vault and one in the sewers.
+- **Can be wrong:** the desert's sinkholes are marked where they are as a room is entered. Whether they move hasn't been looked at.
+- **Can be wrong:** in Booster Tower the Railway's picture has a sliver of another room at its right.
+- **Can be wrong:** where one can get to is followed over the ground's squares, not over how high he jumps, so the Outline can have a ledge
+  he never stands on.
+- **Can be wrong:** a room is drawn as it is entered. A sewer whose water the story lets out is drawn one way.
+
+## Verification
+
+- Beside the game's own screen on the gaming PC, two short runs (2026-12-31): "What the runs proved".
+- Unit tests on a made-up cartridge and a made-up running game, and tests on the real cartridge that run where one is there.
+- Built from the real cartridge in Mabel's own sandbox (2026-12-31): all 34 places and both lists, none failed, in nine minutes on a busy
+  12-core laptop; the slowest place alone took under two; 11 MB.
+- In the app at a phone's and an iPad's size (2026-12-31), fed made-up moments of the story. Mabel itself wasn't open beside the running game.
+
+### Where the running game keeps things
 
 "Twice" is the disassembly's reading of the game's own code and Data Crystal's page, which agree. "Rehearsed" is what this reader gave on
 2026-12-31 beside Snes9x's core run alone on the laptop, at 15 stops from power-on to a fight, set beside what the core itself says is there.
@@ -109,30 +163,3 @@ Nothing is shown yet (`evidence.ts`), so the table is empty.
 
 | Group | Run |
 |---|---|
-
-## Limitations
-
-- **By design:** a door's mark is on the square he goes through, inside the doorway. The wall drawn before it can make it look up to a
-  door's width beside the door.
-- **By design:** a chest with several coins is ticked at the first. The rest are gone once he leaves the room.
-- **By design:** in the menu HP stays what it was until the menu closes, as the game keeps it.
-- **Not shown:** the river itself in Midas River, and Booster Hill: they are ridden and run down. The ways there say "Down Midas River" and
-  "To Booster Hill" and open nothing.
-- **Not known:** the desert's sinkholes are marked where they are as a room is entered. Whether they move hasn't been looked at.
-- **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
-- **By design:** the Crossroads in the Forest Maze doesn't say which way is right. Each way counts those taken before it.
-- **Not shown:** where he is, what he carries, HP, the story, and whether a chest is empty: all of it is read, and waits for its run.
-- **By design:** three things have a word of ours before their own name, for the game calls two of them the same: Lucky Hammer, Full Beetle
-  Box and Odd Mushroom.
-- **By design:** two enemies of one name are told apart by their HP or a number.
-- **Not known:** whether the story ticks as it is played. No step was seen to in a run.
-- **Not shown:** how many of a thing are in the bag.
-- **Not ticked:** 23 of the 161 chests marked. Each is there again in a later state of its room, with a mark of its own in the game for each.
-- **By design:** a menu, the map of the world, the mine cart and the like have nothing of the field in memory: his spot stays what it was.
-- **Not shown:** what is in a chest whose own script decides it: the castle's vault and one in the sewers.
-- **By design:** Bowser's Keep from outside, Booster Tower's balcony, the volcano from outside and the beanstalks are drawn whole, with the
-  sky, for their pieces hang apart.
-- **Can be wrong:** in Booster Tower the Railway's picture has a sliver of another room at its right.
-- **Can be wrong:** where one can get to is followed over the ground's squares, not over how high he jumps, so the Outline can have a ledge
-  he never stands on.
-- **Can be wrong:** a room is drawn as it is entered. A sewer whose water the story lets out is drawn one way.

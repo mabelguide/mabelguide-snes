@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "gameId": "super-mario-rpg",
+  "requiresStateSchema": 2,
+  "title": "Super Mario RPG",
+  "capabilities": [
+    "map_2d",
+    "location",
+    "stats",
+    "inventory"
+  ],
+  "items": {},
+  "locations": {
+    "menus": {
+      "name": "Menus"
+    }
+  }
+}
