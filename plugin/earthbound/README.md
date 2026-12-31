@@ -48,9 +48,12 @@ No player's guide was read: the steps are written from which script on the cartr
   stands. So a place here is all that is drawn with one set of tiles and colours, and each of its rooms is a floor. A kind of house
   that several towns share (a hospital, a drugstore) is one place with a floor for each town.
 - **Render** is the game's own drawing. **Outline** is the ground, water, what stands in the way, and doors.
+- **Whether he is in play.** Somebody has to be led: the game's list of saves has each of them in memory by turns, with nobody led.
+  Where that is kept is from ebsrc and decompbound, which agree.
 - **Pins:** ways out, presents (what is in one waits for a tap), telephones, shops with what they sell and for how much, healers, cash
-  machines, the eight Sanctuaries, and where Next is done.
-- **Our own names:** houses the game has no name for are called by what they are, with a number.
+  machines, the eight Sanctuaries, and where Next is done. Ordinary houses are a kind of their own, off at first.
+- **Our own names:** houses the game has no name for are called by what they are, and a room by where it lies in its place. Where nothing
+  tells rooms apart (the Monkey Caves, the Pyramid, Stonehenge Base, the Monotoli Building) they have a number of ours.
 
 ## Vitals, Inventory, Missions & Reference
 

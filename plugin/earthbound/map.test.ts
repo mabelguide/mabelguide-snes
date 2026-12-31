@@ -5,8 +5,10 @@ import { need } from '../console/need.js';
 import { fileOf, KEEPER, madeUpCartridge, MONEY, PHONE, PRESENT } from './cartridge.fixtures.js';
 import { OUTLINE } from './colours.js';
 import type { Floor } from './gazetteer.js';
+import { CATEGORY_LIST } from './pin-categories.js';
 import { placeNameOf, reachedOf } from './room-map.js';
 import { earthboundExtractor } from './extractor.js';
+import { isOrdinaryHouse, wayName } from './room-pins.js';
 import { stateWith } from './story.fixtures.js';
 import { unpack } from './unpack.js';
 
@@ -20,13 +22,13 @@ const locationOf = (id: string) => {
 };
 const floorsOf = (id: string) => need(locationOf(id).map, 'no map').layers;
 /** A floor of a town, with nothing in it: only what it is called is asked. */
-const floorOf = (area: string, part: string | null): Floor => ({
+const floorOf = (area: string, part: string | null, name = area): Floor => ({
     id: 'room-1-1',
     place: 'place-1',
     room: { paint: 1, number: 1, left: 0, top: 0, across: 1, down: 1, sectors: [0] },
     area,
     part,
-    name: area,
+    name,
     doors: [],
     people: [],
 });
@@ -102,7 +104,10 @@ describe('a map', () => {
         expect(locationOf('place-8').name).toBe('Onett');
         expect(floorsOf('place-8').map(f => f.name)).toEqual(['Onett']);
         expect(locationOf('place-81').name).toBe('Onett, Hotel');
-        expect(floorsOf('place-81').map(f => f.name)).toEqual(['Onett, Hotel', 'Onett, Hotel 2']);
+        expect(floorsOf('place-81').map(f => f.name)).toEqual([
+            'Onett, Hotel, corridor',
+            'Onett, Hotel, by the cash machine',
+        ]);
         /* a town is one he has been to once the save says so, and its hotel only when he is seen there */
         expect(locationOf('place-8').reachedWhen).toEqual({
             bit: { set: 'story', index: 26, mask: 1 },
@@ -165,7 +170,7 @@ describe('what is marked', () => {
         expect(pinsOf('place-8').filter(p => p.kind === 'exit')).toEqual([
             {
                 id: 'way-8-1-1',
-                label: 'To Hotel',
+                label: 'To Hotel, corridor',
                 world: [620, 0, -276],
                 kind: 'exit',
                 category: 'ways',
@@ -177,9 +182,33 @@ describe('what is marked', () => {
         const ways = pinsOf('place-81').filter(p => p.kind === 'exit');
         expect(ways.map(p => [p.label, p.opensPlace])).toEqual([
             ['To Onett', 'place-8'],
-            ['To Onett, Hotel 2', undefined],
+            ['To Hotel, by the cash machine', undefined],
         ]);
         expect(ways.map(p => p.area)).toEqual([undefined, undefined]);
+    });
+
+    it('EB-10: within a town or cave a sign leaves its name off', () => {
+        const [town, cave, far] = [
+            floorOf('Onett', null),
+            floorOf('Gold Mine', null),
+            floorOf('Gold Mine', null, 'Gold Mine, east side'),
+        ];
+        expect(wayName(town, floorOf('Onett', 'House', 'Onett, House'))).toBe('To House');
+        expect(wayName(cave, far)).toBe('To east side');
+        expect(wayName(far, cave)).toBe('To Gold Mine');
+        expect(wayName(town, far)).toBe('To Gold Mine, east side');
+        expect(wayName(town, undefined)).toBe('A way out');
+    });
+
+    it('EB-15: an ordinary house is of a quiet kind, off at first', () => {
+        const [town, house] = [floorOf('Onett', null), floorOf('Onett', 'House')];
+        expect(isOrdinaryHouse(town, house, false)).toBe(true);
+        expect(CATEGORY_LIST.filter(c => !c.shownByDefault).map(c => c.id)).toEqual(['houses']);
+        /* one with a shop in it, any other door, and the way on inside a house are plain ways */
+        expect(isOrdinaryHouse(town, house, true)).toBe(false);
+        expect(isOrdinaryHouse(town, floorOf('Onett', 'Library'), false)).toBe(false);
+        expect(isOrdinaryHouse(house, house, false)).toBe(false);
+        expect(isOrdinaryHouse(house, town, false)).toBe(false);
     });
 
     it('EB-11: a present ticks from its own mark, and what it holds waits', () => {

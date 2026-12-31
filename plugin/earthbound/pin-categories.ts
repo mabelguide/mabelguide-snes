@@ -2,6 +2,7 @@ import type { PinCategory } from '@mabelguide/sdk';
 
 export const PIN_CATEGORIES = {
     ways: 'ways',
+    houses: 'houses',
     presents: 'presents',
     phones: 'phones',
     shops: 'shops',
@@ -12,6 +13,8 @@ export const PIN_CATEGORIES = {
 
 export const CATEGORY_LIST: PinCategory[] = [
     { id: PIN_CATEGORIES.ways, label: 'Ways out', shownByDefault: true, icon: 'exit' },
+    /* there are eight in the first town alone, and nothing in them helps him */
+    { id: PIN_CATEGORIES.houses, label: 'Ordinary houses', shownByDefault: false, icon: 'exit' },
     {
         id: PIN_CATEGORIES.presents,
         label: 'Presents',

@@ -23,6 +23,7 @@ export class FakeGame {
     private readonly session;
 
     constructor(tracked: ReadonlySet<EvidenceGroup> = ALL_GROUPS) {
+        this.ledBy(2);
         this.goTo(1, 0, 1000, 2000);
         this.party(1);
         this.person(1, { level: 5, hp: 40, maxHp: 50, pp: 9, maxPp: 12 });
@@ -37,6 +38,10 @@ export class FakeGame {
         this.word(offset + 2, value >>> 16);
     }
 
+    /** what the figure he leads is doing: nothing at all, 0xffff, where nobody is led */
+    ledBy(doing: number): void {
+        this.word(0xa92, doing);
+    }
     at(x: number, y: number, facing = 4): void {
         this.word(0x9877, x);
         this.word(0x987b, y);

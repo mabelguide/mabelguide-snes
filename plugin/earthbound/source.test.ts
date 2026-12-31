@@ -15,9 +15,9 @@ describe('a sample', () => {
         stateOf(whole);
         const first = whole.reads.length;
         expect(whole.look()).not.toBeNull();
-        /* the clock, what is loaded, whether he fights, the save, the clock twice */
-        expect(whole.reads.slice(first)).toEqual([2, 0x436e, 0x9643, 0x97f5, 2, 2]);
-        for (const failing of [0, 1, 2, 3, 4]) {
+        /* the clock, whoever is led, what is loaded, whether he fights, the save, the clock twice */
+        expect(whole.reads.slice(first)).toEqual([2, 0xa92, 0x436e, 0x9643, 0x97f5, 2, 2]);
+        for (const failing of [0, 1, 2, 3, 4, 5]) {
             const game = new FakeGame();
             game.look();
             game.tick(60);
@@ -125,13 +125,44 @@ describe('where he is', () => {
         expect(early.state()).toBeNull();
     });
 
+    it('EB-24: the moment after a fight, when the place is loaded again, is no way out of play', () => {
+        const game = new FakeGame();
+        stateOf(game);
+        game.paint(0xffff, 0xffff);
+        game.tick(30);
+        expect(game.look()).toMatchObject({ phase: 'in_stage', locationId: 'place-8' });
+        /* and where he goes from there, he is */
+        game.goTo(10, 1, 7000, 9000);
+        game.tick(30);
+        expect(game.look()?.locationId).toBe('place-8');
+        game.tick(40);
+        expect(game.look()?.locationId).toBe('place-81');
+        /* with nothing told before it, nothing is made up */
+        const early = new FakeGame();
+        early.paint(0xffff, 0xffff);
+        expect(early.state()).toBeNull();
+    });
+
+    it('EB-26: the list of saves, which has each of them in memory by turns, is no play', () => {
+        const game = new FakeGame();
+        game.ledBy(0xffff);
+        /* the last of the list, with his spot, and nothing loaded */
+        game.goTo(0, 0, 7320, 6004);
+        expect(stateOf(game)).toMatchObject({ phase: 'title', locationId: 'menus' });
+        game.ledBy(2);
+        expect(stateOf(game)).toMatchObject({ phase: 'in_stage', locationId: 'place-0' });
+        game.ledBy(0xffff);
+        expect(game.look()).toMatchObject({ phase: 'title', locationId: 'menus' });
+    });
+
     it('EB-25: at the title nothing is said of a save', () => {
         for (const spoil of [
             (g: FakeGame) => g.party(),
             (g: FakeGame) => g.party(9),
             (g: FakeGame) => g.person(1, { level: 0, hp: 0, maxHp: 0, pp: 0, maxPp: 0 }),
             (g: FakeGame) => g.person(1, { level: 100, hp: 1, maxHp: 1, pp: 0, maxPp: 0 }),
-            (g: FakeGame) => g.paint(0xffff, 0xffff),
+            (g: FakeGame) => g.ledBy(0xffff),
+            (g: FakeGame) => g.paint(32, 0),
             (g: FakeGame) => g.at(9000, 0),
         ]) {
             const game = new FakeGame();

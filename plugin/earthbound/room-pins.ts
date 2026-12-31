@@ -104,12 +104,19 @@ function personPin(gazetteer: Gazetteer, person: Person): MapLandmark | null {
     return { id: `help-${id}`, ...pin, world, kind: 'poi', ...awayWhen(person) };
 }
 
-/** Where a door leads, in words: within a town, only what is there. */
-function wayName(here: Floor, there: Floor | undefined): string {
+/** Where a door leads, in words: within a town or cave, only what is there. */
+export function wayName(here: Floor, there: Floor | undefined): string {
     if (there === undefined) return 'A way out';
-    const isSameTown = there.area === here.area && there.part !== null && there.part !== here.part;
-    return `To ${isSameTown ? there.name.slice(there.area.length + 2) : there.name}`;
+    const isSameTown = there.area === here.area && there.name !== there.area;
+    return `To ${isSameTown ? there.name.slice(there.area.length).replace(/^[, ]+/, '') : there.name}`;
 }
+
+/** A house of the town with nobody in it who sells or heals: its door is one of the quiet ones. */
+export const isOrdinaryHouse = (here: Floor, there: Floor | undefined, helps: boolean): boolean =>
+    here.part === null && there?.part === 'House' && !helps;
+
+const isOfHelp = (gazetteer: Gazetteer, floor: Floor | undefined): boolean =>
+    floor?.people.some(person => !person.present && personPin(gazetteer, person) !== null) ?? false;
 
 /* doors side by side that lead to one floor are one door to him */
 const NEAR_PX = 3 * TILE_PX;
@@ -138,7 +145,9 @@ function exitPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
             label: wayName(here, there),
             world: toWorld(along('x'), along('y')),
             kind: 'exit',
-            category: PIN_CATEGORIES.ways,
+            ...(isOrdinaryHouse(here, there, isOfHelp(gazetteer, there))
+                ? { category: PIN_CATEGORIES.houses }
+                : { category: PIN_CATEGORIES.ways }),
             /* a house of the town he stands in is no secret: only another town's name waits */
             ...(there && there.area !== here.area ? { area: there.place } : {}),
             ...(isFirst ? { opensPlace: there.place } : {}),

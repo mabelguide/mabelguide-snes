@@ -30,6 +30,8 @@ const WORK_RAM = 0x7e0000n;
  * waits until nothing has changed for this many frames, most of a second */
 const SETTLED_FRAMES = 40;
 const FRAMES_ROUND = 256;
+/* what the game has in a word that stands for nothing */
+const NONE = 0xffff;
 
 export const PERSON_KEYS = ['level', 'hp', 'maxHp', 'pp', 'maxPp'] as const;
 /** A person's own counter: a counter has one label, and it says whose it is. */
@@ -43,6 +45,7 @@ export const STORED_SET = 'stored';
 export const THINGS_READ = 'thingsRead';
 
 interface Raw {
+    readonly isLed: boolean;
     readonly save: Save;
     readonly tiles: number;
     readonly colours: number;
@@ -56,12 +59,14 @@ interface Raw {
 function readRaw(memory: GameMemory): Raw | null {
     const at = (offset: number, length: number): Bytes | null =>
         memory.read(WORK_RAM + BigInt(offset), length);
+    const leader = at(RAM.leader, 2);
     const paint = at(RAM.tiles, 4);
     const fight = at(RAM.fighting, 2);
     const save = at(RAM.save, SAVE_BYTES);
     const frames = at(RAM.frames, 1);
-    if (!paint || !fight || !save || !frames) return null;
+    if (!leader || !paint || !fight || !save || !frames) return null;
     return {
+        isLed: leader.readUInt16LE(0) !== NONE,
         save: readSave(save),
         tiles: paint.readUInt16LE(0),
         colours: paint.readUInt16LE(2),
@@ -196,10 +201,17 @@ class Session {
             raw.colours < COLOURS_A_SET &&
             raw.x < SHEET_PX.across &&
             raw.y < SHEET_PX.down;
-        if (!isPlace || !isBegun(raw.save)) {
+        const isLoading = raw.tiles === NONE;
+        /* the list of saves has each of them in memory by turns: only somebody led is play */
+        if (!raw.isLed || !(isPlace || isLoading) || !isBegun(raw.save)) {
             this.last = null;
             this.stay = null;
             return { says: outOfPlay(asOf) };
+        }
+        if (isLoading) {
+            /* a fight's end loads the place he stands in anew: what was last so stands */
+            this.stay = null;
+            return { says: this.last };
         }
         /* a fight draws with tiles of its own, but he stands where he stood */
         if (!this.isSettled(raw) || (raw.isFighting && !this.last)) return { says: this.last };

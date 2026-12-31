@@ -71,19 +71,32 @@ describe.runIf(ROM)('the real cartridge', () => {
     });
 
     it(
-        'EB-01, EB-10, EB-14: every place is built, each door leads on, and each step has its pin',
+        'EB-01, EB-07, EB-10, EB-14: every place is built, each door leads on, and each step has its pin',
         () => {
             const file = fileOf(read());
             const extractor = earthboundExtractor();
             const { assets } = extractor.listAssets([file], 'folder');
             expect(assets.length).toBeGreaterThan(140);
             const pins = new Map<string, MapLandmark[]>();
+            const floors: string[] = [];
             for (const { id } of assets)
                 for (const output of extractor.buildAsset(id, [file])) {
                     expect(isValidAssetOutput(output), id).toBe(true);
-                    if (output.kind === 'location')
-                        pins.set(id, output.location.map?.layers.flatMap(l => l.landmarks) ?? []);
+                    if (output.kind !== 'location') continue;
+                    const layers = output.location.map?.layers ?? [];
+                    pins.set(id, layers.flatMap(l => l.landmarks));
+                    floors.push(...layers.map(l => l.name));
                 }
+            /* a number of ours is left only where rooms in a row or a maze have nothing to tell them apart */
+            const numbered = floors.flatMap(name => /^(.*) \d+$/.exec(name)?.[1] ?? []);
+            expect([...new Set(numbered)].sort()).toEqual([
+                'A Memory',
+                'A Scene of the Story',
+                'Fourside, Monotoli Building',
+                'Monkey Caves',
+                'Pyramid',
+                'Stonehenge Base',
+            ]);
             const all = [...pins.values()].flat();
             const opened = all.flatMap(p => p.opensPlace ?? []);
             expect(opened.length).toBeGreaterThan(300);

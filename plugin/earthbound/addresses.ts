@@ -39,7 +39,9 @@ export const ROM = {
 export const RAM = {
     /** a byte that goes on at every frame */
     frames: 0x0002,
-    /** two words: the tiles and the colours that are loaded, and no such number before any are */
+    /** what the figure he leads is doing, a word: 0xffff where nobody is led, as at the title and the list of saves */
+    leader: 0x0a92,
+    /** two words: the tiles and the colours that are loaded, 0xffff each while they are being loaded anew */
     tiles: 0x436e,
     colours: 0x4370,
     /** not nothing while a fight is on */

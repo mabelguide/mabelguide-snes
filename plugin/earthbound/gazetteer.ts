@@ -1,7 +1,7 @@
 import { Drawings } from './drawings.js';
 import { Behaviours } from './ground.js';
 import { need } from '../console/need.js';
-import { AREAS, PARTS, SEEDS } from './names.js';
+import { ALIKE, AREAS, LIES, PARTS, SEEDS } from './names.js';
 import { doorsOf, peopleOf, type Door, type Person } from './people.js';
 import { placeId } from './places.js';
 import { roomsOf, type Room } from './rooms.js';
@@ -20,7 +20,7 @@ export interface Floor {
     /** the town or cave, and what the room is there: none for the place itself */
     readonly area: string;
     readonly part: string | null;
-    /** where it is, then what: no two floors alike */
+    /** where it is, then what, then where in that: a number of ours only where nothing tells it from another */
     readonly name: string;
     readonly doors: readonly Door[];
     readonly people: readonly Person[];
@@ -137,16 +137,18 @@ export class Gazetteer {
                 const area = need(areas.get(room), `no town for room ${key}: names.ts`);
                 const isArea = named(AREAS, room) !== undefined;
                 const part = isArea ? null : need(named(PARTS, room), `no name for room ${key}`);
-                const name = part === null ? area : `${area}, ${part}`;
+                const lies = named(LIES, room);
+                const name = [area, part, lies].filter(word => word != null).join(', ');
                 const count = (taken.get(name) ?? 0) + 1;
                 taken.set(name, count);
+                const isAlone = count === 1 || (part !== null && ALIKE.has(part));
                 return {
                     id: `room-${room.paint}-${room.number}`,
                     place: placeId(room.paint),
                     room,
                     area,
                     part,
-                    name: count === 1 ? name : `${name} ${count}`,
+                    name: isAlone ? name : `${name} ${count}`,
                     doors: doorsIn.get(room) ?? [],
                     people: peopleIn.get(room) ?? [],
                 };

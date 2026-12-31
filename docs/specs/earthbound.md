@@ -13,15 +13,18 @@ own words, and nothing told before he comes to it.
 - **EB-05** Houses of a kind that several towns have ("Hospital") are one place called by that word, which is no secret.
 - **EB-06** Only the US cartridge is taken. Any other file builds nothing, and says why. The game is known by the id the core makes
   from the cartridge's own header, letter for letter.
+- **EB-07** A room is told from the others of its place by where it lies or what is there ("Hotel, corridor", "Gold Mine, east side").
+  Ordinary houses, tents and the rooms one sleeps in need no telling apart. A number of ours is left only where nothing does better.
 
 ## What is marked
 
 - **EB-10** Each way out says where it leads and opens that place's map. Within a town a house is named at once; another town's name
-  waits until he has been there. A house that is only ever locked has no mark.
+  waits until he has been there. A house that is only ever locked has no mark. Inside a town or cave a sign leaves that name off.
 - **EB-11** Each present is marked, and ticks from its own mark in the save. What is in it waits for a tap.
 - **EB-12** Telephones, healers, cash machines and shops are marked where they stand; a shop with what it sells and for how much.
 - **EB-13** Each of the eight Sanctuaries is marked, and ticks once its melody is heard.
 - **EB-14** Where a step names a spot, that spot is on the map of the step's place.
+- **EB-15** An ordinary house, with nobody in it who sells or heals, is of a kind of its own that is off at first.
 
 ## What is read
 
@@ -29,8 +32,9 @@ own words, and nothing told before he comes to it.
 - **EB-21** Nothing is shown of a value no run on the game has proved.
 - **EB-22** The arrow is where he stands and points the way he faces, on the floor his square of the sheet is part of.
 - **EB-23** While the game goes from one place to another, what was last so stands.
-- **EB-24** A fight keeps the place, and HP and PP go on.
+- **EB-24** A fight keeps the place, and HP and PP go on; so does the moment after it, when the place is loaded again.
 - **EB-25** At the title nothing is said of a save.
+- **EB-26** The game's list of saves, which has each of them in memory by turns, is no play.
 - **EB-30** Whoever of the four walks with him is shown with their level, HP and PP as the meters show them, and what they wear.
 - **EB-31** What each carries, and what is with Escargo Express, is by the game's own names. Somebody who isn't with him isn't shown.
 - **EB-32** The marks of the story are the save's own.
