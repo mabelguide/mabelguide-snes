@@ -46,6 +46,12 @@ describe('the manual', () => {
         ]);
     });
 
+    it('SMETROID-38: each thing she can find opens its own place on the Map', () => {
+        const at = ['worn', 'beams'].flatMap(id => section(id).entries.map(e => e.pinId));
+        expect(at.filter(pin => pin === undefined)).toEqual([]);
+        expect(new Set(at).size).toBe(ITEMS.length);
+    });
+
     it('SMETROID-34: a boss is told of once she has stood in its room, or has beaten it', () => {
         expect(named('bosses')).toEqual([]);
         expect(named('bosses', { room: 0x9804, at: [25, 6] })).toEqual(['boss-bomb-torizo']);

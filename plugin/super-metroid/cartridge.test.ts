@@ -5,6 +5,8 @@ import { need } from '../console/need.js';
 import { fileOf } from './cartridge.fixtures.js';
 import { superMetroidExtractor } from './extractor.js';
 import { JU_BUILD } from './game-id.js';
+import { BEAM_ENTRIES, WORN_ENTRIES } from './item-notes.js';
+import { ITEMS as ITEMS_LIST } from './items.js';
 import { PLACES } from './places.js';
 import { POWER_BOMBS_AT, stepPin, STEPS, SUPER_MISSILES_AT } from './walkthrough.js';
 
@@ -36,11 +38,11 @@ describe.runIf(ROM)('the real cartridge', () => {
     });
 
     it(
-        'SMETROID-01, SMETROID-02, SMETROID-08, SMETROID-16, SMETROID-36: every area is drawn as a sheet, with each item pinned once',
+        'SMETROID-01, SMETROID-02, SMETROID-08, SMETROID-16, SMETROID-36, SMETROID-38: every area is drawn as a sheet, with each item pinned once',
         () => {
             const file = fileOf(fs.readFileSync(need(ROM, 'no cartridge')));
             const extractor = superMetroidExtractor();
-            const pins: MapLandmark[] = [];
+            const pinned: { place: string; pin: MapLandmark }[] = [];
             for (const { id } of PLACES) {
                 const outputs = extractor.buildAsset(id, [file]);
                 for (const output of outputs) {
@@ -48,7 +50,7 @@ describe.runIf(ROM)('the real cartridge', () => {
                         expect(parseMesh(output.data).opaqueCount / 6).toBeLessThan(MOST_PIECES);
                     if (output.kind !== 'location') continue;
                     const [layer] = output.location.map?.layers ?? [];
-                    pins.push(...(layer?.landmarks ?? []));
+                    pinned.push(...(layer?.landmarks ?? []).map(pin => ({ place: id, pin })));
                     for (const { id: pin, collectedBy } of layer?.landmarks ?? [])
                         if (collectedBy)
                             expect(collectedBy, pin).toMatchObject({
@@ -56,6 +58,7 @@ describe.runIf(ROM)('the real cartridge', () => {
                             });
                 }
             }
+            const pins = pinned.map(p => p.pin);
             const items = pins.filter(p => ['items', 'tanks', 'ammo'].includes(p.category ?? ''));
             expect(items).toHaveLength(ITEMS);
             expect(new Set(items.map(p => JSON.stringify(p.collectedBy))).size).toBe(ITEMS);
@@ -70,6 +73,16 @@ describe.runIf(ROM)('the real cartridge', () => {
                     .sort((a, b) => a - b);
             expect(bitsOf('Super Missiles')).toEqual(SUPER_MISSILES_AT);
             expect(bitsOf('Power Bombs')).toEqual(POWER_BOMBS_AT);
+            /* what each suit, beam and other thing opens on the Map is where that very thing lies */
+            const gear = [...WORN_ENTRIES, ...BEAM_ENTRIES];
+            expect(gear).toHaveLength(ITEMS_LIST.length);
+            for (const { title, pinId, locationId } of gear) {
+                const it = pinned.find(p => p.pin.id === pinId);
+                expect([title, it?.place]).toEqual([title, locationId]);
+                expect([it?.pin.label, it?.pin.holds]).toEqual(
+                    it?.pin.holds ? ['Chozo orb', `Holds: ${title}.`] : [title, undefined],
+                );
+            }
             /* both ways between two areas are marked, or neither */
             const areas = new Set(pins.filter(p => p.kind === 'exit').map(p => p.opensPlace));
             expect([...areas].sort()).toEqual(

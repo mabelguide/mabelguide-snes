@@ -61,6 +61,7 @@ what there is to find in them. The same day: Items with the game's own pictures,
 
 - **SMETROID-33** A short manual in our own words: the story, how to play, doors, moves, items, beams, bosses and
   enemies. Each thing she can find is there once, with what it is for and where it was.
+- **SMETROID-38** Each suit, beam and other thing she can find opens its own place on the Map.
 - **SMETROID-34** A boss is named once she has stood in its room or beaten it, an enemy once she has been in an area
   where it lives, each with how to beat it.
 - **SMETROID-35** The story so far goes no further than she has, and a move is told of once she can make it.
