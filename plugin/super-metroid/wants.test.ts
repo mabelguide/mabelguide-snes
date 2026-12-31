@@ -141,4 +141,7 @@ it.runIf(ROM)('SMETROID-39: the way to the Wave Beam has spikes below and hooks 
     const hooks = [...columnsOf(BEHAVES.grapple)];
     expect(hooks.length).toBeGreaterThan(10);
     expect(hooks.filter(column => spikes.has(column)).length).toBeGreaterThan(5);
+    const { text } = need(STEPS.find(s => s.id === 'wave'), 'no such step');
+    expect(text).toContain('swing over the spikes');
+    expect(text).not.toMatch(/lava|acid|water/);
 });

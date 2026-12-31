@@ -161,7 +161,11 @@ describe('the manual', () => {
         const everything = Object.fromEntries([
             ...Array.from({ length: 0x100 }, (_, i) => [0xd820 + i, 0xff] as const),
             ...Array.from({ length: 0x100 }, (_, i) => [0x7f7 + i, 0xff] as const),
+            /* and every other area walked through */
+            ...Array.from({ length: 0x700 }, (_, i) => [0xcd52 + i, 0xff] as const),
         ]);
+        const entries = REFERENCE.flatMap(r => r.entries);
+        const opened = new Set<string>();
         const isBeam = (id: string) => BEAMS.some(b => b.id === id);
         const all = [...SUITS, ...ABILITIES, ...BEAMS];
         const named = all.flatMap(({ id, label, bit }) => {
@@ -173,12 +177,15 @@ describe('the manual', () => {
             const state = need(new FakeGame({ bytes: everything, words }).state(), 'no state');
             /* all but that one */
             expect(all.filter(i => !isMet({ has: i.id }, state)).map(i => i.id)).toEqual([id]);
-            return REFERENCE.flatMap(r => r.entries)
-                .filter(e => isMet(e.done ?? e.revealWhen, state))
+            const open = entries.filter(e => isMet(e.done ?? e.revealWhen, state));
+            for (const { id: entry } of open) opened.add(entry);
+            return open
                 .filter(e => namesItem(JSON.stringify(e), label))
                 .map(e => `${e.id}: ${label}`);
         });
         expect(named).toEqual([]);
+        /* one that never opened was never read */
+        expect(entries.map(e => e.id).filter(id => !opened.has(id))).toEqual([]);
     });
 
     it('SMETROID-35: a move is told of once she can make it', () => {
