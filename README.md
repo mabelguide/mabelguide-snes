@@ -22,7 +22,7 @@ The maps and pictures are made on your own PC from your own file. None are in th
 
 ## What has been seen working, and what hasn't
 
-**Nobody has played any of these games through with Mabel beside them yet.** Each but the last was run on a PC in short stretches, and what
+**Nobody has played any of these games through with Mabel beside them yet.** Each was run on a PC in short stretches, and what
 Mabel read was set beside the game's own screen:
 
 - **A Link to the Past:** the start of a new game, and saves from a recorded playthrough put in place at several points. Your place,
@@ -37,8 +37,9 @@ Mabel read was set beside the game's own screen:
   gear, money, the bank, what is in storage and one present agreed. No story step or Sanctuary was seen to tick in play.
 - **Super Mario RPG:** three short runs, and our own play again on a laptop, all in its first hour. Your place, HP in and out of a fight, what is worn and
   carried, coins and the first steps of the story agreed with the game's screen. Everything past Bandit's Way is unseen in play.
-- **Secret of Mana:** not run on a gaming PC yet. In the emulator's core alone, from a new game to the way out of the first village, the place, HP, MP, money,
-  weapons, spells, one chest and the first four steps of the story agreed. The steps after them come from reading how the game is built.
+- **Secret of Mana:** one five-minute run, from a new game to the stream on its first map: your place, HP and money agreed, and it never got as far as
+  the sword. On from there to the way out of the first village it was seen in the emulator's core alone, with one chest and the first four steps
+  of the story. The steps after them come from reading how the game is built.
 
 Each game's own page (its name above) says what was run, when, and what is known to be missing or wrong.
 

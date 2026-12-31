@@ -65,11 +65,11 @@
     },
     "map.playerPosition": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: walks at the stream and a flight over the world"
+      "seen": "On a gaming PC, 2026-12-31: three spots at the stream; in the emulator's core alone, walks and a flight over the world"
     },
     "map.playerHeading": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: four ways on foot, and the compass in a flight"
+      "seen": "On a gaming PC, 2026-12-31: up, down and right at the stream; in the emulator's core alone, all four ways and the compass in a flight"
     },
     "map.follow": {
       "state": "yes"
