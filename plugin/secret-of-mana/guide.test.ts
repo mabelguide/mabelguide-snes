@@ -170,6 +170,18 @@ describe('the story', () => {
         expect(told).toEqual(['unmet', 'met', 'met', 'unmet', 'unmet']);
     });
 
+    it('MANA-41: the scene that sets every seed back near the end takes no tick with it', () => {
+        /* the marks as that scene's orders leave them, in the last temple */
+        const marks = new Map([
+            ...at('step-gates'),
+            ...SEED_MARKS.map(m => [m, 1] as const),
+            [0x46, 8],
+        ]);
+        const done = drawn.filter(s => s.done && holds(s.done, stateWith(marks)) === 'met');
+        expect(done.map(s => s.id)).toEqual(STEPS.filter(s => s.over).map(s => s.id));
+        expect(nextOf(marks)).toBe('step-fortress');
+    });
+
     it('MANA-42: the king is home once his mark has come down again', () => {
         const marks = at('step-thanks');
         expect(nextOf(new Map([...marks, [0x24, 15]]))).toBe('step-thanks');

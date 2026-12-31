@@ -454,7 +454,8 @@ const SUNKEN: Chapter = {
             title: 'Go into the palace on the coral',
             text: 'It stands on the coral in the southern sea. A chest in Hall 3 holds a sword orb.',
             place: 'tree-palace',
-            over: from(0x97, 2),
+            /* the eighth seed's own mark comes down again near the end */
+            over: from(0x45, 2),
         },
         {
             id: 'step-city',
