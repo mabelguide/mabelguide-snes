@@ -59,6 +59,9 @@ describe('the story', () => {
         expect(holds(lilliput.done, stateWith(unheard))).toBe('unmet');
         expect(holds(lilliput.revealWhen, stateWith(unheard))).toBe('met');
         expect(nextOf(stateWith(unheard))).toBe('step-lilliput');
+        /* alone in the training he can't go back to the snow for the one he flew past */
+        const flown = at('step-trial').filter(mark => mark !== 184);
+        expect(nextOf(stateWith(flown))).toBe('step-trial');
         /* and the story isn't held up by it for good */
         const melodies = [182, 183, 184, 185, 186, 187];
         for (const id of ['step-park', 'step-ghosts', 'step-mine', 'step-sphinx']) {

@@ -331,12 +331,6 @@ const SECOND: readonly Chapter[] = [
                 pin: 'goal-874',
                 over: [15],
             },
-        ],
-    },
-    {
-        id: 'chapter-sea',
-        title: 'Over the Sea',
-        steps: [
             {
                 id: 'step-rainy',
                 title: 'Hear the melody in the snow',
@@ -352,6 +346,12 @@ const SECOND: readonly Chapter[] = [
                 place: 'place-185',
                 over: [215],
             },
+        ],
+    },
+    {
+        id: 'chapter-sea',
+        title: 'Over the Sea',
+        steps: [
             {
                 id: 'step-cake',
                 title: 'Eat the cake on the beach',
