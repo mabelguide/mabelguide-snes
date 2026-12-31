@@ -50,28 +50,31 @@
       "state": "no"
     },
     "map.tilt3d": {
-      "state": "no"
+      "state": "na"
     },
     "map.rotate": {
-      "state": "no"
+      "state": "partial",
+      "note": "Two fingers turn it, but a turned map is cut off at the edge of its own sheet"
     },
     "map.heightShading": {
-      "state": "no"
+      "state": "na"
     },
     "map.floors": {
-      "state": "no"
+      "state": "na"
     },
     "map.floorNames": {
-      "state": "no"
+      "state": "na"
     },
     "map.floorsBelow": {
-      "state": "no"
+      "state": "na"
     },
     "map.wholeMap": {
-      "state": "no"
+      "state": "partial",
+      "note": "Each of the seven areas is whole, but they are never drawn together"
     },
     "map.everyArea": {
-      "state": "no"
+      "state": "yes",
+      "seen": "All seven areas, built from the cartridge and opened in the app, 2026-12-31"
     },
     "map.playerPosition": {
       "state": "yes",
@@ -89,7 +92,8 @@
       "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: a room showed as she came into it. In the title's demos the screens were those of the game's own small map, in 21 pictures"
     },
     "map.secretAreasHidden": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at an iPad's size, 2026-12-31, on a save a player shared: not yet beside the running game"
     },
     "map.enemies": {
       "state": "partial",
@@ -116,10 +120,10 @@
       "seen": "In the app at a phone's and an iPad's size with saves players shared, 2026-12-31: not yet beside the running game"
     },
     "map.people": {
-      "state": "no"
+      "state": "na"
     },
     "map.rivals": {
-      "state": "no"
+      "state": "na"
     },
     "map.items": {
       "state": "yes",
@@ -130,7 +134,7 @@
       "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: the lifts and ways out of Crateria, Brinstar and Norfair. None was used"
     },
     "map.stairLinks": {
-      "state": "no"
+      "state": "na"
     },
     "map.pointsOfInterest": {
       "state": "yes",
@@ -145,7 +149,8 @@
       "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: the golden statues marked while they were next"
     },
     "map.routes": {
-      "state": "no"
+      "state": "partial",
+      "note": "A straight line to the pin, not a way she can walk"
     },
     "map.notes": {
       "state": "yes"
@@ -166,7 +171,7 @@
       "seen": "Shared saves on the gaming PC, 2026-12-30: 782 of 799, and 399 falling to 304 as she was hit, as on the screen"
     },
     "items.level": {
-      "state": "no"
+      "state": "na"
     },
     "items.gamePictures": {
       "state": "yes",
@@ -192,7 +197,7 @@
       "seen": "In the app at a phone's and an iPad's size, 2026-12-31: a new game's first four steps as they happened, and saves players shared from the middle and the end; not yet beside the running game"
     },
     "missions.side": {
-      "state": "no"
+      "state": "na"
     },
     "missions.optionalBosses": {
       "state": "no"
@@ -210,16 +215,18 @@
       "seen": "In the app at a phone's and an iPad's size, 2026-12-31: a new game's first four steps as they happened, and saves players shared from the middle and the end; not yet beside the running game"
     },
     "missions.timeline": {
-      "state": "no"
+      "state": "na"
     },
     "ref.controls": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, 2026-12-31: not yet beside the running game"
     },
     "ref.controllerPicture": {
       "state": "no"
     },
     "ref.onScreen": {
-      "state": "no"
+      "state": "partial",
+      "note": "Built, and looked at in the app: not yet beside the game's own screen"
     },
     "ref.howToPlay": {
       "state": "yes",
@@ -230,7 +237,8 @@
       "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
     },
     "ref.moveButtons": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, 2026-12-31: not yet beside the running game"
     },
     "ref.enemies": {
       "state": "yes",
@@ -274,5 +282,18 @@
     "chat.hints": {
       "state": "no"
     }
+  },
+  "notInGameReasons": {
+    "map.tilt3d": "The game is drawn from the side, so there is nothing to tilt",
+    "map.heightShading": "It is a flat game with no height in its data",
+    "map.floors": "No area has a second drawing: each is one, from top to bottom",
+    "map.floorNames": "No area has a second drawing to name",
+    "map.floorsBelow": "No area has a second drawing to lie under another",
+    "map.stairLinks": "No area has a second drawing to change to",
+    "map.people": "There is nobody to meet and talk to",
+    "map.rivals": "There are no races and no other players",
+    "items.level": "There are no levels",
+    "missions.side": "There are no side quests",
+    "missions.timeline": "Nothing happens at a set time, and it keeps no table of best results"
   }
 }
