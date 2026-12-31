@@ -1,4 +1,5 @@
 import type { ReferenceEntry } from '@mabelguide/sdk';
+import { pressed } from './controls.js';
 import { need } from '../console/need.js';
 import { ITEMS } from './items.js';
 
@@ -6,6 +7,8 @@ import { ITEMS } from './items.js';
 
 interface Note {
     readonly use: string;
+    /** how it is worked, where it doesn't work by itself */
+    readonly buttons?: string;
     readonly where: string;
     /** its pin: the area's map, and the pin on it */
     readonly at: readonly [place: string, pin: string];
@@ -26,48 +29,57 @@ const WORN: Readonly<Record<string, Note>> = {
     },
     morph_ball: {
         use: 'Press down twice to roll into a ball, and up to stand again.',
+        buttons: 'Down twice; Up to stand',
         where: 'Brinstar, left of the first lift.',
         at: ['brinstar', 'item26-r9e9f'],
     },
     bombs: {
         use: 'As a ball, press fire. They break some floors and walls, and lift you a little.',
+        buttons: 'X as a ball',
         where: 'Crateria, held by a statue.',
         at: ['crateria', 'item7-r9804'],
         needs: ['morph_ball'],
     },
     spring_ball: {
         use: 'Lets you jump as a ball.',
+        buttons: 'A as a ball',
         where: 'Maridia’s far east, through sand.',
         at: ['maridia', 'item150-rd6d0'],
         needs: ['morph_ball'],
     },
     screw_attack: {
         use: 'A spinning jump cuts through most enemies, and some blocks.',
+        buttons: 'Left or Right, then A',
         where: 'Norfair’s deepest part, behind the golden statue.',
         at: ['norfair', 'item79-rb6c1'],
     },
     hi_jump_boots: {
         use: 'You jump higher.',
+        buttons: 'A held',
         where: 'Norfair, near the first lift.',
         at: ['norfair', 'item53-ra9e5'],
     },
     space_jump: {
         use: 'While you spin, press jump again each time you start to fall. You never have to land.',
+        buttons: 'A, again each time you start to fall',
         where: 'Maridia, behind Draygon.',
         at: ['maridia', 'item154-rd9aa'],
     },
     speed_booster: {
         use: 'Hold dash and run. At full speed you go through enemies and some blocks.',
+        buttons: 'B held, with Left or Right',
         where: 'Norfair, past the cave of bubbles.',
         at: ['norfair', 'item66-rad1b'],
     },
     grappling_beam: {
         use: 'Pick it with Select, then hold fire at a block with a hole in it to hang and swing.',
+        buttons: 'Select to it, then X held. Up and Down: a shorter or longer line. Left and Right: swing',
         where: 'Norfair’s lower west, below Crocomire.',
         at: ['norfair', 'item60-rac2b'],
     },
     x_ray_scope: {
         use: 'Pick it with Select and hold dash: it shows which blocks break, and what breaks them.',
+        buttons: 'Select to it, then B held. Up and Down turn it',
         where: 'Brinstar’s red caves, over a long bed of spikes.',
         at: ['brinstar', 'item38-ra2ce'],
     },
@@ -76,6 +88,7 @@ const WORN: Readonly<Record<string, Note>> = {
 const BEAMS: Readonly<Record<string, Note>> = {
     charge_beam: {
         use: 'Hold fire, then let go: one much stronger shot. It hurts bosses that a plain shot doesn’t.',
+        buttons: 'X held, then let go',
         where: 'Brinstar’s pink cave, near the bottom.',
         at: ['brinstar', 'item23-r9d19'],
     },
@@ -102,7 +115,7 @@ const BEAMS: Readonly<Record<string, Note>> = {
 };
 
 const entriesOf = (notes: Readonly<Record<string, Note>>): ReferenceEntry[] =>
-    Object.entries(notes).map(([id, { use, where, needs, at: [locationId, pinId] }]) => ({
+    Object.entries(notes).map(([id, { use, buttons, where, needs, at: [locationId, pinId] }]) => ({
         id: `about-${id.replaceAll('_', '-')}`,
         title: need(
             ITEMS.find(i => i.id === id),
@@ -111,6 +124,7 @@ const entriesOf = (notes: Readonly<Record<string, Note>>): ReferenceEntry[] =>
         item: id,
         icon: id,
         summary: use,
+        ...(buttons ? pressed(buttons) : {}),
         where,
         locationId,
         pinId,

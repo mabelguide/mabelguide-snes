@@ -24,11 +24,22 @@ const named = (id: string, options: FakeGameOptions = {}): string[] => {
         .map(e => e.id);
 };
 
+/* once she wears it, or as a change to the shot she fires anyway */
+const WORKS_BY_ITSELF = [
+    'about-varia-suit',
+    'about-gravity-suit',
+    'about-ice-beam',
+    'about-wave-beam',
+    'about-spazer',
+    'about-plasma-beam',
+];
+
 describe('the manual', () => {
     it('SMETROID-33: has a page for each of its parts', () => {
         expect(MANUAL.sections.map(s => s.title)).toEqual([
             'Story',
             'Who is who',
+            'Controls',
             'How to play',
             'Doors',
             'Moves',
@@ -176,10 +187,27 @@ describe('the manual', () => {
         expect(entries.map(e => e.id).filter(id => !opened.has(id))).toEqual([]);
     });
 
+    it('SMETROID-48: every button of the pad is told of, and each move and thing says which it takes', () => {
+        const rows = section('controls').entries.flatMap(e => e.rows ?? []);
+        const told = new Set(rows.flatMap(r => r.label.split(', ')));
+        const pad = ['Up', 'Down', 'Left', 'Right', 'A', 'B', 'X', 'Y', 'L', 'R', 'Start', 'Select'];
+        expect([...told].sort()).toEqual([...pad].sort());
+        expect(need(section('controls').intro, 'no intro')).toContain('option screen can change them');
+        const without = ['tricks', 'worn', 'beams'].flatMap(id =>
+            section(id)
+                .entries.filter(e => !e.rows?.some(r => r.label === 'Buttons'))
+                .map(e => e.id),
+        );
+        expect(without).toEqual(WORKS_BY_ITSELF);
+    });
+
     it('SMETROID-35: a move is told of once she can make it', () => {
         expect(named('tricks')).toEqual(['wall-jump']);
-        expect(named('tricks', { words: { 0x9a4: 0x3000, 0x9d0: 10 } })).toHaveLength(
-            section('tricks').entries.length,
-        );
+        const held = { 0x9a4: 0x3000, 0x9a8: 0x1000, 0x9d0: 10 };
+        const all = section('tricks').entries.map(e => e.id);
+        expect(named('tricks', { words: held })).toEqual(all.filter(id => id !== 'beam-bombs'));
+        /* any beam that changes a charged shot opens the last of them */
+        for (const beam of [1, 2, 4, 8])
+            expect(named('tricks', { words: { ...held, 0x9a8: 0x1000 | beam } })).toEqual(all);
     });
 });

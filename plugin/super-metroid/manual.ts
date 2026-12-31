@@ -1,4 +1,5 @@
 import type { Catalogue, Manual, ReferenceEntry } from '@mabelguide/sdk';
+import { CONTROLS, MOVES } from './controls.js';
 import { beenIn } from './flags.js';
 import { ENEMIES_REFERENCE } from './enemy-reference.js';
 import { BOSS_ENTRIES } from './foes.js';
@@ -90,22 +91,6 @@ const HOW_TO_PLAY: Section = {
     id: 'how-to-play',
     title: 'How to play',
     entries: [
-        {
-            id: 'buttons',
-            title: 'The buttons',
-            summary: 'As the game sets them on the console’s own pad. Its option screen can change them.',
-            rows: [
-                { label: 'A', detail: 'Jump. While running or moving: a spinning jump' },
-                { label: 'X', detail: 'Fire. As a ball: a bomb' },
-                { label: 'B', detail: 'Hold to run' },
-                { label: 'Y', detail: 'Back to the beam from missiles or anything else' },
-                { label: 'Select', detail: 'Missiles, super missiles, power bombs and the rest, in turn' },
-                { label: 'L', detail: 'Aim down at a slant' },
-                { label: 'R', detail: 'Aim up at a slant' },
-                { label: 'Down', detail: 'Crouch; again, roll up. In the air: aim straight down' },
-                { label: 'Start', detail: 'The game’s map, and what you wear' },
-            ],
-        },
         entry(
             'energy',
             'Energy',
@@ -142,40 +127,11 @@ const DOORS: Section = {
     ].map(([id = '', title = '', needsText = '']) => ({ id: `door-${id}`, title, needsText })),
 };
 
-const MOVES: Section = {
-    id: 'tricks',
-    title: 'Moves nobody tells you',
-    entries: [
-        entry(
-            'wall-jump',
-            'Off the wall',
-            'Spin into a wall, press away from it, and the moment she turns press jump. No item needed. Three small green creatures in Brinstar show how.',
-        ),
-        entry(
-            'bomb-jump',
-            'Higher as a ball',
-            'A bomb throws you up a little. Lay the next one just before you come down on it and you keep rising.',
-            { has: 'bombs' },
-        ),
-        entry(
-            'shinespark',
-            'Straight up',
-            'Run until you flash, press down, and you glow for a moment. Jump then and you fly until you hit something. It costs energy. A big bird in Brinstar shows how.',
-            { has: 'speed_booster' },
-        ),
-        entry(
-            'crystal-flash',
-            'All your energy back',
-            'With 50 energy or less, nothing in reserve, and ten each of missiles, super missiles and power bombs left after it: lay a power bomb as a ball, then hold L, R, down and fire, without moving, until it has gone off.',
-            { counter: 'powerBombsMax', gte: 10 },
-        ),
-    ],
-};
-
 export const REFERENCE: Section[] = [
     BACKSTORY,
     SO_FAR,
     { id: 'who', title: 'Who is who', entries: PEOPLE_ENTRIES },
+    CONTROLS,
     HOW_TO_PLAY,
     DOORS,
     MOVES,
@@ -188,6 +144,7 @@ export const MANUAL: Manual = {
     sections: [
         { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: 'so-far' },
         { id: 'who', title: 'Who is who', kind: 'people', ref: 'who' },
+        { id: 'buttons', title: 'Controls', kind: 'people', ref: CONTROLS.id },
         { id: 'play', title: 'How to play', kind: 'people', ref: 'how-to-play' },
         { id: 'ways', title: 'Doors', kind: 'obstacles', ref: 'doors' },
         { id: 'moves', title: 'Moves', kind: 'people', ref: 'tricks' },
