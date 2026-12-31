@@ -186,6 +186,8 @@ const slotsOf = (held: readonly Held[]): CatalogueSlot[] => held.flatMap(h => sl
 const onceHeld = (forms: readonly Form[]) => ({
     revealWhen: { any: forms.map(([has]) => ({ has })) },
 });
+/** how often the bags for bombs and arrows were made bigger */
+export const BAG_COUNTERS = { bombs: 'bombBag', arrows: 'quiver' } as const;
 const COLUMNS = 4;
 
 export const ITEM_LAYOUTS: Catalogue['inventoryLayouts'] = [

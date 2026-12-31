@@ -9,6 +9,9 @@ export const PIN_CATEGORIES = {
     stairs: 'stairs',
     ways: 'ways',
     bosses: 'bosses',
+    finds: 'finds',
+    places: 'places',
+    people: 'people',
 } as const;
 
 export const CATEGORY_LIST: PinCategory[] = [
@@ -66,5 +69,25 @@ export const CATEGORY_LIST: PinCategory[] = [
         shownByDefault: true,
         icon: 'enemy',
         doneWord: 'Beaten',
+    },
+    {
+        id: PIN_CATEGORIES.finds,
+        label: 'Other finds in the open',
+        shownByDefault: true,
+        icon: 'item',
+        doneWord: 'Found',
+    },
+    {
+        id: PIN_CATEGORIES.places,
+        label: 'Shops, fairies and games',
+        shownByDefault: true,
+        icon: 'door',
+    },
+    {
+        id: PIN_CATEGORIES.people,
+        label: 'People',
+        shownByDefault: true,
+        icon: 'npc',
+        doneWord: 'Found',
     },
 ];

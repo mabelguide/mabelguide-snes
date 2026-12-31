@@ -1,0 +1,73 @@
+import { createEvaluationContext, evaluate, type Condition } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { need } from '../console/need.js';
+import { FOUND_PIECES, HEART_PIECES, HEART_PIECE_ROWS, type Kept } from './heart-pieces.js';
+import { ITEMS } from './items.js';
+import { pack } from './pack.js';
+import { FakeGame, type FakeGameOptions } from './running.fixtures.js';
+
+const stateOf = (options: FakeGameOptions) => need(new FakeGame(options).state(), 'no state');
+const isMet = (condition: Condition | undefined, options: FakeGameOptions) => {
+    const state = stateOf(options);
+    const context = createEvaluationContext(pack.catalogue, state);
+    return evaluate(need(condition, 'no condition'), state, context) === 'met';
+};
+/* the save's own bits, by the public maps of it: written here apart from the pack's */
+const taken = (kept: Kept): FakeGameOptions => {
+    if ('area' in kept) return { areas: { [kept.area]: 0x40 } };
+    if ('chest' in kept) return { rooms: { [kept.room]: 0x10 } };
+    return { rooms: { [kept.room]: kept.onRight ? 0x200 : 0x400 } };
+};
+
+describe('the list of heart pieces', () => {
+    it('ALTTP-70: has all 24, each ticked by its own bit of the save and no other', () => {
+        expect(HEART_PIECES).toHaveLength(24);
+        for (const { id, kept } of HEART_PIECES) {
+            const ticked = HEART_PIECE_ROWS.filter(row => isMet(row.collectedBy, taken(kept)));
+            expect(
+                ticked.map(row => row.id),
+                id,
+            ).toEqual([id]);
+            expect(stateOf(taken(kept)).counters?.[FOUND_PIECES], id).toBe(1);
+        }
+    });
+
+    it('ALTTP-70: counts them in Items, out of 24', () => {
+        const all: FakeGameOptions = {
+            areas: Object.fromEntries(HEART_PIECES.flatMap(({ kept }) => ('area' in kept ? [[kept.area, 0x40]] : []))),
+            rooms: Object.fromEntries(HEART_PIECES.flatMap(({ kept }) => ('room' in kept ? [[kept.room, 0x610]] : []))),
+        };
+        expect(stateOf(all).counters?.[FOUND_PIECES]).toBe(24);
+        expect(stateOf({}).counters?.[FOUND_PIECES]).toBe(0);
+        expect(pack.catalogue.counters.find(c => c.id === FOUND_PIECES)?.max).toBe(24);
+        expect(pack.catalogue.collectibles[0]?.counter).toBe(FOUND_PIECES);
+    });
+
+    it('ALTTP-71: says where one is only once he is there, or has it', () => {
+        for (const [i, { id, kept }] of HEART_PIECES.entries()) {
+            const { revealWhen } = need(HEART_PIECE_ROWS[i], 'no row');
+            expect(isMet(revealWhen, {}), id).toBe(false);
+            expect(isMet(revealWhen, taken(kept)), id).toBe(true);
+            const there = 'area' in kept ? { area: kept.area } : { rooms: { [kept.room]: 1 } };
+            expect(isMet(revealWhen, there), id).toBe(true);
+        }
+    });
+
+    it('ALTTP-22: the list has no row of the other world before he has been in it', () => {
+        const rowsAt = (options: FakeGameOptions) =>
+            HEART_PIECE_ROWS.filter(row => !row.when || isMet(row.when, options)).map(
+                row => row.locationId,
+            );
+        expect(new Set(rowsAt({}))).toEqual(new Set(['light-world']));
+        expect(rowsAt({})).toHaveLength(18);
+        expect(rowsAt({ save: { 0x3c5: 3 } })).toHaveLength(24);
+    });
+
+    it('ALTTP-71: no row names a thing he may not have met', () => {
+        const names = ITEMS.map(item => item.label.toLowerCase());
+        for (const { id, where, needItems } of HEART_PIECE_ROWS) {
+            expect(needItems, id).toBeUndefined();
+            expect(names.filter(name => where?.toLowerCase().includes(name)), id).toEqual([]);
+        }
+    });
+});

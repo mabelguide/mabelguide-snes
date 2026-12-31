@@ -74,6 +74,7 @@ it(
             ]);
             expect(sandbox.list(GAME_ID, 'folder').assets.map(a => a.id)).toEqual([
                 'item-pictures',
+                'fights',
                 'light-world',
                 'dark-world',
                 ...PALACES.map(p => p.id),

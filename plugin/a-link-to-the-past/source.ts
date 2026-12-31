@@ -13,8 +13,9 @@ import {
 import { storyBytes } from './story.js';
 import { findPalace, type Palace } from './palaces.js';
 import { GAME_ID, US_BUILD } from './game-id.js';
-import { IN_DUNGEON, readItems } from './items.js';
-import { DARK, FIRST_FAR_AREA, toWorld } from './overworld-size.js';
+import { FOUND_PIECES, piecesFound } from './heart-pieces.js';
+import { BAG_COUNTERS, IN_DUNGEON, readItems } from './items.js';
+import { DARK, FIRST_FAR_AREA, toWorld, WATERFALL } from './overworld-size.js';
 import { DARK_WORLD, LIGHT_WORLD, MENUS } from './places.js';
 
 /*
@@ -34,8 +35,8 @@ const OUTSIDE_BYTES = RAM.outsideArea + 2 - OUTSIDE_AT;
 /** every room the save has a word for */
 const ROOMS = 0x128;
 const DUNGEON_ITEMS_BYTES = 6;
-/* said rather than left out: "not in that room" has to be so, not unknown */
-const NO_ROOM = [0xff, 0xff];
+/* said rather than left out: "not in that room", or "not out in that area", has to be so, not unknown */
+const NOWHERE = 0xff;
 const HEALTH_A_HEART = 8;
 /* the count of keys where the game keeps none: outside a dungeon */
 const NO_KEYS = 0xff;
@@ -190,6 +191,8 @@ function countsOf(raw: Raw): Record<string, number> {
         bombs: saved(SAVE.items + 3),
         arrows: saved(SAVE.arrows),
         heartPieces: saved(SAVE.heartPieces),
+        [BAG_COUNTERS.bombs]: saved(SAVE.bombBag),
+        [BAG_COUNTERS.arrows]: saved(SAVE.quiver),
         ...(keys === NO_KEYS ? {} : { keys }),
         /* a nought would tell of them */
         ...(found > 0 ? { crystals: found } : {}),
@@ -209,7 +212,7 @@ export function stateOf(raw: Raw, asOf: number): GameState {
             asOf,
         );
     const { held, bottles } = readItems(raw.saved);
-    return {
+    const state: GameState = {
         phase,
         provenance: { source: 'ram', asOf },
         ...placeOf(raw),
@@ -220,18 +223,19 @@ export function stateOf(raw: Raw, asOf: number): GameState {
             [IN_A_DUNGEON]: palaceOf(raw) !== undefined,
         },
         flagSets: {
-            [AREAS_SET]: raw.savedPart(SAVE.areas, FIRST_FAR_AREA),
+            [AREAS_SET]: raw.savedPart(SAVE.areas, WATERFALL + 1),
             [ROOMS_SET]: roomsOf(raw),
             [DUNGEON_ITEMS_SET]: raw.savedPart(SAVE.compasses, DUNGEON_ITEMS_BYTES),
             [STORY_SET]: storyBytes(raw.saved),
             /* outside, the game keeps the room he left */
             [HERE_SET]:
                 raw.byte(RAM.indoors) === 0
-                    ? NO_ROOM
-                    : [raw.byte(RAM.room), raw.byte(RAM.room + 1)],
+                    ? [NOWHERE, NOWHERE, raw.byte(RAM.area)]
+                    : [raw.byte(RAM.room), raw.byte(RAM.room + 1), NOWHERE],
         },
         counters: { ...countsOf(raw), ...bottles },
     };
+    return { ...state, counters: { ...state.counters, [FOUND_PIECES]: piecesFound(state) } };
 }
 
 function readRaw(memory: GameMemory): Raw | null {

@@ -26,6 +26,7 @@ export const WALL = 0x01;
 /** in the made-up light world, the one area of four screens */
 export const BIG_AREA = 9;
 export const HEART_AREA = 3;
+export const MERCHANT = { area: 0x18, column: 8, row: 9, kind: 0x75 };
 /** in blocks from its area's corner */
 export const HEART = { column: 5, row: 6 };
 
@@ -151,8 +152,12 @@ export function fakeCartridge(): Uint8Array {
         const [empty, hearts] = [table + 0x200, table + 0x210];
         put(empty, [0xff]);
         put(hearts, [1, 1, 0x10, HEART.row, HEART.column, 0xeb, 0xff]);
-        for (let area = 0; area < 0x80; area++)
+        /* the merchant, in the area he has in the real one, at the first stage of the story */
+        const merchant = table + 0x220;
+        put(merchant, [MERCHANT.row, MERCHANT.column, MERCHANT.kind, 0xff]);
+        for (let area = 0; area <= 0x81; area++)
             put(table + area * 2, word(area === HEART_AREA ? hearts : empty));
+        put(table + MERCHANT.area * 2, word(merchant));
     }
     putDoors(put);
     putFloors(put);

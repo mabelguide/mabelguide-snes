@@ -33,7 +33,7 @@ const SHEET_SLOTS = [
 const ANIMATED_BYTES = 0x400;
 const ANIMATED_IN_VRAM = 0x7800;
 const TILES_IN_VRAM = 0x4000;
-const HEART_PIECE = 0xeb;
+export const HEART_PIECE = 0xeb;
 const LIST_END = 0xff;
 
 export interface Area {
@@ -161,23 +161,35 @@ export interface HeartPiece {
     readonly y: number;
 }
 
+interface Thing {
+    readonly kind: number;
+    readonly x: number;
+    readonly y: number;
+}
+
+/** What one of the cartridge's lists stands in an area, from the area's corner. */
+export function thingsOf(machine: Machine, table: number, area: number): Thing[] {
+    const things = [];
+    let at = (table & 0xff0000) | read16(machine, table + area * 2);
+    for (; machine.read(at) !== LIST_END; at += 3)
+        things.push({
+            kind: machine.read(at + 2),
+            /* a thing's place is its top left, in blocks */
+            x: (machine.read(at + 1) + 0.5) * BLOCK_PX,
+            y: (machine.read(at) + 0.5) * BLOCK_PX,
+        });
+    return things;
+}
+
 /** Everything the cartridge's lists stand in an area, at every stage of the story. */
-export const thingsIn = (
-    machine: Machine,
-    area: Area,
-): Array<{ kind: number; x: number; y: number }> =>
-    ROM.areaThings.flatMap(table => {
-        const things = [];
-        let at = (table & 0xff0000) | read16(machine, table + area.index * 2);
-        for (; machine.read(at) !== LIST_END; at += 3)
-            things.push({
-                kind: machine.read(at + 2),
-                /* a thing's place is its top left, in blocks from its area's corner */
-                x: area.left + (machine.read(at + 1) + 0.5) * BLOCK_PX,
-                y: area.top + (machine.read(at) + 0.5) * BLOCK_PX,
-            });
-        return things;
-    });
+export const thingsIn = (machine: Machine, { index, left, top }: Area): Thing[] =>
+    ROM.areaThings.flatMap(table =>
+        thingsOf(machine, table, index).map(({ kind, x, y }) => ({
+            kind,
+            x: left + x,
+            y: top + y,
+        })),
+    );
 
 /** The heart pieces lying in the open in these areas, once each. */
 export function heartPiecesOf(rom: Uint8Array, areas: readonly Area[]): HeartPiece[] {

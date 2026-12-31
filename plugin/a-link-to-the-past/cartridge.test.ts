@@ -6,6 +6,17 @@ import { linkToThePastExtractor } from './extractor.js';
 import { kindOf } from './map.js';
 import { PALACES } from './palaces.js';
 import { WORLDS } from './places.js';
+import { BOSSES, LAST_BOSS } from './bosses.js';
+import { HEART_PIECE_ROWS } from './heart-pieces.js';
+import { Machine } from '../console/machine.js';
+import { MISSIONS } from './missions.js';
+import { thingsIn, thingsOf } from './overworld.js';
+import { beingsOf } from './palace-things.js';
+import { REFERENCE } from './manual.js';
+import { ROM as TABLES } from './addresses.js';
+import { SPOTS, spotPin, spotPlace } from './spots.js';
+import { worldDoorsOf } from './world-doors.js';
+import type { MapLandmark } from '@mabelguide/sdk';
 import { stepPin, STEPS } from './walkthrough.js';
 import { areasOf, blankWorld, drawArea, loadArea } from './overworld.js';
 import { DARK, WORLD_PX } from './overworld-size.js';
@@ -85,6 +96,127 @@ describe.runIf(ROM)('the real cartridge', () => {
                     expect(new Set(names).size, step.id).toBe(1);
                 }
             }
+        },
+        WORLDS_MS,
+    );
+
+    /* every pin of every map, by its place and its id */
+    const everyPin = () => {
+        const input = [file()];
+        const extractor = linkToThePastExtractor();
+        return new Map(
+            [...WORLDS, ...PALACES].flatMap(({ id }) => {
+                const built = extractor.buildAsset(id, input).find(o => o.kind === 'location');
+                const pins = built?.location.map?.layers.flatMap(l => l.landmarks) ?? [];
+                return pins.map(pin => [`${id} ${pin.id}`, pin] as const);
+            }),
+        );
+    };
+
+    it(
+        'ALTTP-62, ALTTP-70, ALTTP-72, ALTTP-75: whatever opens the Map opens it on a mark that is there',
+        () => {
+            const pins = everyPin();
+            const has = (place = '', pin = '') => pins.has(`${place} ${pin}`);
+            const missing = [
+                ...SPOTS.filter(s => !has(spotPlace(s), spotPin(s.id))).map(s => s.id),
+                ...HEART_PIECE_ROWS.filter(r => !has(r.locationId, r.pinId)).map(r => r.id),
+                ...REFERENCE.flatMap(r => r.entries)
+                    .filter(e => e.pinId && !has(e.locationId, e.pinId))
+                    .map(e => e.id),
+                ...MISSIONS.filter(m => m.pins?.some(p => !has(p.locationId, p.pinId))).map(m => m.id),
+            ];
+            expect(missing).toEqual([]);
+            /* and the mark ticks when its row does: a way in with one piece behind it has the same bit */
+            const alone = HEART_PIECE_ROWS.map(r => [r, pins.get(`${r.locationId} ${r.pinId}`)] as const).filter(
+                ([, pin]) => pin?.category === 'heart_pieces' || pin?.label === 'Inside: a heart piece',
+            );
+            expect(alone.length).toBeGreaterThan(14);
+            for (const [row, pin] of alone)
+                expect(JSON.stringify(pin?.collectedBy), row.id).toContain(JSON.stringify(row.collectedBy));
+            /* every heart piece the cartridge has a mark for is in the list */
+            const listed = new Set(HEART_PIECE_ROWS.map(r => `${r.locationId} ${r.pinId}`));
+            const marked = [...pins].filter(
+                ([, p]) => p.category === 'heart_pieces' || (p.category === 'indoors' && /heart piece/.test(p.label)),
+            );
+            expect(marked.map(([key]) => key).filter(key => !listed.has(key))).toEqual([]);
+        },
+        WORLDS_MS,
+    );
+
+    it('ALTTP-04: the piece by the Zoras’ waterfall, which is on neither map, is marked where the way there leaves', () => {
+        const input = file();
+        const rom = input.read(input.size % 1024, input.size);
+        const place = linkToThePastExtractor()
+            .buildAsset('light-world', [input])
+            .find(o => o.kind === 'location');
+        const pins = place?.location.map?.layers[0]?.landmarks ?? [];
+        const far = pins.find(p => p.id === 'heart_piece_129');
+        expect(far?.world).toEqual(pins.find(p => p.id === stepPin('flippers'))?.world);
+        expect(far?.collectedBy).toEqual({ bit: { set: 'areas', index: 0x81, mask: 0x40 } });
+        /* none of the areas a world is made of has it, which is why it was missed */
+        const machine = new Machine(rom);
+        expect(areasOf(rom, 0).some(a => a.index === 0x81)).toBe(false);
+        const [table] = TABLES.areaThings;
+        expect(thingsOf(machine, need(table, 'no table'), 0x81).some(t => t.kind === 0xeb)).toBe(true);
+    });
+
+    it('ALTTP-73: each being stands where the pack says, in that quarter of that room', () => {
+        const input = file();
+        const rom = input.read(input.size % 1024, input.size);
+        const machine = new Machine(rom);
+        const areas = [...areasOf(rom, 0), ...areasOf(rom, DARK)];
+        for (const { id, at } of SPOTS) {
+            if ('tile' in at) continue;
+            if ('area' in at) {
+                const area = need(
+                    areas.find(a => a.index === at.area),
+                    id,
+                );
+                expect(thingsIn(machine, area).map(t => t.kind), id).toContain(at.kind);
+                continue;
+            }
+            const quarters = beingsOf(machine, at.room, new Set([at.kind])).map(
+                b => (b.y >= 256 ? 2 : 0) + (b.x >= 256 ? 1 : 0),
+            );
+            expect(quarters, id).toContain(at.quarter);
+        }
+    });
+
+    it(
+        'ALTTP-80: each fight has one mark, in the room the pack says',
+        () => {
+            const pins = everyPin();
+            const fights = [...pins].filter(([, p]) => p.category === 'bosses');
+            expect(fights.map(([, p]) => p.label).sort()).toEqual(BOSSES.map(b => b.name).sort());
+            for (const [key, pin] of fights) {
+                const boss = need(
+                    BOSSES.find(b => b.name === pin.label),
+                    key,
+                );
+                if (boss.name !== LAST_BOSS) expect(key).toMatch(new RegExp(`boss-${boss.room}$`));
+            }
+        },
+        WORLDS_MS,
+    );
+
+    it(
+        'ALTTP-43: four in five of the ways in from the open are marked, by what is behind them',
+        () => {
+            const input = file();
+            const rom = input.read(input.size % 1024, input.size);
+            const pins = everyPin();
+            const [marked, all] = [new Set<string>(), new Set<string>()];
+            for (const { id, world } of WORLDS)
+                for (const { x, y } of worldDoorsOf(new Machine(rom), areasOf(rom, world))) {
+                    const spot = `${id} ${x},${y}`;
+                    all.add(spot);
+                    const isHere = ([key, { goal, world: at }]: [string, MapLandmark]) =>
+                        !goal && key.startsWith(`${id} `) && at[0] === x && at[2] === -y;
+                    if ([...pins].some(isHere)) marked.add(spot);
+                }
+            expect(all.size).toBeGreaterThan(130);
+            expect(marked.size / all.size).toBeGreaterThan(0.8);
         },
         WORLDS_MS,
     );

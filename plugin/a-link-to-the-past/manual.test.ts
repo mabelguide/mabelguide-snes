@@ -58,6 +58,45 @@ describe('the manual', () => {
         ]);
     });
 
+    it('ALTTP-60: says where each thing is had, but for what he set out in', () => {
+        const things = ['tools', 'worn', 'in-bottles'].flatMap(id => section(id).entries);
+        expect(things.filter(e => !e.where).map(e => e.id)).toEqual(['about-green-mail']);
+    });
+
+    it('ALTTP-62: a thing opens the Map where it is had, but for what is in no one place', () => {
+        const things = ['tools', 'worn', 'in-bottles'].flatMap(id => section(id).entries);
+        const without = things.filter(e => !e.pinId || !e.locationId).map(e => e.id);
+        expect(without).toEqual(['about-green-mail', 'about-bottled-bee']);
+    });
+
+    it('ALTTP-63: says what each button of the pad does', () => {
+        const buttons = section('how-to-play').entries.find(e => e.id === 'buttons');
+        expect(buttons?.rows?.map(row => row.label)).toEqual([
+            'Direction pad',
+            'B',
+            'A',
+            'Y',
+            'X',
+            'Start',
+            'Select',
+            'L or R',
+        ]);
+        for (const { label, detail } of buttons?.rows ?? []) expect(detail, label).toBeTruthy();
+        /* from the start: nobody has to earn it */
+        expect(named('how-to-play', {})).toContain('buttons');
+    });
+
+    it('ALTTP-64: how to play and what came before are told from the start', () => {
+        expect(named('how-to-play', {})).toEqual(['buttons', 'hearts', 'magic', 'keys', 'cracks']);
+        expect(named('backstory', {})).toEqual(['wish', 'seal', 'adviser']);
+        /* and no part of it is an empty card */
+        for (const id of ['how-to-play', 'backstory'])
+            for (const entry of section(id).entries) expect(entry.summary, entry.id).toBeTruthy();
+        /* the wizard's own secret waits for its place in the story */
+        const told = section('backstory').entries.map(e => e.summary);
+        expect(told.join(' ')).not.toMatch(/Ganon|Agahnim|Zelda/);
+    });
+
     /* each save is the one before it, further on: the story's step, the pendants, the crystals */
     const [STEP, PENDANTS, CRYSTALS] = [0x3c5, 0x374, 0x37a];
     const DARK = { [STEP]: 3, [PENDANTS]: 7 };

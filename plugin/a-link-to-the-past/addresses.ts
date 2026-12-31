@@ -82,9 +82,14 @@ export const SAVE = {
     bigKeys: 0x366,
     maps: 0x368,
     keys: 0x36f,
+    /** how often each bag was made bigger, up to 7 times */
+    bombBag: 0x370,
+    quiver: 0x371,
     pendants: 0x374,
     arrows: 0x377,
     crystals: 0x37a,
+    /** what magic costs: 0 is all of it, 1 is half */
+    magicCost: 0x37b,
     progress: 0x3c5,
     /** a bit for each of some people he has helped */
     helped: 0x3c9,

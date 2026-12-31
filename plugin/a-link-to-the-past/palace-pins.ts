@@ -1,7 +1,7 @@
 import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import type { Machine } from '../console/machine.js';
+import { BOSSES, isBeaten, type Boss } from './bosses.js';
 import { chestItem } from './chest-items.js';
-import { AREAS_SET, DARK_WORLD_SEEN } from './flags.js';
 import { toWorld } from './overworld-size.js';
 import { cornerOf, floorName, type FloorRoom } from './palace-floors.js';
 import {
@@ -17,7 +17,6 @@ import {
 import { ROOM_PX, type Palace } from './palaces.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import {
-    bossBeaten,
     chestOpened,
     doorOpened,
     keyTaken,
@@ -41,29 +40,6 @@ export const placedAt = ({ x, y, pin }: PlacedPin, by: Spot = { x: 0, y: 0 }): M
 /** A quarter of a room, as the drawing names it. */
 export const cellOf = (room: number, quarter: number): string => `r${room}-${quarter}`;
 const quarterAt = ({ x, y }: Spot): number => (y < ROOM_PX / 2 ? 0 : 2) + (x < ROOM_PX / 2 ? 0 : 1);
-
-interface Boss {
-    readonly palace: number;
-    /** the game's own number for the being */
-    readonly kind: number;
-    readonly name: string;
-    readonly beatenWhen?: Condition;
-}
-const HOLE_IN_THE_PYRAMID: Condition = { bit: { set: AREAS_SET, index: 0x5b, mask: 0x20 } };
-const BOSSES: readonly Boss[] = [
-    { palace: 4, kind: 0x53, name: 'Armos Knights' },
-    { palace: 6, kind: 0x54, name: 'Lanmolas' },
-    { palace: 20, kind: 0x09, name: 'Moldorm' },
-    { palace: 8, kind: 0x7a, name: 'Agahnim', beatenWhen: { flag: DARK_WORLD_SEEN } },
-    { palace: 12, kind: 0x92, name: 'Helmasaur King' },
-    { palace: 10, kind: 0x8c, name: 'Arrghus' },
-    { palace: 16, kind: 0x88, name: 'Mothula' },
-    { palace: 22, kind: 0xce, name: 'Blind the Thief' },
-    { palace: 18, kind: 0xa2, name: 'Kholdstare' },
-    { palace: 14, kind: 0xbd, name: 'Vitreous' },
-    { palace: 24, kind: 0xcb, name: 'Trinexx' },
-    { palace: 26, kind: 0x7a, name: 'Agahnim, again', beatenWhen: HOLE_IN_THE_PYRAMID },
-];
 
 const DOOR_WORDS: Record<Door['kind'], { label: string; context: string }> = {
     'small-key': { label: 'Locked door', context: 'Takes a small key, which is then used up.' },
@@ -105,8 +81,10 @@ export function roomPins(
     });
     /* a list says of some rooms more chests than they have: those are nowhere in the room */
     const chests = chestsOf(machine, room).filter(c => quarters[quarterAt(c)] && c.isThere);
-    const boss = BOSSES.find(b => b.palace === palace.number);
-    const fighters = boss ? beingsOf(machine, room, new Set([boss.kind])) : [];
+    const fights = BOSSES.filter(b => b.palace === palace.number).flatMap(boss => {
+        const fighters = beingsOf(machine, room, new Set([boss.kind]));
+        return fighters.length > 0 ? [bossPin(boss, room, fighters)] : [];
+    });
     return [
         ...chests.map(chest => {
             const item = chestItem(chest.holds);
@@ -138,7 +116,7 @@ export function roomPins(
                 doorOpened(room, door.number),
             ),
         ),
-        ...(boss && fighters.length > 0 ? [bossPin(boss, room, fighters)] : []),
+        ...fights,
     ];
 }
 
@@ -147,6 +125,7 @@ function bossPin(boss: Boss, room: number, fighters: readonly Spot[]): PlacedPin
     const middle = (of: (spot: Spot) => number) =>
         fighters.reduce((sum, spot) => sum + of(spot), 0) / fighters.length;
     const spot = { x: middle(s => s.x), y: middle(s => s.y) };
+    const beaten = isBeaten(boss, room);
     return {
         room,
         x: left + spot.x,
@@ -160,7 +139,7 @@ function bossPin(boss: Boss, room: number, fighters: readonly Spot[]): PlacedPin
             /* a mark with no name would still say which room is his */
             hiddenWhen: { not: roomSeen(room) },
             revealWhen: roomSeen(room),
-            collectedBy: boss.beatenWhen ?? bossBeaten(room),
+            ...(beaten ? { collectedBy: beaten } : {}),
         },
     };
 }

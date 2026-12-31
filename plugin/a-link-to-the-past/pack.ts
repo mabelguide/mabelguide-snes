@@ -1,14 +1,20 @@
-import { themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
+import { evaluate, themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
+import { ACTOR_NOTES_FILE, BOSSES, isBeaten } from './bosses.js';
+import { CHIPS } from './chips.js';
 import { AREAS_SET, DUNGEON_ITEMS_SET, HERE_SET, ROOMS_SET, STORY_SET } from './flags.js';
 import { GAME_ID } from './game-id.js';
-import { BOTTLE_COUNTERS, ITEM_LAYOUTS, ITEMS } from './items.js';
+import { FOUND_PIECES, HEART_PIECE_ROWS, HEART_PIECES } from './heart-pieces.js';
+import { BAG_COUNTERS, BOTTLE_COUNTERS, ITEM_LAYOUTS, ITEMS } from './items.js';
 import { MANUAL, REFERENCE } from './manual.js';
+import { MISSION_SECTIONS, MISSIONS } from './missions.js';
 import { CATEGORY_LIST } from './pin-categories.js';
+import { isIn } from './room-flags.js';
 import { WALKTHROUGH } from './walkthrough.js';
 
 /* the game's own screen shows these from the start, at nought too */
 const always = (id: string) => ({ revealWhen: { counter: id, gte: 0 } });
 const FULL_MAGIC = 128;
+const PIECES_A_HEART = 4;
 
 const catalogue: Catalogue = {
     items: ITEMS,
@@ -22,11 +28,22 @@ const catalogue: Catalogue = {
         { id: 'keys', label: 'Small keys', role: 'keys', amount: true },
         {
             id: 'heartPieces',
-            label: 'Heart pieces',
+            label: 'Towards the next heart',
+            max: PIECES_A_HEART,
             icon: 'heart_piece',
             amount: true,
             ...always('heartPieces'),
         },
+        {
+            id: FOUND_PIECES,
+            label: 'Heart pieces found',
+            icon: 'heart_piece',
+            max: HEART_PIECES.length,
+            amount: true,
+            ...always(FOUND_PIECES),
+        },
+        { id: BAG_COUNTERS.bombs, label: 'Times the bomb bag grew', amount: true },
+        { id: BAG_COUNTERS.arrows, label: 'Times the quiver grew', amount: true },
         { id: 'crystals', label: 'Crystals', amount: true },
         ...BOTTLE_COUNTERS,
     ],
@@ -36,31 +53,49 @@ const catalogue: Catalogue = {
             kind: 'counters',
             id: 'carried',
             title: 'Carried',
-            counters: ['rupees', 'bombs', 'arrows', 'heartPieces', 'crystals'],
+            counters: ['rupees', 'bombs', 'arrows', 'heartPieces', FOUND_PIECES, 'crystals'],
             hideMissing: true,
             ...always('rupees'),
         },
         ...ITEM_LAYOUTS,
     ],
-    missions: [],
-    collectibles: [],
+    missions: MISSIONS,
+    missionSections: MISSION_SECTIONS,
+    collectibles: [
+        {
+            id: 'heart-pieces',
+            title: 'Heart pieces',
+            noun: 'heart piece',
+            icon: 'heart_piece',
+            counter: FOUND_PIECES,
+            entries: [...HEART_PIECE_ROWS],
+        },
+    ],
+    actorNotes: { file: ACTOR_NOTES_FILE },
     reference: REFERENCE,
     manual: MANUAL,
     walkthrough: WALKTHROUGH,
-    chips: [],
+    chips: CHIPS,
     pinRules: [],
     pinCategories: CATEGORY_LIST,
 };
 
 /** What the chat is told beside the items themselves. */
-function describe({ counters }: Pick<GameState, 'counters'>): string[] {
+function describe(state: GameState): string[] {
+    const { counters } = state;
     const { hearts, heartsMax, rupees, bombs, arrows } = counters ?? {};
     if (hearts === undefined || heartsMax === undefined) return [];
+    const boss = BOSSES.find(fight => {
+        const beaten = isBeaten(fight);
+        const isOver = beaten !== undefined && evaluate(beaten, state) === 'met';
+        return !isOver && evaluate(isIn([fight.room]), state) === 'met';
+    });
     return [
         `${hearts} of ${heartsMax} hearts`,
         `${rupees ?? 0} rupees`,
         `${bombs ?? 0} bombs`,
         `${arrows ?? 0} arrows`,
+        ...(boss ? [`In this room is ${boss.name}. ${boss.how}`] : []),
     ];
 }
 

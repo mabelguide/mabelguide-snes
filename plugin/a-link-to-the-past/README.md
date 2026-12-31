@@ -4,11 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [A Link to the Past](README.md) | `SNES-THE-LEGEND-OF-ZELDA.AF0D.v0` (unit) | 2D surfaces · multi-floor | pan/zoom | player (heading+room) | exits, items, objectives, auto-hide, notes | items (full)+gear+game icons; no missions | ref (7) |
+| [A Link to the Past](README.md) | `SNES-THE-LEGEND-OF-ZELDA.AF0D.v0` (unit) | 2D surfaces · multi-floor | pan/zoom, 2D rotate | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (7), chips, wayfind UI |
 
-**2 stars: 44%**
+**3.5 stars: 71%**
 
-Map 14 of 32, Items 7 of 9, Missions 2 of 8, Manual 5 of 14, Chat 1 of 3
+Map 18 of 29, Items 8 of 8, Missions 5 of 6, Manual 6 of 14, Chat 2 of 3
+
+Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); Level and experience (There are no levels); Optional bosses (Every boss is on the way to the end); Timeline or best results (The game has no timetable, and no table of best results)
 
 <!-- mabel:game-support:end -->
 
@@ -38,7 +40,11 @@ read for facts only (addresses, meanings, formats); no code was taken.
 - **Ways in**: each dungeon's doors on the world outside, opening its map, named once you have been in; and each cave or house with
   something to find in it, once you have been inside, ticked when all of it is found.
 - **You**: an arrow where you stand, pointing the way you face. It opens the world you are in.
-- **Heart pieces** that lie in the open are pinned, and marked found once your save has them.
+- **Heart pieces** that lie in the open are pinned, and marked found once your save has them. The one by the Zoras'
+  waterfall is marked where the way there leaves the map.
+- **People, shops, fairies, games and finds**, at every door that leads to them, each with what it is for. One is named
+  once you have been there, or while you are near it in the open.
+- **Every fight**, those met again in the last tower and the last of all too: tap one for how it is beaten.
 - The dark world isn't named or shown before you have been there.
 
 ## Vitals, Inventory, Missions & Reference
@@ -49,23 +55,28 @@ abilities and the pendants. Each heading comes with the first thing under it, an
 the place of the one it replaces. Each is drawn as the game's own menu draws it, from your cartridge.
 
 Missions gives the main story in four chapters, step by step, with where to go next. The Map marks the
-place of the step you are on. Only the chapter you are in, and those behind you, are named.
+place of the step you are on. Only the chapter you are in, and those behind you, are named. Then what the game has
+beside the story: 18 things to trade for, find or make better, and all 24 heart pieces, each ticked by your save and
+named once you have met who or what it is about.
 
 Ref is a short manual in our own words: the story as far as you are, how to play, who you have met, and what each
-thing you hold is for and where it is had.
+thing you hold is for and where it is had, with a button that shows the place on the Map.
+
+Chat offers a boss's room its question, and others that fit where you are.
 
 ## Limitations
 
 - **Not shown:** houses and caves have no map: the arrow waits at the door you went in by. The far corners
   (the Master Sword's grove, the Zoras' waterfall and under the bridge) have none either, and there the arrow goes.
-- **Not shown:** heart pieces dug up or won, and the one in a far corner, have no pin.
-- **Not shown:** people, enemies, and what a shop sells.
-- **Not shown:** the fights before Ganon's Tower's own boss.
+- **Not shown:** enemies. Villagers who only talk have no mark, nor have a few ways in with nothing to find.
+- **Not shown:** the last fight is never ticked: the game's save doesn't say it is won.
+- **Not shown:** the good bee is no goal in Missions, for once it is let out the save has no word of it.
 - **Not shown:** the view below Death Mountain, black here where the game draws distant ground behind it.
 - **Not shown:** in Ref, enemies, and a picture of the buttons: the app has no drawing of this console's pad.
 - **Not shown:** in Items, the big key, compass and map of a dungeon you aren't in.
-- **Not shown:** in Missions, what isn't on the way to the end: most heart pieces, the better swords and mails.
 - **Not shown:** on the Map, where to wake the flute's bird: that step says it in words.
+- **Can be wrong:** someone in the open is named only while you are near, unless the save has something they gave: the
+  game keeps no word of having met them.
 - **Can be wrong:** Missions gives the crystals in one order. Win them in another and it goes back to the first
   one you skipped.
 - **Not supported:** other versions of the cartridge, randomizers and other changed games, and the PC port.
@@ -93,5 +104,9 @@ thing you hold is for and where it is had.
   where it has the fact (the order of the three pegs, where the guides differ).
 - Earned in the game, by a written recipe of presses followed blind (2026-12-29): the lamp, a small key, 20 rupees and a
   heart piece, whose pin was then marked found. For the key and the rupees Link was first put beside the chest.
+- Against the same recorded game (2026-12-31): the heart pieces ticked, less four for each heart made, are the game's own
+  count at every chapter's end, and all 24 at the last.
+- Against the cartridge (2026-12-31): each person, shop and find stands where its mark is, and whatever opens the Map
+  opens it on a mark that is there.
 - **Not yet seen:** a whole game played beside the app, and any item but the lamp as it is picked up: the rest were in
   saves edited by hand.

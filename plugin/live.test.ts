@@ -22,6 +22,8 @@ import { FakeGame as FakeMetroid } from './super-metroid/running.fixtures.js';
 
 /** Names a page may say though the pack gates a thing of that name, by game. */
 const TOLD_NAMES: Record<string, readonly string[]> = {
+    /* said by a question that waits for the fight's own room, which comes later than either page */
+    'a-link-to-the-past': ['Agahnim', 'The thief'],
     /* the Power Bombs are a thing of their own: their count doesn't tell of the Bombs */
     'super-metroid': ['Bombs'],
     'final-fantasy-vi': FANTASY_NAMES,

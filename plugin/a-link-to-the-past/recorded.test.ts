@@ -76,4 +76,16 @@ describe.runIf(ROM && SNAPSHOTS)('a recorded game', () => {
         },
         DUNGEONS_MS,
     );
+
+    it('ALTTP-70: the heart pieces found, less four for each heart made, is the game’s own count', () => {
+        expect(games.length).toBeGreaterThan(10);
+        const found = games.map(({ name, game, state }) => {
+            const count = state.counters?.heartPiecesFound ?? -1;
+            expect(count % 4, name).toBe(game.ram[0xf36b]);
+            return count;
+        });
+        /* it only grows, and the game was played to its last piece */
+        expect([...found].sort((a, b) => a - b)).toEqual(found);
+        expect(found.at(-1)).toBe(24);
+    });
 });

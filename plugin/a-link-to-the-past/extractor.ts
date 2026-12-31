@@ -9,6 +9,8 @@ import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { outlineOf, VIEW_BOX, worldLocation } from './map.js';
 import { cavesOf } from './caves.js';
+import { ACTOR_NOTES, bossNotes } from './bosses.js';
+import { lastFightPin } from './last-fight.js';
 import { need } from '../console/need.js';
 import { areasOf, blankWorld, drawArea, heartPiecesOf, loadArea, type Area } from './overworld.js';
 import { floorsOf } from './palace-floors.js';
@@ -18,6 +20,7 @@ import { WORLDS, type WorldPlace } from './places.js';
 import { worldDoorsOf, type WorldDoor } from './world-doors.js';
 import { cavePin, dungeonDoorPin, heartPin } from './world-pins.js';
 import { itemPictures } from './item-pictures.js';
+import { farHeartPin, spotPins } from './spot-pins.js';
 import { stepPinsInOpen } from './step-pins.js';
 import { Machine } from '../console/machine.js';
 
@@ -39,6 +42,7 @@ const PALACE_ASSETS = PALACES.map((palace, i) => ({
     asset: { id: palace.id, label: `Indoors, part ${i + 1}`, locations: [palace.id] },
 }));
 
+const FIGHTS_ASSET = { id: ACTOR_NOTES, label: 'What each fight’s card says' };
 const ITEM_ASSET = { id: 'item-pictures', label: 'Pictures for Items' };
 
 const isOurs = (file: InputFile): boolean => {
@@ -64,13 +68,17 @@ function pinsOf(rom: Uint8Array, place: WorldPlace, areas: readonly Area[]): Map
     );
     const doors = doorsOf(rom);
     const here = doors.filter(d => d.opens === place.id);
+    const open = { rom, machine, areas, doors: here };
     return [
         ...heartPiecesOf(rom, areas).map(heartPin),
+        ...farHeartPin(open),
         ...here.flatMap((door, n) => dungeonDoorPin(door, n, doors)),
         ...cavesOf(rom, doors, room => drawn.has(room))
             .filter(cave => cave.door.opens === place.id)
             .map(cavePin),
-        ...stepPinsInOpen({ rom, machine, place: place.id, areas, doors: here }),
+        ...spotPins(open, place),
+        ...lastFightPin(here),
+        ...stepPinsInOpen({ ...open, place: place.id }),
     ];
 }
 
@@ -109,6 +117,7 @@ export function linkToThePastExtractor(): AssetExtractor {
                 ? {
                       assets: [
                           ITEM_ASSET,
+                          FIGHTS_ASSET,
                           ...[...WORLD_ASSETS, ...PALACE_ASSETS].map(a => a.asset),
                       ],
                       notes: [],
@@ -118,6 +127,7 @@ export function linkToThePastExtractor(): AssetExtractor {
                       notes: ['No US cartridge file of A Link to the Past (.sfc or .smc) here.'],
                   },
         buildAsset: (id, inputs): AssetOutput[] => {
+            if (id === FIGHTS_ASSET.id) return [bossNotes()];
             if (id === ITEM_ASSET.id) return itemPictures(cartridgeIn(inputs));
             const world = WORLD_ASSETS.find(w => w.asset.id === id);
             if (world) return worldOutputs(cartridgeIn(inputs), world.place);

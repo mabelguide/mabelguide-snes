@@ -12,8 +12,9 @@ import type { WorldDoor } from './world-doors.js';
 
 /* The pins of a world: what lies in the open, the dungeons' doors, and what is behind the others. */
 
-export const heartPin = ({ area, x, y }: HeartPiece, n: number): MapLandmark => ({
-    id: `heart_piece_${area}_${n}`,
+export const heartPin = ({ area, x, y }: HeartPiece): MapLandmark => ({
+    /* no area has two */
+    id: `heart_piece_${area}`,
     label: 'Heart piece',
     world: toWorld(x, y),
     kind: 'poi',

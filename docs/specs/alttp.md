@@ -14,7 +14,7 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
   how the game itself says each tile behaves.
 - **ALTTP-03** Link is on the map of the world he is in, where he stands, pointing the way he faces.
 - **ALTTP-04** A heart piece lying in the open is pinned where the cartridge has it, and ticks once
-  the save says it is taken.
+  the save says it is taken. The one on neither map, by the waterfall, is marked where the way there leaves the map.
 - **ALTTP-05** Where there is no map of where he is (the far corners, a cave he was already in when
   the game was opened), the Map stays on the world he is in and Link is not drawn, rather than drawn
   somewhere he isn't.
@@ -43,6 +43,16 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
 - **ALTTP-42** A door that leads into no dungeon, but to chests or a heart piece, is pinned with how
   many, once he has been inside, and ticks when all are found.
 
+- **ALTTP-43** At least four in five of the ways in from the open have a mark that says what is behind them.
+
+## People, shops and finds
+
+- **ALTTP-72** People to talk to, shops, fairies, games and the things lying in the open are marked where the cartridge
+  stands them, each with what it is for, at every door that leads to it.
+- **ALTTP-73** Each is named only once he has met it: he has been in that part of the room, is near it in the open, or
+  has what only it gives. Its words name nothing he may still have to find. _(the lead session, 2026-12-31)_
+- **ALTTP-74** A find, and someone with one thing to give, is ticked by what it gave.
+
 ## The story
 
 - **ALTTP-50** Missions gives the main story step by step, and what is next, from the save alone. Over a
@@ -54,6 +64,24 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
   all seven crystals are his: Turtle Rock's own step ends only with the last of them. _(the lead session,
   2026-12-30: with Turtle Rock won before the Ice Palace, what was next passed the Ice Palace by for good)_
 
+## Beside the story
+
+- **ALTTP-70** Items and Missions list all 24 heart pieces, those won in the two games among them, each ticked by its
+  own bit of the save. In a recorded game the count agrees with the game's own at every chapter's end.
+- **ALTTP-71** A heart piece's row says where it is only once he has been there or has it, and names nothing he
+  may not have met.
+- **ALTTP-75** Missions lists what the game has beside the story, each ticked by the save. What the save has no word of
+  (the good bee, once let out) is left out.
+- **ALTTP-76** One is named once he has met who or what it is about. At the start only the count of heart pieces is there.
+- **ALTTP-77** What a step or a side goal needs is said, and is never the name of a thing he may not have met.
+
+## The fights
+
+- **ALTTP-80** Each boss has one mark, those met again on the way up and the last of all too, and its card says how it is beaten.
+- **ALTTP-81** In a boss's room Chat offers to ask how it is beaten, until it is, and is told who is there.
+- **ALTTP-82** Chat's other questions are there only while they fit.
+- **ALTTP-83** Chat is told his hearts, rupees, bombs and arrows, and nothing on the title.
+
 ## The manual
 
 - **ALTTP-60** Ref has a page each for the story, how to play, the people, and what he may hold, with what
@@ -61,6 +89,11 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
   once he has had it, or what replaces it.
 - **ALTTP-61** Each part of the story and each person is named only once the save says he has got there,
   and stays named.
+
+- **ALTTP-62** Each thing opens the Map on the mark of the place it is had, but for the mail he set out in and a bee, which is
+  in no one place.
+- **ALTTP-63** Ref says what each button of the pad does.
+- **ALTTP-64** How to play, and what came before, are told from the start, and give nothing of the story away.
 
 ## What he carries
 

@@ -25,62 +25,77 @@
     "magic"
   ],
   "icons": "rom",
-  "reference": ["backstory", "so-far", "how-to-play", "people", "tools", "worn", "in-bottles"],
+  "reference": [
+    "backstory",
+    "so-far",
+    "how-to-play",
+    "people",
+    "tools",
+    "worn",
+    "in-bottles"
+  ],
   "features": {
     "map.render": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+      "seen": "Held by tests, run 2026-12-31: “every area of world %i is loaded, and is a place to walk in” and “draws each area where it is in its world, a pixel to a pixel”"
     },
     "map.outline": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+      "seen": "Held by tests, run 2026-12-31: “every area of world %i is loaded, and is a place to walk in” and “outlines what each tile is to the player”"
     },
     "map.hybrid": {
       "state": "no"
     },
     "map.tilt3d": {
-      "state": "no"
+      "state": "na"
     },
     "map.rotate": {
-      "state": "no"
+      "state": "partial",
+      "note": "Two fingers turn it, but a turned map is cut off at the edge of its own sheet",
+      "seen": "Held by a test, run 2026-12-31: “a two-finger twist turns a floor without a camera, as before”"
     },
     "map.heightShading": {
-      "state": "no"
+      "state": "na"
     },
     "map.floors": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, four recorded saves running in RetroArch's Snes9x, each inside a dungeon"
+      "seen": "Held by a test, run 2026-12-31: “are the game’s own, by its own names, each room where its pause map has it”"
     },
     "map.floorNames": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, four recorded saves running in RetroArch's Snes9x, each inside a dungeon"
+      "seen": "Held by a test, run 2026-12-31: “are the game’s own, by its own names, each room where its pause map has it”"
     },
     "map.floorsBelow": {
       "state": "no"
     },
     "map.wholeMap": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “every area of world %i is loaded, and is a place to walk in” and “four in five of the ways in from the open are marked, by what is behind them”"
     },
     "map.everyArea": {
-      "state": "no"
+      "state": "partial",
+      "note": "The two worlds and the 14 dungeons. Houses, caves and three far corners have no map",
+      "seen": "Held by tests, run 2026-12-31: “every area of world %i is loaded, and is a place to walk in” and “are the game’s own, by its own names, each room where its pause map has it”"
     },
     "map.playerPosition": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+      "seen": "Held by tests, run 2026-12-31: “is his place in the world he is in, and the way he faces” and “is his place in the dungeon he is in, by its room” and “is the door he went in by, in a house or a cave”"
     },
     "map.playerHeading": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+      "seen": "Held by a test, run 2026-12-31: “is his place in the world he is in, and the way he faces”"
     },
     "map.follow": {
       "state": "yes"
     },
     "map.fogOfWar": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, four recorded saves running in RetroArch's Snes9x, each inside a dungeon"
+      "seen": "Held by a test, run 2026-12-31: “are each listed once, and only once he has seen it or holds its map”"
     },
     "map.secretAreasHidden": {
-      "state": "no"
+      "state": "partial",
+      "note": "In the dungeons a part you have not been in waits, with its marks. In the two worlds nothing of the ground does",
+      "seen": "Held by a test, run 2026-12-31: “are each listed once, and only once he has seen it or holds its map”"
     },
     "map.enemies": {
       "state": "no"
@@ -96,107 +111,117 @@
     },
     "map.bosses": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, four recorded saves running in RetroArch's Snes9x, each inside a dungeon"
+      "seen": "Held by tests, run 2026-12-31: “each fight has one mark, in the room the pack says” and “has its boss, not before he has been in the room, and ticks it beaten”"
     },
     "map.bossTips": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2026-12-31: “each has its card, by the name its mark has, that says how it is beaten”"
     },
     "map.people": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “each being stands where the pack says, in that quarter of that room” and “none is named before he has met it”"
     },
     "map.rivals": {
-      "state": "no"
+      "state": "na"
     },
     "map.items": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+      "seen": "Held by tests, run 2026-12-31: “has each chest where the room has it, with what it holds, and ticks it” and “pins a heart piece where it lies, and ticks it once the save has it”"
     },
     "map.exits": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, four recorded saves running in RetroArch's Snes9x, each inside a dungeon"
+      "seen": "Held by tests, run 2026-12-31: “has the ways out and between floors” and “four in five of the ways in from the open are marked, by what is behind them”"
     },
     "map.stairLinks": {
       "state": "no"
     },
     "map.pointsOfInterest": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “each being stands where the pack says, in that quarter of that room” and “one is marked where the cartridge stands it, with what it is for”"
     },
     "map.clearsFound": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+      "seen": "Held by tests, run 2026-12-31: “keys taken less doors opened is the game’s own count” and “a find is ticked by what it gave”"
     },
     "map.nextMarked": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+      "seen": "Held by a test, run 2026-12-31: “every step with a place has one pin there, on every floor that shows it”"
     },
     "map.routes": {
-      "state": "no"
+      "state": "partial",
+      "note": "A straight line to the pin, not a way he can walk",
+      "seen": "Held by a test, run 2026-12-31: “a floor without the field is as before: from the spot the game gives”"
     },
     "map.notes": {
       "state": "yes"
     },
     "items.carried": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+      "seen": "Held by tests, run 2026-12-31: “is one place for a thing and the better one it becomes” and “is each bottle by what is in it”"
     },
     "items.equipment": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+      "seen": "Held by a test, run 2026-12-31: “is no sword while the smiths have it, and the mail he wears”"
     },
     "items.counts": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+      "seen": "Held by tests, run 2026-12-31: “is counted as the game counts it” and “is each bottle by what is in it”"
     },
     "items.vitals": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+      "seen": "Held by a test, run 2026-12-31: “is counted as the game counts it”"
     },
     "items.level": {
-      "state": "no"
+      "state": "na"
     },
     "items.gamePictures": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+      "seen": "Held by a test, run 2026-12-31: “every picture Items names is built, once”"
     },
     "items.details": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+      "seen": "Held by a test, run 2026-12-31: “says what each thing he may hold is for, once”"
     },
     "items.whereToFind": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+      "seen": "Held by a test, run 2026-12-31: “says where each thing is had, but for what he set out in”"
     },
     "items.showOnMap": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “a thing opens the Map where it is had, but for what is in no one place” and “whatever opens the Map opens it on a mark that is there”"
     },
     "missions.main": {
       "state": "no"
     },
     "missions.walkthrough": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+      "seen": "Held by tests, run 2026-12-31: “is the last one to the end, which the game keeps no word of” and “each chapter’s end leaves every step before the next one done”"
     },
     "missions.side": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “each is ticked by the save” and “one is named once he has met who or what it is about”"
     },
     "missions.optionalBosses": {
-      "state": "no"
+      "state": "na"
     },
     "missions.requirements": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “is only what a step before it gives” and “what one needs names nothing he may not have met”"
     },
     "missions.collectibles": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “has all 24, each ticked by its own bit of the save and no other” and “the heart pieces found, less four for each heart made, is the game’s own count”"
     },
     "missions.showOnMap": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+      "seen": "Held by tests, run 2026-12-31: “every step with a place has one pin there, on every floor that shows it” and “whatever opens the Map opens it on a mark that is there”"
     },
     "missions.timeline": {
-      "state": "no"
+      "state": "na"
     },
     "ref.controls": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2026-12-31: “says what each button of the pad does”"
     },
     "ref.controllerPicture": {
       "state": "no"
@@ -206,7 +231,7 @@
     },
     "ref.howToPlay": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+      "seen": "Held by a test, run 2026-12-31: “how to play and what came before are told from the start”"
     },
     "ref.moves": {
       "state": "no"
@@ -228,29 +253,38 @@
     },
     "ref.storySoFar": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+      "seen": "Held by a test, run 2026-12-31: “names each part of the story and each person as the save gets there”"
     },
     "ref.backstory": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+      "seen": "Held by a test, run 2026-12-31: “how to play and what came before are told from the start”"
     },
     "ref.people": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+      "seen": "Held by a test, run 2026-12-31: “names each part of the story and each person as the save gets there”"
     },
     "ref.fillsInAsYouPlay": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+      "seen": "Held by tests, run 2026-12-31: “names each part of the story and each person as the save gets there” and “goes on naming what a better thing has replaced”"
     },
     "chat.knowsYourGame": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+      "seen": "Held by tests, run 2026-12-31: “is told his hearts, his money and what he shoots with, as they are” and “and Chat is told who is in the room, and what beats it”"
     },
     "chat.suggestions": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “each is there only while it fits” and “Chat asks how one is beaten only in its room, and not once it is”"
     },
     "chat.hints": {
       "state": "no"
     }
+  },
+  "notInGameReasons": {
+    "map.tilt3d": "The game is drawn flat, from above, so there is nothing to tilt",
+    "map.heightShading": "It is a flat game with no height in its data",
+    "map.rivals": "There are no races against anybody and no other players",
+    "items.level": "There are no levels",
+    "missions.optionalBosses": "Every boss is on the way to the end",
+    "missions.timeline": "The game has no timetable, and no table of best results"
   }
 }

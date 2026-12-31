@@ -92,12 +92,14 @@ const HOW_TO_PLAY: Section = {
             title: 'The buttons',
             summary: 'As they are on the console’s own pad.',
             rows: [
+                { label: 'Direction pad', detail: 'Walk, and swim once you can' },
                 { label: 'B', detail: 'Swing the sword. Hold it, then let go: a spin' },
                 { label: 'A', detail: 'Lift, throw, open, read, talk. Hold it to pull or push' },
                 { label: 'Y', detail: 'Use the thing you picked in the menu' },
                 { label: 'X', detail: 'The game’s own map' },
                 { label: 'Start', detail: 'The menu: pick what Y does' },
                 { label: 'Select', detail: 'Save, and go on or stop' },
+                { label: 'L or R', detail: 'On the game’s own map: closer, or all of it' },
             ],
         },
         {

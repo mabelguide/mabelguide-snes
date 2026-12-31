@@ -103,8 +103,9 @@ describe('under a roof', () => {
             locationId: 'dungeon-6',
             position: null,
         });
-        expect(stateOf(inside).flagSets?.here).toEqual([0x28, 0]);
-        expect(stateOf({ room: 0x28 }).flagSets?.here).toEqual([0xff, 0xff]);
+        expect(stateOf(inside).flagSets?.here).toEqual([0x28, 0, 0xff]);
+        /* out in the open, the area instead */
+        expect(stateOf({ room: 0x28, area: 0x5b }).flagSets?.here).toEqual([0xff, 0xff, 0x5b]);
     });
 
     it('ALTTP-32: is the door he went in by, in a house or a cave', () => {
@@ -171,6 +172,9 @@ describe('what he carries', () => {
             arrows: 30,
             heartPieces: 3,
             keys: 2,
+            heartPiecesFound: 0,
+            bombBag: 0,
+            quiver: 0,
         });
     });
 
