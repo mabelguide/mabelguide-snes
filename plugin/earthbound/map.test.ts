@@ -1,14 +1,14 @@
 import { evaluate, isValidAssetOutput, type AssetOutput } from '@mabelguide/sdk';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Cartridge, hirom } from '../console/rom.js';
 import { need } from '../console/need.js';
 import { fileOf, KEEPER, madeUpCartridge, MONEY, PHONE, PRESENT } from './cartridge.fixtures.js';
 import { OUTLINE } from './colours.js';
-import type { Floor } from './gazetteer.js';
+import { Gazetteer, type Floor } from './gazetteer.js';
 import { CATEGORY_LIST } from './pin-categories.js';
-import { placeNameOf, reachedOf } from './room-map.js';
+import { placeNameOf, placeOutputs, reachedOf } from './room-map.js';
 import { earthboundExtractor } from './extractor.js';
-import { isOrdinaryHouse, wayName } from './room-pins.js';
+import { isOrdinaryHouse, pinsOf as pinsOn, wayName } from './room-pins.js';
 import { stateWith } from './story.fixtures.js';
 import { unpack } from './unpack.js';
 
@@ -127,6 +127,26 @@ describe('a map', () => {
         expect(placeNameOf([floorOf('A Cave', null), floorOf('A Tunnel', null)])).toBe('On the Way');
     });
 
+    it('EB-08: a floor of another town isn’t listed before he has been to that town', () => {
+        const gazetteer = new Gazetteer(bytes);
+        const [here] = gazetteer.floors;
+        const listed = (...areas: string[]) => {
+            const floors = areas.map(area => ({ ...need(here, 'no floor'), area }));
+            const found = placeOutputs(gazetteer, floors).find(o => o.kind === 'location');
+            const map = found?.kind === 'location' ? found.location.map : undefined;
+            return need(map, 'no map').layers.map(l => l.revealWhen);
+        };
+        const [onett, twoson, unmarked] = listed('Onett', 'Twoson', 'A Cave');
+        const seen = (when: typeof onett, mark: number) =>
+            evaluate(need(when, 'listed at once'), stateWith([mark]));
+        expect([seen(onett, 209), seen(onett, 210)]).toEqual(['met', 'unmet']);
+        expect([seen(twoson, 209), seen(twoson, 210)]).toEqual(['unmet', 'met']);
+        /* no mark says he was there: only standing on it does */
+        expect([seen(unmarked, 1), seen(unmarked, 2)]).toEqual(['unmet', 'unmet']);
+        /* rooms of one town keep nothing from him */
+        expect(listed('Onett', 'Onett')).toEqual([undefined, undefined]);
+    });
+
     it('EB-02: a room is drawn alone, a pixel for a pixel', () => {
         const town = pictureOf('place-8', 'room-8-1');
         expect([town.width, town.height]).toEqual([128, 96]);
@@ -187,6 +207,31 @@ describe('what is marked', () => {
         expect(ways.map(p => p.area)).toEqual([undefined, undefined]);
     });
 
+    it('EB-10: the name of another town waits until he has been there', () => {
+        const gazetteer = new Gazetteer(bytes);
+        const town = need(gazetteer.floors.find(f => f.place === 'place-8'), 'no town');
+        const areaTo = (there: Floor) => {
+            vi.spyOn(gazetteer, 'at').mockReturnValue(there);
+            return pinsOn(gazetteer, town)
+                .filter(p => p.kind === 'exit')
+                .map(p => p.area);
+        };
+        expect(areaTo(floorOf('Twoson', 'Hotel'))).toEqual(['place-1']);
+        expect(areaTo(floorOf('Onett', 'Hotel'))).toEqual([undefined]);
+    });
+
+    it('EB-14: where a step is done is drawn for Next alone, in the step’s own place', () => {
+        const town = floorOf('Onett', null);
+        const [someone] = new Gazetteer(bytes).floors.flatMap(f => f.people);
+        const people = [{ ...need(someone, 'nobody'), id: 124 }];
+        const goalsIn = (place: string) =>
+            pinsOn(new Gazetteer(bytes), { ...town, place, people }).filter(p => p.label === 'Here');
+        expect(goalsIn('place-8')).toMatchObject([
+            { id: 'goal-124', goal: { locationId: 'place-8', pinId: 'goal-124' } },
+        ]);
+        expect(goalsIn('place-9')).toEqual([]);
+    });
+
     it('EB-10: within a town or cave a sign leaves its name off', () => {
         const [town, cave, far] = [
             floorOf('Onett', null),
@@ -245,6 +290,10 @@ describe('what is marked', () => {
             world: [560, 0, -304],
             collectedBy: { bit: { set: 'story', index: 22, mask: 32 } },
         });
+        /* it waits as the side quest does: for the key of the shack, or the melody itself */
+        const hidden = (marks: number[]) =>
+            evaluate(need(heard[0]?.hiddenWhen, 'always there'), stateWith(marks));
+        expect([hidden([]), hidden([80]), hidden([182])]).toEqual(['met', 'unmet', 'unmet']);
     });
 });
 

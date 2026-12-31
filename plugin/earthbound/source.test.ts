@@ -1,11 +1,15 @@
 import fs from 'node:fs';
 import { checkCatalogue, noLabelsContext, themeProblems, type GameState } from '@mabelguide/sdk';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { need } from '../console/need.js';
 import { ALL_GROUPS, TRACKED } from './evidence.js';
 import { pack } from './pack.js';
 import { FakeGame } from './running.fixtures.js';
 import { source } from './source.js';
+
+afterEach(() => {
+    vi.useRealTimers();
+});
 
 const stateOf = (game: FakeGame): GameState => need(game.state(), 'no state');
 
@@ -56,11 +60,14 @@ describe('a sample', () => {
         expect(proved).toMatch(/^### What the runs proved/);
         const named = [...proved.matchAll(/^\| `(\w+)`/gm)].map(([, group]) => group);
         expect(new Set(named)).toEqual(TRACKED);
+        const heldAt = 1_700_000_000_000;
+        vi.useFakeTimers({ now: heldAt, toFake: ['Date'] });
         const game = new FakeGame();
         const session = need(source.createSession(game.memory), 'no session');
         session.poll();
         game.tick(60);
         expect(session.poll()).toEqual(game.state());
+        expect(session.poll()?.provenance.asOf).toBe(heldAt);
     });
 });
 

@@ -76,7 +76,7 @@ Missions is the story in 8 chapters of short steps, with the eight melodies unde
   blocks that change with the story are drawn one way.
 - **Can be wrong:** the order of the steps comes from the cartridge's scripts. In both saves the steps done fitted where they stood, and a new
   game had none, but no step was seen to tick in play. Where the game leaves
-  the order open, the steps have one.
+  the order open, the steps have one. A melody passed by is next until its chapter is over, then only a side quest.
 - **Can be wrong:** a present in a place the story has shut for good stays a present not opened.
 - **Not supported:** the Japanese cartridge, translations and randomizers; other cores than Snes9x, and Windows.
 
@@ -97,6 +97,9 @@ What is known, and how:
 | Names of things, and where each is worn | The cartridge, held by a test | Good |
 | The story's marks and their order | The cartridge's scripts: which person or spot sets each. Two saves and a new game fit it | Fair |
 | What an enemy is weak to, in the steps | The cartridge's list of enemies | Good |
+| The Sword of kings, found nowhere else and only for a while | The cartridge: no present, shop or person has it, only one kind of enemy, 1 time in 128. The four groups it comes in are all in Stonehenge Base, and stop with mark 126, which the script after that base's last fight sets and none clears | Good |
+| Magicant, once and no more | The cartridge: no door leads in, and the one script that takes him there runs as the last of the eight melodies is heard, and not once mark 74, of the fight at its end, is set | Good |
+| The last chance to shop | The cartridge: from the last machine's cave a door leads out to where Teleport works. The cave beyond the last yes has no way out, and no Teleport | Good |
 | What the running game says | Three sources that agree, and "What the runs proved" | Good |
 
 ### What the runs proved

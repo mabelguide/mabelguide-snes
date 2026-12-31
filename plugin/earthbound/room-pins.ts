@@ -2,6 +2,7 @@ import type { MapLandmark } from '@mabelguide/sdk';
 import { ROM } from './addresses.js';
 import type { Floor, Gazetteer } from './gazetteer.js';
 import { happened, holdsWhen } from './marks.js';
+import { isHeard, isTold, MELODIES } from './melodies.js';
 import type { Door, Held, Person } from './people.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { toWorld } from './places.js';
@@ -158,24 +159,21 @@ function exitPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
     });
 }
 
-const SANCTUARIES = 8;
-/* the save's mark for the first, and the others after it in the game's own order */
-const FIRST_HEARD = 182;
-
 function sanctuaryPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
     const { rom } = gazetteer.world;
-    return Array.from({ length: SANCTUARIES }, (_, i) => {
+    return MELODIES.map((melody, i) => {
         const at = ROM.sanctuaries + i * 4;
-        return { i, x: rom.word(at) * TILE_PX, y: rom.word(at + 2) * TILE_PX };
+        return { melody, i, x: rom.word(at) * TILE_PX, y: rom.word(at + 2) * TILE_PX };
     })
         .filter(({ x, y }) => gazetteer.at(x, y) === here)
-        .map(({ i, x, y }) => ({
+        .map(({ melody, i, x, y }) => ({
             id: `sanctuary-${i + 1}`,
             label: 'Your Sanctuary',
             world: toWorld(x, y),
             kind: 'poi',
             category: PIN_CATEGORIES.sanctuaries,
-            collectedBy: happened(FIRST_HEARD + i),
+            collectedBy: isHeard(i),
+            hiddenWhen: { not: isTold(melody, i) },
         }));
 }
 

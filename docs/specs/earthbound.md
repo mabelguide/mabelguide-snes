@@ -15,6 +15,7 @@ own words, and nothing told before he comes to it.
   from the cartridge's own header, letter for letter.
 - **EB-07** A room is told from the others of its place by where it lies or what is there ("Hotel, corridor", "Gold Mine, east side").
   Ordinary houses, tents and the rooms one sleeps in need no telling apart. A number of ours is left only where nothing does better.
+- **EB-08** Where a place has rooms of several towns, each is listed once he has been to its town, or stands in it.
 
 ## What is marked
 
@@ -22,8 +23,9 @@ own words, and nothing told before he comes to it.
   waits until he has been there. A house that is only ever locked has no mark. Inside a town or cave a sign leaves that name off.
 - **EB-11** Each present is marked, and ticks from its own mark in the save. What is in it waits for a tap.
 - **EB-12** Telephones, healers, cash machines and shops are marked where they stand; a shop with what it sells and for how much.
-- **EB-13** Each of the eight Sanctuaries is marked, and ticks once its melody is heard.
-- **EB-14** Where a step names a spot, that spot is on the map of the step's place.
+- **EB-13** Each of the eight Sanctuaries is marked, and ticks once its melody is heard. It is drawn once the story
+  has come near it, as its side quest is told.
+- **EB-14** Where a step names a spot, that spot is on the map of the step's place, drawn for Next alone.
 - **EB-15** An ordinary house, with nobody in it who sells or heals, is of a kind of its own that is off at first.
 
 ## What is read
@@ -45,5 +47,10 @@ own words, and nothing told before he comes to it.
 
 - **EB-40** Each step is next once the one before it is done, and a step passed by is behind him once a later one is. A mark the game clears
   again hands over to the one it sets in its stead, and the opening's own marks end nothing.
-- **EB-41** The steps are short and in our own words, and give nothing away before he comes to it: nobody who can join is named.
-- **EB-42** Each melody ticks by its own mark, and none is told of before the story has come near it.
+- **EB-41** The steps are short and in our own words, and give nothing away before he comes to it: nobody who can join is named. A step's
+  words are read out once he is past it, or when it is next.
+- **EB-42** Each melody ticks by its own mark, and none is told of before the story has come near it, nor hidden again after.
+- **EB-43** Each melody has a step, done by its own mark alone: one passed by stays to be heard, and is next until its chapter is over. One
+  heard before its turn ends no other step.
+- **EB-44** What can be lost for good is said while it can still be had: the last shopping, the Sword of kings, and what Magicant holds.
+- **EB-45** The way to the last machine is a step for each stop, each with its own place and mark.

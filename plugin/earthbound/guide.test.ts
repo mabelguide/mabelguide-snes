@@ -52,6 +52,75 @@ describe('the story', () => {
         expect(nextOf(stateWith([153]))).toBe('step-lumine');
     });
 
+    it('EB-43: a melody passed by stays to be heard, and is asked for while its chapter lasts', () => {
+        const at = (id: string) => need(moments().find(m => m.step.id === id), id).marks;
+        const unheard = at('step-bus').filter(mark => mark !== 183);
+        const lilliput = need(drawn.find(s => s.id === 'step-lilliput'), 'no such step');
+        expect(holds(lilliput.done, stateWith(unheard))).toBe('unmet');
+        expect(holds(lilliput.revealWhen, stateWith(unheard))).toBe('met');
+        expect(nextOf(stateWith(unheard))).toBe('step-lilliput');
+        /* and the story isn't held up by it for good */
+        const melodies = [182, 183, 184, 185, 186, 187];
+        for (const id of ['step-park', 'step-ghosts', 'step-mine', 'step-sphinx']) {
+            const marks = at(id).filter(mark => !melodies.includes(mark));
+            expect(nextOf(stateWith(marks))).toBe(id);
+        }
+    });
+
+    it('EB-43: one heard before its turn ends no other step', () => {
+        for (const id of ['step-lab', 'step-ghosts', 'step-belch', 'step-mine']) {
+            const { marks } = need(moments().find(m => m.step.id === id), id);
+            expect(nextOf(stateWith([...marks, 184, 185, 189]))).toBe(id);
+        }
+    });
+
+    it('EB-43: each of the eight has a step of its own, over by its mark alone', () => {
+        const heard = STEPS.filter(s => s.pin?.startsWith('sanctuary-'));
+        expect(heard.map(s => [s.pin, s.over]).sort()).toEqual(
+            [1, 2, 3, 4, 5, 6, 7, 8].map(n => [`sanctuary-${n}`, [181 + n]]),
+        );
+    });
+
+    it('EB-41: a step is read out once he is past it, not before', () => {
+        for (const { step, marks } of moments()) {
+            const { revealWhen } = need(drawn.find(s => s.id === step.id), step.id);
+            const [mark] = step.over;
+            if (mark === undefined) {
+                /* the last, which nothing ends: once he comes to it */
+                expect(holds(revealWhen, stateWith(marks.slice(0, -1)))).toBe('unmet');
+                expect(holds(revealWhen, stateWith(marks))).toBe('met');
+                continue;
+            }
+            expect(holds(revealWhen, stateWith(marks)), step.id).toBe('unmet');
+            expect(holds(revealWhen, stateWith([...marks, mark])), step.id).toBe('met');
+        }
+    });
+
+    it('EB-44: what can be lost for good is said while it can still be had', () => {
+        const textOf = (id: string) => drawn.find(s => s.id === id)?.text;
+        /* those who leave it go with mark 126, which the step's own fight sets */
+        expect(textOf('step-stones')).toMatch(/Sword of kings.*try for it first/);
+        expect(textOf('step-mind')).toMatch(/presents.*buy.*before.*no way leads back/);
+        /* the yes that mark 372 follows is the last he is asked, and the place beyond has no way out */
+        expect(textOf('step-distorter')).toMatch(/Before you say yes to it, fill your bags/);
+        expect(STEPS.find(s => s.id === 'step-distorter')?.over).toEqual([372]);
+        expect(textOf('step-past')).not.toMatch(/bags/);
+    });
+
+    it('EB-45: each stop on the way to the last machine is a step with its own place and mark', () => {
+        const from = STEPS.findIndex(s => s.id === 'step-mind') + 1;
+        expect(STEPS.slice(from, from + 5).map(s => [s.place, s.pin, s.over])).toEqual([
+            ['place-50', 'goal-728', [132]],
+            ['place-8', 'goal-198', [79]],
+            ['place-50', 'goal-728', [332]],
+            ['place-74', 'goal-1270', [372]],
+            ['place-2', undefined, [73]],
+        ]);
+        /* the mark of setting down goes as the next is made */
+        const before = need(moments().find(m => m.step.id === 'step-past'), 'no such step').marks;
+        expect(nextOf(stateWith(before.filter(mark => mark !== 332)))).toBe('step-past');
+    });
+
     it('EB-40: the opening, whose scene has marks of its own, ends no step', () => {
         /* every mark a new game had set from its first scene to the way downstairs */
         for (const marks of [[11, 469], [11, 469, 477, 532, 749], [11, 476, 513, 517, 533, 749]])
@@ -130,6 +199,13 @@ describe('the eight melodies', () => {
         expect(told([])).toEqual([]);
         const giant = need(moments().find(m => m.step.id === 'step-giant'), 'no such step');
         expect(told(giant.marks)).toEqual(['melody-1']);
+        /* each is told by the time its step is next */
+        for (const { step, marks } of moments()) {
+            const n = /^sanctuary-(\d)$/.exec(step.pin ?? '')?.[1];
+            if (n !== undefined) expect(told(marks), step.id).toContain(`melody-${n}`);
+        }
+        /* the fifth stays told once the telephone, whose mark is 687, is answered */
+        expect(told([343])).toEqual(['melody-5']);
         /* and one found early is told, with none before it */
         expect(told([189])).toEqual(['melody-8']);
     });
