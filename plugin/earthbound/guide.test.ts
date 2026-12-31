@@ -142,6 +142,8 @@ describe('the story', () => {
         expect(nextOf(stateWith([...unread, read, copied]))).toBe('step-sphinx');
         /* nor does sailing hold him up once he has it, whatever melody is left (EB-43) */
         expect(nextOf(stateWith([...sea, read, copied, sailed]))).toBe('step-sphinx');
+        /* with nowhere to put the copy the man gives none, and its mark stays off: so the words say to leave a place */
+        expect(need(drawn.find(s => s.id === 'step-writing'), 'no such step').text).toMatch(/[Ll]eave a free place/);
         /* and none of it matters once the Sphinx has let him by */
         for (const past of [342, 348]) expect(nextOf(stateWith([...unread, past]))).not.toBe('step-writing');
     });

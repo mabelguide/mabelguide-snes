@@ -376,7 +376,7 @@ const SECOND: readonly Chapter[] = [
             {
                 id: 'step-writing',
                 title: 'Read the old writing in the museum',
-                text: 'The man upstairs wants a small red gem for a look, and Tiny rubies are to be had close by. Answer the phone on your way out.',
+                text: 'The man upstairs wants a small red gem for a look, and Tiny rubies are to be had close by. Leave a free place among somebody’s things: he has a copy of it to give. Answer the phone on your way out.',
                 place: 'place-187',
                 pin: 'goal-1038',
                 /* the man’s copy of it, which he gives whoever speaks to him; and the wall itself, read with the prince there */
