@@ -6,6 +6,7 @@ import {
     themeProblems,
     type GameState,
 } from '@mabelguide/sdk';
+import { unreadConditions } from '@mabelguide/sdk/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { need } from '../console/need.js';
 import { ALL_GROUPS, TRACKED } from './evidence.js';
@@ -355,4 +356,11 @@ describe('the pack', () => {
         expect(pack.catalogue.items).toHaveLength(42);
         expect(new Set(pack.catalogue.items.map(({ id }) => id)).size).toBe(42);
     });
+});
+
+it('MANA-21: everything a row, a pin or a step asks is something the reader sends', () => {
+    const state = stateOf(new FakeGame());
+    /* a mark of the story that isn't sent is refused where it is asked (marks.ts), on the maps too */
+    expect(unreadConditions(pack.catalogue, state, { places: {}, sharedLayers: [] })).toEqual([]);
+    expect(pack.catalogue.flagSets.filter(set => !(set in (state.flagSets ?? {})))).toEqual([]);
 });
