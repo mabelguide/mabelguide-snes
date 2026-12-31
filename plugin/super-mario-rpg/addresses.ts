@@ -33,6 +33,17 @@ export const ROM = {
     fromWorld: { first: 3841, last: 3870 },
     /** 15 letters for each thing one can carry */
     thingNames: 0xfa46ef,
+    /** 18 bytes for each: what it does, who can wear it, what it adds */
+    thingFacts: 0xfa014d,
+    /** the game's own line for each thing: a word for each */
+    thingLines: 0xfa2f20,
+    /** the special moves: 12 bytes for each, and a line for each of the first 27 */
+    spells: 0xfa20f1,
+    spellLines: 0xfa2b80,
+    /** the enemies, and what each leaves: a word for each to its record; and 13 letters for each */
+    foes: 0xf90026,
+    foeRewards: 0xf9142a,
+    foeNames: 0xf992d1,
     /** what a cell of the ground can be: two lists of 1,024, six bytes each */
     grounds: [0xfdc000, 0xfdd800],
 } as const;

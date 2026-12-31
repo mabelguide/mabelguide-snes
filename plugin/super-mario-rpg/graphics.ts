@@ -77,6 +77,7 @@ export class GraphicsStore {
         const colours = [...made.colours];
         for (const { row, rows, from } of coloursOnEntry(this.rom, number))
             for (let i = 0; i < rows && row + i <= ROWS; i++)
+                /* spread-ok: a row has 16 colours */
                 colours.splice((row + i) * ROW, ROW, ...this.row(ROM.colourRows + (from + i) * ROW_BYTES));
         return { ...made, colours };
     }

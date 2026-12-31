@@ -20,6 +20,7 @@ export function unpack(rom: Cartridge, address: number): Uint8Array {
     const next = (): number => rom.byte(at++);
     const some = (count: number): number[] => Array.from({ length: count }, next);
     const times = (count: number, values: readonly number[]): void => {
+        /* spread-ok: an order repeats a few bytes */
         for (let i = 0; i < count; i++) out.push(...values);
     };
     const each = (count: number, value: (i: number) => number): void => {
@@ -29,6 +30,7 @@ export function unpack(rom: Cartridge, address: number): Uint8Array {
     const inFront = (size: number, least: number): void => {
         const count = next() + least;
         const front = some(size);
+        /* spread-ok: a few bytes */
         for (let i = 0; i < count; i++) out.push(...front, next());
     };
     const copy = (distance: number, count: number): void => {
@@ -97,6 +99,7 @@ export function unpack(rom: Cartridge, address: number): Uint8Array {
         },
     ];
     for (let order = next(); order !== END; order = next()) {
+        /* spread-ok: fewer than 256 bytes */
         if (order < PLAIN_UP_TO) out.push(...some(order + 1));
         else orders[order - PLAIN_UP_TO]?.();
         guard(out.length <= MOST_BYTES, () => `a block past a bank, ${address.toString(16)}`);

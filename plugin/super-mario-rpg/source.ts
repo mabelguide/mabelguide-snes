@@ -4,8 +4,11 @@ import { need } from '../console/need.js';
 import type { Member } from './carried.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
 import { CHESTS_SET, GAME_ID, STORY_SET, US_BUILD } from './game-id.js';
+import { memberCounter, STRENGTHS, withHim, WORN } from './members.js';
+import { MOVES_OF } from './moves.js';
 import { momentOf, type Field, type Moment } from './moment.js';
 import { ELSEWHERE, floorWith, MENUS, toWorld, WORLD } from './places.js';
+import { THING_NAMES } from './things.js';
 
 /*
  * The running game as the app has it. Walking and a fight say where he is; a menu leaves that as
@@ -19,16 +22,10 @@ const PIXEL = 16;
 /* from right and on clockwise: a slanting way goes twice as far across as down */
 const HEADINGS = [90, 117, 180, 243, 270, 297, 0, 63] as const;
 
-const STRENGTHS = ['level', 'hp', 'maxHp'] as const;
-export const WORN = ['weapon', 'armour', 'accessory'] as const;
-type MemberKey = (typeof STRENGTHS)[number] | (typeof WORN)[number];
-/** A member's own counter: a counter has one label, and it says whose it is. */
-export const memberCounter = (who: number, key: MemberKey): string =>
-    `member${who}_${key}`;
-/** Whether a member walks with him, by number: 1 is with him. */
-export const withHim = (who: number): string => `member${who}_with`;
 export const HIDDEN_FOUND = 'hiddenFound';
 export const FIGHTING = 'fighting';
+/** the room by the game's own number: a boss is named while he is fought there */
+export const ROOM = 'room';
 
 const title = (asOf: number): GameState => ({
     phase: 'title',
@@ -66,11 +63,32 @@ function partyOf(moment: InPlay, tracked: Tracked): Record<string, number> {
     return counters;
 }
 
+const membersWith = ({ who, carried }: InPlay): Member[] =>
+    who.map(number => need(carried.members[number], 'a member'));
+
+/** How many different things he has, in the bag or on somebody: the rows lists.ts makes of them. */
+function thingsHeld(moment: InPlay): number {
+    const worn = membersWith(moment).flatMap(member => WORN.map(key => member[key]));
+    const all = new Set([...moment.carried.bag, ...worn]);
+    return [...all].filter(thing => thing !== null && THING_NAMES.has(thing)).length;
+}
+
+function movesKnown({ who, carried }: InPlay): number {
+    const known = who.flatMap(number => {
+        const { level: reached } = need(carried.members[number], 'a member');
+        return need(MOVES_OF[number], 'moves').filter(({ level = 0 }) => reached >= level);
+    });
+    return known.length;
+}
+
 function countersOf(moment: InPlay, tracked: Tracked): Record<string, number> {
     const { coins, fp, maxFp, frogCoins } = moment.carried;
     const inFight = moment.kind === 'fighting' ? moment.fight : null;
     return {
+        ...(moment.kind === 'world' ? {} : { [ROOM]: moment.room }),
         ...partyOf(moment, tracked),
+        ...(tracked.has('party') ? { movesKnown: movesKnown(moment) } : {}),
+        ...(tracked.has('bag') && tracked.has('gear') ? { thingsHeld: thingsHeld(moment) } : {}),
         ...(tracked.has('coins') ? { coins, fp: inFight?.fp ?? fp, maxFp } : {}),
         ...(tracked.has('frogCoins') ? { frogCoins } : {}),
         ...(tracked.has('hidden') && 'field' in moment

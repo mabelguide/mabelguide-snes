@@ -270,6 +270,14 @@ const EVENTS: Readonly<Record<number, readonly number[]>> = {
 
 const solidTile = (): number[] => Array.from({ length: 32 }, (_, i) => (i < 16 && i % 2 === 0 ? 0xff : 0));
 
+export const MACK = 224;
+export const SPIKEY = 1;
+export const DRY_BONES = 19;
+const JINX_ONE = 195;
+export const SHIRT = 37;
+/* as the cartridge has them: } is a hyphen there, and a word in quotes ends with # */
+const letters = (text: string): number[] => [...text].map(c => c.charCodeAt(0));
+
 export function madeUpCartridge(): Uint8Array {
     const rom = new Uint8Array(SIZE);
     const put = (address: number, bytes: readonly number[]): void => {
@@ -320,6 +328,36 @@ export function madeUpCartridge(): Uint8Array {
     put(0xe4a002, word(GREEN));
     put(0xf7a000 + 33 * 30, word(RED));
     put(0xfa46ef + COOKIE * 15, [...'*Cookie'.padEnd(15)].map(c => c.charCodeAt(0)));
+
+    /* a list of words, then the records or lines themselves behind it */
+    const records = (at: number, of: ReadonlyMap<number, readonly number[]>, rest: readonly number[] = []): void => {
+        const none = (at & 0xffff) + 512;
+        put(at, Array.from({ length: 256 }, () => word(none)).flat());
+        let next = none + 32;
+        put((at & 0xff0000) + none, rest);
+        for (const [n, bytes] of of) {
+            put(at + n * 2, word(next));
+            put((at & 0xff0000) + next, bytes);
+            next += bytes.length;
+        }
+    };
+    records(0xf90026, new Map([
+        [MACK, [...word(480), 0, 7, 22, 25, 15, 20, 0, 0, 0, 0, 0x40, 0x20, 0, 0]],
+        [SPIKEY, [...word(20), 0, 14, 6, 11, 4, 2, 0, 0, 0, 0b1000, 0x80, 0x40, 0, 0]],
+        [DRY_BONES, [...word(0), 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]],
+    ]));
+    records(0xf9142a, new Map([
+        [MACK, [...word(24), 20, 0xff, COOKIE, COOKIE]],
+        [SPIKEY, [...word(1), 2, COOKIE, 0xff, COOKIE]],
+    ]), [0, 0, 0, 0xff, 0xff, 0xff]);
+    for (let n = 0; n < 256; n++) put(0xf992d1 + n * 13, letters('FOE'.padEnd(13)));
+    for (const [n, name] of [[MACK, 'MACK'], [SPIKEY, 'LI}L SPIKEY'], [DRY_BONES, 'DRY BONES'], [JINX_ONE, 'JINX'], [JINX_ONE + 1, 'JINX']] as const)
+        put(0xf992d1 + n * 13, letters(name.padEnd(13)));
+    /* what Shirt adds, and who wears it; a thing's line, and a move's */
+    put(0xfa014d + SHIRT * 18, [0, 0, 1, 0, 0, 0, 0, 0, 0, 5, 0, 6, 0, 0xfe, 0, 0, 0, 0]);
+    records(0xfa2f20, new Map([[SHIRT, [...letters(' Plain, stay}'), 1, ...letters(' pressed$'), 0]]]));
+    put(0xfa20f1 + 12 + 2, [5]);
+    records(0xfa2b80, new Map([[1, [...letters('Push "Y#!'), 0]]]));
 
     /* a word for each room, then what each has */
     const lists = (at: number, of: (room: number) => readonly number[]): void => {

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
-import { isValidAssetOutput } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, CollectibleEntrySchema, isValidAssetOutput } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
 import { ROOMS } from './addresses.js';
@@ -9,8 +10,16 @@ import { superMarioRpgExtractor } from './extractor.js';
 import { US_BUILD } from './game-id.js';
 import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
 import { groundOf } from './ground.js';
+import { placeOf, type Mark } from './marks.js';
+import { MOVES_OF } from './moves.js';
 import { PLACES } from './places.js';
+import { goalSpot } from './room-pins.js';
 import { floorsOf, roomOf, thingsOf, waysOf } from './rooms.js';
+import { marksSetBy } from './scripts.js';
+import { SIDES } from './side-quests.js';
+import { STEPS } from './steps.js';
+import { nameAt, thingNameOf } from './text.js';
+import { THING_NAMES } from './things.js';
 import { leadsOf } from './scripts.js';
 
 /* Every map from your own cartridge, where it is at hand (.env.local.example). */
@@ -18,6 +27,12 @@ import { leadsOf } from './scripts.js';
 const ROM = process.env.SMRPG_ROM;
 /* hundreds of rooms are drawn: no time budget is under test */
 const ALL_MS = 600_000;
+
+/* by the cartridge's own addresses: 15 letters for each move, and who learns what from level 2 on */
+const ROM_AT = { spellNames: 0xfa137f, learned: 0xfa42f5 };
+
+/* the last one is empty, and runs on into what is no script */
+const EVENTS = 4095;
 
 const HEADER_AT = 0x7fc0;
 const TITLE_BYTES = 21;
@@ -107,4 +122,92 @@ describe.runIf(ROM)('the real cartridge', () => {
         },
         ALL_MS,
     );
+
+    it('SMRPG-27: every step and side quest has its own spot in its own room', () => {
+        const rom = new Cartridge(read(), hirom);
+        for (const { id, room, event } of [...STEPS, ...SIDES]) {
+            if (event !== undefined) expect(goalSpot(rom, { room, event }), id).toBeDefined();
+        }
+    });
+
+    it('SMRPG-28: no scene ends a step and one after it, but where the later one is played', () => {
+        const rom = new Cartridge(read(), hirom);
+        /* these mark an earlier step again, and end none after the one they belong to */
+        const PLAYED_AT = new Map<number, string>([
+            [375, 'step-advice'],
+            [1809, 'step-cliff'],
+            [3320, 'step-volcano'],
+        ]);
+        /* the makers' own: nobody starts it */
+        const NEVER_PLAYED = 1536;
+        const stepsOf = (event: number): string[] => {
+            const marks = marksSetBy(rom, event);
+            const isAmong = (mark: Mark): boolean => {
+                const { index, mask } = placeOf(mark);
+                return marks.some(m => m.index === index && m.mask === mask);
+            };
+            return STEPS.filter(({ over }) => over.some(isAmong)).map(({ id }) => id);
+        };
+        const several = Array.from({ length: EVENTS }, (_, event) => ({ event, ends: stepsOf(event) }))
+            .filter(
+                ({ event, ends }) =>
+                    event !== NEVER_PLAYED &&
+                    ends.length > 1 &&
+                    ends.at(-1) !== PLAYED_AT.get(event),
+            );
+        expect(several).toEqual([]);
+        /* and each is set by some scene */
+        const set = new Set(
+            Array.from({ length: EVENTS }, (_, event) => stepsOf(event)).flat(),
+        );
+        expect(STEPS.filter(s => s.over.length > 0 && !set.has(s.id)).map(s => s.id)).toEqual([]);
+    });
+
+    it('SMRPG-24: every enemy named is one the game uses, and everything has a line of its own', () => {
+        const json = (id: string): string => {
+            const [output] = superMarioRpgExtractor().buildAsset(id, [fileOf(read())]);
+            return output?.kind === 'notes' ? output.json : 'null';
+        };
+        const { actors } = ActorNotesFileSchema.parse(JSON.parse(json('enemies')));
+        const foes = Object.values(actors);
+        expect(foes.length).toBeGreaterThan(150);
+        /* those nobody made use of have 10 HP and give nothing */
+        const bare = foes.filter(f => (f.hp ?? 0) === 10 && !f.weakTo && !f.drops);
+        expect(bare.map(f => f.name)).toEqual(['Terrapin', 'Eggbert', 'Hangin’ Shy']);
+        expect(foes.filter(f => /[^A-Za-z0-9 ’.,()-]/.test(f.name ?? '?')).map(f => f.name)).toEqual([]);
+        const Lists = z.object({
+            things: z.array(CollectibleEntrySchema),
+            moves: z.array(CollectibleEntrySchema),
+        });
+        const { things, moves } = Lists.parse(JSON.parse(json('lists')));
+        expect(things.filter(t => !t.reward).map(t => t.name)).toEqual(['S’Crow Bomb']);
+        expect(moves.filter(m => !/^\d+ FP\. \S/.test(typeof m.reward === 'string' ? m.reward : ''))).toEqual([]);
+        expect(moves).toHaveLength(27);
+    });
+
+    it('SMRPG-24: things and moves are called what the cartridge calls them', () => {
+        const rom = new Cartridge(read(), hirom);
+        const plain = (text: string): string => text.replaceAll(/[^A-Za-z0-9]/g, '');
+        /* two that share a name with another thing have one of ours */
+        const OURS = ['Lucky Hammer', 'Full Beetle Box', 'Odd Mushroom'];
+        for (const [number, name] of THING_NAMES)
+            if (!OURS.includes(name)) expect(plain(thingNameOf(rom, number))).toBe(plain(name));
+        for (const { number, name } of MOVES_OF.flat())
+            expect(nameAt(rom, ROM_AT.spellNames + number * 15 + 1, 14)).toBe(name);
+    });
+
+    it('SMRPG-23: each move is learned at the level the cartridge says', () => {
+        const rom = new Cartridge(read(), hirom);
+        for (const [who, moves] of MOVES_OF.entries()) {
+            const learned = Array.from({ length: 29 }, (_, i) => ({
+                level: i + 2,
+                move: rom.byte(ROM_AT.learned + i * 5 + who),
+            })).filter(({ move }) => move !== 0xff);
+            expect(
+                moves.flatMap(({ number, level }) =>
+                    level === undefined ? [] : [{ level, move: number }],
+                ),
+            ).toEqual(learned);
+        }
+    });
 });

@@ -3,10 +3,12 @@ import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
+import { foeNotes, FOES_ASSET } from './foes.js';
+import { listsOf, LISTS_ASSET } from './lists.js';
 import { PLACES } from './places.js';
 import { placeOutputs } from './room-map.js';
 
-/* What the player's cartridge gives: the places sorted so far, each with its rooms as floors. */
+/* What the player's cartridge gives: its places, each with its rooms as floors, the enemies, and what things do. */
 
 /* what the cartridge calls itself, its checksum, and which pressing it is */
 const TITLE = 'SUPER MARIO RPG';
@@ -37,16 +39,24 @@ export function superMarioRpgExtractor(): AssetExtractor {
                 label: `Rooms ${i + 1}`,
                 locations: [id],
             }));
-            return { assets, notes: [] };
+            const lists = [
+                { id: LISTS_ASSET, label: 'What things and moves do' },
+                { id: FOES_ASSET, label: 'Enemies' },
+            ];
+            return { assets: [...lists, ...assets], notes: [] };
         },
         buildAsset: (id, inputs) => {
             const file = inputs.find(isOurs);
             guardNotNull(file, 'no cartridge of Super Mario RPG in the chosen files');
+            const rom = cartridgeIn(file);
+            if (id === LISTS_ASSET) return [listsOf(rom)];
+            if (id === FOES_ASSET)
+                return [{ kind: 'notes', id: FOES_ASSET, json: JSON.stringify(foeNotes(rom)) }];
             const place = need(
                 PLACES.find(p => p.id === id),
                 `no part called ${id}`,
             );
-            return placeOutputs(cartridgeIn(file), place);
+            return placeOutputs(rom, place);
         },
     };
 }

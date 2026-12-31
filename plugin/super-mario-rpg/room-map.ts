@@ -5,7 +5,7 @@ import { GraphicsStore, paintRoom } from './graphics.js';
 import { CELL_HIGH, CELL_WIDE, groundOf, type Cell } from './ground.js';
 import { partOf, wholeOf, type Part } from './part.js';
 import { floorId, toWorld, type FloorPlan, type PlacePlan } from './places.js';
-import { pinsOf, type PlannedFloor } from './room-pins.js';
+import { goalPins, pinsOf, type PicturedFloor } from './room-pins.js';
 import { floorsOf, roomOf, thingsOf, waysOf, type Spot } from './rooms.js';
 import { leadsFromWorld, leadsOf } from './scripts.js';
 
@@ -14,10 +14,6 @@ import { leadsFromWorld, leadsOf } from './scripts.js';
 const HYSTERESIS_MS = 200;
 const ENCODING = { format: 'webp', lossless: true } as const;
 const [HALF_WIDE, HALF_HIGH] = [CELL_WIDE / 2, CELL_HIGH / 2];
-
-export interface DrawnFloor extends PlannedFloor {
-    readonly part: Part;
-}
 
 /** Where the ways and things of a place's own rooms, or the map of the world, set him down in a
  * room: some rooms are only come into. */
@@ -44,7 +40,7 @@ function startsOf(rom: Cartridge, { name, rooms, startsBy }: FloorPlan): Spot[] 
     return starts;
 }
 
-export function drawFloor(rom: Cartridge, store: GraphicsStore, place: PlacePlan, plan: FloorPlan): DrawnFloor {
+export function drawFloor(rom: Cartridge, store: GraphicsStore, place: PlacePlan, plan: FloorPlan): PicturedFloor {
     const [first] = plan.rooms;
     const room = roomOf(rom, first);
     const graphics = store.of(room);
@@ -60,7 +56,7 @@ export function drawFloor(rom: Cartridge, store: GraphicsStore, place: PlacePlan
 }
 
 /** What is walked on is drawn over what stands in the way, and both a diamond at a time. */
-function outlineOf({ cells, part }: DrawnFloor) {
+function outlineOf({ cells, part }: PicturedFloor) {
     const diamond = ({ x, y }: Cell): string =>
         `M${x - part.left} ${y - part.top - HALF_HIGH}l${HALF_WIDE} ${HALF_HIGH}l-${HALF_WIDE} ${HALF_HIGH}l-${HALF_WIDE} -${HALF_HIGH}Z`;
     return (['wall', 'water', 'ground'] as const).flatMap(kind => {
@@ -87,7 +83,7 @@ const cornersOf = ({ left, top, width, height }: Part): MapLandmark[] =>
         kind: 'calibration',
     }));
 
-const layerOf = (rom: Cartridge, place: PlacePlan, floor: DrawnFloor): MapLayer => {
+const layerOf = (rom: Cartridge, place: PlacePlan, floor: PicturedFloor): MapLayer => {
     const { plan, part } = floor;
     return {
     id: floorId(plan),
@@ -99,7 +95,11 @@ const layerOf = (rom: Cartridge, place: PlacePlan, floor: DrawnFloor): MapLayer 
     affine: [1, 0, -part.left, 0, -1, -part.top],
     headingOffsetDeg: 0,
     headingSign: 1,
-    landmarks: [...pinsOf(rom, place, floor), ...cornersOf(part)],
+    landmarks: [
+        ...pinsOf(rom, place, floor),
+        ...goalPins(rom, place, floor),
+        ...cornersOf(part),
+    ],
     };
 };
 

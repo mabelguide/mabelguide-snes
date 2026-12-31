@@ -103,6 +103,7 @@ export function groundOf(
         reached.add(key);
         if (cell.kind === 'wall') continue;
         const { column, row } = cell;
+        /* spread-ok: a cell has a few beside it */
         next.push(...besideOf(column, row).map(({ x, y }) => keyOf(x, y)));
     }
     const mine = [...all].filter(([key]) => reached.has(key)).map(([, cell]) => cell);

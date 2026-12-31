@@ -236,6 +236,7 @@ describe('what he has', () => {
         game.word(0x7ff8b3, 300);
         game.put(0x403040 + 0x88, 3);
         expect(counters(game)).toEqual({
+            room: 16,
             member0_with: 1,
             member1_with: 0,
             member2_with: 0,
@@ -254,6 +255,8 @@ describe('what he has', () => {
             maxFp: 12,
             frogCoins: 300,
             hiddenFound: 3,
+            thingsHeld: 2,
+            movesKnown: 2,
         });
     });
 
@@ -346,7 +349,11 @@ describe('what is shown', () => {
         expect(new FakeGame(new Set()).look()).toBeNull();
         const place = stateOf(new FakeGame(new Set(['place'])));
         expect(place).toMatchObject({ locationId: 'marios-pad', position: null });
-        expect([place.inventory, place.counters, place.flagSets]).toEqual([undefined, {}, {}]);
+        expect([place.inventory, place.counters, place.flagSets]).toEqual([
+            undefined,
+            { room: 16 },
+            {},
+        ]);
         const has: Record<string, (state: GameState) => unknown> = {
             position: ({ position }) => position,
             party: state => state.counters?.member0_level,
@@ -374,6 +381,14 @@ describe('what is shown', () => {
                 );
             expect(of(stateOf(armed(ALL_GROUPS)))).toBeDefined();
         }
+    });
+
+    it('SMRPG-17: a count waits for everything it counts', () => {
+        const without = (group: string): Record<string, number> =>
+            counters(new FakeGame(new Set([...ALL_GROUPS].filter(g => g !== group))));
+        for (const group of ['bag', 'gear']) expect(without(group)).not.toHaveProperty('thingsHeld');
+        expect(without('party')).not.toHaveProperty('movesKnown');
+        expect(without('coins')).toMatchObject({ thingsHeld: 0, movesKnown: 1 });
     });
 
     it('SMRPG-17: README.md names the run for each', () => {

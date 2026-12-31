@@ -72,7 +72,9 @@ export function partOf(
             `room ${room.number}: no picture where its ground is`,
         );
     const [left, right] = [edge(lefts, Math.min), edge(lefts, Math.max)];
+    /* spread-ok: a room has a few chests */
     const top = Math.min(edge(tops, Math.min), ...hangs.map(y => y - sheetTop));
+    /* spread-ok: a room has a few chests */
     const bottom = Math.max(edge(tops, Math.max), ...hangs.map(y => y - sheetTop));
     const [across, down] = [right - left + 1, bottom - top + 1];
     const out = new Uint8Array(across * down * RGBA);

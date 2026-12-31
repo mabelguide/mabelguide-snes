@@ -1,12 +1,16 @@
 import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import type { Cartridge } from '../console/rom.js';
-import { ROM } from './addresses.js';
 import { SQUARE_PX } from './graphics.js';
 import { besideOf, pixelOf, type Cell } from './ground.js';
 import { CHESTS_SET, STORY_SET } from './game-id.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
+import type { Part } from './part.js';
 import { floorId, floorWith, RIDES, toWorld, type FloorPlan, type PlacePlan } from './places.js';
 import { firstChestOf, floorsOf, roomOf, thingsOf, waysOf, type Spot, type Thing } from './rooms.js';
+import { goalPin } from './guide.js';
+import { SIDES, sidePin } from './side-quests.js';
+import { STEPS } from './steps.js';
+import { thingNameOf } from './text.js';
 import { hiddenThingOf, isHiddenChest, leadsOf, type HiddenThing, type Leads } from './scripts.js';
 
 /* What a floor's map marks: the ways out of it, its chests, and where the game is saved. */
@@ -24,19 +28,11 @@ const KINDS: ReadonlyMap<number, string> = new Map([
     [2, 'Flower'],
     [3, 'Frog Coin'],
 ]);
-const NAME_BYTES = 15;
-
-/** A thing's name, from the player's cartridge: its first letter is a small picture. */
-const nameOf = (rom: Cartridge, thing: number): string =>
-    [...rom.part(ROM.thingNames + thing * NAME_BYTES + 1, NAME_BYTES - 1)]
-        .map(letter => String.fromCharCode(letter))
-        .join('')
-        .trim();
 
 /** What is in a chest, where its event says so plainly. */
 function heldBy(rom: Cartridge, { event, holds }: Thing): string | undefined {
     if (event === GIVES_COINS) return 'Coins';
-    if (event === GIVES_THING) return nameOf(rom, holds);
+    if (event === GIVES_THING) return thingNameOf(rom, holds);
     return GIVES_BY_KIND.includes(event) ? KINDS.get(holds >> 4) : undefined;
 }
 
@@ -50,6 +46,10 @@ interface Way extends Pick<Leads, 'to'> {
 export interface PlannedFloor {
     readonly plan: FloorPlan;
     readonly cells: readonly Cell[];
+}
+
+export interface PicturedFloor extends PlannedFloor {
+    readonly part: Part;
 }
 
 /** A room's ways out: those of its own list, and the spots whose event takes him elsewhere. */
@@ -177,7 +177,7 @@ function opened(rom: Cartridge, room: number, things: readonly Thing[], i: numbe
 /** What is hidden and no chest to the game has a mark of the story for its own. */
 function hiddenPin(rom: Cartridge, { found, gives }: HiddenThing): Pick<MapLandmark, 'label' | 'category' | 'holds' | 'collectedBy'> {
     const thing = gives === 'frog coin' ? 'Frog Coin' : gives;
-    const holds = typeof thing === 'number' ? nameOf(rom, thing) : thing;
+    const holds = typeof thing === 'number' ? thingNameOf(rom, thing) : thing;
     return {
         label: 'Hidden chest',
         category: PIN_CATEGORIES.hidden,
@@ -233,6 +233,63 @@ function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
             ];
         }),
     );
+}
+
+interface Goal {
+    readonly pin: string;
+    readonly room: number;
+    readonly event?: number;
+}
+const GOALS: readonly Goal[] = [
+    ...STEPS.map(step => ({ pin: goalPin(step), room: step.room, event: step.event })),
+    ...SIDES.map(side => ({ pin: sidePin(side), room: side.room, event: side.event })),
+];
+
+/** The floor nearest the middle of a room, for what is all over it; none where nobody walks. */
+function middleOf(cells: readonly Cell[]): Way['at'] | undefined {
+    const ground = cells.filter(({ kind }) => kind === 'ground');
+    const mean = (of: (cell: Cell) => number): number =>
+        ground.reduce((sum, cell) => sum + of(cell), 0) / ground.length;
+    const [x, y] = [mean(cell => cell.x), mean(cell => cell.y)];
+    const far = (cell: Cell): number => Math.hypot(cell.x - x, cell.y - y);
+    const [nearest] = [...ground].sort((a, b) => far(a) - far(b));
+    return nearest;
+}
+
+/** Where the one a goal's event belongs to stands, or the spot that sets it off. */
+export function goalSpot(rom: Cartridge, { room, event }: Pick<Goal, 'room' | 'event'>): Way['at'] | undefined {
+    if (event === undefined) return undefined;
+    const spot =
+        thingsOf(rom, room).find(t => t.event === event) ??
+        floorsOf(rom, room).find(floor => floor.event === event);
+    return spot && pixelOf(spot.at);
+}
+
+/** Where a step or a side quest is done: drawn for Next or Show on map alone. Rooms share a sheet,
+ *  and who only comes in once a scene begins waits beside the picture, so what is off it doesn't count. */
+export function goalPins(rom: Cartridge, place: PlacePlan, { plan, cells, part }: PicturedFloor): MapLandmark[] {
+    const isOnPicture = ({ x, y }: Way['at']): boolean =>
+        x >= part.left &&
+        x < part.left + part.width &&
+        y >= part.top &&
+        y < part.top + part.height;
+    return GOALS.filter(({ room }) => plan.rooms.includes(room)).map(goal => {
+        const spot = goalSpot(rom, goal);
+        const { x, y } =
+            spot && isOnPicture(spot)
+                ? spot
+                : (middleOf(cells.filter(isOnPicture)) ?? {
+                      x: part.left + part.width / 2,
+                      y: part.top + part.height / 2,
+                  });
+        return {
+            id: goal.pin,
+            label: 'Here',
+            world: toWorld(x, y),
+            kind: 'objective',
+            goal: { locationId: place.id, pinId: goal.pin },
+        };
+    });
 }
 
 export const pinsOf = (

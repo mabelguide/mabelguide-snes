@@ -130,6 +130,12 @@ const markOf = (rom: Cartridge, first: number, { code, at }: Order): StoryMark =
     return { index: (code - first) * MARKS_A_CODE + (which >> 3), mask: 1 << (which & 7) };
 };
 
+/** The story's marks an event sets, whichever way it goes. */
+export const marksSetBy = (rom: Cartridge, event: number): StoryMark[] =>
+    [...ordersOf(rom, event)]
+        .filter(({ code }) => SET_MARK.includes(code))
+        .map(order => markOf(rom, need(SET_MARK[0], 'an order'), order));
+
 export interface HiddenThing {
     /** its own mark, set as it is found */
     readonly found: StoryMark;
@@ -147,11 +153,9 @@ export function hiddenThingOf(rom: Cartridge, event: number): HiddenThing | null
     const [asks] = orders;
     if (!asks || !IF_MARKED.includes(asks.code)) return null;
     const found = markOf(rom, need(IF_MARKED[0], 'an order'), asks);
-    const isSet = orders.some(order => {
-        if (!SET_MARK.includes(order.code)) return false;
-        const { index, mask } = markOf(rom, need(SET_MARK[0], 'an order'), order);
-        return index === found.index && mask === found.mask;
-    });
+    const isSet = marksSetBy(rom, event).some(
+        ({ index, mask }) => index === found.index && mask === found.mask,
+    );
     guard(isSet, () => `event ${event}: it counts a hidden chest and never marks it`);
     const gives = orders.find(({ code }) => code === GIVE);
     if (gives) return { found, gives: rom.byte(gives.at) };

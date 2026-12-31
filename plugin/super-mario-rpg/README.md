@@ -1,7 +1,7 @@
 # Super Mario RPG
 
-**The first piece, not offered in the app.** The maps of its thirty-four places build from the player's cartridge. The running game
-is read too, but none of it is shown until a run beside the game's own screen has proved it.
+The Map of its thirty-four places, what enemies, things and moves do, and the story in our own words. The maps and the lists are built from the
+player's cartridge. The running game is read too, but none of it is shown until a run beside the game's own screen has proved it.
 
 ## What stands in the way
 
@@ -13,7 +13,8 @@ release is this game's `minSdk`**: set it in `plugin/manifest.json` in the chang
 
 ## Builds & Asset Extraction
 
-- US cartridge, the only version looked at: sha1 `a4f7539054c359fe3f360b0e6b72e394439fe9df`, 4 MB, matched by its title, checksum and version byte.
+- US cartridge, the only version looked at: sha1 `a4f7539054c359fe3f360b0e6b72e394439fe9df`, from `mabel drive sha1` on the file, 2026-12-31;
+  4 MB, matched by its title, checksum and version byte.
 
 This repo holds names, addresses and formats only: no pictures, maps or text of the game's.
 
@@ -22,7 +23,7 @@ This repo holds names, addresses and formats only: no pictures, maps or text of 
 | The player's own cartridge | | Every list and address below was tried on it |
 | verdite-project/super-mario-rpg-disasm | MIT | How blocks are packed, how a room is drawn, its lists, and what the scripts' orders are, written in TypeScript from its documents (`THIRD_PARTY_NOTICES.md`); where the running game keeps things |
 | Stef Kischak's smrpgpatchbuilder | MIT | Facts only: names of marks and rooms. They are for a changed game, and several are wrong for this one, so none was used without the cartridge's script |
-| Dorkmaster Flek's smrpg_web_randomizer, SMRPG-AP-Tracker | MIT | Facts only: which chests there are |
+| Dorkmaster Flek's smrpg_web_randomizer, Seto10987's SMRPG-AP-Tracker | MIT | Facts only: which chests there are |
 | LazyShell | AGPL-3.0 | Facts only |
 | Data Crystal's page of the game | Not looked into, so treated as closed | Facts only: where the running game keeps things, a second time |
 
@@ -48,6 +49,23 @@ No player's guide was read.
   ground there nearly everywhere, and each chest hangs three steps or more over the shadow drawn for it. A picture goes up as far as
   its highest chest.
 - **Names** of the rooms are ours, by what is there or where it lies.
+
+## The story and Ref
+
+- **The story:** 53 steps in nine chapters, and 27 side quests. Their order and what ends each come from the cartridge's scripts: a mark set by the
+  scene that ends it. The words are ours.
+- **Why no step ends early:** a later step's mark puts all before it behind him, so each was asked "can this be set too soon?" The map of the world opens
+  every place by a mark of the step before, and inside a place the scripts ask for one: the cliff for the landlady's help, the shed before the
+  elder is home, the guard at the hot springs for the queen's fall, the bus for the king's word. One did come too soon: the Chancellor marks the
+  pond as well as the sewers, so the river ends by the paths its landing opens.
+- **Missed for good:** four side quests. The scripts take away the way to them, or whoever gives the reward, once the story goes on. Nothing else was
+  found that closes. A thing that wasn't found is not proof that there is none.
+- **Enemies:** HP, strengths, weaknesses, what they leave and what a Yoshi Cookie gives are the cartridge's. Where each is met comes from the
+  fights of each room and script. Left out, for no room or script sends them: Goby, Wiggler, Jabit, Springer, Drill Bit, Mokura, Formless and
+  Merlin.
+- **Things and moves:** the numbers and the game's own line for each. When a move is learned is the cartridge's.
+- **Known from the game, not from the cartridge,** and to be seen in play: that turning the control pad helps Sleepy Time, Mute, Terrorize, Poison Gas and
+  Snowy; that the bonus that jumps up and down at a new level is worth more; and several of the tips against a boss.
 
 ## Where the running game keeps things
 
@@ -104,6 +122,10 @@ Nothing is shown yet (`evidence.ts`), so the table is empty.
 - **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
 - **By design:** the Crossroads in the Forest Maze doesn't say which way is right. Each way counts those taken before it.
 - **Not shown:** where he is, what he carries, HP, the story, and whether a chest is empty: all of it is read, and waits for its run.
+- **By design:** three things have a word of ours before their own name, for the game calls two of them the same: Lucky Hammer, Full Beetle
+  Box and Odd Mushroom.
+- **By design:** two enemies of one name are told apart by their HP or a number.
+- **Not known:** whether the story ticks as it is played. No step was seen to in a run.
 - **Not shown:** how many of a thing are in the bag.
 - **Not ticked:** 23 of the 161 chests marked. Each is there again in a later state of its room, with a mark of its own in the game for each.
 - **By design:** a menu, the map of the world, the mine cart and the like have nothing of the field in memory: his spot stays what it was.

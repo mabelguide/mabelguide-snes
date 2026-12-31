@@ -9,8 +9,20 @@ export const PIN_CATEGORIES = {
 
 export const CATEGORY_LIST: PinCategory[] = [
     { id: PIN_CATEGORIES.ways, label: 'Ways out', shownByDefault: true, icon: 'exit' },
-    { id: PIN_CATEGORIES.chests, label: 'Treasure chests', shownByDefault: true, icon: 'item' },
+    {
+        id: PIN_CATEGORIES.chests,
+        label: 'Treasure chests',
+        shownByDefault: true,
+        icon: 'item',
+        doneWord: 'Opened',
+    },
     /* nobody sees one until he jumps into it: finding them is the game */
-    { id: PIN_CATEGORIES.hidden, label: 'Hidden chests', shownByDefault: false, icon: 'item' },
+    {
+        id: PIN_CATEGORIES.hidden,
+        label: 'Hidden chests',
+        shownByDefault: false,
+        icon: 'item',
+        doneWord: 'Opened',
+    },
     { id: PIN_CATEGORIES.saves, label: 'Save blocks', shownByDefault: true, icon: 'start' },
 ];

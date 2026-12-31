@@ -24,7 +24,7 @@ import { superMarioRpgExtractor } from './extractor.js';
 import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
 import { floorId, PLACES, type FloorPlan } from './places.js';
 import { drawFloor } from './room-map.js';
-import { pinsOf as pinsOfFloor } from './room-pins.js';
+import { goalPins, goalSpot, pinsOf as pinsOfFloor } from './room-pins.js';
 import { roomOf, thingsOf, waysOf } from './rooms.js';
 import { hiddenThingOf, leadsOf } from './scripts.js';
 import { unpack } from './unpack.js';
@@ -70,8 +70,16 @@ describe('what is taken', () => {
     it('SMRPG-01: the US cartridge is, and its list of places tells no name', () => {
         const { assets, notes } = superMarioRpgExtractor().listAssets([fileOf(bytes)], 'folder');
         expect(notes).toEqual([]);
-        expect(assets.map(({ id }) => id)).toEqual(PLACES.map(({ id }) => id));
-        expect(assets.map(({ label }) => label)).toEqual(PLACES.map((_, i) => `Rooms ${i + 1}`));
+        expect(assets.map(({ id }) => id)).toEqual([
+            'lists',
+            'enemies',
+            ...PLACES.map(({ id }) => id),
+        ]);
+        expect(assets.map(({ label }) => label)).toEqual([
+            'What things and moves do',
+            'Enemies',
+            ...PLACES.map((_, i) => `Rooms ${i + 1}`),
+        ]);
     });
 
     it.each([
@@ -353,7 +361,7 @@ describe('what is marked', () => {
         const store = new GraphicsStore(rom);
         const floor = { name: 'Two', rooms: [302], startsBy: SETS_DOWN } satisfies FloorPlan;
         const place = { id: 'made-up', name: 'Made Up', floors: [floor] };
-        const pins = pinsOfFloor(rom, place, drawFloor(rom, store, place, floor));
+        const pins = pinsOfFloor(rom, place, drawFloor(rom, store, place, floor)).filter(p => !p.goal);
         const found = (index: number, mask: number) => ({ bit: { set: 'story', index, mask } });
         /* 7093.3 and 7059.2, counted from 7040; both, though one spot has them one after the other */
         expect(pins.map(({ label, category, holds, collectedBy }) => [label, category, holds, collectedBy])).toEqual([
@@ -365,7 +373,7 @@ describe('what is marked', () => {
 
     it('SMRPG-08: a save block is marked, and somebody who talks is not', () => {
         expect(pinCalled('Save block').world).toEqual(worldOf(32, 64));
-        expect(pinsOf('Outside')).toHaveLength(10);
+        expect(pinsOf('Outside').filter(({ goal }) => !goal)).toHaveLength(10);
     });
 });
 
@@ -441,6 +449,42 @@ describe('data gone wrong stops the build', () => {
         const at = 0x1e0000 + rom.word(0xde0000 + 5 * 2);
         broken[at] = 0x43;
         expect(() => leadsOf(new Cartridge(broken, hirom), 5)).toThrow(/has not got/);
+    });
+
+    it('SMRPG-27: a goal is on its own picture, on ground there if there is any', () => {
+        const place = need(
+            PLACES.find(({ id }) => id === 'marios-pad'),
+            'the pad',
+        );
+        const plan: FloorPlan = { name: 'Outside', rooms: [16] };
+        const ground = (x: number, y: number) => ({
+            column: 0,
+            row: 0,
+            x,
+            y,
+            kind: 'ground' as const,
+            floors: [0],
+            bed: 0,
+        });
+        const pixels = new Uint8Array(0);
+        const part = { left: 100, top: 100, width: 80, height: 60, pixels };
+        const at = (cells: ReturnType<typeof ground>[], game = rom) =>
+            goalPins(game, place, { plan, cells, part }).map(({ world }) => world);
+        /* most of the ground on the sheet is another room's */
+        const others = [ground(900, 900), ground(910, 900), ground(920, 900)];
+        expect(at([ground(110, 120), ...others])).toEqual([worldOf(110, 120)]);
+        expect(at(others)).toEqual([worldOf(140, 130)]);
+        /* somebody in the room has the step's own scene now, but stands off this picture */
+        const changed = bytes.slice();
+        const saveBlock = [0x01, 0, 0, 0, 0, 0, 80, 0, 0, 1, 8];
+        const from = changed.findIndex((_, i) => saveBlock.every((b, n) => changed[i + n] === b));
+        changed.set([1396 & 0xff, 1396 >> 8], from + 6);
+        const game = new Cartridge(changed, hirom);
+        const spot = need(goalSpot(game, { room: 16, event: 1396 }), 'no spot');
+        expect(at([ground(110, 120), ...others], game)).toEqual([worldOf(110, 120)]);
+        const around = { ...part, left: spot.x - 9, top: spot.y - 9 };
+        const [pin] = goalPins(game, place, { plan, cells: others, part: around });
+        expect(pin?.world).toEqual(worldOf(spot.x, spot.y));
     });
 
     it('the fixture packs what the reader unpacks', () => {
