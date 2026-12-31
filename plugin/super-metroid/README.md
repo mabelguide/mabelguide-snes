@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (collectibles) | ref (11) |
+| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (collectibles) | ref (11), chips |
 
-**3 stars: 57%**
+**3 stars: 58%**
 
-Map 14 of 32, Items 8 of 9, Missions 3 of 8, Manual 10 of 14, Chat 1 of 3
+Map 14 of 32, Items 8 of 9, Missions 3 of 8, Manual 10 of 14, Chat 2 of 3
 
 <!-- mabel:game-support:end -->
 

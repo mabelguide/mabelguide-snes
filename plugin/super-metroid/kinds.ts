@@ -15,6 +15,9 @@ export interface Kind {
     readonly title: string;
     /** as the Map names it */
     readonly label: string;
+    /** one of them, in a question. Not the pins' own label: Chat would then ask of each kind by its
+     * list's long title, and leave no room for the questions of `chips.ts` */
+    readonly noun: string;
     readonly icon: string;
     readonly bits: readonly number[];
 }
@@ -24,6 +27,7 @@ const ENERGY_TANKS: Kind = {
     counter: 'energyTanksFound',
     title: 'Energy Tanks',
     label: 'Energy Tank',
+    noun: 'energy tank',
     icon: 'energy_tank',
     bits: [
         5, 8, 29, 30, 33, 35, 43, 52, 56, 78, 80, 132, 138, 152,
@@ -34,6 +38,7 @@ const RESERVE_TANKS: Kind = {
     counter: 'reserveTanksFound',
     title: 'Reserve Tanks',
     label: 'Reserve Tank',
+    noun: 'reserve tank',
     icon: 'reserve_tank',
     bits: [
         17, 61, 129, 145,
@@ -44,6 +49,7 @@ const MISSILE_PACKS: Kind = {
     counter: 'missilesFound',
     title: 'Missiles',
     label: 'Missiles',
+    noun: 'missile pack',
     icon: 'missile',
     bits: [
         1, 2, 3, 4, 6, 9, 10, 12, 15, 18, 19, 21, 22, 25, 28, 34, 36, 37, 41, 44, 49, 51, 54,
@@ -56,6 +62,7 @@ const SUPER_MISSILE_PACKS: Kind = {
     counter: 'superMissilesFound',
     title: 'Super Missiles',
     label: 'Super Missiles',
+    noun: 'super missile pack',
     icon: 'super_missile',
     bits: [
         11, 14, 16, 31, 71, 133, 134, 137, 140, 149,
@@ -66,6 +73,7 @@ const POWER_BOMB_PACKS: Kind = {
     counter: 'powerBombsFound',
     title: 'Power Bombs',
     label: 'Power Bombs',
+    noun: 'power bomb pack',
     icon: 'power_bomb',
     bits: [
         0, 13, 24, 27, 39, 40, 57, 75, 76, 147,
@@ -87,10 +95,10 @@ export const FOUND_COUNTERS: readonly CatalogueCounter[] = KINDS.map(
 );
 /* which places are hidden, and where each lies, is read from the player's own cartridge */
 export const FOUND_LISTS: readonly CollectibleSet[] = KINDS.map(
-    ({ id, counter, title, label, icon }) => ({
+    ({ id, counter, title, noun, icon }) => ({
         id,
         title: `${title}. Hidden ones aren’t counted until found`,
-        noun: label,
+        noun,
         icon,
         counter,
         localSource: { file: FILE, key: id },

@@ -18,7 +18,7 @@ import {
  * tables have it (2026-12-30); the words are ours. A boss is told of once she has stood in its room.
  */
 
-interface Boss {
+export interface Boss {
     readonly id: string;
     readonly name: string;
     readonly how: string;
@@ -28,7 +28,7 @@ interface Boss {
     readonly at: readonly [column: number, row: number];
 }
 
-const BOSSES: readonly Boss[] = [
+export const BOSSES: readonly Boss[] = [
     {
         id: 'bomb-torizo',
         name: 'Bomb Torizo',

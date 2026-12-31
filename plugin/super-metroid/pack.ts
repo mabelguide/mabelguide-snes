@@ -1,4 +1,5 @@
 import { themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
+import { CHIPS } from './chips.js';
 import { ENEMIES_FILE, ENEMIES_REFERENCE } from './enemy-reference.js';
 import { FLAG_SETS } from './flags.js';
 import { GAME_ID } from './game-id.js';
@@ -59,7 +60,7 @@ const catalogue: Catalogue = {
     actorNotes: { file: ENEMIES_FILE, reference: ENEMIES_REFERENCE },
     manual: MANUAL,
     walkthrough: WALKTHROUGH,
-    chips: [],
+    chips: CHIPS,
     /* the thing itself, wherever its name is on the Map: an orb is told by no picture */
     pinRules: [...PICTURE_IDS].map(([label, icon]) => ({
         id: `picture-${icon.replaceAll('_', '-')}`,

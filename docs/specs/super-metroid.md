@@ -94,3 +94,9 @@ what there is to find in them. The same day: Items with the game's own pictures,
   what each part is. It names nothing she may not have found, and says what the game doesn't show.
 - **SMETROID-35** The story so far goes no further than she has, and a move is told of once she can make it.
   No entry names a thing she hasn't got.
+
+## Chat
+
+- **SMETROID-50** Chat offers questions that fit the moment, and only then: how to beat the boss whose room she stands in,
+  what opens each door, where to fill up when she is low, what is left to pick up here, two moves, and the way out at the
+  end. Each names what Mabel knows the answer by, so the answer goes with the question.
