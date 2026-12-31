@@ -56,6 +56,10 @@ const BUTTONS: ReadonlyArray<readonly [id: string, title: string, rows: readonly
     ],
 ];
 
+/** said where a page gives buttons and isn't the page of them */
+export const NEW_GAME_BUTTONS =
+    'The buttons are those a new game sets. The game’s option screen can change them.';
+
 export const CONTROLS: Section = {
     id: 'controls',
     title: 'Controls',
@@ -124,6 +128,7 @@ const MOVE_LIST: readonly Move[] = [
 export const MOVES: Section = {
     id: 'tricks',
     title: 'Moves nobody tells you',
+    intro: NEW_GAME_BUTTONS,
     entries: MOVE_LIST.map(({ id, title, text, buttons, when }) => ({
         id,
         title,

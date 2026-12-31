@@ -13,7 +13,9 @@ import { BEAM_ENTRIES, WORN_ENTRIES } from './item-notes.js';
 import { ITEMS as ITEMS_LIST } from './items.js';
 import { KINDS, LISTS_ASSET } from './kinds.js';
 import { rowsIn } from './lists.fixtures.js';
+import { TANK_ENERGY } from './on-screen.js';
 import { PLACES } from './places.js';
+import { Rom } from './rom.js';
 import { stepPin, STEPS } from './walkthrough.js';
 
 /* Every area from your own cartridge, where it is at hand (.env.local.example). */
@@ -25,6 +27,9 @@ const AREAS_MS = 300_000;
 const MOST_PIECES = 400;
 /* the game's own ending gives a percentage: one for each item */
 const ITEMS = 100;
+
+/* the amount in the list the energy tank goes by, after the word that hands it over */
+const TANK_GIVES = 0x84e0b8;
 
 /* the cartridge's own header, and where it has its title, version and checksum */
 const HEADER_AT = 0x7fc0;
@@ -51,7 +56,10 @@ describe.runIf(ROM)('the real cartridge', () => {
             const pinned: { place: string; pin: MapLandmark }[] = [];
             for (const { id } of PLACES) {
                 const outputs = extractor.buildAsset(id, [file]);
+                const kinds = outputs.map(o => o.kind).sort();
+                expect([id, kinds]).toEqual([id, ['floorplan', 'image', 'location', 'mesh']]);
                 for (const output of outputs) {
+                    if (output.kind === 'floorplan') expect(output.drawing.layers.length, id).toBeGreaterThan(0);
                     if (output.kind === 'mesh')
                         expect(parseMesh(output.data).opaqueCount / 6).toBeLessThan(MOST_PIECES);
                     if (output.kind !== 'location') continue;
@@ -113,6 +121,11 @@ describe.runIf(ROM)('the real cartridge', () => {
         },
         AREAS_MS,
     );
+
+    it('SMETROID-49: a tank gives her as much as Ref says', () => {
+        const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
+        expect(rom.word(TANK_GIVES)).toBe(TANK_ENERGY);
+    });
 
     it(
         'SMETROID-46, SMETROID-47: every enemy on the list lives somewhere, and has its page and picture',

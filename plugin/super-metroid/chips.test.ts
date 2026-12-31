@@ -94,6 +94,15 @@ describe('the questions Chat offers', () => {
         expect(FOUND_LISTS.filter(({ noun }) => labels.has(noun))).toEqual([]);
     });
 
+    it('SMETROID-50: with a question go her place, what she holds, her counts and the step that is next', () => {
+        const state = stateOf({ area: IN_THE_AREA, words: { 0x9a4: 4, 0x9c6: 3, 0x9c8: 5 } });
+        expect(state).toMatchObject({ locationId: 'brinstar', inventory: ['morph_ball'] });
+        expect(pack.describeState?.(state)).toEqual(['99 of 99 energy', '3 of 5 Missiles']);
+        const steps = pack.catalogue.walkthrough?.chapters.flatMap(c => c.steps) ?? [];
+        const context = createEvaluationContext(pack.catalogue, state);
+        expect(steps.find(s => !s.done || evaluate(s.done, state, context) !== 'met')?.title).toBeTruthy();
+    });
+
     it('SMETROID-35: no question names a thing she can find', () => {
         const words = CHIPS.map(c => `${c.label} ${c.prompt}`);
         expect(ITEMS.filter(({ label }) => words.some(w => namesItem(w, label)))).toEqual([]);

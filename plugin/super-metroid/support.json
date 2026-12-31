@@ -40,11 +40,11 @@
   "features": {
     "map.render": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: Crateria, Brinstar and Norfair at a phone's and an iPad's size"
+      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Brinstar, Norfair, Maridia and the Wrecked Ship. Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “has each block in its own place and colours”"
     },
     "map.outline": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “draws a slope as it slopes, turned as it is turned” and “marks spikes and doors, and tells nothing of what breaks”"
     },
     "map.hybrid": {
       "state": "no"
@@ -54,7 +54,8 @@
     },
     "map.rotate": {
       "state": "partial",
-      "note": "Two fingers turn it, but a turned map is cut off at the edge of its own sheet"
+      "note": "Two fingers turn it, but a turned map is cut off at the edge of its own sheet",
+      "seen": "Held by a test, run 2026-12-31: “a two-finger twist turns a floor without a camera, as before”"
     },
     "map.heightShading": {
       "state": "na"
@@ -70,54 +71,56 @@
     },
     "map.wholeMap": {
       "state": "partial",
-      "note": "Each of the seven areas is whole, but they are never drawn together"
+      "note": "Each of the seven areas is whole, but they are never drawn together",
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “has every screen she can be in, where the game’s own map has it”"
     },
     "map.everyArea": {
       "state": "yes",
-      "seen": "All seven areas, built from the cartridge and opened in the app, 2026-12-31"
+      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Brinstar, Norfair, Maridia and the Wrecked Ship. Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “names every place for the app, before and after its map is built”"
     },
     "map.playerPosition": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: from the ship through a door into the next room, as pictured. In the title's demos too, in 21 pictures"
+      "seen": "Held by tests, run 2026-12-31: “in area one, on the map of each” and “on the area’s map, by the room’s place in it; facing one is one”"
     },
     "map.playerHeading": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: left, right and facing out. In the title's demos too"
+      "seen": "Held by a test, run 2026-12-31: “on the area’s map, by the room’s place in it; facing one is one”"
     },
     "map.follow": {
       "state": "yes"
     },
     "map.fogOfWar": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: a room showed as she came into it. In the title's demos the screens were those of the game's own small map, in 21 pictures"
+      "seen": "Held by tests, run 2026-12-31: “every room and pin waits until she has been in the room” and “a room is seen on any of its screens: from this area’s map, or as she left it”"
     },
     "map.secretAreasHidden": {
-      "state": "yes",
-      "seen": "In the app at an iPad's size, 2026-12-31, on a save a player shared: not yet beside the running game"
+      "state": "partial",
+      "note": "Render leaves out rooms you have not been in. Outline draws them all, in grey",
+      "seen": "Held by tests, run 2026-12-31: “every room and pin waits until she has been in the room” and “an item in a block has a cell of its own, shut until she has it”"
     },
     "map.enemies": {
-      "state": "partial",
-      "note": "Built, and read right over whole runs of the game with no window: not yet looked at beside the game's own screen"
+      "state": "yes",
+      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: enemies' places, names and health bars (320 of 320, then 140 of 320), and one enemy's card with how to beat it"
     },
     "map.enemyPictures": {
-      "state": "partial",
-      "note": "Built, and read right over whole runs of the game with no window: not yet looked at beside the game's own screen"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “every enemy on the list lives somewhere, and has its page and picture” and “each is drawn from its own tiles, in its own colours, as the game puts it together”"
     },
     "map.enemyHealthBars": {
-      "state": "partial",
-      "note": "Built, and read right over whole runs of the game with no window: not yet looked at beside the game's own screen"
+      "state": "yes",
+      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: enemies' places, names and health bars (320 of 320, then 140 of 320), and one enemy's card with how to beat it"
     },
     "map.enemyTips": {
-      "state": "partial",
-      "note": "Built, and read right over whole runs of the game with no window: not yet looked at beside the game's own screen"
+      "state": "yes",
+      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: enemies' places, names and health bars (320 of 320, then 140 of 320), and one enemy's card with how to beat it. Held by a test, run 2026-12-31: “its health, its touch and what hurts it are the cartridge’s own”"
     },
     "map.bosses": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: Kraid ticked where the game's own map crosses him out"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a boss is named in the room, and one who comes in from outside is in its middle”"
     },
     "map.bossTips": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with saves players shared, 2026-12-31: not yet beside the running game"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “how a boss is beaten is told once she has been in its room”"
     },
     "map.people": {
       "state": "na"
@@ -127,157 +130,162 @@
     },
     "map.items": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: the power bombs behind Crateria's yellow door, ticked as she took them"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “an item is where it lies, and ticks from its own bit”"
     },
     "map.exits": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: the lifts and ways out of Crateria, Brinstar and Norfair. None was used"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a way to another area opens its map; a door within the area is no pin”"
     },
     "map.stairLinks": {
       "state": "na"
     },
     "map.pointsOfInterest": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: save rooms and doors, in three areas"
+      "seen": "Held by a test, run 2026-12-31: “the stations are marked, and the map station ticks”"
     },
     "map.clearsFound": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: a yellow door's mark went as a power bomb opened it, and an item ticked as it was taken"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “each bit is its own, in its own list”"
     },
     "map.nextMarked": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: the golden statues marked while they were next"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a step points where its pin is, or at its spot in a room”"
     },
     "map.routes": {
       "state": "partial",
-      "note": "A straight line to the pin, not a way she can walk"
+      "note": "A straight line to the pin, not a way she can walk",
+      "seen": "Held by a test, run 2026-12-31: “a floor without the field is as before: from the spot the game gives”"
     },
     "map.notes": {
       "state": "yes"
     },
     "items.carried": {
-      "state": "yes"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “item bit one is each” and “beam bit one is each”"
     },
     "items.equipment": {
-      "state": "yes",
-      "seen": "Read on the gaming PC, 2026-12-30: in two shared saves the suits, beams, boots and the rest were those of the game's own item page. The Items page itself was seen with a made-up save"
+      "state": "partial",
+      "note": "What you own, not which of it you have switched on",
+      "seen": "Held by tests, run 2026-12-31: “item bit one is each” and “beam bit one is each”"
     },
     "items.counts": {
       "state": "yes",
-      "seen": "Shared saves on the gaming PC, 2026-12-30: missiles, super missiles, power bombs (35, 34, 35, then 40 of 40) and 200 in reserve as on the screen. In the title's demos missiles ran from 5 to 0"
+      "seen": "Held by a test, run 2026-12-31: “counts what she has, and says nothing of a kind she has none of yet”"
     },
     "items.vitals": {
       "state": "yes",
-      "seen": "Shared saves on the gaming PC, 2026-12-30: 782 of 799, and 399 falling to 304 as she was hit, as on the screen"
+      "seen": "Held by a test, run 2026-12-31: “counts what she has, and says nothing of a kind she has none of yet”"
     },
     "items.level": {
       "state": "na"
     },
     "items.gamePictures": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "Held by tests, run 2026-12-31: “every picture Items names is built, once” and “a thing every room shares is that block, and one of its own is its own tiles”"
     },
     "items.details": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "Held by a test, run 2026-12-31: “each thing she can find says what it does and where it lies”"
     },
     "items.whereToFind": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "Held by a test, run 2026-12-31: “each thing she can find says what it does and where it lies”"
     },
     "items.showOnMap": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with saves players shared, 2026-12-31: not yet beside the running game"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “each thing she can find opens its own place on the Map”"
     },
     "missions.main": {
       "state": "no"
     },
     "missions.walkthrough": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, 2026-12-31: a new game's first four steps as they happened, and saves players shared from the middle and the end; not yet beside the running game"
+      "seen": "Held by tests, run 2026-12-31: “played in the usual order every step comes up once, in turn” and “only the run home is never done”"
     },
     "missions.side": {
-      "state": "na"
+      "state": "no"
     },
     "missions.optionalBosses": {
       "state": "no"
     },
     "missions.requirements": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with saves players shared, 2026-12-31: not yet beside the running game"
+      "seen": "Held by tests, run 2026-12-31: “every step says what she’ll want, but those that ask for nothing” and “the doors a step speaks of are on its way, in the cartridge”"
     },
     "missions.collectibles": {
       "state": "partial",
-      "note": "Five lists. One inside a block that looks like any other is listed only once found"
+      "note": "Five lists. One inside a block that looks like any other is listed only once found",
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a hidden one is in no list, and leaves no gap, before she has it”"
     },
     "missions.showOnMap": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, 2026-12-31: a new game's first four steps as they happened, and saves players shared from the middle and the end; not yet beside the running game"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a step points where its pin is, or at its spot in a room”"
     },
     "missions.timeline": {
       "state": "na"
     },
     "ref.controls": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, 2026-12-31: not yet beside the running game"
+      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Controls, at a phone's and an iPad's size. Held by a test, run 2026-12-31: “every button of the pad is told of, and each move and thing says which it takes”"
     },
     "ref.controllerPicture": {
       "state": "no"
     },
     "ref.onScreen": {
-      "state": "partial",
-      "note": "Built, and looked at in the app: not yet beside the game's own screen"
+      "state": "yes",
+      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: energy, tanks, the three counts and the little map. The words on a tank's worth were corrected after"
     },
     "ref.howToPlay": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "Held by a test, run 2026-12-31: “four of the rules and all that came before are told from the start”"
     },
     "ref.moves": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Moves, at a phone's size. Held by a test, run 2026-12-31: “a move is told of once she can make it”"
     },
     "ref.moveButtons": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, 2026-12-31: not yet beside the running game"
+      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Moves, at a phone's size. Held by a test, run 2026-12-31: “every button of the pad is told of, and each move and thing says which it takes”"
     },
     "ref.enemies": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, 2026-12-31, from the game's own memory in a run with no window: not yet beside the running game"
+      "seen": "Held by a test, run 2026-12-31: “every enemy on the list lives somewhere, and has its page and picture”"
     },
     "ref.enemyPictures": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, 2026-12-31, from the game's own memory in a run with no window: not yet beside the running game"
+      "seen": "Held by a test, run 2026-12-31: “every enemy on the list lives somewhere, and has its page and picture”"
     },
     "ref.enemyWeaknesses": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, 2026-12-31, from the game's own memory in a run with no window: not yet beside the running game"
+      "seen": "Held by a test, run 2026-12-31: “its health, its touch and what hurts it are the cartridge’s own”"
     },
     "ref.enemyFilters": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, 2026-12-31, from the game's own memory in a run with no window: not yet beside the running game"
+      "seen": "Held by a test, run 2026-12-31: “the list can be kept to each area but the station, where only a boss is”"
     },
     "ref.storySoFar": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "Held by a test, run 2026-12-31: “the story goes no further than she has”"
     },
     "ref.backstory": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "Held by a test, run 2026-12-31: “four of the rules and all that came before are told from the start”"
     },
     "ref.people": {
       "state": "yes",
-      "seen": "In the app at an iPad's size with a save a player shared, 2026-12-31: not yet beside the running game"
+      "seen": "Held by a test, run 2026-12-31: “nobody is told of before the game has shown them”"
     },
     "ref.fillsInAsYouPlay": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "Held by tests, run 2026-12-31: “the story goes no further than she has” and “a boss is told of once she has stood in its room, or has beaten it” and “is named once she has been in a room where it lives”"
     },
     "chat.knowsYourGame": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "Held by a test, run 2026-12-31: “with a question go her place, what she holds, her counts and the step that is next”"
     },
     "chat.suggestions": {
-      "state": "yes"
+      "state": "yes",
+      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: four pictures of Chat, at a phone's size. Held by tests, run 2026-12-31: “each is asked of in its room until beaten, with how to beat it” and “doors are asked of until she can open each, with all five”"
     },
     "chat.hints": {
       "state": "no"
@@ -293,7 +301,6 @@
     "map.people": "There is nobody to meet and talk to",
     "map.rivals": "There are no races and no other players",
     "items.level": "There are no levels",
-    "missions.side": "There are no side quests",
-    "missions.timeline": "Nothing happens at a set time, and it keeps no table of best results"
+    "missions.timeline": "The game has no timetable, and no table of best results"
   }
 }

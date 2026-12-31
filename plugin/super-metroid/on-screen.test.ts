@@ -4,9 +4,13 @@ import { fakeCartridge, fileOf } from './cartridge.fixtures.js';
 import { superMetroidExtractor } from './extractor.js';
 import { ABILITIES, BEAMS, SUITS } from './items.js';
 import { namesItem } from './lists.fixtures.js';
-import { display, firstRoomOf, ON_SCREEN, ON_SCREEN_ICON, SCREEN } from './on-screen.js';
+import { REFERENCE } from './manual.js';
+import { display, firstRoomOf, ON_SCREEN, ON_SCREEN_ICON, SCREEN, TANK_ENERGY } from './on-screen.js';
 import { Rom } from './rom.js';
 import { findRooms } from './rooms.js';
+
+const energyRule = () =>
+    REFERENCE.find(r => r.id === 'how-to-play')?.entries.find(e => e.id === 'energy')?.summary;
 
 const at = (address: number) => (((address >> 16) & 0x7f) << 15) | (address & 0x7fff);
 
@@ -33,6 +37,19 @@ function cartridge(): Uint8Array {
 }
 
 describe('the page of what is on the screen', () => {
+    it('SMETROID-49: a tank is worth what the text says, on this page and in How to play', () => {
+        const rom = new Rom(cartridge());
+        const all = display(rom, firstRoomOf(findRooms(rom, doorsNamed)));
+        const lit = all.filter(word => word === 0x2831).length;
+        const digits = Array.from({ length: 10 }, (_, i) => rom.word(0x809dbf + i * 2));
+        const left = Number(all.slice(3 * 32 + 6, 3 * 32 + 8).map(w => digits.indexOf(w)).join(''));
+        /* the game was seen to draw this very row for 250 energy */
+        expect(lit * TANK_ENERGY + left).toBe(250);
+        const tanks = ON_SCREEN.callouts.find(c => c.label === 'Tanks');
+        for (const text of [tanks?.text, energyRule()])
+            expect(text?.match(/\d+/g)).toEqual([String(TANK_ENERGY)]);
+    });
+
     it('SMETROID-49: the display is laid out as the game does, with something in each part', () => {
         const rom = new Rom(cartridge());
         const all = display(rom, firstRoomOf(findRooms(rom, doorsNamed)));
@@ -75,7 +92,7 @@ describe('the page of what is on the screen', () => {
         for (let i = 3; i < picture.pixels.length; i += 4) if (picture.pixels[i] !== 255) throw new Error(`see-through at ${i}`);
     });
 
-    it('SMETROID-49: names no thing she can find, and each number stands clear of the others', () => {
+    it('SMETROID-49: names no suit, beam or ability, and each number stands clear of the others', () => {
         const things = [...SUITS, ...ABILITIES, ...BEAMS].map(i => i.label);
         const words = JSON.stringify(ON_SCREEN);
         expect(things.filter(label => namesItem(words, label))).toEqual([]);

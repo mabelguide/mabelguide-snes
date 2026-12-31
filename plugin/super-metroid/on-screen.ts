@@ -26,6 +26,8 @@ const CORNER = { x: 0, y: 4 } as const;
 /* tile words: a tank with energy in it and one without */
 const FULL_TANK = 0x2831;
 const EMPTY_TANK = 0x3430;
+/** what a tank holds: `cartridge.test.ts` reads it from the thing that gives one */
+export const TANK_ENERGY = 100;
 const TANKS = { have: 4, full: 2 } as const;
 /* the colours of the one that is picked, in place of its own */
 const COLOURS = 0x1c00;
@@ -51,7 +53,7 @@ interface Part {
 }
 
 const PARTS: readonly Part[] = [
-    { label: 'Tanks', px: [66, 7], text: 'Each square is 99 energy more. A dark one is empty.' },
+    { label: 'Tanks', px: [66, 7], text: `Each square is ${TANK_ENERGY} energy more. A dark one is empty.` },
     { label: 'Energy', px: [48, 46], text: 'What is left of the tank you are on. At nothing, with no square lit, you die. It beeps from 30 down.' },
     { label: 'Missiles', px: [84, 46], text: 'How many you have left. The picture comes with the first you find.' },
     { label: 'Super missiles', px: [116, 46], text: 'The same, for these. Some doors open to nothing less.' },

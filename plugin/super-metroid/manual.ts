@@ -1,6 +1,6 @@
 import type { Catalogue, Manual, ReferenceEntry } from '@mabelguide/sdk';
-import { CONTROLS, MOVES } from './controls.js';
-import { ON_SCREEN } from './on-screen.js';
+import { CONTROLS, MOVES, NEW_GAME_BUTTONS } from './controls.js';
+import { ON_SCREEN, TANK_ENERGY } from './on-screen.js';
 import { beenIn } from './flags.js';
 import { ENEMIES_REFERENCE } from './enemy-reference.js';
 import { BOSS_ENTRIES } from './foes.js';
@@ -95,7 +95,7 @@ const HOW_TO_PLAY: Section = {
         entry(
             'energy',
             'Energy',
-            'Each tank holds 99 more. A reserve tank fills you up once you run out, if it is set to; it is empty when you find it. Enemies leave energy behind.',
+            `Each tank holds ${TANK_ENERGY} more. A reserve tank fills you up once you run out, if it is set to; it is empty when you find it. Enemies leave energy behind.`,
         ),
         entry(
             'saving',
@@ -136,8 +136,8 @@ export const REFERENCE: Section[] = [
     HOW_TO_PLAY,
     DOORS,
     MOVES,
-    { id: 'worn', title: 'Suits and abilities', entries: WORN_ENTRIES },
-    { id: 'beams', title: 'Beams', entries: BEAM_ENTRIES },
+    { id: 'worn', title: 'Suits and abilities', intro: NEW_GAME_BUTTONS, entries: WORN_ENTRIES },
+    { id: 'beams', title: 'Beams', intro: NEW_GAME_BUTTONS, entries: BEAM_ENTRIES },
     { id: 'bosses', title: 'Bosses', entries: BOSS_ENTRIES },
 ];
 

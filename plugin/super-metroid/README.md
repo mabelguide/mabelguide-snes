@@ -6,11 +6,11 @@
 |---|---|---|---|---|---|---|---|
 | [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (collectibles) | ref (11), chips, wayfind UI |
 
-**4 stars: 81%**
+**4 stars: 82%**
 
-Map 16 of 24, Items 8 of 8, Missions 3 of 6, Manual 12 of 14, Chat 2 of 3
+Map 19 of 24, Items 7 of 8, Missions 3 of 7, Manual 13 of 14, Chat 2 of 3
 
-Not in this game: 3D tilt (The game is drawn from the side, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Switch floors (No area has a second drawing: each is one, from top to bottom); Floor names as in the game (No area has a second drawing to name); Other floors shown faintly (No area has a second drawing to lie under another); People (There is nobody to meet and talk to); Rivals and other players (There are no races and no other players); Tap a stair to change floor (No area has a second drawing to change to); Level and experience (There are no levels); Side missions (There are no side quests); Timeline or best results (Nothing happens at a set time, and it keeps no table of best results)
+Not in this game: 3D tilt (The game is drawn from the side, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Switch floors (No area has a second drawing: each is one, from top to bottom); Floor names as in the game (No area has a second drawing to name); Other floors shown faintly (No area has a second drawing to lie under another); People (There is nobody to meet and talk to); Rivals and other players (There are no races and no other players); Tap a stair to change floor (No area has a second drawing to change to); Level and experience (There are no levels); Timeline or best results (The game has no timetable, and no table of best results)
 
 <!-- mabel:game-support:end -->
 
@@ -30,7 +30,8 @@ this same file) and `InsaneFirebat/sm_disassembly` (0BSD). They were read for fa
 ## Map
 
 - **Seven areas**, each one map: the game's own rooms from its own tiles, a pixel to a pixel, or as an outline.
-- **A room is hidden until you have been in it,** and all of it shows once you have.
+- **Render leaves a room out until you have been in it,** and shows all of it once you have. Outline draws the rooms you
+  haven't been in too, in grey. Either way their pins wait until you go in.
 - **Items**: all 100, each where it lies with the game's own picture, ticked from the save. One in an orb is marked as
   an orb, and its card says what is in it. One inside a block that looks like the others isn't marked, named or
   counted until you have it, or you choose to see everything. A tick is only ever in a room that is drawn.
@@ -76,6 +77,8 @@ frozen, from your own cartridge, with a tip in our words. It can be kept to one 
 - **Not shown:** a save station and a refill have nothing to tick, and a door that shuts again keeps its mark.
 - **Not shown:** Ceres after you load a save: the game keeps no map of it, so its rooms are hidden again, and at
   "Everything" its boss has no tick.
+- **Can be wrong:** a map turned with two fingers is cut off at the edge of its own sheet, so rooms are missing and their pins
+  stand on nothing. Turned back, it is whole.
 - **Can be wrong:** three small rooms that share all their squares of the game's map with others (two in Crateria, one
   in Maridia) show only while you are in them.
 - **Can be wrong:** a far background that moves against the room is drawn as it stands at the room's first corner.
@@ -84,6 +87,11 @@ frozen, from your own cartridge, with a tip in our words. It can be kept to one 
 
 ## Verification
 
+- Looked at by people who didn't build it (2026-12-31). The project's lead, beside the game's own screen, in an emulator run that
+  a program had changed (not the gaming PC, and nobody playing): the display that On screen explains, and enemies' places,
+  names and health bars, with one enemy's card. A reviewer, in the app: Controls at a phone's and an iPad's size, Moves and
+  four pictures of Chat at a phone's, and the maps of Brinstar, Norfair, Maridia and the Wrecked Ship. The rest of the marks
+  rest on tests.
 - The pages as they are now, in the app at a phone's and an iPad's size (2026-12-31), fed three files players shared, from the
   middle to the end: Missions, the lists and the way from a list's row to the Map, an item's place, who is who.
 - A new game from power-on (2026-12-31), its buttons found and pressed by a program in Snes9x with no window, off the gaming

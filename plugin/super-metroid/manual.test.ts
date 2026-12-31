@@ -61,6 +61,19 @@ describe('the manual', () => {
         ]);
     });
 
+    it('SMETROID-33: each thing she can find says what it does and where it lies', () => {
+        const about = ['worn', 'beams'].flatMap(id => section(id).entries);
+        expect(about).toHaveLength(ITEMS.length);
+        expect(about.filter(e => !e.summary || !e.where).map(e => e.id)).toEqual([]);
+    });
+
+    it('SMETROID-33: four of the rules and all that came before are told from the start', () => {
+        expect(named('how-to-play')).toEqual(['energy', 'saving', 'hidden', 'wearing']);
+        expect(named('backstory')).toEqual(['metroids', 'hatchling', 'call']);
+        const told = ['how-to-play', 'backstory'].flatMap(id => section(id).entries);
+        expect(told.filter(e => !e.summary).map(e => e.id)).toEqual([]);
+    });
+
     it('SMETROID-38: each thing she can find opens its own place on the Map', () => {
         const at = ['worn', 'beams'].flatMap(id => section(id).entries.map(e => e.pinId));
         expect(at.filter(pin => pin === undefined)).toEqual([]);
@@ -194,6 +207,8 @@ describe('the manual', () => {
         const pad = ['Up', 'Down', 'Left', 'Right', 'A', 'B', 'X', 'Y', 'L', 'R', 'Start', 'Select'];
         expect([...told].sort()).toEqual([...pad].sort());
         expect(need(section('controls').intro, 'no intro')).toContain('option screen can change them');
+        for (const id of ['tricks', 'worn', 'beams'])
+            expect(section(id).intro, id).toContain('option screen can change them');
         const without = ['tricks', 'worn', 'beams'].flatMap(id =>
             section(id)
                 .entries.filter(e => !e.rows?.some(r => r.label === 'Buttons'))
