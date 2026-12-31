@@ -7,6 +7,7 @@ import { Cartridge, hirom } from '../console/rom.js';
 import { ROOMS } from './addresses.js';
 import { fileOf } from './cartridge.fixtures.js';
 import { superMarioRpgExtractor } from './extractor.js';
+import { BOSSES } from './foe-places.js';
 import { US_BUILD } from './game-id.js';
 import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
 import { groundOf } from './ground.js';
@@ -15,12 +16,12 @@ import { MOVES_OF } from './moves.js';
 import { PLACES } from './places.js';
 import { goalSpot } from './room-pins.js';
 import { floorsOf, roomOf, thingsOf, waysOf } from './rooms.js';
-import { marksSetBy } from './scripts.js';
+import { leadsOf, marksSetBy } from './scripts.js';
+import { eventOnEntry, eventsFrom, fights, givenWith, settersOf } from './scripts.fixtures.js';
 import { SIDES } from './side-quests.js';
 import { STEPS } from './steps.js';
 import { nameAt, thingNameOf } from './text.js';
 import { THING_NAMES } from './things.js';
-import { leadsOf } from './scripts.js';
 
 /* Every map from your own cartridge, where it is at hand (.env.local.example). */
 
@@ -161,6 +162,78 @@ describe.runIf(ROM)('the real cartridge', () => {
             Array.from({ length: EVENTS }, (_, event) => stepsOf(event)).flat(),
         );
         expect(STEPS.filter(s => s.over.length > 0 && !set.has(s.id)).map(s => s.id)).toEqual([]);
+    });
+
+    describe('what ends a side quest or tells of a fight', () => {
+        const rom = (): Cartridge => new Cartridge(read(), hirom);
+        const all = Array.from({ length: EVENTS }, (_, event) => event);
+        /* asks for the mark first and sets it again, which changes nothing */
+        const SETS_AGAIN = new Map([['thwomp', 2048]]);
+
+        it('SMRPG-21: each side quest’s mark is set by one event alone, the one that gives what it says', () => {
+            const game = rom();
+            /* these give nothing there: the event that is the thing done */
+            const GIVES_ELSEWHERE = new Map([
+                ['wish', 2531],
+                ['races', 3600],
+                ['casino', 2801],
+                ['thwomp', 2050],
+                ['temple-treasure', 1804],
+                ['gardener', 2392],
+            ]);
+            /* its name gives away whose it is */
+            const NOT_NAMED = new Map([['dojo', 'Jinx Belt']]);
+            const plain = (text: string): string => text.replaceAll(' ', '');
+            for (const { id, done, reward = '' } of SIDES) {
+                const setters = settersOf(game, all, placeOf(done)).filter(e => e !== SETS_AGAIN.get(id));
+                expect(setters, id).toHaveLength(1);
+                const [setter] = setters;
+                const elsewhere = GIVES_ELSEWHERE.get(id);
+                if (elsewhere !== undefined) {
+                    expect([id, setter]).toEqual([id, elsewhere]);
+                    continue;
+                }
+                const given = givenWith(game, need(setter, id), placeOf(done)).map(gift =>
+                    gift === 'frog coins' ? 'Frog Coins' : (THING_NAMES.get(gift) ?? `thing ${gift}`),
+                );
+                const said = plain(NOT_NAMED.get(id) ?? reward);
+                expect(given.some(name => said.includes(plain(name))), `${id}: ${reward}, not ${given.join()}`).toBe(true);
+            }
+        });
+
+        it('SMRPG-25: each boss’s own mark is set by one event alone, the one he is fought in', () => {
+            const game = rom();
+            /* the event after the pupil's fight, which the one before it (2066) leads to */
+            const FOUGHT_BEFORE = 2067;
+            for (const { mark, tip } of BOSSES) {
+                if (mark === undefined) continue;
+                const setters = settersOf(game, all, placeOf(mark));
+                expect(setters, tip).toHaveLength(1);
+                const [setter] = setters;
+                if (setter !== FOUGHT_BEFORE) expect(fights(game, need(setter, tip)), tip).toBe(true);
+            }
+        });
+
+        it('SMRPG-21, SMRPG-25: none is set by coming into a room', () => {
+            const game = rom();
+            /* the scene in the princess's room plays as he comes back into it from the fight */
+            const PLAYS_ON_ENTRY = new Map([['princess-room', 382]]);
+            const onEntry = new Set(
+                Array.from({ length: LISTED }, (_, room) => eventOnEntry(game, room)).flatMap(event =>
+                    event === undefined ? [] : eventsFrom(game, event),
+                ),
+            );
+            expect(onEntry.size).toBeGreaterThan(100);
+            const marks = [
+                ...SIDES.map(({ id, done }) => ({ id, mark: done })),
+                ...BOSSES.flatMap(({ mark, tip }) => (mark === undefined ? [] : [{ id: tip, mark }])),
+            ];
+            for (const { id, mark } of marks) {
+                const known = [SETS_AGAIN.get(id), PLAYS_ON_ENTRY.get(id)];
+                const setters = settersOf(game, [...onEntry], placeOf(mark));
+                expect(setters.filter(event => !known.includes(event)), id).toEqual([]);
+            }
+        });
     });
 
     it('SMRPG-24: every enemy named is one the game uses, and everything has a line of its own', () => {

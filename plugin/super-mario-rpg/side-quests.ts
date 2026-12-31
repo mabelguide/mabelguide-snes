@@ -24,6 +24,8 @@ export interface Side {
     readonly from: Step['id'];
     /** Once this step is over there is no way back to it. */
     readonly lostWith?: Step['id'];
+    /** Set, though `done` isn't, it may have been done in another order: never told as lost. */
+    readonly maybeDone?: Mark;
     /** the room it is in, and there the spot or the one whose event it is */
     readonly room: number;
     readonly event?: number;
@@ -49,7 +51,7 @@ export const SIDES: readonly Side[] = [
     },
     {
         id: 'princess-room',
-        title: 'Look into Toadstool’s room',
+        title: 'Look into the princess’s room',
         section: MISSED,
         where: 'Mushroom Kingdom, the castle, while it is overrun',
         reward: 'Flower Tab',
@@ -65,8 +67,9 @@ export const SIDES: readonly Side[] = [
         section: MISSED,
         where: 'Mushroom Kingdom, a house in the town, while it is overrun',
         reward: 'Flower Tab',
-        detail: 'She is freed downstairs, and he upstairs. Do it before the fight in the throne room.',
+        detail: 'Free her downstairs first and him upstairs after, or it can’t be ticked here. Do it before the fight in the throne room.',
         done: '7082.7',
+        maybeDone: '7082.6',
         from: 'step-thief',
         lostWith: 'step-siege',
         room: 481,
@@ -86,14 +89,26 @@ export const SIDES: readonly Side[] = [
         event: 555,
     },
     {
+        id: 'wish',
+        title: 'Look for the wish about Mallow',
+        section: MISSED,
+        where: 'Star Hill, a small star on the ground of the third field',
+        detail: 'Two people far away made it. Read it while they still wait: it changes once their trouble is over.',
+        done: '708C.0',
+        from: 'step-news',
+        lostWith: 'step-throne',
+        room: 157,
+        event: 2531,
+    },
+    {
         id: 'wallet',
         title: 'Give the wallet back',
         section: ERRANDS,
         where: 'Mushroom Kingdom, the Toad who asks everybody about it',
         needs: 'The wallet you got on Bandit’s Way',
-        reward: 'Frog Coin',
-        detail: 'He was robbed by the same thief.',
-        done: '705D.3',
+        reward: 'Flower Tab',
+        detail: 'He was robbed by the same thief. Keep it for him: once it is sold he gives nothing.',
+        done: '7083.2',
         from: 'step-thief',
         room: 23,
         event: 293,
@@ -196,17 +211,6 @@ export const SIDES: readonly Side[] = [
         event: 1335,
     },
     {
-        id: 'wish',
-        title: 'Look for the wish about Mallow',
-        section: ERRANDS,
-        where: 'Star Hill, a small star on the ground of the second field',
-        detail: 'Two people far away made it.',
-        done: '708C.0',
-        from: 'step-return',
-        room: 157,
-        event: 2531,
-    },
-    {
         id: 'ball-game',
         title: 'Guess which hand has the ball',
         section: ERRANDS,
@@ -263,7 +267,7 @@ export const SIDES: readonly Side[] = [
         where: 'Monstro Town, the inn',
         reward: 'Ghost Medal',
         detail: 'Sleep at the inn and listen to three voices in the night. One flag is by Mario’s own bed, one at the sign in Rose Town, one at the goal where the Yoshis race. Then sleep there again.',
-        done: '7093.5',
+        done: '7089.7',
         from: 'step-landlady',
         room: 324,
     },
@@ -300,7 +304,7 @@ export const SIDES: readonly Side[] = [
         reward: 'Lazy Shell, one to throw and one to wear',
         detail: 'He tells his story first. Hear him out. Then climb what grows.',
         done: '708E.7',
-        from: 'step-valley',
+        from: 'step-throne',
         room: 418,
         event: 2392,
     },
@@ -309,7 +313,7 @@ export const SIDES: readonly Side[] = [
         title: 'Win four fights in the dojo',
         section: FIGHTS,
         where: 'Monstro Town, the dojo',
-        reward: 'Jinx Belt',
+        reward: 'The teacher’s belt',
         detail: 'One pupil, then his teacher three times, stronger each time. Fire, ice and thunder do nothing to the teacher.',
         done: '708A.5',
         from: 'step-landlady',
@@ -341,17 +345,6 @@ export const SIDES: readonly Side[] = [
         event: 3126,
     },
     {
-        id: 'chest-valley',
-        title: 'Open the chest that bites in Bean Valley',
-        section: FIGHTS,
-        where: 'Bean Valley, below one of the pipes',
-        detail: 'Jumps hurt it. If it calls a big one to its side, use ice or jumps on that.',
-        done: '7064.6',
-        from: 'step-cliff',
-        room: 335,
-        event: 2493,
-    },
-    {
         id: 'sealed-door',
         title: 'Open the sealed door in Monstro Town',
         section: FIGHTS,
@@ -369,6 +362,12 @@ export const SIDES: readonly Side[] = [
 export const sidePin = ({ id }: Side): string => `side-${id}`;
 export const overStep = (id: Step['id']): Condition => ({ ref: `over-${id.slice('step-'.length)}` });
 
+function lostWhen({ lostWith, maybeDone }: Side): Condition | undefined {
+    if (lostWith === undefined) return undefined;
+    const over = overStep(stepWith(lostWith).id);
+    return maybeDone === undefined ? over : { all: [over, { not: happened(maybeDone) }] };
+}
+
 const missionOf = (side: Side): CatalogueMission => ({
     id: `side-${side.id}`,
     title: side.title,
@@ -380,7 +379,7 @@ const missionOf = (side: Side): CatalogueMission => ({
     revealWhen: { any: [overStep(stepWith(side.from).id), happened(side.done)] },
     ...(side.needs === undefined ? {} : { needsText: side.needs }),
     ...(side.reward === undefined ? {} : { reward: side.reward }),
-    ...(side.lostWith === undefined ? {} : { failed: overStep(stepWith(side.lostWith).id) }),
+    ...(lostWhen(side) === undefined ? {} : { failed: lostWhen(side) }),
     pins: [
         {
             locationId: need(floorWith(side.room), `${side.id}: its room is in no place`).place.id,

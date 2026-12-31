@@ -138,11 +138,11 @@ export const TOLD: readonly Told[] = [
         })),
     ),
     ...BOSSES.flatMap(boss =>
-        boss.foes.map(foe => ({
+        [...boss.foes, ...(boss.others ?? [])].map(foe => ({
             foe,
             seenWhen: bossSeen(boss),
             place: boss.place,
-            tip: boss.tip,
+            ...(boss.foes.includes(foe) ? { tip: boss.tip } : {}),
             isBoss: true,
         })),
     ),

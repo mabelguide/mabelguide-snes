@@ -18,6 +18,8 @@ export interface Meeting {
 
 export interface Boss {
     readonly foes: readonly number[];
+    /** who comes with him, and isn't hurt by the same: the tip isn't for these */
+    readonly others?: readonly number[];
     readonly place: string;
     /** the step he is beaten in */
     readonly over?: Step['id'];
@@ -289,7 +291,8 @@ export const BOSSES: readonly Boss[] = [
         tip: JUMPS_ONLY,
     },
     {
-        foes: [87, 93],
+        foes: [87],
+        others: [93],
         place: 'sunken-ship',
         mark: '7057.7',
         rooms: [184],
@@ -298,7 +301,7 @@ export const BOSSES: readonly Boss[] = [
     {
         foes: [134, 103],
         place: 'bean-valley',
-        mark: '7064.6',
+        /* the mark set after it is set after any chest that bites: he is named while the fight runs */
         rooms: [335],
         tip: 'Jumps hurt both. When the box is felled the other goes too.',
     },

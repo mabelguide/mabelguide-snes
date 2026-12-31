@@ -345,7 +345,7 @@ describe('a look', () => {
 });
 
 describe('what is shown', () => {
-    it('SMRPG-17: is only what a run has proved', () => {
+    it('SMRPG-17: is only the groups that are on', () => {
         expect(new FakeGame(new Set()).look()).toBeNull();
         const place = stateOf(new FakeGame(new Set(['place'])));
         expect(place).toMatchObject({ locationId: 'marios-pad', position: null });
@@ -397,6 +397,33 @@ describe('what is shown', () => {
         expect(proved).toMatch(/^### What the runs proved/);
         const named = [...proved.matchAll(/^\| `(\w+)`/gm)].map(([, group]) => group);
         expect(new Set(named)).toEqual(TRACKED);
-        expect(source.createSession(new FakeGame().memory)?.poll() ?? null).toBeNull();
+        expect(TRACKED).toBe(ALL_GROUPS);
+        const game = new FakeGame();
+        const shipped = need(source.createSession(game.memory)?.poll(), 'nothing told');
+        const { provenance: _, ...told } = shipped;
+        expect(stateOf(game)).toMatchObject(told);
+    });
+
+    it('SMRPG-17: README’s Caveats has a line for all that ships and no run saw the game change', () => {
+        const readme = fs.readFileSync(new URL('README.md', import.meta.url), 'utf8');
+        const [at, after] = ['\n## Caveats\n', '\n## Limitations\n'].map(h => readme.indexOf(h));
+        const caveats = readme.slice(at, after);
+        expect(at).toBeGreaterThan(0);
+        expect(caveats).toContain('[Limitations](#limitations)');
+        const lines = [...caveats.matchAll(/^- \*\*(.+) \(untested\):\*\* \S/gm)];
+        expect(lines.map(([, what]) => what)).toEqual([
+            'The story once Mallow has joined',
+            'Side quests',
+            'Chests',
+            'Hidden chests',
+            'Frog Coins',
+            'Toadstool, Bowser and Geno',
+            'A level above 2',
+            'Things kept for later',
+            'Three of the eight ways he can face',
+            'Places past Bandit’s Way',
+        ]);
+        /* no bullet there goes without the word */
+        expect(caveats.match(/^- /gm)).toHaveLength(lines.length);
     });
 });

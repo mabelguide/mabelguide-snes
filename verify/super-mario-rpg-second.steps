@@ -1,0 +1,18 @@
+# the reader beside the screen, group by group, each from a state of our own play in this very emulator
+# From a new game's save on Mario's Pad. load <name> puts back a save state of our own play, which isn't here:
+# bag: sha1 91fc76da0b0b5593f5e1510f3ff8561f377e3d86
+# fight: sha1 41dc2931cd952efca47c5fd9001bfc00dfc2d282
+# special: sha1 e0e29e88d0732dc3eb9fc3f37eedd82dcdd4228c
+# chest: sha1 ec5d11b16007628513e72bbb4c6a234866ee34e9
+# shop: sha1 b62224ca8f2a46183f2737ee936a875f11ac9699
+# duo: sha1 7318d41a386d03e8fe28265c78aa63ab539d9392
+# duofight: sha1 087d41e0da520c65ffbaf75158df6250e63311e2
+wait 16s, Start, wait 4s, shot files, Start, wait 4s, A, wait 7s, shot pad, B 0.35s, wait 2.5s, shot save-page, B, wait 2s, B, wait 2s, shot save-left
+load bag, wait 2s, shot field, X, wait 2s, shot menu, A, wait 1.5s, shot items, A, wait 1.2s, A, wait 1.5s, shot used, B, wait 1.2s, B, wait 1.2s, B, wait 2s, shot field-after
+Down+Right 0.4s, wait 0.8s, shot face-dr, Up+Left 0.3s, wait 0.8s, shot face-ul, Up+Right 0.3s, wait 0.8s, shot face-ur, Down+Left 0.3s, wait 0.8s, shot face-dl
+load fight, wait 1s, shot before-fight, A, wait 1s, A, wait 1s, A, wait 1.4s, A, wait 1.4s, A, wait 1.4s, A, wait 1.4s, A, wait 1.6s, shot hp-full, A, wait 1.4s, A, wait 1.4s, A, wait 1.4s, A, wait 1.4s, A, wait 1.4s, A, wait 1.4s, A, wait 1.6s, shot hp-less
+load special, wait 1s, B, wait 1s, Y, wait 1.2s, shot flowers, Y, wait 1s, Y, wait 6s, Y, wait 2s, shot special-done, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, A, wait 1.2s, shot after-fight
+load chest, wait 1s, shot chest, B 0.35s, wait 1.6s, shot opened
+load shop, wait 1.5s, shot shop, A, wait 1.5s, shot bought, A, wait 1.5s, shot bought-again
+load duo, wait 1.5s, shot duo, X, wait 2.2s, shot duo-menu, B, wait 2s
+load duofight, wait 5s, shot duo-fight, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, wait 3s, shot duo-hurt, A, wait 1.5s, A, wait 3s, shot duo-hurt2

@@ -20,7 +20,10 @@
       "rivalsOrPlayers": "none"
     }
   },
-  "vitals": [],
+  "vitals": [
+    "hp",
+    "mp"
+  ],
   "icons": "none",
   "reference": [
     "how-to-play",
@@ -65,10 +68,12 @@
       "state": "no"
     },
     "map.playerPosition": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own save states, on the gaming PC, 2026-12-31: walks on Mario's Pad, against the pictures"
     },
     "map.playerHeading": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own save states, on the gaming PC, 2026-12-31: five of the eight ways he can face"
     },
     "map.follow": {
       "state": "yes"
@@ -119,7 +124,8 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "map.clearsFound": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own save states, on the gaming PC, 2026-12-31: a chest's mark on Mushroom Way went out as it was struck, by the reader alone: no picture shows it"
     },
     "map.nextMarked": {
       "state": "yes",
@@ -132,25 +138,31 @@
       "state": "yes"
     },
     "items.carried": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own save states, on the gaming PC, 2026-12-31: a Shirt and an Antidote Pin in the bag once bought"
     },
     "items.equipment": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own save states, on the gaming PC, 2026-12-31: Hammer, Shirt and Antidote Pin, once he had put them on and left the shop"
     },
     "items.counts": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own save states, on the gaming PC, 2026-12-31: coins in a shop as things were bought"
     },
     "items.vitals": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own save states, on the gaming PC, 2026-12-31: HP of Mario and Mallow in and out of a fight, and FP"
     },
     "items.level": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own save states, on the gaming PC, 2026-12-31: levels 1 and 2, as in the menu"
     },
     "items.gamePictures": {
       "state": "no"
     },
     "items.details": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "items.whereToFind": {
       "state": "no"
@@ -163,7 +175,7 @@
     },
     "missions.walkthrough": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: three of the first five steps, each ticked as the game set its mark"
     },
     "missions.side": {
       "state": "yes",
@@ -179,7 +191,7 @@
     },
     "missions.collectibles": {
       "state": "yes",
-      "seen": "Built and read, but not shown: it waits for a run beside the running game"
+      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "missions.showOnMap": {
       "state": "yes",
@@ -234,10 +246,12 @@
       "state": "no"
     },
     "ref.fillsInAsYouPlay": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "chat.knowsYourGame": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In tests only: what is read is handed to the chat in words. Not asked in the app yet"
     },
     "chat.suggestions": {
       "state": "no"

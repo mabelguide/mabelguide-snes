@@ -48,7 +48,8 @@ export interface StoryMark {
     readonly mask: number;
 }
 
-interface Order {
+export interface Order {
+    /** its byte, or both of one that has two */
     readonly code: number;
     /** where what belongs to it begins */
     readonly at: number;
@@ -69,7 +70,7 @@ function addressOf(rom: Cartridge, event: number): { at: number; end: number } {
 }
 
 /** The orders of an event one after the other, whatever they jump over. */
-function* ordersOf(rom: Cartridge, event: number): Generator<Order> {
+export function* ordersOf(rom: Cartridge, event: number): Generator<Order> {
     const { at: first, end } = addressOf(rom, event);
     let at = first;
     while (at < end) {
@@ -86,7 +87,7 @@ function* ordersOf(rom: Cartridge, event: number): Generator<Order> {
         const follow = Number((isSecond ? FOLLOW_SECOND : FOLLOW)[order - FIRST_ORDER]);
         guard(!Number.isNaN(follow), () => `event ${event}: an order the game has not got`);
         at += isSecond ? 2 : 1;
-        if (!isSecond) yield { code, at };
+        yield { code: isSecond ? (SECOND << 8) | order : code, at };
         const isLong = code === LONG_ORDER && (rom.byte(at) & LONG_BITS) === LONG_IS;
         at += follow + (isLong ? 1 : 0);
     }

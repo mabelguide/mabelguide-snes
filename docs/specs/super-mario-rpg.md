@@ -36,7 +36,7 @@ offers it.
 
 ## The running game
 
-Read, and shown only group by group as a run proves it (SMRPG-17).
+Read, and shown group by group (SMRPG-17).
 
 - **SMRPG-11** Which part of the game runs decides what is said. Before the title, on the choice of a file and in the scenes the game plays
   by itself, nothing is said of a game. In a menu he stays where he was, and what the menu changes is told. On the map of the world he is
@@ -51,7 +51,8 @@ Read, and shown only group by group as a run proves it (SMRPG-17).
   without the basket the game throws things away with, which none of its lists shows.
 - **SMRPG-16** A look holds only what was the same twice in a row. When any of it can't be read, or memory has what the game never puts there,
   nothing is said.
-- **SMRPG-17** Nothing is shown that README.md names no run for.
+- **SMRPG-17** What is shown is what README.md names a run for, and its Caveats has a line, marked "(untested)", for all of it that no run saw
+  the game change.
 
 ## The story
 
@@ -62,9 +63,10 @@ Read, and shown only group by group as a run proves it (SMRPG-17).
   to the scene that does is shut until then.
 - **SMRPG-20** A step gives the place and the one trick, in a few short sentences. It is read out once he is past it. Nobody he hasn't
   met and no place he hasn't heard of is named before, and nothing that is always drawn tells of what is kept back.
-- **SMRPG-21** A side quest is told once it can be done, and ticks by a mark of its own.
+- **SMRPG-21** A side quest is told once it can be done, names nobody and no place too early, and ticks by a mark of its own: one that
+  a single event of the cartridge sets, the one that gives the reward or is the thing done, and that no coming into a room sets.
 - **SMRPG-22** What can be missed for good says so while it can still be had, and that it is lost once it is. This is said only where the
-  cartridge's own scripts close the way to it.
+  cartridge's own scripts close the way to it, and never where it may have been done in an order that leaves no mark.
 - **SMRPG-27** The Map marks where Next is, and each side quest that has a spot, on the very spot or person the game's script belongs to.
   A step or side quest that names only a room is marked in the middle of it.
 
@@ -76,6 +78,6 @@ Read, and shown only group by group as a run proves it (SMRPG-17).
   numbers, built on the player's PC. An HP of 0 isn't told. Two that share a name are told apart. Those the game never sends into a
   fight are left out.
 - **SMRPG-25** An enemy is named once he has been where it lives, or the story is past that place. A boss is named while he is fought and
-  after, not while one stands in his room before. One who only comes to a place later isn't named at the first visit.
+  after, by a mark that the fight with him alone sets, not while one stands in his room before. One who only comes to a place later isn't named at the first visit.
 - **SMRPG-26** What a thing does is told in the game's own line with its numbers, once he has it, in the bag or on somebody; a move's
   once whoever has it walks with him and has learned it.

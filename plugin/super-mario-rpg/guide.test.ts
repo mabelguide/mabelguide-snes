@@ -13,9 +13,9 @@ import { need } from '../console/need.js';
 import type { Mark } from './marks.js';
 import { memberCounter, withHim } from './members.js';
 import { pack } from './pack.js';
-import { floorWith } from './places.js';
+import { floorWith, PLACES } from './places.js';
 import { FakeGame } from './running.fixtures.js';
-import { SIDES } from './side-quests.js';
+import { SIDES, type Side } from './side-quests.js';
 import { STEPS, type Step } from './steps.js';
 import { moments, stateWith, TOLD_NAMES } from './story.fixtures.js';
 
@@ -34,6 +34,11 @@ const marksAt = (id: Step['id']): readonly Mark[] =>
         moments().find(m => m.step.id === id),
         id,
     ).marks;
+
+const wordsOf = ({ title, where, needs = '', reward = '', detail }: Side): string =>
+    [title, where, needs, reward, detail].join(' ');
+/** which step is next when a side quest is first told */
+const nextWhenTold = ({ from }: Side): number => STEPS.findIndex(s => s.id === from) + 1;
 
 describe('the story', () => {
     it('SMRPG-19: each step is next once the one before it is done', () => {
@@ -121,6 +126,21 @@ describe('the story', () => {
         expect(may === null || at > 0).toBe(true);
         const early = drawn.slice(0, may === null ? undefined : at);
         expect(early.filter(s => word.test(`${s.title} ${s.text}`)).map(s => s.id)).toEqual([]);
+        expect(
+            SIDES.filter(s => word.test(wordsOf(s)) && (may === null || nextWhenTold(s) < at)).map(s => s.id),
+        ).toEqual([]);
+    });
+
+    it('SMRPG-20, SMRPG-21: a side quest names no place the story hasn’t come to', () => {
+        const early = SIDES.flatMap(side =>
+            PLACES.flatMap(({ id, name }) => {
+                const first = STEPS.findIndex(
+                    s => floorWith(s.room)?.place.id === id || `${s.title} ${s.text}`.includes(name),
+                );
+                return wordsOf(side).includes(name) && first > nextWhenTold(side) ? [[side.id, name]] : [];
+            }),
+        );
+        expect(early).toEqual([]);
     });
 
     it('SMRPG-20: nothing always drawn tells of what is kept back', () => {
@@ -165,12 +185,16 @@ describe('the side quests', () => {
             'princess-room',
             'family-house',
             'inn-toad',
+            'wish',
         ]);
         for (const { id } of SIDES)
             expect(mission(id).failed === undefined, id).toBe(!lost.some(s => s.id === id));
         /* the castle is freed */
         expect(holds(mission('guest-room').failed, stateWith(marksAt('step-siege')))).toBe('unmet');
         expect(holds(mission('guest-room').failed, stateWith(['7062.1']))).toBe('met');
+        /* he was freed before his mother: she gave the present, and nothing marks it */
+        expect(holds(mission('family-house').failed, stateWith(['7062.1']))).toBe('met');
+        expect(holds(mission('family-house').failed, stateWith(['7062.1', '7082.6']))).toBe('unmet');
         /* the arrows stop */
         expect(holds(mission('inn-toad').failed, stateWith(marksAt('step-maze')))).toBe('unmet');
         expect(holds(mission('inn-toad').failed, stateWith(['7083.6']))).toBe('met');

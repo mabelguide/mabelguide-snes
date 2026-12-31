@@ -109,19 +109,14 @@ it(
         const told = [...catalogueFlagRefs(earthboundPack.catalogue)];
         expect(told.filter(f => !(f in all.flags))).toEqual([]);
         expect(earthboundPack.catalogue.flagSets.filter(s => !(s in (all.flagSets ?? {})))).toEqual([]);
-        /* nothing it reads is proved by a run yet, so it says nothing: evidence.ts. What it would
-         * say is asked of the reader with every group on */
         const marioRpg = plugin.live.sources.find(s => s.gameId === 'super-mario-rpg');
         const marioRpgPack = plugin.live.packs.find(p => p.id === 'super-mario-rpg');
         const pad = new FakeMarioRpg();
-        const unproved = marioRpg?.createSession(pad.memory);
-        expect([unproved?.poll(), unproved?.poll()]).toEqual([null, null]);
-        pad.look();
-        const would = pad.look();
-        if (!would || !marioRpgPack) throw new Error('no state, or no pack, for Super Mario RPG');
+        const standing = marioRpg?.createSession(pad.memory)?.poll();
+        if (!standing || !marioRpgPack) throw new Error('no state, or no pack, for Super Mario RPG');
         const wants = [...catalogueFlagRefs(marioRpgPack.catalogue)];
-        expect(wants.filter(f => !(f in would.flags))).toEqual([]);
-        expect(marioRpgPack.catalogue.flagSets.filter(s => !(s in (would.flagSets ?? {})))).toEqual([]);
+        expect(wants.filter(f => !(f in standing.flags))).toEqual([]);
+        expect(marioRpgPack.catalogue.flagSets.filter(s => !(s in (standing.flagSets ?? {})))).toEqual([]);
         /* the pack contract: every condition, slot and counter names something the catalogue has */
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the

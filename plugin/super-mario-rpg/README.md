@@ -4,16 +4,19 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom | — | exits, items, objectives, POIs, notes | —; missions (side+collectibles) | ref (3) |
+| [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side+collectibles) | ref (3) |
 
-**1.5 stars: 31%**
+**2.5 stars: 49%**
 
-Map 9 of 32, Items 0 of 9, Missions 6 of 8, Manual 6 of 14, Chat 0 of 3
+Map 12 of 32, Items 6 of 9, Missions 6 of 8, Manual 7 of 14, Chat 1 of 3
 
 <!-- mabel:game-support:end -->
 
 The Map of its thirty-four places, what enemies, things and moves do, and the story in our own words. The maps and the lists are built from the
-player's cartridge. The running game is read too, but none of it is shown until a run beside the game's own screen has proved it.
+player's cartridge. Where he is, what he has and how far the story is are read from the running game.
+
+**Seen beside the game for its first hour only, never played through.** Three runs on the gaming PC and replays of our own play on a laptop go from Mario's
+Pad to Bandit's Way ("What the runs proved", below). All that comes after is from the cartridge's own scripts and unseen in play ([Caveats](#caveats)).
 
 ## Builds & Asset Extraction
 
@@ -72,16 +75,16 @@ By design:
 
 ## Vitals, Inventory, Missions & Reference
 
-Items is made for Mario's HP at the top, coins, Frog Coins and FP, then level, HP and what they wear of each who walks with him, and the bag. A
-card there opens what each thing does, and one the special moves learned. None of it is shown before its run ("What the runs proved").
+Items has Mario's HP at the top, coins, Frog Coins and FP, then level, HP and what they wear of each who walks with him, and the bag. A
+card there opens what each thing does, and one the special moves learned.
 
-- **The story:** 53 steps in nine chapters, and 27 side quests. Their order and what ends each come from the cartridge's scripts: a mark set by the
+- **The story:** 53 steps in nine chapters, and 26 side quests. Their order and what ends each come from the cartridge's scripts: a mark set by the
   scene that ends it. The words are ours.
 - **Why no step ends early:** a later step's mark puts all before it behind him, so each was asked "can this be set too soon?" The map of the world opens
   every place by a mark of the step before, and inside a place the scripts ask for one: the cliff for the landlady's help, the shed before the
   elder is home, the guard at the hot springs for the queen's fall, the bus for the king's word. One did come too soon: the Chancellor marks the
   pond as well as the sewers, so the river ends by the paths its landing opens.
-- **Missed for good:** four side quests. The scripts take away the way to them, or whoever gives the reward, once the story goes on. Nothing else was
+- **Missed for good:** five side quests. The scripts take away the way to them, or whoever gives the reward, once the story goes on. Nothing else was
   found that closes. A thing that wasn't found is not proof that there is none.
 - **Enemies:** HP, strengths, weaknesses, what they leave and what a Yoshi Cookie gives are the cartridge's. Where each is met comes from the
   fights of each room and script. Left out, for no room or script sends them: Goby, Wiggler, Jabit, Springer, Drill Bit, Mokura, Formless and
@@ -92,21 +95,42 @@ card there opens what each thing does, and one the special moves learned. None o
 
 By design:
 
-- In the menu HP stays what it was until the menu closes, as the game keeps it.
+- In the menu HP and what each wears stay what they were until the menu closes, as the game keeps them. What is put on there leaves the bag
+  at once, so for that moment it is in neither.
 - Three things have a word of ours before their own name, for the game calls two of them the same: Lucky Hammer, Full Beetle
   Box and Odd Mushroom.
 - Two enemies of one name are told apart by their HP or a number.
 
+## Caveats
+
+What ships though no run saw the game itself change it. Each is read where a named source has it ("Where the running game keeps things", below) or where the
+cartridge's own scripts write it. [Limitations](#limitations) has the rest, and "What the runs proved" what was seen.
+
+- **The story once Mallow has joined (untested):** each step from the thief on ends by a mark the cartridge's scripts set, and no run saw one of those set.
+- **Side quests (untested):** each is ticked, or closed for good, by such a mark too.
+- **Chests (untested):** each is ticked by the bit its own number gives. One went out as Mario struck a chest on Mushroom Way and his coins went from 0 to 1, by
+  the reader. No picture shows it: that chest holds several coins and looks the same until the last.
+- **Hidden chests (untested):** how many were found is the number the man in Monstro Town reads, and no run found one.
+- **Frog Coins (untested):** the menu said 0, as Mabel did. No run got one.
+- **Toadstool, Bowser and Geno (untested):** each is read as Mario and Mallow are, by the next numbers. No run met them.
+- **A level above 2 (untested):** no run gained a third.
+- **Things kept for later (untested):** their list is read as the other two of the bag are. Nothing was in it in a run.
+- **Three of the eight ways he can face (untested):** the other five are in pictures.
+- **Places past Bandit’s Way (untested):** the room's number is what it is everywhere, and the maps are the cartridge's, but nobody was seen to walk there.
+
 ## Limitations
 
-- **Not tracked:** whether the story ticks as it is played. No step was seen to in a run.
+- **Not tracked:** the chest that bites in Bean Valley. The game sets the same mark after any chest that bites, so it is no side quest, and whoever
+  sits in it is named in Ref only while he is fought.
 - **Not tracked:** 23 of the 161 chests marked. Each is there again in a later state of its room, with a mark of its own in the game for each.
 - **Not shown:** the river itself in Midas River, and Booster Hill: they are ridden and run down. The ways there say "Down Midas River" and
   "To Booster Hill" and open nothing.
 - **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
-- **Not shown:** where he is, what he carries, HP, the story, and whether a chest is empty: all of it is read, and waits for its run.
 - **Not shown:** how many of a thing are in the bag.
 - **Not shown:** what is in a chest whose own script decides it: the castle's vault and one in the sewers.
+- **Can be wrong:** the mother and her son in Mushroom Kingdom. Free him first and she still gives her present, but the game keeps no mark of it, so
+  the side quest stays open.
+- **Can be wrong:** on the Map the two chests that bite in Kero Sewers and the Sunken Ship are ticked when struck again after the fight.
 - **Can be wrong:** the desert's sinkholes are marked where they are as a room is entered. Whether they move hasn't been looked at.
 - **Can be wrong:** in Booster Tower the Railway's picture has a sliver of another room at its right.
 - **Can be wrong:** where one can get to is followed over the ground's squares, not over how high he jumps, so the Outline can have a ledge
@@ -115,7 +139,7 @@ By design:
 
 ## Verification
 
-- Beside the game's own screen on the gaming PC, two short runs (2026-12-31): "What the runs proved".
+- Beside the game's own screen on the gaming PC, three short runs, and on a laptop (2026-12-31): "What the runs proved".
 - Unit tests on a made-up cartridge and a made-up running game, and tests on the real cartridge that run where one is there.
 - Built from the real cartridge in Mabel's own sandbox (2026-12-31): all 34 places and both lists, none failed, in nine minutes on a busy
   12-core laptop; the slowest place alone took under two; 11 MB.
@@ -146,20 +170,28 @@ By design:
 
 ### What the runs proved
 
-The run on the gaming PC on 2026-12-31 was the core's reader alone: the room, his spot and a mark of the story agreed with the screen in
-three pictures.
+RetroArch's Snes9x on the gaming PC, silent and without a screen, 2026-12-31, on the cartridge named above. The presses were tried in the emulator's core
+before and followed blind. The save states are of our own play from a new game, nothing in them changed by hand; they and the pictures aren't in this repo.
 
-This reader then ran there beside the screen, over 29 pictures from saved moments of our own play. Agreed with the screen:
+- `first`: the core's reader alone. The room, his spot and a mark of the story agreed with three pictures. No group counts it.
+- `second` (`verify/super-mario-rpg-second.steps`, folder `pc3`): this reader beside the screen, 29 pictures. In a fight with Mallow neither had HP then, for the
+  reader took the fighters to stand in the order they walk in. It finds each by number since.
+- `third` (`verify/super-mario-rpg-third.steps`, folder `pc4`): the reader as it is now, 19 pictures. It agreed with all but the three of the shop's own page for
+  putting things on, where what he wears was told only once the page closed ("By design", above). An enemy reached him before the chest it went to open, so
+  that chest shows nothing.
+- `play`: on a laptop, the same core alone: three stretches of our own play again with this reader beside it (folders `again-g15`, `again-g32`, `again-g37c`).
 
-- the place, on Mario's Pad, Mushroom Way and in the Mushroom Kingdom, his spot as he walked, and four of the eight ways he can face;
-- level, HP and most HP of Mario alone, about and in a fight, and of Mario and Mallow in the menu;
-- coins at a chest and in a shop, and FP before and after a special move;
-- Mushrooms in the bag;
-- one chest's mark, as it was opened.
+| Group | Run | What agreed |
+|---|---|---|
+| `place` | all | Mario's Pad, Mushroom Way, Mushroom Kingdom with its shop and castle, Bandit's Way; the map of the world as none of them; the title told as no play; a fight and a menu kept their place |
+| `position` | `second` | His spot as he walked on Mario's Pad: 18 pixels across and 10 up, then 19 up, by the reader and by the pictures. Facing right, left, to the front, and slanting to the front right and the back left |
+| `party` | `second`, `third` | Level 1 and 2 with HP and most HP: in a fight 20, then 17 after a blow; in the menu 17, and 20 after a Mushroom, which the reader has once the menu closes; Mallow beside Mario in the menu, and in a fight 20, then 11 after a blow, as the screen had it |
+| `gear` | `third` | Hammer, Shirt and Antidote Pin once he had put them on and left, as the menu's page of what he wears had them |
+| `coins` | `second`, `third` | 0 in the menu; 54 in the shop, 50 once a Mushroom was bought, 47 and 19 as a Shirt and an Antidote Pin were; FP 10 beside the special moves in a fight, and 7 in the menu at a later moment |
+| `bag` | `second`, `third` | A Mushroom; the Shirt and the pin once bought, and each gone from the bag as it was put on |
+| `story` | `play`, `third` | Next went on as the game set the marks: once Toad had sent him off from Mario's Pad, once the chancellor had spoken, and once Mallow had joined. In each saved moment the marks fit how far the game was |
+| `chests` | `second` | A bit went out as a chest was struck, by the reader alone: no picture shows it |
+| `frogCoins` | `third` | 0, as the menu said, and no more than that |
+| `hidden` | `second`, `third` | 0, which no screen shows |
 
-Not so: in a fight with Mallow neither had HP, for the reader took the fighters to stand in the order they walk in. It finds each by
-number now, which has been seen on the laptop only. Not looked at: what each wears, Frog Coins, the story's marks and the hidden chests found.
-Nothing is shown yet (`evidence.ts`), so the table is empty.
-
-| Group | Run |
-|---|---|
+**Built, not seen in play:** all that [Caveats](#caveats) lists.

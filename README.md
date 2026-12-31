@@ -15,7 +15,7 @@ You need your own cartridge file, and only the version named here is read.
 | [Super Metroid](plugin/super-metroid/README.md) | Japan and US | Seven areas, each room shown once you have been in it, with all 100 items, coloured doors, save rooms and bosses | Energy, weapons and suits; the story step by step; a manual with the bosses you have met and the enemies of the areas you have been in |
 | [Final Fantasy VI](plugin/final-fantasy-vi/README.md) | US version 1.1, sold as Final Fantasy III | The World Map, and every town, cave and building a room at a time, with ways out, chests, shops and save points | The party, its gear and the bag; the story step by step, with side quests; what each person can do, and the enemies you have fought |
 | [EarthBound](plugin/earthbound/README.md) | US | Every town, road, cave and house, with doors, presents and what they hold, telephones, shops and their prices, and the Sanctuaries | Everyone's HP and PP as the meters roll, what each carries and wears, money, the bank and what is in storage; the story step by step; a short manual |
-| [Super Mario RPG](plugin/super-mario-rpg/README.md) | US | The whole game's thirty-four places, room by room, with ways out, treasure chests, save blocks and, if you ask for them, hidden chests | The story step by step, with side quests; a manual with each special move and its timed press, and every enemy and its weaknesses. Nothing live is shown yet: no run has proved it |
+| [Super Mario RPG](plugin/super-mario-rpg/README.md) | US | The whole game's thirty-four places, room by room, with ways out, treasure chests, save blocks and, if you ask for them, hidden chests | The story step by step, with side quests; a manual with each special move and its timed press, and every enemy and its weaknesses; HP, what everyone wears and carries, and coins |
 
 The maps and pictures are made on your own PC from your own file. None are in this repository.
 
@@ -34,8 +34,8 @@ Mabel read was set beside the game's own screen:
   reading how the game is built.
 - **EarthBound:** five short runs from two saves players shared and a new game. Your place, everyone's HP and PP in and out of a fight, bags and
   gear, money, the bank, what is in storage and one present agreed. No story step or Sanctuary was seen to tick in play.
-- **Super Mario RPG:** two short runs. Your place, HP, coins and one chest agreed with the game's screen, but none of it is shown yet, for not
-  enough of it was seen. Its maps, its story's steps and its manual are there.
+- **Super Mario RPG:** three short runs, and our own play again on a laptop, all in its first hour. Your place, HP in and out of a fight, what is worn and
+  carried, coins and the first steps of the story agreed with the game's screen. Everything past Bandit's Way is unseen in play.
 
 Each game's own page (its name above) says what was run, when, and what is known to be missing or wrong.
 
@@ -79,7 +79,7 @@ run is under Verification in each game's README.
 | [Super Metroid](plugin/super-metroid/README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; no missions | ref (9) |
 | [Final Fantasy VI](plugin/final-fantasy-vi/README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (4) |
 | [EarthBound](plugin/earthbound/README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side) | ref (1) |
-| [Super Mario RPG](plugin/super-mario-rpg/README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom | — | exits, items, objectives, POIs, notes | —; missions (side+collectibles) | ref (3) |
+| [Super Mario RPG](plugin/super-mario-rpg/README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side+collectibles) | ref (3) |
 
 <!-- mabel:support-table:end -->
 

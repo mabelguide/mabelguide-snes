@@ -115,6 +115,16 @@ describe('the enemies', () => {
         }
     });
 
+    it('SMRPG-24: who only comes with a boss has no tip of his', () => {
+        const tipOf = (n: number) => TOLD.find(({ foe: told }) => told === n)?.tip;
+        for (const { foes, others = [], tip } of BOSSES) {
+            expect(foes.map(tipOf)).toEqual(foes.map(() => tip));
+            expect(others.map(tipOf)).toEqual(others.map(() => undefined));
+        }
+        /* the one in the wreck's chest calls four whom magic does hurt */
+        expect([tipOf(87), tipOf(93)]).toEqual([expect.stringMatching(/Magic does nothing/), undefined]);
+    });
+
     it('SMRPG-25: what stands for the story after a step holds at every later one', () => {
         for (const [i, step] of STEPS.entries()) {
             const since = marksSince(step);

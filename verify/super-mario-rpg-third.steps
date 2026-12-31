@@ -1,0 +1,15 @@
+# the second run: what each wears, the bag, a fight with two, another chest. Each from a state of our own play
+# From a new game's save on Mario's Pad. load <name> puts back a save state of our own play, which isn't here:
+# shop: sha1 b62224ca8f2a46183f2737ee936a875f11ac9699
+# chest2: sha1 0f0a5be5f43ae7d2a3a763519e2e01c0da209998
+# duo: sha1 7318d41a386d03e8fe28265c78aa63ab539d9392
+# duofight: sha1 087d41e0da520c65ffbaf75158df6250e63311e2
+wait 16s, Start, wait 4s, shot files, Start, wait 4s, A, wait 7s, shot pad
+load shop, wait 1.5s, shot shop, A, wait 1.2s, Down 0.08s, wait 0.3s, Down 0.08s, wait 0.3s, Down 0.08s, wait 0.3s, Down 0.08s, wait 0.3s, A, wait 1.5s, shot shirt, Down 0.08s, wait 0.3s, Down 0.08s, wait 0.3s, Down 0.08s, wait 0.3s, A, wait 1.5s, shot pin, B, wait 1.2s, Down 0.08s, wait 0.3s, Down 0.08s, wait 0.3s, Down 0.08s, wait 0.3s, A, wait 1.5s, shot equip
+A, wait 1.5s, Right 0.08s, wait 0.6s, A, wait 1.5s, shot equip1, Down 0.08s, wait 0.4s
+A, wait 1.5s, Right 0.08s, wait 0.6s, A, wait 1.5s, shot equip2, Down 0.08s, wait 0.4s
+A, wait 1.5s, Right 0.08s, wait 0.6s, A, wait 1.5s, shot equip3, Down 0.08s, wait 0.4s
+B, wait 1.2s, B, wait 1.2s, B, wait 1.2s, B, wait 2.2s, shot shop-left, X, wait 2.2s, A, wait 1.5s, shot items, B, wait 1.2s, Down 0.08s, wait 0.3s, Down 0.08s, wait 0.3s, Down 0.08s, wait 0.3s, A, wait 1.5s, shot worn
+load chest2, wait 0.6s, shot chest2, B 0.35s, wait 7s, shot chest2-opened
+load duo, wait 1.5s, shot duo, X, wait 2.2s, shot duo-menu, B, wait 2s
+load duofight, wait 5s, shot duo-fight, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, A, wait 1.5s, wait 3s, shot duo-hurt, A, wait 1.5s, A, wait 3s, shot duo-hurt2
