@@ -90,5 +90,7 @@ what there is to find in them. The same day: Items with the game's own pictures,
   counts hits says so in place of weapons. The list can be kept to one area, and opens on hers.
 - **SMETROID-48** Ref says what each button does in a new game, by the name on it, and that the game's own options can
   change it. Each move, and each thing that is worked by hand, says which to press.
+- **SMETROID-49** Ref shows what the game draws over play, on a picture made on the player's PC from the cartridge, and says
+  what each part is. It names nothing she may not have found, and says what the game doesn't show.
 - **SMETROID-35** The story so far goes no further than she has, and a move is told of once she can make it.
   No entry names a thing she hasn't got.

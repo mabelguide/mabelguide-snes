@@ -40,6 +40,7 @@ describe('the manual', () => {
             'Story',
             'Who is who',
             'Controls',
+            'On screen',
             'How to play',
             'Doors',
             'Moves',

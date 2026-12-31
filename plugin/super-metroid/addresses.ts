@@ -133,6 +133,15 @@ export const ROM = {
     skyOverLand: 0x88ad9c,
     skyOverSea: 0x88ada6,
     skyBank: 0x8a0000,
+    /** where each area's own map is, three bytes for each */
+    areaMaps: 0x82964a,
+    /** what is drawn over play: its tiles, its four rows of words, its digits and three pictures */
+    displayTiles: 0x9ab200,
+    display: 0x80988b,
+    displayDigits: 0x809dbf,
+    displayMissiles: 0x8099a3,
+    displaySupers: 0x8099af,
+    displayBombs: 0x8099b7,
 } as const;
 
 /** One kind of enemy's record in the cartridge. */

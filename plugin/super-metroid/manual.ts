@@ -1,5 +1,6 @@
 import type { Catalogue, Manual, ReferenceEntry } from '@mabelguide/sdk';
 import { CONTROLS, MOVES } from './controls.js';
+import { ON_SCREEN } from './on-screen.js';
 import { beenIn } from './flags.js';
 import { ENEMIES_REFERENCE } from './enemy-reference.js';
 import { BOSS_ENTRIES } from './foes.js';
@@ -145,6 +146,7 @@ export const MANUAL: Manual = {
         { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: 'so-far' },
         { id: 'who', title: 'Who is who', kind: 'people', ref: 'who' },
         { id: 'buttons', title: 'Controls', kind: 'people', ref: CONTROLS.id },
+        ON_SCREEN,
         { id: 'play', title: 'How to play', kind: 'people', ref: 'how-to-play' },
         { id: 'ways', title: 'Doors', kind: 'obstacles', ref: 'doors' },
         { id: 'moves', title: 'Moves', kind: 'people', ref: 'tricks' },

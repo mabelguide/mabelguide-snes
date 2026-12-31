@@ -7,6 +7,7 @@ import { enemyOutputs } from './enemy-notes.js';
 import { ENEMIES_ASSET } from './enemy-reference.js';
 import { itemPictures } from './item-pictures.js';
 import { LISTS_ASSET } from './kinds.js';
+import { onScreenPicture } from './on-screen.js';
 import { PLACES } from './places.js';
 import { Rom } from './rom.js';
 import { findRooms, type Room } from './rooms.js';
@@ -19,6 +20,7 @@ const CHECKSUM = 0xf8df;
 const ITEM_ASSET = { id: 'item-pictures', label: 'Pictures for Items' };
 const LIST_ASSET = { id: LISTS_ASSET, label: 'Lists for Items' };
 const ENEMY_ASSET = { id: ENEMIES_ASSET, label: 'Enemies for Ref' };
+const SCREEN_ASSET = { id: 'on-screen', label: 'The screen, for Ref' };
 /* named by number: the list is read before the game is played */
 const ASSETS = PLACES.map(({ id }, i) => ({
     id,
@@ -48,7 +50,7 @@ export function superMetroidExtractor(): AssetExtractor {
     return {
         listAssets: (inputs): AssetList =>
             inputs.some(isOurs)
-                ? { assets: [ITEM_ASSET, LIST_ASSET, ENEMY_ASSET, ...ASSETS], notes: [] }
+                ? { assets: [ITEM_ASSET, LIST_ASSET, ENEMY_ASSET, SCREEN_ASSET, ...ASSETS], notes: [] }
                 : {
                       assets: [],
                       notes: ['No Japan or US cartridge file of Super Metroid (.sfc or .smc) here.'],
@@ -62,6 +64,10 @@ export function superMetroidExtractor(): AssetExtractor {
             if (id === ENEMY_ASSET.id) {
                 const { bytes, rom, rooms } = cartridgeIn(inputs);
                 return enemyOutputs(bytes, rom, rooms);
+            }
+            if (id === SCREEN_ASSET.id) {
+                const { rom, rooms } = cartridgeIn(inputs);
+                return [onScreenPicture(rom, rooms)];
             }
             const area = PLACES.findIndex(p => p.id === id);
             const place = PLACES[area];

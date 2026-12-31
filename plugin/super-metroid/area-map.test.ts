@@ -322,6 +322,7 @@ describe('the files taken', () => {
             'item-pictures',
             'lists',
             'enemies',
+            'on-screen',
             ...PLACES.map(p => p.id),
         ]);
         for (const at of [0x7fc0, 0x7fde]) {
