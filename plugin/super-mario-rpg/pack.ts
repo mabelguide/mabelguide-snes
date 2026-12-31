@@ -8,7 +8,7 @@ import {
     type StatusStripView,
 } from '@mabelguide/sdk';
 import { FOES_FILE, FOES_REFERENCE } from './foes.js';
-import { CHESTS_SET, GAME_ID, STORY_SET } from './game-id.js';
+import { CHESTS_SET, GAME_ID, STORY_SET, WORN_SET } from './game-id.js';
 import { GUIDE } from './guide.js';
 import { HELD_CONDITIONS, HELD_COUNTERS, HELD_LAYOUTS, ITEMS } from './held.js';
 import { LIST_COUNTERS, LISTS } from './lists.js';
@@ -22,7 +22,7 @@ const MARIO = 0;
 const catalogue: Catalogue = {
     items: ITEMS,
     counters: [...HELD_COUNTERS, ...LIST_COUNTERS],
-    flagSets: [STORY_SET, CHESTS_SET],
+    flagSets: [STORY_SET, CHESTS_SET, WORN_SET],
     counterRow: [
         { kind: 'count', counter: 'coins' },
         { kind: 'count', counter: 'frogCoins' },

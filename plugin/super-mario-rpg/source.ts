@@ -3,12 +3,12 @@ import type { GameMemory, GamePlugin } from '@mabelguide/sdk/plugin';
 import { need } from '../console/need.js';
 import type { Member } from './carried.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
-import { CHESTS_SET, GAME_ID, STORY_SET, US_BUILD } from './game-id.js';
+import { CHESTS_SET, GAME_ID, STORY_SET, US_BUILD, WORN_SET } from './game-id.js';
 import { memberCounter, STRENGTHS, withHim, WORN } from './members.js';
 import { MOVES_OF } from './moves.js';
 import { momentOf, type Field, type Moment } from './moment.js';
 import { ELSEWHERE, floorWith, MENUS, toWorld, WORLD } from './places.js';
-import { THING_NAMES } from './things.js';
+import { THING_NAMES, wornPlace } from './things.js';
 
 /*
  * The running game as the app has it. Walking and a fight say where he is; a menu leaves that as
@@ -19,6 +19,8 @@ type Tracked = ReadonlySet<EvidenceGroup>;
 type InPlay = Exclude<Moment, { kind: 'title' | 'between' }>;
 
 const PIXEL = 16;
+/* a bit for each number a byte can have */
+const WORN_BYTES = 32;
 /* from right and on clockwise: a slanting way goes twice as far across as down */
 const HEADINGS = [90, 117, 180, 243, 270, 297, 0, 63] as const;
 
@@ -66,12 +68,23 @@ function partyOf(moment: InPlay, tracked: Tracked): Record<string, number> {
 const membersWith = ({ who, carried }: InPlay): Member[] =>
     who.map(number => need(carried.members[number], 'a member'));
 
-/** How many different things he has, in the bag or on somebody: the rows lists.ts makes of them. */
-function thingsHeld(moment: InPlay): number {
-    const worn = membersWith(moment).flatMap(member => WORN.map(key => member[key]));
-    const all = new Set([...moment.carried.bag, ...worn]);
-    return [...all].filter(thing => thing !== null && THING_NAMES.has(thing)).length;
+const wornBy = (moment: InPlay): number[] =>
+    membersWith(moment).flatMap(member => WORN.flatMap(key => member[key] ?? []));
+
+/** Whole, so that what nobody has on is known not to be: a thing nobody can tell of is listed by name. */
+function wornMarks(moment: InPlay): number[] {
+    const marks = Array.from({ length: WORN_BYTES }, () => 0);
+    for (const thing of wornBy(moment)) {
+        const { index, mask } = wornPlace(thing);
+        marks[index] = need(marks[index], 'a thing past the last') | mask;
+    }
+    return marks;
 }
+
+/** How many different things he has, in the bag or on somebody: the rows lists.ts makes of them. */
+const thingsHeld = (moment: InPlay): number =>
+    [...new Set([...moment.carried.bag, ...wornBy(moment)])].filter(thing => THING_NAMES.has(thing))
+        .length;
 
 function movesKnown({ who, carried }: InPlay): number {
     const known = who.flatMap(number => {
@@ -117,6 +130,7 @@ function stateOf(moment: InPlay, asOf: number, tracked: Tracked): GameState {
             : {}),
         flagSets: {
             ...(field && tracked.has('story') ? { [STORY_SET]: [...field.marks] } : {}),
+            ...(tracked.has('gear') ? { [WORN_SET]: wornMarks(moment) } : {}),
             ...(field && tracked.has('chests') ? { [CHESTS_SET]: [...field.chests] } : {}),
         },
         objectives: {},

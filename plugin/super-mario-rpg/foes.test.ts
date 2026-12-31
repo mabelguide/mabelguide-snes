@@ -162,6 +162,12 @@ describe('what the things and moves do', () => {
             need(lists[key], key).filter(({ when }) => met(when, state)).length;
         expect([told('things'), told('moves')]).toEqual([3, 7]);
         expect(state.counters).toMatchObject({ thingsHeld: 3, movesKnown: 7 });
+        /* what can't be told is listed by name: that would be everything he hasn't found */
+        const all = createEvaluationContext(pack.catalogue, state);
+        const untold = Object.values(lists)
+            .flat()
+            .filter(({ when }) => evaluate(need(when, 'no condition'), state, all) === 'unknown');
+        expect(untold.map(({ name }) => name)).toEqual([]);
     });
 
     it('SMRPG-26: opens from a card in Items', () => {
@@ -175,8 +181,10 @@ describe('what the things and moves do', () => {
         const { when } = entry('things', `thing_${SHIRT}`);
         expect(met(when, { counters: {} })).toBe(false);
         expect(met(when, { inventory: [`thing_${SHIRT}`] })).toBe(true);
-        expect(met(when, { counters: { member0_armour: SHIRT } })).toBe(true);
-        expect(met(when, { counters: { member0_armour: SHIRT + 1 } })).toBe(false);
+        const worn = (thing: number): number[] =>
+            Array.from({ length: 32 }, (_, i) => (i === thing >> 3 ? 1 << (thing & 7) : 0));
+        expect(met(when, { flagSets: { worn: worn(SHIRT) } })).toBe(true);
+        expect(met(when, { flagSets: { worn: worn(SHIRT + 1) } })).toBe(false);
     });
 
     it('SMRPG-26: a move is told once whoever has it walks with him and is that far', () => {

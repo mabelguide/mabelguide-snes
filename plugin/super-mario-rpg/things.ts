@@ -186,3 +186,8 @@ export const THINGS: Readonly<Record<KindId, Named>> = {
 
 export const THING_NAMES: ReadonlyMap<number, string> = new Map(Object.values(THINGS).flat());
 export const thingId = (number: number): string => `thing_${number}`;
+/** Where a thing's bit is among what is worn. */
+export const wornPlace = (number: number): { index: number; mask: number } => ({
+    index: number >> 3,
+    mask: 1 << (number & 7),
+});

@@ -7,10 +7,11 @@ import type {
 } from '@mabelguide/sdk';
 import type { Cartridge } from '../console/rom.js';
 import { ROM } from './addresses.js';
-import { memberCounter, MEMBERS, withHim, WORN } from './members.js';
+import { WORN_SET } from './game-id.js';
+import { memberCounter, MEMBERS, withHim } from './members.js';
 import { MOVES_OF, type Move } from './moves.js';
 import { lineAt } from './text.js';
-import { KINDS, thingId, THINGS } from './things.js';
+import { KINDS, thingId, THINGS, wornPlace } from './things.js';
 
 /*
  * What Items can say of the things and moves in it, from the player's cartridge: numbers, FP, and the
@@ -74,10 +75,7 @@ function wornFacts(rom: Cartridge, thing: number): string[] {
     ];
 }
 
-const isWorn = (thing: number): Condition[] =>
-    MEMBERS.flatMap((_, who) =>
-        WORN.map(key => ({ counter: memberCounter(who, key), gte: thing, lte: thing })),
-    );
+const isWorn = (thing: number): Condition => ({ bit: { set: WORN_SET, ...wornPlace(thing) } });
 
 const thingsOf = (rom: Cartridge): CollectibleEntry[] =>
     KINDS.flatMap(({ id: kind, title }) =>
@@ -85,7 +83,7 @@ const thingsOf = (rom: Cartridge): CollectibleEntry[] =>
             const canWear = kind !== 'used' && kind !== 'kept';
             const has = { has: thingId(number) };
             /* what is worn isn't in the bag */
-            const isHis = canWear ? { any: [has, ...isWorn(number)] } : has;
+            const isHis = canWear ? { any: [has, isWorn(number)] } : has;
             const reward = [
                 ...(canWear ? wornFacts(rom, number) : []),
                 lineAt(rom, ROM.thingLines, number),
