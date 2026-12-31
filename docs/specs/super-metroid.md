@@ -57,6 +57,8 @@ what there is to find in them. The same day: Items with the game's own pictures,
 - **SMETROID-37** A step lasts until what it warns of is behind her: the Bombs until the statue that held them is beaten,
   the Super Missiles until she has some, not once the fight before them is won. Whoever gets round one isn't kept at it:
   what comes after ends it too.
+- **SMETROID-39** A step says what she'll want for it, as help and not as a wall: many get there another way. What opens a
+  door is as the cartridge has it on that step's way. Nothing is said where nothing she may lack is asked for.
 - **SMETROID-36** While a step is next, the Map marks where it is, also in a room she hasn't seen.
 
 ## Ref

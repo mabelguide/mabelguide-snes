@@ -18,6 +18,7 @@ import {
     WAY_DOWN_OPEN,
     ZEBES_AWAKE,
 } from './story.js';
+import { WANTS } from './wants.js';
 
 /*
  * The main story, in the order most players take it. Many take another, so nothing ends a step but
@@ -424,6 +425,11 @@ export const stepPin = (id: string): string => `step-${id}`;
 const isOver = ({ over }: Step): Condition | undefined =>
     over.length === 0 ? undefined : { any: [...over, ESCAPING] };
 
+const told = ({ id, text }: Step): string => {
+    const want = WANTS[id];
+    return want === undefined ? text : `${text} You’ll want ${want}.`;
+};
+
 /* a step that gives her something is drawn with it */
 const showing = ({ shows, over: [first] }: Step) => {
     const item = shows ?? (first && 'has' in first ? first.has : undefined);
@@ -440,7 +446,7 @@ export const WALKTHROUGH: Walkthrough = {
             return {
                 id: step.id,
                 title: step.title,
-                text: step.text,
+                text: told(step),
                 ...(done ? { done, revealWhen: done } : {}),
                 ...showing(step),
                 locationId: step.place,
