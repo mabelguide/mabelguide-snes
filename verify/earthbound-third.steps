@@ -1,0 +1,64 @@
+# EarthBound (US), RetroArch with Snes9x: power-on to a save's third slot: a shared save put, by us, beside a present in the Gold
+# Mine. Opens it, looks in the bag, then walks on into a fight and plays it with one button. Tried beforehand with the
+# emulator's core alone; followed blind here, the pictures read after.
+wait 24s, A, wait 4s, A, wait 4s
+Down, wait 300ms, Down, wait 300ms
+shot files
+A, wait 3s, A, wait 5s
+shot loaded
+Down 0.2s, wait 300ms, Up 0.6s, wait 500ms
+shot before
+L, wait 2500ms
+shot opened
+A, wait 2500ms, A, wait 2500ms, A, wait 1500ms
+A, wait 1s, Right, wait 300ms, A, wait 1s, Left, wait 700ms, Right, wait 700ms
+shot goods
+B, wait 700ms, B, wait 1s
+Down 0.5s, wait 300ms, Left 0.5s, wait 300ms, Down 3.3s, wait 300ms
+shot further
+Down 1.5s, wait 300ms, Up 1.5s, wait 300ms, Down 1.5s, wait 300ms
+wait 1500ms
+shot fight
+L, wait 1200ms, shot turn-01
+L, wait 1200ms, shot turn-02
+L, wait 1200ms, shot turn-03
+L, wait 1200ms, shot turn-04
+L, wait 1200ms, shot turn-05
+L, wait 1200ms, shot turn-06
+L, wait 1200ms, shot turn-07
+L, wait 1200ms, shot turn-08
+L, wait 1200ms, shot turn-09
+L, wait 1200ms, shot turn-10
+L, wait 1200ms, shot turn-11
+L, wait 1200ms, shot turn-12
+L, wait 1200ms, shot turn-13
+L, wait 1200ms, shot turn-14
+L, wait 1200ms, shot turn-15
+L, wait 1200ms, shot turn-16
+L, wait 1200ms, shot turn-17
+L, wait 1200ms, shot turn-18
+L, wait 1200ms, shot turn-19
+L, wait 1200ms, shot turn-20
+L, wait 1200ms, shot turn-21
+L, wait 1200ms, shot turn-22
+L, wait 1200ms, shot turn-23
+L, wait 1200ms, shot turn-24
+L, wait 1200ms, shot turn-25
+L, wait 1200ms, shot turn-26
+L, wait 1200ms, shot turn-27
+L, wait 1200ms, shot turn-28
+L, wait 1200ms, shot turn-29
+L, wait 1200ms, shot turn-30
+L, wait 1200ms, shot turn-31
+L, wait 1200ms, shot turn-32
+L, wait 1200ms, shot turn-33
+L, wait 1200ms, shot turn-34
+L, wait 1200ms, shot turn-35
+L, wait 1200ms, shot turn-36
+L, wait 1200ms, shot turn-37
+L, wait 1200ms, shot turn-38
+L, wait 1200ms, shot turn-39
+L, wait 1200ms, shot turn-40
+L, wait 1s, L, wait 1s, L, wait 1s, L, wait 1s, B, wait 1s, B, wait 1s
+A, wait 1s
+shot after

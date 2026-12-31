@@ -12,9 +12,8 @@ Map 12 of 32, Items 5 of 9, Missions 3 of 8, Manual 1 of 14, Chat 1 of 3
 
 <!-- mabel:game-support:end -->
 
-**Nothing of the running game is shown yet.** What the reader reads comes from sources alone, and no run has set it beside the
-game's screen. The maps, the story's steps and the manual are built and can be looked at; where he is, the party, money, things
-and what is ticked stay off until a run has proved them ("What the runs proved", below).
+**Seen beside the game in five short runs, never played through.** Everything Mabel reads here was read as the game's screen showed it, from
+two saves players shared and a new game ("What the runs proved", below). No step of the story was seen to tick in play.
 
 ## Builds & Asset Extraction
 
@@ -61,13 +60,12 @@ HP of whoever is led, at the top. Then money on hand and each of the four while 
 carry, by the game's names; then the bank and what is with Escargo Express.
 
 **HP in a fight.** The meter rolls. The game keeps two numbers for each person: the one the meter shows, and the one it rolls to. The
-one shown is the one read here, so that it is the number on the screen. Which is which is from the sources, and is the first thing a run is to prove.
+one shown is the one read here, so Mabel's number rolls with the screen's: 260 down to 227 in two seconds, after a bite in a run.
 
 Missions is the story in 8 chapters of short steps, with the eight melodies under Side Quests. Ref has How to Play.
 
 ## Limitations
 
-- **Not tracked:** everything read from the running game, until a run has proved it, as said at the top.
 - **Not shown:** two things alike in one person's bag show as one.
 - **Not shown:** enemies, people, a list of PSI, ills, the names the player gave, and pictures of things: the game has none.
 - **Not shown:** at the very end the game doesn't save, so the last step never ticks.
@@ -76,16 +74,19 @@ Missions is the story in 8 chapters of short steps, with the eight melodies unde
 - **Can be wrong:** a floor is found by where he stands, and for most of a second after a door the last place stays.
 - **Can be wrong:** a picture is of one moment of the story: Onett by day, Threed with its dark sky even once that has gone. Bridges and
   blocks that change with the story are drawn one way.
-- **Can be wrong:** the order of the steps comes from the cartridge's scripts. No step was seen to tick in play. Where the game leaves
+- **Can be wrong:** the order of the steps comes from the cartridge's scripts. In both saves the steps done fitted where they stood, and a new
+  game had none, but no step was seen to tick in play. Where the game leaves
   the order open, the steps have one.
 - **Can be wrong:** a present in a place the story has shut for good stays a present not opened.
 - **Not supported:** the Japanese cartridge, translations and randomizers; other cores than Snes9x, and Windows.
 
 ## Verification
 
+- On the gaming PC, five runs (2026-12-31): "What the runs proved".
 - Unit tests on a made-up cartridge and a made-up running game.
 - Built from the real cartridge in the core's own sandbox (2026-12-31): 149 places, none failed, in 69 seconds on a 12-core laptop; 8 MB.
-- In the app at a phone's and an iPad's size (2026-12-31), fed made-up states.
+- In the app at a phone's and an iPad's size (2026-12-31), fed what was read in the runs, and put beside the game's own pictures of those moments.
+  Mabel itself wasn't open beside the running game.
 
 What is known, and how:
 
@@ -94,13 +95,30 @@ What is known, and how:
 | Maps, colours, blocks, packing | The cartridge: every place builds; the pictures looked at are whole | Good |
 | Doors, people, presents, shops, prices, Sanctuaries | The cartridge: every door that leads to another place leads to one that is drawn | Good |
 | Names of things, and where each is worn | The cartridge, held by a test | Good |
-| The story's marks and their order | The cartridge's scripts: which person or spot sets each | Fair |
+| The story's marks and their order | The cartridge's scripts: which person or spot sets each. Two saves and a new game fit it | Fair |
 | What an enemy is weak to, in the steps | The cartridge's list of enemies | Good |
-| What the running game says | Three sources that agree. Nothing seen on a screen | Not proved |
+| What the running game says | Three sources that agree, and "What the runs proved" | Good |
 
 ### What the runs proved
 
-No run yet. A value is read out here, and shown, once a run has it beside the game's own screen.
+Five runs on the gaming PC, 2026-12-31, 03:26 to 03:41: RetroArch's Snes9x, silent and without a screen, on the cartridge named above. The core
+found the game by its id, and this reader ran beside it, two looks a second. The presses are in `verify/earthbound-<run>.steps`, written
+and tried in the emulator's core before, and followed blind. The saves are players' own, from zophar.net, and aren't in this repo:
+
+- `first`: number 22403, sha1 `9993435118dab34242fdc55f6322b021e9b4fa43`: three people in the desert's drugstore.
+- `second`: number 22985, sha1 `d45fbc377d3636f0e6a1993d67a8a5893abc7e9e`: four people in the last cave.
+- `third`, run twice: the first save, with where he stands put, by us, beside a present in the Gold Mine. No value counts for having been put there.
+- `new`: no save: a new game, from its first scene to the hall downstairs.
 
 | Group | Run | What agreed |
 |---|---|---|
+| `place` | all | A shop, the desert, a mine, the last cave, and at home his room, upstairs and downstairs; the title, the list of saves and naming told as no play; a fight kept its place |
+| `position` | `first`, `third`, `new` | Walks in the shop and out of it, in the mine and through the house, the arrow where he stands on the built map, facing his way |
+| `party` | all | Who, level, HP and PP with the most of each, for three, four and one, as the Status pages have them. In a fight PP went from 80 to 70 and HP from 260 to 227, rolling as the meter did |
+| `money` | `first`, `third`, `new` | $782 on hand and $17777 in the bank, as the cash machine said; $100 taken out; $18 paid at a door. After a won fight the bank read $304 more, which no screen showed |
+| `things` | all | Every bag and all that is worn, for all of them; a Bicycle and a Croissant more in the bag |
+| `stored` | `first` | The 13 things of Escargo Express's own list; the Bicycle gone from it once ordered |
+| `story` | `third`, `new` | A present opened set its own mark, twice. The marks of a new game's opening, which end no step |
+
+**Built, not seen in play:** a step of Missions or a Sanctuary ticking, a friend joining or leaving, a thing changed for another to wear, a sale, the
+bus, and the sea.

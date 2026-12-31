@@ -31,7 +31,7 @@
   "features": {
     "map.render": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: what was read in a shop, the desert, a mine and the last cave, drawn in the app beside the game's pictures of those moments"
     },
     "map.outline": {
       "state": "yes",
@@ -51,7 +51,7 @@
     },
     "map.floors": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: a house's floors and a shop, as he went from one to the next"
     },
     "map.floorNames": {
       "state": "no"
@@ -67,11 +67,11 @@
     },
     "map.playerPosition": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: walks in a shop, a mine and a house, the arrow where he stands in the game's pictures"
     },
     "map.playerHeading": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: up, down, left and right, as pictured"
     },
     "map.follow": {
       "state": "yes"
@@ -108,7 +108,7 @@
     },
     "map.items": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: the present he stood by"
     },
     "map.exits": {
       "state": "yes",
@@ -123,7 +123,7 @@
     },
     "map.clearsFound": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: a present opened in the game ticked, twice"
     },
     "map.nextMarked": {
       "state": "yes",
@@ -137,23 +137,23 @@
     },
     "items.carried": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: every bag, for three, four and one of them, as on the Goods pages"
     },
     "items.equipment": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: all that is worn, as on the Equip pages"
     },
     "items.counts": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: money on hand and in the bank, before and after $100 was taken out"
     },
     "items.vitals": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: HP and PP, in a fight too, rolling as the game's meter did"
     },
     "items.level": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: every level, as on the Status pages"
     },
     "items.gamePictures": {
       "state": "no"

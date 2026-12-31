@@ -52,6 +52,21 @@ describe('the story', () => {
         expect(nextOf(stateWith([153]))).toBe('step-lumine');
     });
 
+    it('EB-40: the opening, whose scene has marks of its own, ends no step', () => {
+        /* every mark a new game had set from its first scene to the way downstairs */
+        for (const marks of [[11, 469], [11, 469, 477, 532, 749], [11, 476, 513, 517, 533, 749]])
+            expect(nextOf(stateWith(marks))).toBe('step-hill');
+    });
+
+    it.each([
+        ['step-hill', [530], 'step-brother'],
+        ['step-hill', [30], 'step-brother'],
+        ['step-tower', [756], 'step-submarine'],
+        ['step-tower', [274], 'step-submarine'],
+    ])('EB-40: %s stays done when the game puts another mark for its own: %j', (_, marks, next) => {
+        expect(nextOf(stateWith(marks))).toBe(next);
+    });
+
     it('EB-40: no two steps end by the same mark', () => {
         const marks = STEPS.flatMap(s => s.over);
         expect(marks.filter((mark, i) => marks.indexOf(mark) !== i)).toEqual([]);

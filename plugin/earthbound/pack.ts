@@ -14,7 +14,7 @@ import { STORY_SET } from './marks.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS } from './places.js';
 import { PEOPLE } from './save.js';
-import { personCounter, personItem, STORED_SET, thingsSet } from './source.js';
+import { LEADER, personCounter, STORED_SET, thingsSet } from './source.js';
 
 const LOW = 0.25;
 
@@ -32,14 +32,13 @@ const catalogue: Catalogue = {
     pinCategories: CATEGORY_LIST,
 };
 
-function leaderOf({ counters = {}, inventory = [] }: GameState) {
-    const people = PEOPLE.map((name, i) => ({ name, who: i + 1 }));
-    const first = inventory.find(id => people.some(({ who }) => personItem(who) === id));
-    const leader = people.find(({ who }) => personItem(who) === first);
-    if (!leader) return null;
-    const hp = counters[personCounter(leader.who, 'hp')];
-    const maxHp = counters[personCounter(leader.who, 'maxHp')];
-    return hp === undefined || maxHp === undefined ? null : { name: leader.name, hp, maxHp };
+function leaderOf({ counters = {} }: GameState) {
+    const who = counters[LEADER];
+    const name = who === undefined ? undefined : PEOPLE[who - 1];
+    if (who === undefined || name === undefined) return null;
+    const hp = counters[personCounter(who, 'hp')];
+    const maxHp = counters[personCounter(who, 'maxHp')];
+    return hp === undefined || maxHp === undefined ? null : { name, hp, maxHp };
 }
 
 /** A place's name as its map has it: none before the maps are built. */

@@ -56,8 +56,11 @@ describe('a sample', () => {
         expect(proved).toMatch(/^### What the runs proved/);
         const named = [...proved.matchAll(/^\| `(\w+)`/gm)].map(([, group]) => group);
         expect(new Set(named)).toEqual(TRACKED);
-        const session = need(source.createSession(new FakeGame().memory), 'no session');
-        expect(session.poll()).toEqual(TRACKED.size === 0 ? null : expect.anything());
+        const game = new FakeGame();
+        const session = need(source.createSession(game.memory), 'no session');
+        session.poll();
+        game.tick(60);
+        expect(session.poll()).toEqual(game.state());
     });
 });
 
@@ -207,6 +210,7 @@ describe('what he has', () => {
         expect(counters).toEqual({
             money: 70_000,
             bank: 2875,
+            leader: 1,
             person1_level: 12,
             person1_hp: 87,
             person1_maxHp: 104,
@@ -221,11 +225,29 @@ describe('what he has', () => {
             person3_maxPp: 0,
             person3_weapon: 36,
         });
-        expect(inventory).toEqual([
-            'person_1',
-            'person_3',
-            ...['thing_88', 'thing_17', 'thing_74', 'thing_36', 'thing_103', 'thing_5'],
-        ]);
+        expect(inventory).toEqual(
+            [88, 17, 74, 36, 103, 5].map(thing => `thing_${thing}`),
+        );
+    });
+
+    it('EB-30: every held thing has its place on a page: the app lists the rest as Gear', () => {
+        const drawn = new Set(
+            pack.catalogue.inventoryLayouts.flatMap(layout =>
+                layout.kind === 'slotGrid' ? layout.slots.flatMap(slot =>
+                          typeof slot === 'object' && 'id' in slot ? [slot.id] : [],
+                      ) : [],
+            ),
+        );
+        expect(pack.catalogue.items.filter(({ id }) => !drawn.has(id))).toEqual([]);
+    });
+
+    it('EB-33: whoever walks first is the one led', () => {
+        const game = together();
+        game.party(3, 1);
+        expect(stateOf(game).counters).toMatchObject({ leader: 3 });
+        expect(pack.ui?.statusStrip?.(stateOf(game), noLabelsContext(pack.catalogue))).toMatchObject({
+            detail: 'Jeff 50/58 HP',
+        });
     });
 
     it('EB-31: things are told by who carries them, and none of who isn’t with him', () => {

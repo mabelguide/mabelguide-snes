@@ -14,7 +14,7 @@ You need your own cartridge file, and only the version named here is read.
 | [The Legend of Zelda: A Link to the Past](plugin/a-link-to-the-past/README.md) | US | The whole overworld and all fourteen dungeons, floor by floor, with chests, keys, locked doors, stairs and heart pieces | Hearts, magic and what you hold; the main story step by step; a short manual |
 | [Super Metroid](plugin/super-metroid/README.md) | Japan and US | Seven areas, each room shown once you have been in it, with all 100 items, coloured doors, save rooms and bosses | Energy, weapons and suits; the story step by step; a manual with the bosses you have met and the enemies of the areas you have been in |
 | [Final Fantasy VI](plugin/final-fantasy-vi/README.md) | US version 1.1, sold as Final Fantasy III | The World Map, and every town, cave and building a room at a time, with ways out, chests, shops and save points | The party, its gear and the bag; the story step by step, with side quests; what each person can do, and the enemies you have fought |
-| [EarthBound](plugin/earthbound/README.md) | US | Every town, road, cave and house, with doors, presents and what they hold, telephones, shops and their prices, and the Sanctuaries | The story step by step; a short manual. Nothing live is shown yet: no run has proved it |
+| [EarthBound](plugin/earthbound/README.md) | US | Every town, road, cave and house, with doors, presents and what they hold, telephones, shops and their prices, and the Sanctuaries | Everyone's HP and PP as the meters roll, what each carries and wears, money, the bank and what is in storage; the story step by step; a short manual |
 
 The maps and pictures are made on your own PC from your own file. None are in this repository.
 
@@ -31,7 +31,8 @@ Mabel read was set beside the game's own screen:
 - **Final Fantasy VI:** twelve short runs from two saves we made ourselves. Your place in towns, in a cave and on the World Map, the party, its
   gear, the bag, one chest and the numbers in a fight agreed. No story step or side quest was done in play, and their order comes from
   reading how the game is built.
-- **EarthBound:** nothing yet. It was never run beside Mabel, so only its maps, its story's steps and its manual are there.
+- **EarthBound:** five short runs from two saves players shared and a new game. Your place, everyone's HP and PP in and out of a fight, bags and
+  gear, money, the bank, what is in storage and one present agreed. No story step or Sanctuary was seen to tick in play.
 
 Each game's own page (its name above) says what was run, when, and what is known to be missing or wrong.
 

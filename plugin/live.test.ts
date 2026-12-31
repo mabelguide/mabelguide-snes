@@ -94,13 +94,14 @@ it(
         const asked = [...catalogueFlagRefs(fantasyPack.catalogue)];
         expect(asked.filter(f => !(f in there.flags))).toEqual([]);
         expect(fantasyPack.catalogue.flagSets.filter(s => !(s in (there.flagSets ?? {})))).toEqual([]);
-        /* nothing it reads is proved by a run yet, so it says nothing: evidence.ts. What it would say
-         * is asked of the reader with every group on */
         const earthbound = plugin.live.sources.find(s => s.gameId === 'earthbound');
         const earthboundPack = plugin.live.packs.find(p => p.id === 'earthbound');
         const onett = new FakeEarthbound();
-        expect(earthbound?.createSession(onett.memory)?.poll()).toBeNull();
-        const all = onett.state();
+        const walk = earthbound?.createSession(onett.memory);
+        /* a place counts once nothing has changed for most of a second */
+        walk?.poll();
+        onett.tick(60);
+        const all = walk?.poll();
         if (!all || !earthboundPack) throw new Error('no state, or no pack, for EarthBound');
         const told = [...catalogueFlagRefs(earthboundPack.catalogue)];
         expect(told.filter(f => !(f in all.flags))).toEqual([]);

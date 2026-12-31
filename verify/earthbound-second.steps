@@ -1,0 +1,37 @@
+# EarthBound (US), RetroArch with Snes9x: power-on to a shared save's second slot, four people late in the story: every page.
+# Tried beforehand with the emulator's core alone; followed blind here, the pictures read after.
+wait 24s, A, wait 4s, A, wait 4s
+Down, wait 300ms
+shot files
+A, wait 3s, A, wait 6s
+shot loaded
+A, wait 1500ms
+shot money
+Right, wait 300ms, A, wait 1500ms
+shot goods-one
+Right, wait 1s
+shot goods-two
+Right, wait 1s
+shot goods-three
+Right, wait 1s
+shot goods-four
+B, wait 1s, Down, wait 500ms, A, wait 1500ms
+shot worn-one
+Right, wait 1s
+shot worn-two
+Right, wait 1s
+shot worn-three
+Right, wait 1s
+shot worn-four
+B, wait 1s, Down, wait 500ms, A, wait 1500ms
+shot status-one
+Right, wait 1s
+shot status-two
+Right, wait 1s
+shot status-three
+Right, wait 1s
+shot status-four
+B, wait 1s, B, wait 1s
+shot closed
+Down 0.5s, wait 500ms
+shot stepped

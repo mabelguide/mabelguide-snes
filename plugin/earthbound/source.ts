@@ -37,7 +37,8 @@ export const PERSON_KEYS = ['level', 'hp', 'maxHp', 'pp', 'maxPp'] as const;
 /** A person's own counter: a counter has one label, and it says whose it is. */
 export const personCounter = (who: number, key: (typeof PERSON_KEYS)[number] | WornPlace): string =>
     `person${who}_${key}`;
-export const personItem = (who: number): string => `person_${who}`;
+/** Which of the four is led, by number: the first who walks. */
+export const LEADER = 'leader';
 /** Which things a person carries, a bit for each by its number. */
 export const thingsSet = (who: number): string => `things${who}`;
 export const STORED_SET = 'stored';
@@ -98,6 +99,8 @@ function bitsOf(numbers: readonly number[]): number[] {
 function countersOf({ party, money, bank }: Save, tracked: Tracked): Record<string, number> {
     const counters: Record<string, number> = {};
     if (tracked.has('money')) Object.assign(counters, { money, bank });
+    const [first] = party;
+    if (tracked.has('party') && first) counters[LEADER] = first.who;
     for (const member of party) {
         if (tracked.has('party'))
             for (const key of PERSON_KEYS) counters[personCounter(member.who, key)] = member[key];
@@ -125,10 +128,7 @@ function stateOf({ save, x, y, facing, ...raw }: Raw, asOf: number, tracked: Tra
             : null,
         ...(isAllRead
             ? {
-                  inventory: [
-                      ...party.map(({ who }) => personItem(who)),
-                      ...[...things].map(thing => `thing_${thing}`),
-                  ],
+                  inventory: [...things].map(thing => `thing_${thing}`),
               }
             : {}),
         flagSets: {

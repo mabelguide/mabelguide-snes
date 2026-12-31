@@ -1,0 +1,138 @@
+# EarthBound (US), RetroArch with Snes9x: power-on to a shared save's first slot, then its pages, the things in storage, and out
+# into the desert for a fight. Tried beforehand with the emulator's core alone; followed blind here, the pictures read after.
+wait 24s
+A                 # ends the opening
+wait 4s
+shot title
+A
+wait 4s
+shot files
+A                 # the first
+wait 3s
+A                 # Continue
+wait 5s
+shot loaded
+A                 # the menu, and the money
+wait 1s
+shot money
+Right             # Goods
+wait 300ms
+A
+wait 1s
+shot goods-one
+Right
+wait 700ms
+shot goods-two
+Right
+wait 700ms
+shot goods-three
+B
+wait 700ms
+Down              # Equip
+wait 300ms
+A
+wait 1s
+shot worn-one
+Right
+wait 700ms
+shot worn-two
+Right
+wait 700ms
+shot worn-three
+B
+wait 700ms
+Down              # Status
+wait 300ms
+A
+wait 1s
+shot status-one
+Right
+wait 700ms
+shot status-two
+Right
+wait 700ms
+shot status-three
+B
+wait 700ms
+B
+wait 1s
+shot closed
+Right 0.3s, wait 300ms, Up 0.4s, wait 400ms
+L                 # the cash machine beside it
+wait 2500ms, A, wait 2500ms, A, wait 2500ms
+shot balance
+A, wait 2500ms, A, wait 2s
+Left, wait 300ms, Left, wait 300ms, Up, wait 500ms     # a hundred dollars
+shot amount
+A, wait 2500ms
+shot drawn
+A, wait 2500ms, B, wait 1s
+B                 # what he has on him now
+wait 1s
+shot money-after
+B, wait 1s
+Down 0.35s, wait 300ms, Left 0.3s, wait 300ms, Up 0.5s, wait 400ms
+L                 # the phone he stands at
+wait 1500ms
+A
+wait 1500ms
+shot phone
+Down
+wait 300ms
+Down              # Escargo Express
+wait 300ms
+A
+wait 3s
+shot call1
+A
+wait 3s
+shot call2
+A
+wait 3s
+shot call3
+A
+wait 3s
+shot call4
+A
+wait 3s
+shot call5
+Right             # Delivery
+wait 300ms
+A
+wait 3s
+A
+wait 3s
+A
+wait 3s
+shot stored
+A                 # the first of them
+wait 3s
+shot asked
+Right             # no, nothing else
+wait 300ms
+A
+wait 3s
+A
+wait 3s
+A
+wait 3s
+shot confirm
+A                 # yes
+wait 3s
+A
+wait 3s
+A
+wait 2s
+shot sent
+Right 1.5s        # out of the shop
+wait 2s
+shot out
+Down 1s           # over to the road, where the one who brings it comes
+wait 11s
+shot brought
+A, wait 2500ms, A, wait 2500ms, A, wait 2500ms, A, wait 2500ms
+A, wait 2500ms
+shot paid
+A, wait 2500ms, A, wait 2s, B, wait 1s, B, wait 1s
+A, wait 1s, Right, wait 300ms, A, wait 1s
+shot goods-after

@@ -1,0 +1,41 @@
+# EarthBound (US), RetroArch with Snes9x: power-on to a new game, no save there, out of his room, down the stairs and outside.
+# Tried beforehand with the emulator's core alone; followed blind here, the pictures read after.
+wait 24s, A, wait 4s, A, wait 4s
+shot files
+A, wait 1500ms, A, wait 1500ms, A, wait 1500ms, A, wait 3s
+A, wait 3s
+shot naming
+Up, wait 400ms, A, wait 700ms, Start, wait 1500ms, A, wait 3s
+Up, wait 400ms, A, wait 700ms, Start, wait 1500ms, A, wait 3s
+Up, wait 400ms, A, wait 700ms, Start, wait 1500ms, A, wait 3s
+Up, wait 400ms, A, wait 700ms, Start, wait 1500ms, A, wait 3s
+Up, wait 400ms, A, wait 700ms, Start, wait 1500ms, A, wait 3s
+Up, wait 400ms, A, wait 700ms, Start, wait 1500ms, A, wait 3s
+Up, wait 400ms, A, wait 700ms, Start, wait 1500ms, A, wait 3s, shot names
+A, wait 3s, shot q1
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+wait 5s
+shot room
+Left 0.4s, wait 300ms, Left 1.5s, wait 3s
+shot upstairs
+Left 4s, wait 3s
+shot downstairs
+Down 0.2s, wait 300ms, Right 3.3s, wait 300ms, Up 0.3s, wait 300ms, Right 2s, wait 4s
+shot outside
+A, wait 1500ms
+shot money
+Right, wait 300ms, A, wait 1500ms
+shot goods

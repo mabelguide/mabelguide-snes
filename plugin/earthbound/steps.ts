@@ -32,7 +32,8 @@ const FIRST: readonly Chapter[] = [
                 title: 'See what fell on the hill',
                 text: 'Dress, go out and follow the road up. The way to the top is shut tonight: speak to the neighbour’s boy there, then go home to bed.',
                 place: 'place-8',
-                over: [469, 295],
+                /* in bed; then, once the door is answered, the second in its stead */
+                over: [530, 30],
             },
             {
                 id: 'step-brother',
@@ -418,7 +419,8 @@ const SECOND: readonly Chapter[] = [
                 text: 'Somebody south of the pyramid gives you its key. At the top say who you are, and he walks with you for a while.',
                 place: 'place-216',
                 pin: 'goal-1196',
-                over: [756],
+                /* up there; then, once he is stuck, the second in its stead */
+                over: [756, 274],
             },
             {
                 id: 'step-submarine',

@@ -21,8 +21,8 @@ export const EVIDENCE_GROUPS = [
 
 export type EvidenceGroup = (typeof EVIDENCE_GROUPS)[number];
 
-/** None yet: nothing of this game has been read beside its screen. */
-export const TRACKED: ReadonlySet<EvidenceGroup> = new Set<EvidenceGroup>();
-
 /** Every group on: for the reader's tests, and for a run that is to prove one. */
 export const ALL_GROUPS: ReadonlySet<EvidenceGroup> = new Set(EVIDENCE_GROUPS);
+
+/** What ships: all of it, by the runs of 2026-12-31. */
+export const TRACKED: ReadonlySet<EvidenceGroup> = ALL_GROUPS;

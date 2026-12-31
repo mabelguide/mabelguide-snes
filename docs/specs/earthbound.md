@@ -35,13 +35,15 @@ own words, and nothing told before he comes to it.
 - **EB-24** A fight keeps the place, and HP and PP go on; so does the moment after it, when the place is loaded again.
 - **EB-25** At the title nothing is said of a save.
 - **EB-26** The game's list of saves, which has each of them in memory by turns, is no play.
-- **EB-30** Whoever of the four walks with him is shown with their level, HP and PP as the meters show them, and what they wear.
+- **EB-30** Whoever of the four walks with him is shown with their level, HP and PP as the meters show them, and what they wear. Nothing is left over
+  for the app to list as Gear.
 - **EB-31** What each carries, and what is with Escargo Express, is by the game's own names. Somebody who isn't with him isn't shown.
 - **EB-32** The marks of the story are the save's own.
 - **EB-33** The top line has where he is, and HP of whoever is led.
 
 ## The story
 
-- **EB-40** Each step is next once the one before it is done, and a step passed by is behind him once a later one is.
+- **EB-40** Each step is next once the one before it is done, and a step passed by is behind him once a later one is. A mark the game clears
+  again hands over to the one it sets in its stead, and the opening's own marks end nothing.
 - **EB-41** The steps are short and in our own words, and give nothing away before he comes to it: nobody who can join is named.
 - **EB-42** Each melody ticks by its own mark, and none is told of before the story has come near it.

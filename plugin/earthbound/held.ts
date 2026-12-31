@@ -1,6 +1,6 @@
 import type { Catalogue, CatalogueLayout, Condition } from '@mabelguide/sdk';
 import { PEOPLE, WORN_PLACES, type WornPlace } from './save.js';
-import { personCounter, personItem, STORED_SET, THINGS_READ, thingsSet } from './source.js';
+import { LEADER, personCounter, STORED_SET, THINGS_READ, thingsSet } from './source.js';
 import { THING_NAMES } from './things.js';
 
 /* What each of them carries and wears, by the game's own names. A thing is drawn only under
@@ -15,20 +15,12 @@ const NAMES_ACROSS = 4;
 
 const things = THING_NAMES.map((label, number) => ({ number, label })).slice(1);
 
-export const ITEMS: Catalogue['items'] = [
-    ...things.map(({ number, label }) => ({
-        id: `thing_${number}`,
-        label,
-        category: 'Things',
-        revealWhen: SAFE_TO_NAME,
-    })),
-    ...PEOPLE.map((label, i) => ({
-        id: personItem(i + 1),
-        label,
-        category: 'People',
-        revealWhen: SAFE_TO_NAME,
-    })),
-];
+export const ITEMS: Catalogue['items'] = things.map(({ number, label }) => ({
+    id: `thing_${number}`,
+    label,
+    category: 'Things',
+    revealWhen: SAFE_TO_NAME,
+}));
 
 /* the game's own numbers for what can be worn where: runs of them, the last one too */
 type Runs = ReadonlyArray<readonly [from: number, to: number]>;
@@ -71,6 +63,12 @@ const WORN_NAMES = new Map(WORN_PLACES.map(place => [place, namesFor(place)]));
 export const HELD_COUNTERS: Catalogue['counters'] = [
     { id: 'money', label: 'On hand', amount: true },
     { id: 'bank', label: 'In the bank', amount: true },
+    {
+        id: LEADER,
+        label: 'Led by',
+        display: Object.fromEntries(PEOPLE.map((name, i) => [String(i + 1), name])),
+        amount: true,
+    },
     ...PEOPLE.flatMap((name, i): Catalogue['counters'] => {
         const id = (key: Parameters<typeof personCounter>[1]): string => personCounter(i + 1, key);
         return [
