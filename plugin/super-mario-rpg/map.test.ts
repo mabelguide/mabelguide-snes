@@ -138,6 +138,26 @@ describe('what is marked', () => {
         expect(there.map(({ label, opensPlace }) => [label, opensPlace])).toEqual([
             ['Where this leads depends on the ways taken before', undefined],
         ]);
+        /* beside such a way, one that always brings him back is the wrong way: it says no less */
+        const wrong = worldOf(32, 14 * 8);
+        expect(
+            pinsOf('Mario’s House')
+                .filter(({ world }) => String(world) === String(wrong))
+                .map(({ label }) => label),
+        ).toEqual(['Where this leads depends on the ways taken before']);
+    });
+
+    it('SMRPG-10: a spot that only starts the same room again is no way out', () => {
+        const labels = pinsOf('Outside').map(({ label }) => label);
+        expect(labels).toContain('To Mushroom Way');
+        expect(labels).not.toContain('Where this leads depends on the ways taken before');
+    });
+
+    it('SMRPG-05: who takes him down the river says so, though the river has no map', () => {
+        const rides = pinsOf('Mario’s House').filter(({ label }) => label === 'Down Midas River');
+        expect(rides.map(({ world, opensPlace }) => [world, opensPlace])).toEqual([
+            [worldOf(3 * 32, 12 * 8), undefined],
+        ]);
     });
 
     it('SMRPG-06: a chest says what is in it only after a tap, and only where the game says so', () => {

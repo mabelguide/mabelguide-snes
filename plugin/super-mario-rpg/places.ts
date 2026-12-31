@@ -180,6 +180,9 @@ export const PLACES: readonly PlacePlan[] = [
     },
 ];
 
+/** Midas River itself, which is ridden down from fall to fall: its rooms share one sheet and have no map. */
+export const RIVER: readonly number[] = [68, 69, 70, 71, 72, 73];
+
 const FLOORS = PLACES.flatMap(place => place.floors.map(floor => ({ place, floor })));
 
 export function floorWith(room: number): { place: PlacePlan; floor: FloorPlan } | undefined {

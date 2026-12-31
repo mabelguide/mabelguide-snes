@@ -81,6 +81,9 @@ const REDDENS = 6;
 const ASKS_FIRST = 7;
 const DIVES = 8;
 const MAY_COME_BACK = 9;
+const STARTS_AGAIN = 10;
+const GOES_BACK = 11;
+const RIDES = 12;
 const HIDDEN = 1546;
 /** the 21st thing one can carry */
 const COOKIE = 20;
@@ -105,6 +108,8 @@ export const MADE_ROOMS: Readonly<Record<number, MadeUpRoom>> = {
         floors: [
             ...[...word(LEAVES), ...spot(MOUND.column, MOUND.row)],
             ...[...word(DIVES), ...spot(POND.column, POND.row)],
+            /* a spot that only sets him down in the same room again */
+            ...[...word(STARTS_AGAIN), ...spot(3, 12)],
         ],
         things: [
             0,
@@ -122,14 +127,21 @@ export const MADE_ROOMS: Readonly<Record<number, MadeUpRoom>> = {
     189: {
         entry: REDDENS,
         ways: [...word(16), ...spot(2, 12), ...spot(2, 6)],
-        /* a spot whose event may bring him back here, or not */
-        floors: [...word(MAY_COME_BACK), ...spot(2, 6)],
+        /* a spot whose event may bring him back here, or not, and one that always does: the wrong way */
+        floors: [
+            ...[...word(MAY_COME_BACK), ...spot(2, 6)],
+            ...[...word(GOES_BACK), ...spot(1, 14)],
+        ],
         things: [
             0,
             /* two pipes, the second not there yet */
             ...[0x01, 0, 0, ...word(0), 0, ...word(LEAVES)],
             ...[0, ...spot(IS_THERE | 3, 10)],
             ...[0, ...spot(1, 10)],
+            /* somebody who takes him down the river */
+            ...[0x01, 0, 0, ...word(0), 0, ...word(RIDES)],
+            ...[0, ...spot(IS_THERE | 3, 12)],
+            ...[0, ...spot(1, 12)],
         ],
     },
     /* a room with no way out of its own in either state, and the one that leads into it */
@@ -143,6 +155,9 @@ const EVENTS: Readonly<Record<number, readonly number[]>> = {
     [LEAVES]: [16, 0x02, 0x68, 0x68, 0x68, ...word(203), ...spot(4, 4), 0xfe],
     [DIVES]: [0x68, ...word(76), ...spot(4, 4), 0xfe],
     [MAY_COME_BACK]: [0x68, ...word(189), ...spot(4, 4), 0x68, ...word(76), ...spot(4, 4), 0xfe],
+    [STARTS_AGAIN]: [0x68, ...word(16), ...spot(4, 4), 0xfe],
+    [GOES_BACK]: [0x68, ...word(189), ...spot(4, 4), 0xfe],
+    [RIDES]: [0x68, ...word(69), ...spot(4, 4), 0xfe],
     [REDDENS]: [0x8a, 0x01, 33, 0xfe],
     /* the same colours, but only where the story has come so far */
     [ASKS_FIRST]: [0xd8, 0, 0, 0, 0x8a, 0x01, 33, 0xfe],

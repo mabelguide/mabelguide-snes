@@ -6,9 +6,10 @@ game yet, and nothing here has been seen beside it.
 ## What stands in the way
 
 The cartridge has a second processor of its own, the SA-1. The room he is in, where he stands and every mark of the story are kept in
-that chip's memory, not in the console's. Mabel's reader refuses a cartridge with such a chip, for it knows only the console's own memory,
-so the game is not in `plugin/live.ts`, `plugin/assets.ts` or the manifest. It needs two more areas from the core: the chip's own 2 KB
-(`00:3000` to `00:37FF`) and the cartridge's 32 KB (`40:0000` to `40:7FFF`).
+that chip's 2 KB (`00:3000` to `00:37FF`) and the cartridge's 32 KB (`40:0000` to `40:7FFF`), not in the console's own memory. The Mabel
+that is out refuses such a cartridge; the next one reads both. A plugin can't ask for that Mabel by today's sdk number, so **the next sdk
+release is this game's `minSdk`**: set it in `plugin/manifest.json` in the change that lists the game in `plugin/live.ts`,
+`plugin/assets.ts` and the manifest, and not before.
 
 ## Builds & Asset Extraction
 
@@ -58,7 +59,7 @@ None of it was seen in a run of ours. "Twice" is the disassembly's reading of th
 
 ## Limitations
 
-- **Not shown:** the river itself in Midas River: its falls and tunnels are ridden down, and share one sheet.
+- **Not shown:** the river itself in Midas River, whose two ways in say "Down Midas River" and open nothing: its falls and tunnels are ridden down, and share one sheet.
 - **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
 - **By design:** the Crossroads in the Forest Maze doesn't say which way is right. Each way counts those taken before it.
 - **Not shown:** where he is, what he carries, HP, the story, and whether a chest is empty.
