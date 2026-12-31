@@ -34,7 +34,6 @@
     "tricks",
     "worn",
     "beams",
-    "bosses",
     "enemies"
   ],
   "features": {
@@ -120,7 +119,7 @@
     },
     "map.bossTips": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “how a boss is beaten is told once she has been in its room”"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “every boss has its page in the list, by the key the app makes of its name”"
     },
     "map.people": {
       "state": "na"
@@ -164,9 +163,8 @@
       "seen": "Held by tests, run 2026-12-31: “item bit %i is %s” and “beam bit %i is %s”"
     },
     "items.equipment": {
-      "state": "partial",
-      "note": "What you own, not which of it you have switched on",
-      "seen": "Held by tests, run 2026-12-31: “item bit %i is %s” and “beam bit %i is %s”"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “each thing she has is said to be off when it is, and only then” and “item bit %i is %s”"
     },
     "items.counts": {
       "state": "yes",
@@ -203,10 +201,13 @@
       "seen": "Held by tests, run 2026-12-31: “played in the usual order every step comes up once, in turn” and “only the run home is never done”"
     },
     "missions.side": {
-      "state": "no"
+      "state": "partial",
+      "note": "The two things the game counts as you play. A quick finish, which it counts only as it ends, is left out",
+      "seen": "Held by tests, run 2026-12-31: “how much she has found is counted as the ending counts it” and “her friends are spoken of on the way out, and away once the game says so”"
     },
     "missions.optionalBosses": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “with any one of the four fights left out, a way still leads to all the game asks for”, “%s ticks from the save, and is named once met” and “every area is drawn as a sheet, with each item pinned once”"
     },
     "missions.requirements": {
       "state": "yes",

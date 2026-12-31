@@ -1,5 +1,6 @@
 import type { Condition, ReferenceEntry } from '@mabelguide/sdk';
 import { beenIn, bossBeaten, roomSeen } from './flags.js';
+import { portraitId, type Portrait } from './picture-ids.js';
 import { ESCAPING, THE_FOUR } from './story.js';
 
 /*
@@ -101,9 +102,22 @@ const PEOPLE: ReadonlyArray<
     ],
 ];
 
+/** Who can be drawn: the rest are nobody the cartridge has a picture of, or she herself. */
+const PICTURED: Readonly<Record<string, Portrait>> = {
+    hatchling: 'hatchling',
+    chozo: 'chozo',
+    pirates: 'pirate',
+    leader: 'leader',
+    climbers: 'climber',
+    runner: 'runner',
+    brain: 'brain',
+    saved: 'climber',
+};
+
 export const PEOPLE_ENTRIES: ReferenceEntry[] = PEOPLE.map(([id, title, summary, revealWhen]) => ({
     id: `who-${id}`,
     title,
     summary,
+    ...(PICTURED[id] ? { icon: portraitId(PICTURED[id]) } : {}),
     ...(revealWhen ? { revealWhen } : {}),
 }));

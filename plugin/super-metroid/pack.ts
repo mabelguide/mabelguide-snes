@@ -1,12 +1,15 @@
-import { themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
+import { evaluate, themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
 import { CHIPS } from './chips.js';
 import { ENEMIES_FILE, ENEMIES_REFERENCE } from './enemy-reference.js';
 import { FLAG_SETS } from './flags.js';
 import { GAME_ID } from './game-id.js';
-import { ITEM_LAYOUTS, ITEMS, PICTURE_IDS } from './items.js';
+import { BOSSES } from './foes.js';
+import { ITEM_LAYOUTS, ITEMS, OFF_COUNTERS, PICTURE_IDS } from './items.js';
 import { FOUND_COUNTERS, FOUND_LISTS } from './kinds.js';
 import { MANUAL, REFERENCE } from './manual.js';
+import { ITEM_PERCENT, MISSION_SECTIONS, MISSIONS } from './missions.js';
 import { CATEGORY_LIST } from './pin-categories.js';
+import { LOGO } from './picture-ids.js';
 import { WALKTHROUGH } from './walkthrough.js';
 
 /* each shot of a kind she has, and how many she can carry */
@@ -34,6 +37,8 @@ const catalogue: Catalogue = {
             { id: `${id}Max`, label: `${label}, full`, amount: true as const },
         ]),
         ...FOUND_COUNTERS,
+        ...OFF_COUNTERS,
+        { id: ITEM_PERCENT, label: 'Found, of what the ending counts', amount: true },
     ],
     flagSets: FLAG_SETS,
     inventoryLayouts: [
@@ -54,7 +59,8 @@ const catalogue: Catalogue = {
         },
         ...ITEM_LAYOUTS,
     ],
-    missions: [],
+    missions: MISSIONS,
+    missionSections: MISSION_SECTIONS,
     collectibles: [...FOUND_LISTS],
     reference: REFERENCE,
     actorNotes: { file: ENEMIES_FILE, reference: ENEMIES_REFERENCE },
@@ -71,15 +77,22 @@ const catalogue: Catalogue = {
 };
 
 /** What the chat is told beside the items themselves. */
-function describe({ counters }: Pick<GameState, 'counters'>): string[] {
+function describe(state: GameState): string[] {
+    const { counters, position } = state;
     const { energy, energyMax } = counters ?? {};
     if (energy === undefined || energyMax === undefined) return [];
+    const off = OFF_COUNTERS.filter(({ id }) => counters?.[id] === 1);
+    const boss = BOSSES.find(
+        ({ room, beaten }) => room.id === position?.roomId && evaluate(beaten, state) !== 'met',
+    );
     const most = (id: string) => counters?.[`${id}Max`];
     return [
         `${energy} of ${energyMax} energy`,
         ...AMMO.filter(([id]) => most(id) !== undefined).map(
             ([id, label]) => `${counters?.[id] ?? 0} of ${most(id)} ${label}`,
         ),
+        ...(off.length === 0 ? [] : [`Switched off: ${off.map(gear => gear.label).join(', ')}`]),
+        ...(boss ? [`In this room is ${boss.name}. ${boss.how}`] : []),
     ];
 }
 
@@ -88,7 +101,10 @@ export const pack: GamePack = {
     title: 'Super Metroid',
     world: { unitsPerMeter: 16, northIsPositiveZ: true },
     /* the dark of a cave, and the orange of her suit */
-    theme: themeFromSeeds({ base: '#17121f', accent: '#f2913d', page: ['#b9b2c6', '#8c84a0'] }),
+    theme: {
+        ...themeFromSeeds({ base: '#17121f', accent: '#f2913d', page: ['#b9b2c6', '#8c84a0'] }),
+        logo: LOGO,
+    },
     catalogue,
     describeState: describe,
 };

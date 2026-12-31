@@ -2,7 +2,7 @@ import { createEvaluationContext, evaluate, type Condition, type GameState } fro
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { exploredBit } from './addresses.js';
-import { howToBeat } from './foes.js';
+import { BOSSES, metBoss, saidInRoom } from './foes.js';
 import { ABILITIES, BEAMS, ITEMS, SUITS } from './items.js';
 import { namesItem } from './lists.fixtures.js';
 import { MANUAL, REFERENCE } from './manual.js';
@@ -46,7 +46,6 @@ describe('the manual', () => {
             'Moves',
             'Items',
             'Beams',
-            'Bosses',
             'Enemies',
         ]);
     });
@@ -81,13 +80,17 @@ describe('the manual', () => {
     });
 
     it('SMETROID-34: a boss is told of once she has stood in its room, or has beaten it', () => {
-        expect(named('bosses')).toEqual([]);
-        expect(named('bosses', { room: 0x9804, at: [25, 6] })).toEqual(['boss-bomb-torizo']);
+        const namedBosses = (options: FakeGameOptions = {}): string[] => {
+            const state = need(new FakeGame(options).state(), 'no state');
+            return BOSSES.filter(boss => isMet(metBoss(boss), state)).map(b => b.id);
+        };
+        expect(namedBosses()).toEqual([]);
+        expect(namedBosses({ room: 0x9804, at: [25, 6] })).toEqual(['bomb-torizo']);
         /* the square of the ghost's room, on the map of the area she is in */
         const { index, mask } = exploredBit(19, 19);
-        expect(named('bosses', { area: 3, room: 0xcc6f, bytes: { [0x7f7 + index]: mask } })).toEqual(
-            ['boss-phantoon'],
-        );
+        expect(namedBosses({ area: 3, room: 0xcc6f, bytes: { [0x7f7 + index]: mask } })).toEqual([
+            'phantoon',
+        ]);
         /* each area's own bits, whatever else is known */
         const beaten: ReadonlyArray<readonly [number, number, string]> = [
             [0, 4, 'bomb-torizo'],
@@ -102,20 +105,28 @@ describe('the manual', () => {
             [5, 2, 'mother-brain'],
         ];
         for (const [area, bit, id] of beaten)
-            expect(named('bosses', { bytes: { [0xd828 + area]: bit } }), id).toEqual([
-                `boss-${id}`,
-            ]);
-        expect(beaten).toHaveLength(section('bosses').entries.length);
+            expect(namedBosses({ bytes: { [0xd828 + area]: bit } }), id).toEqual([id]);
+        expect(beaten).toHaveLength(BOSSES.length);
     });
 
-    it('SMETROID-40: a boss’s mark says what the manual does of it, and on the station that nobody wins', () => {
+    it('SMETROID-40: a boss’s mark leaves the rest to its page, and says on the station that nobody wins', () => {
         const rooms = [
             0x9804, 0x9dc7, 0xa59f, 0xa98d, 0xcd13, 0xd95e, 0xda60, 0xb283, 0xb32e, 0xdd58,
         ];
-        const told = section('bosses').entries.map(e => e.summary);
-        expect(rooms.map(howToBeat)).toEqual(told);
-        expect(howToBeat(0xe0b5)).toMatch(/Nobody wins/);
-        expect(howToBeat(0x91f8)).toBeUndefined();
+        expect(BOSSES.map(b => b.room.id)).toEqual(rooms);
+        /* its card shows the page beside this, so what both said would be there twice */
+        expect(rooms.flatMap(room => saidInRoom(room) ?? [])).toEqual([]);
+        expect(saidInRoom(0xe0b5)).toMatch(/Nobody wins/);
+    });
+
+    it('SMETROID-54: whom the game can show is drawn beside their name', () => {
+        const drawn = section('who').entries.filter(e => e.icon);
+        expect(section('who').entries.filter(e => !e.icon).map(e => e.id)).toEqual([
+            'who-samus',
+            'who-scientists',
+            'who-guards',
+        ]);
+        expect(drawn.length).toBeGreaterThan(0);
     });
 
     it('SMETROID-35: the story goes no further than she has', () => {

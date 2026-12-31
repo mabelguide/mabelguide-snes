@@ -15,8 +15,9 @@ what there is to find in them. The same day: Items with the game's own pictures,
   another area. It isn't shown early, not even when a map station has given its place.
 - **SMETROID-06** A part of a room nobody can get into isn't drawn.
 - **SMETROID-07** Only the cartridge these maps were made for is taken. Any other file builds nothing, and says why.
-- **SMETROID-40** A boss's mark says how it is beaten, once she has been in its room. On the station, where nobody wins,
-  it says that.
+- **SMETROID-40** A boss's mark opens its page: its picture, its health and how it is beaten, once she has been in its room.
+  The app finds the page by the boss's name, so every one is under the key the app makes of it. On the station, where
+  nobody wins, the mark says that.
 - **SMETROID-13** An area isn't named before she has been in it.
 
 ## What is marked
@@ -52,11 +53,15 @@ what there is to find in them. The same day: Items with the game's own pictures,
   cartridge.
 - **SMETROID-26** The game is known by the id the core makes from the cartridge's own header, letter for letter.
 
+- **SMETROID-56** Items says what she has switched off on the game's own page, and nothing of it while all is on.
+- **SMETROID-55** The bar at the top has the game's name as its title screen draws it, made on the player's PC.
+
 ## Who is there
 
 - **SMETROID-43** The Map shows each enemy in the room with her where it is now, by name, with its card. What can't be
   fought, waits outside the room or isn't there yet is left out, and a failed read shows no state at all.
-- **SMETROID-44** A boss is the same mark as its pin, also while it hides, with its picture where it can be drawn.
+- **SMETROID-44** A boss is the same mark as its pin, also while it hides, with its picture. The four whose bodies the
+  game draws into the picture behind the room, and the one with a tail, are put together as the game does it.
 - **SMETROID-45** An enemy's health is as the game has it. It is shown as a bar where its full health is known: once she
   was seen to come into the room, from one not hurt yet. One the game gives no real end to, or that no weapon wears
   down, has none.
@@ -75,16 +80,26 @@ what there is to find in them. The same day: Items with the game's own pictures,
   door is as the cartridge has it on that step's way. Nothing is said where nothing she may lack is asked for,
   and no step names a thing that a later one is for.
 - **SMETROID-36** While a step is next, the Map marks where it is, also in a room she hasn't seen.
+- **SMETROID-51** The fights she can leave out are a list of their own: the four whose rooms no way to the end, to the statues
+  or to the four on the statue has to go through. Each ticks from the save, opens its mark on the Map, says what leaving
+  it out means, and is named once met.
+- **SMETROID-53** Two things the game keeps count of itself are listed too: how much she has found, as the ending counts it,
+  from the landing on; and her friends getting away, from when the way out begins. The game sets no quests, and none is
+  made up.
+- **SMETROID-54** A step is drawn with what it gives, whom it is against or what it is about, from the player's own
+  cartridge. The two that are about a place have none. Who is who shows whom the game can show.
 
 ## Ref
 
-- **SMETROID-33** A short manual in our own words: the story, how to play, doors, moves, items, beams, bosses and
+- **SMETROID-33** A short manual in our own words: the story, how to play, doors, moves, items, beams and
   enemies. Each thing she can find is there once, with what it is for and where it was.
 - **SMETROID-38** Each suit, beam and other thing she can find opens its own place on the Map.
 - **SMETROID-34** A boss is named once she has stood in its room or beaten it, an enemy once she has been in a room
   where it lives while it lives there, each with how to beat it.
 - **SMETROID-46** Each enemy's picture is the game's own, made on the player's PC by the cartridge's own routines. One that
   can't be drawn has none.
+- **SMETROID-52** The bosses are in the list of enemies, each with its picture and how to beat it, and the list can be kept
+  to them. How the boss of the room is beaten goes with every question she asks in Chat there.
 - **SMETROID-47** An enemy's page has its health, what its touch costs, what hurts it most, what does nothing to it and
   whether it can be frozen, read from the player's cartridge. What nothing hurts has no health there, and one that
   counts hits says so in place of weapons. The list can be kept to one area, and opens on hers.

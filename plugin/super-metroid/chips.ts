@@ -2,7 +2,7 @@ import type { Catalogue, Condition, ReferenceEntry } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
 import { MOVES } from './controls.js';
 import { isIn, itemTaken } from './flags.js';
-import { BOSS_ENTRIES, BOSSES } from './foes.js';
+import { BOSSES, metBoss } from './foes.js';
 import { POWER_BOMBS_AT } from './kinds.js';
 import { MENUS } from './places.js';
 import { ESCAPING, ZEBES_AWAKE } from './story.js';
@@ -29,13 +29,14 @@ const ON_THE_PLANET: Condition = {
 };
 const onThePlanet = (...more: Condition[]): Condition => ({ all: [ON_THE_PLANET, ...more] });
 
-const BOSS_CHIPS: readonly Chip[] = BOSSES.map(({ id, name, room, beaten }) => ({
-    id: `beat-${id}`,
-    label: `How do I beat ${name}?`,
-    prompt: `In Super Metroid I am in the room of ${name}. What hurts it, when, and how do I stay out of its way? Go by what I carry now.`,
-    when: { all: [isIn(room.id), { not: beaten }] },
+/* how each is beaten goes with every question asked in its room (pack.ts) */
+const BOSS_CHIPS: readonly Chip[] = BOSSES.map(boss => ({
+    id: `beat-${boss.id}`,
+    label: `How do I beat ${boss.name}?`,
+    prompt: `In Super Metroid I am in the room of ${boss.name}. What hurts it, when, and how do I stay out of its way? Go by what I carry now.`,
+    when: { all: [isIn(boss.room.id), { not: boss.beaten }] },
     /* no sooner than its page says the name */
-    revealWhen: pageOf(BOSS_ENTRIES, `boss-${id}`).revealWhen,
+    revealWhen: metBoss(boss),
 }));
 
 export const CHIPS: Chip[] = [

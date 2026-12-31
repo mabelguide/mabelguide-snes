@@ -46,13 +46,15 @@ describe('the questions Chat offers', () => {
 
     it.each(BOSSES.map(b => [b.name, b] as const))(
         'SMETROID-50: %s is asked of in its room until beaten, with how to beat it',
-        (name, { id, room }) => {
+        (name, { id, room, how }) => {
             const there: FakeGameOptions = { area: room.area, room: room.id };
             expect(ids(there)[0]).toBe(`beat-${id}`);
-            expect(sentWith(promptOf(`beat-${id}`, there), there)).toEqual([`boss-${id}`]);
+            expect(promptOf(`beat-${id}`, there)).toContain(name);
+            expect(pack.describeState?.(stateOf(there))).toContain(`In this room is ${name}. ${how}`);
             expect(offered(there)[0]?.label).toBe(`How do I beat ${name}?`);
             const beaten = { ...there, bytes: { [0xd828 + room.area]: 7, ...ESCAPE } };
             expect(ids(beaten)).not.toContain(`beat-${id}`);
+            expect(pack.describeState?.(stateOf(beaten)).join()).not.toContain(name);
             expect(ids({ ...there, room: 0x91f8 })).not.toContain(`beat-${id}`);
         },
     );
@@ -95,7 +97,7 @@ describe('the questions Chat offers', () => {
     });
 
     it('SMETROID-50: with a question go her place, what she holds, her counts and the step that is next', () => {
-        const state = stateOf({ area: IN_THE_AREA, words: { 0x9a4: 4, 0x9c6: 3, 0x9c8: 5 } });
+        const state = stateOf({ area: IN_THE_AREA, words: { 0x9a4: 4, 0x9a2: 4, 0x9c6: 3, 0x9c8: 5 } });
         expect(state).toMatchObject({ locationId: 'brinstar', inventory: ['morph_ball'] });
         expect(pack.describeState?.(state)).toEqual(['99 of 99 energy', '3 of 5 Missiles']);
         const steps = pack.catalogue.walkthrough?.chapters.flatMap(c => c.steps) ?? [];

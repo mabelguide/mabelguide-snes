@@ -19,6 +19,8 @@ const RUN = {
     /** a turn: who is near enough to act, and then what each does */
     choose: 0xa08eb6,
     act: 0xa08fd4,
+    /** a turn of what they throw, and of what trails behind them */
+    fly: 0x868104,
 } as const;
 /* they are called with words of 16 bits, and end with a far return */
 const CALL_AT = 0x7fff00;
@@ -37,6 +39,7 @@ const SET = {
     radiusX: 0xafe,
     radiusY: 0xb00,
     everyoneActs: 0x183c,
+    thrownAct: 0x198d,
 } as const;
 const PLAY = 8;
 const SHE_IS_AT = 0x40;
@@ -45,6 +48,7 @@ const LEVEL_AT = 0x10002;
 const LEVEL_MORE_AT = 0x16402;
 /* the routines put tiles here for the screen's blank to copy, which never comes */
 const TILES_READY = { from: 0x7000, to: 0x9800, vram: 0xd800 } as const;
+const THROWN_ON = 0x8000;
 /* what is to be drawn, by layer: the console empties it as it draws, and nothing is drawn here */
 const TO_DRAW = { from: 0xf68, to: 0xf78 } as const;
 const COLOURS_AT = 0xc200;
@@ -105,6 +109,17 @@ export class Stage {
         this.machine.wram.fill(0, TO_DRAW.from, TO_DRAW.to);
         this.call(RUN.choose);
         this.call(RUN.act);
+    }
+
+    /** A turn of what they throw, after theirs. */
+    fly(): void {
+        this.set(SET.thrownAct, THROWN_ON);
+        this.call(RUN.fly);
+    }
+
+    /** A word of one of the things thrown, `at` naming which of its words. */
+    thrown(index: number, at: number): number {
+        return this.machine.word(at + index * 2);
     }
 
     private set(offset: number, value: number): void {

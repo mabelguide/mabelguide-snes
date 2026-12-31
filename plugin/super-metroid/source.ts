@@ -21,8 +21,9 @@ import {
     MAPS_SET,
 } from './flags.js';
 import { GAME_ID, JU_BUILD } from './game-id.js';
-import { readGear } from './items.js';
+import { offCounter, readGear } from './items.js';
 import { foundIn } from './kinds.js';
+import { ITEM_PERCENT } from './missions.js';
 import { MENUS, PLACES, toWorld } from './places.js';
 
 /*
@@ -107,6 +108,21 @@ function exploredOf({ room, maps }: Raw, area: number): number[] {
     return explored;
 }
 
+/* how the ending counts what she found: so much for a whole tank or for one more shot, one a thing */
+const PERCENT_FOR = [
+    [RAM.energyMax, 100],
+    [RAM.reserveMax, 100],
+    [RAM.missilesMax, 5],
+    [RAM.superMissilesMax, 5],
+    [RAM.powerBombsMax, 5],
+] as const;
+const percentOf = (word: (offset: number) => number): number =>
+    PERCENT_FOR.reduce((sum, [at, each]) => sum + Math.floor(word(at) / each), 0) +
+    readGear(word(RAM.items), word(RAM.beams)).length;
+/* what she has and doesn't wear: the game keeps the two apart */
+const offOf = (word: (offset: number) => number): string[] =>
+    readGear(word(RAM.items) & ~word(RAM.itemsOn), word(RAM.beams) & ~word(RAM.beamsOn));
+
 function countsOf({ hers, save }: Raw): Record<string, number> {
     const word = (offset: number) => hers.readUInt16LE(offset - HERS_AT);
     const taken = RAM.itemsTaken - SAVE_AT;
@@ -121,6 +137,8 @@ function countsOf({ hers, save }: Raw): Record<string, number> {
         ...ammo('missiles', RAM.missiles, RAM.missilesMax),
         ...ammo('superMissiles', RAM.superMissiles, RAM.superMissilesMax),
         ...ammo('powerBombs', RAM.powerBombs, RAM.powerBombsMax),
+        [ITEM_PERCENT]: percentOf(word),
+        ...Object.fromEntries(offOf(word).map(id => [offCounter(id), 1])),
         ...foundIn([...save.data.subarray(taken, taken + TAKEN_BYTES)]),
     };
 }

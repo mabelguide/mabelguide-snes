@@ -33,6 +33,9 @@ export const RAM = {
     /** what she has found, worn or not: a bit each (words) */
     items: 0x9a4,
     beams: 0x9a8,
+    /** the same bits, for what of it is switched on */
+    itemsOn: 0x9a2,
+    beamsOn: 0x9a6,
     energy: 0x9c2,
     energyMax: 0x9c4,
     missiles: 0x9c6,
@@ -85,6 +88,24 @@ export const ENEMY = {
     digger: 0xf07f,
     /** the last of all, who stands up again */
     brain: 0xec3f,
+} as const;
+
+/**
+ * What they throw, and what trails behind one of them: 18 at most, a word for each of these, one
+ * after another in work RAM.
+ */
+export const THROWN = {
+    most: 18,
+    kind: 0x1997,
+    /** its colours and its first tile */
+    look: 0x19bb,
+    x: 0x1a4b,
+    y: 0x1a93,
+    drawing: 0x1b6b,
+    /** the bank their drawings are in, and the word of one that isn't drawn */
+    drawings: 0x8d0000,
+    noDrawing: 0x8000,
+    botwoonsTail: 0xeba0,
 } as const;
 
 export const AREAS = 7;
@@ -199,19 +220,18 @@ export const DOOR_WAYS = 4;
 export const ITEM_ID_BYTES = 4;
 
 /**
- * Who a room's list of beings can name that the save keeps as beaten, the bit it does
- * by, and its picture's page in the enemies' file, where it can be drawn.
+ * Who a room's list of beings can name that the save keeps as beaten, and the bit it does by.
  */
 export const BOSSES = [
-    { being: 0xe2bf, name: 'Kraid', mask: BOSS.main, notes: undefined },
-    { being: 0xe4bf, name: 'Phantoon', mask: BOSS.main, notes: undefined },
-    { being: 0xde3f, name: 'Draygon', mask: BOSS.main, notes: undefined },
-    { being: 0xe17f, name: 'Ridley', mask: BOSS.main, notes: 'ridley' },
-    { being: 0xe13f, name: 'Ridley', mask: BOSS.main, notes: 'ridley' },
-    { being: 0xdf3f, name: 'Spore Spawn', mask: BOSS.second, notes: 'spore-spawn' },
-    { being: 0xddbf, name: 'Crocomire', mask: BOSS.second, notes: undefined },
-    { being: 0xf293, name: 'Botwoon', mask: BOSS.second, notes: undefined },
-    { being: 0xec3f, name: 'Mother Brain', mask: BOSS.second, notes: undefined },
-    { being: 0xeeff, name: 'Bomb Torizo', mask: BOSS.torizo, notes: 'bomb-torizo' },
-    { being: 0xef7f, name: 'Golden Torizo', mask: BOSS.torizo, notes: 'golden-torizo' },
+    { being: 0xe2bf, name: 'Kraid', mask: BOSS.main },
+    { being: 0xe4bf, name: 'Phantoon', mask: BOSS.main },
+    { being: 0xde3f, name: 'Draygon', mask: BOSS.main },
+    { being: 0xe17f, name: 'Ridley', mask: BOSS.main },
+    { being: 0xe13f, name: 'Ridley', mask: BOSS.main },
+    { being: 0xdf3f, name: 'Spore Spawn', mask: BOSS.second },
+    { being: 0xddbf, name: 'Crocomire', mask: BOSS.second },
+    { being: 0xf293, name: 'Botwoon', mask: BOSS.second },
+    { being: 0xec3f, name: 'Mother Brain', mask: BOSS.second },
+    { being: 0xeeff, name: 'Bomb Torizo', mask: BOSS.torizo },
+    { being: 0xef7f, name: 'Golden Torizo', mask: BOSS.torizo },
 ] as const;

@@ -1,6 +1,7 @@
 import type { Bytes, GameState } from '@mabelguide/sdk';
 import { BOSSES, ENEMY, RAM } from './addresses.js';
 import { ENEMY_OF_KIND, shortName } from './enemy-list.js';
+import { pageOfBoss } from './foes.js';
 import { cellOf } from './pins.js';
 import { toWorld } from './places.js';
 
@@ -96,7 +97,7 @@ export function enemiesIn(bytes: Bytes, room: RoomNow, full: FullHealth): Actor[
                     id: `boss${boss.mask}-${cellOf(room)}`,
                     label: boss.name,
                     boss: true,
-                    ...(boss.notes === undefined ? {} : { notes: boss.notes }),
+                    notes: pageOfBoss(boss.name),
                     ...(isInside(slot) ? placeOf(slot) : {}),
                     ...healthOf(slot, full),
                 },

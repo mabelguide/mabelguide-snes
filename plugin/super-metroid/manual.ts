@@ -3,9 +3,9 @@ import { CONTROLS, MOVES, NEW_GAME_BUTTONS } from './controls.js';
 import { ON_SCREEN, TANK_ENERGY } from './on-screen.js';
 import { beenIn } from './flags.js';
 import { ENEMIES_REFERENCE } from './enemy-reference.js';
-import { BOSS_ENTRIES } from './foes.js';
 import { BEAM_ENTRIES, WORN_ENTRIES } from './item-notes.js';
 import { PEOPLE_ENTRIES } from './people.js';
+import { LOGO } from './picture-ids.js';
 import {
     ESCAPING,
     THE_FOUR,
@@ -138,10 +138,10 @@ export const REFERENCE: Section[] = [
     MOVES,
     { id: 'worn', title: 'Suits and abilities', intro: NEW_GAME_BUTTONS, entries: WORN_ENTRIES },
     { id: 'beams', title: 'Beams', intro: NEW_GAME_BUTTONS, entries: BEAM_ENTRIES },
-    { id: 'bosses', title: 'Bosses', entries: BOSS_ENTRIES },
 ];
 
 export const MANUAL: Manual = {
+    logo: LOGO,
     sections: [
         { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: 'so-far' },
         { id: 'who', title: 'Who is who', kind: 'people', ref: 'who' },
@@ -152,7 +152,6 @@ export const MANUAL: Manual = {
         { id: 'moves', title: 'Moves', kind: 'people', ref: 'tricks' },
         { id: 'wear', title: 'Items', kind: 'items', ref: 'worn' },
         { id: 'shoot', title: 'Beams', kind: 'items', ref: 'beams' },
-        { id: 'big', title: 'Bosses', kind: 'people', ref: 'bosses' },
         { id: 'small', title: 'Enemies', kind: 'bestiary', ref: ENEMIES_REFERENCE.id },
     ],
 };

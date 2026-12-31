@@ -1,5 +1,11 @@
 import fs from 'node:fs';
-import { ActorNotesFileSchema, parseMesh, type MapLandmark } from '@mabelguide/sdk';
+import {
+    ActorNotesFileSchema,
+    actorLabelToSlug,
+    parseMesh,
+    rowPinProblems,
+    type MapLandmark,
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { fileOf } from './cartridge.fixtures.js';
@@ -8,7 +14,11 @@ import { pictureId } from './enemy-pictures.js';
 import { ENEMIES_ASSET } from './enemy-reference.js';
 import { superMetroidExtractor } from './extractor.js';
 import { JU_BUILD } from './game-id.js';
-import { BOSSES } from './addresses.js';
+import { BOSSES, ROM as AT } from './addresses.js';
+import { doorsNamed } from './blocks.js';
+import { BOSSES as FIGHTS, pageOfBoss } from './foes.js';
+import { OPTIONAL_BOSSES } from './missions.js';
+import { pack } from './pack.js';
 import { BEAM_ENTRIES, WORN_ENTRIES } from './item-notes.js';
 import { ITEMS as ITEMS_LIST } from './items.js';
 import { KINDS, LISTS_ASSET } from './kinds.js';
@@ -16,6 +26,8 @@ import { rowsIn } from './lists.fixtures.js';
 import { TANK_ENERGY } from './on-screen.js';
 import { PLACES } from './places.js';
 import { Rom } from './rom.js';
+import { findRooms } from './rooms.js';
+import { TITLE_ASSET } from './title-picture.js';
 import { stepPin, STEPS } from './walkthrough.js';
 
 /* Every area from your own cartridge, where it is at hand (.env.local.example). */
@@ -28,6 +40,11 @@ const MOST_PIECES = 400;
 /* the game's own ending gives a percentage: one for each item */
 const ITEMS = 100;
 
+/* the room of the four statues, and the lift down from the far east of the first area */
+const STATUES = 0xa66a;
+const FAR_EAST_LIFT = 0x94cc;
+/* the last room of the run home: its door lets nobody in from outside, so it is no way to the end */
+const WAY_OUT = 0xdede;
 /* the amount in the list the energy tank goes by, after the word that hands it over */
 const TANK_GIVES = 0x84e0b8;
 
@@ -106,13 +123,30 @@ describe.runIf(ROM)('the real cartridge', () => {
                     it?.pin.holds ? ['Chozo orb', `Holds: ${title}.`] : [title, undefined],
                 );
             }
-            /* how each boss is beaten is told once she has been in its room, and not before */
+            /* each boss has its mark, and its page and picture by the very way the app finds them */
             const bosses = pins.filter(p => p.category === 'bosses');
             expect(bosses).toHaveLength(BOSSES.length);
-            for (const { label, context, contextRevealWhen, collectedBy } of bosses) {
-                expect([label, typeof context]).toEqual([label, 'string']);
-                expect(collectedBy, label).toMatchObject({ all: [contextRevealWhen, {}] });
+            const built = extractor.buildAsset(ENEMIES_ASSET, [file]);
+            const actorPictures = new Set(
+                built.flatMap(o => (o.kind === 'image' && o.purpose === 'actor' ? [o.id] : [])),
+            );
+            const notes = need(built.flatMap(o => (o.kind === 'notes' ? [o.json] : []))[0], 'no notes');
+            const { actors } = ActorNotesFileSchema.parse(JSON.parse(notes));
+            for (const { id, label } of bosses) {
+                const page = actors[actorLabelToSlug(label)];
+                expect([id, page?.name, actorPictures.has(page?.picture ?? '')]).toEqual([id, label, true]);
+                expect(page?.tip, id).toBeTruthy();
             }
+            /* a mission's place is a mark on that place's map */
+            const places = PLACES.map(({ id }) => ({
+                locationId: id,
+                pinIds: pinned.filter(p => p.place === id).map(p => p.pin.id),
+            }));
+            const missionPins = pack.catalogue.missions.flatMap(({ id, pins: at }) =>
+                at ? [{ where: id, pins: at }] : [],
+            );
+            expect(missionPins.length).toBeGreaterThan(OPTIONAL_BOSSES.length);
+            expect(rowPinProblems(missionPins, places)).toEqual([]);
             /* both ways between two areas are marked, or neither */
             const areas = new Set(pins.filter(p => p.kind === 'exit').map(p => p.opensPlace));
             expect([...areas].sort()).toEqual(
@@ -121,6 +155,47 @@ describe.runIf(ROM)('the real cartridge', () => {
         },
         AREAS_MS,
     );
+
+    it('SMETROID-51: with any one of the four fights left out, a way still leads to all the game asks for', () => {
+        const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
+        const rooms = new Map(findRooms(rom, doorsNamed).map(r => [r.id, r]));
+        const reached = (without: number | undefined, from = AT.landingSite & 0xffff) => {
+            const seen = new Set<number>();
+            for (const left = [from]; left.length > 0; ) {
+                const id = need(left.pop(), 'none left');
+                if (seen.has(id) || id === without || id === WAY_OUT) continue;
+                seen.add(id);
+                left.push(...need(rooms.get(id), `no room ${id}`).doors.flatMap(d => (d.to ? [d.to] : [])));
+            }
+            return seen;
+        };
+        const roomOf = (id: string) => need(FIGHTS.find(b => b.id === id), id).room.id;
+        /* the four on the statue, the statues’ own room, and the end */
+        const asked = ['kraid', 'phantoon', 'draygon', 'ridley', 'mother-brain'].map(roomOf);
+        const needed = [...asked, STATUES];
+        const lost = (id: string) => needed.filter(room => !reached(roomOf(id)).has(room));
+        expect(OPTIONAL_BOSSES.map(id => [id, lost(id)])).toEqual(OPTIONAL_BOSSES.map(id => [id, []]));
+        /* what is said of each: rooms that lie only behind the fight, and the other way in */
+        const behind = (id: string) => reached(undefined).size - 1 - reached(roomOf(id)).size;
+        expect(OPTIONAL_BOSSES.map(id => [id, behind(id) > 0])).toEqual([
+            ['spore-spawn', false],
+            ['crocomire', true],
+            ['botwoon', false],
+            ['golden-torizo', false],
+        ]);
+        expect(reached(roomOf('botwoon'), FAR_EAST_LIFT).has(roomOf('draygon'))).toBe(true);
+        /* the check can fail: nobody gets to the end but past the statues */
+        expect(reached(STATUES).has(roomOf('mother-brain'))).toBe(false);
+    });
+
+    it('SMETROID-55: the bar’s picture is the title’s own', () => {
+        const file = fileOf(fs.readFileSync(need(ROM, 'no cartridge')));
+        const [logo] = superMetroidExtractor().buildAsset(TITLE_ASSET, [file]);
+        expect(logo).toMatchObject({ kind: 'image', purpose: 'icon', id: pack.theme?.logo });
+        if (logo?.kind !== 'image') throw new Error('no picture');
+        expect(logo.width).toBeGreaterThan(logo.height * 2);
+        expect(pack.catalogue.manual?.logo).toBe(logo.id);
+    });
 
     it('SMETROID-49: a tank gives her as much as Ref says', () => {
         const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
@@ -141,8 +216,13 @@ describe.runIf(ROM)('the real cartridge', () => {
             expect(ENEMIES.filter(e => e.outlasts === 'everything').map(e => e.key)).toEqual(
                 ENEMIES.filter(e => actors[e.key]?.immuneTo?.includes('Every weapon')).map(e => e.key),
             );
-            const bosses = [...new Set(BOSSES.flatMap(({ notes }) => notes ?? []))];
-            expect([...pictures].sort()).toEqual([...ENEMIES.map(e => e.key), ...bosses].map(pictureId).sort());
+            const bosses = [...new Set(BOSSES.map(({ name }) => pageOfBoss(name)))];
+            const built = outputs.flatMap(o => (o.kind === 'image' && o.purpose === 'actor' ? [o.id] : []));
+            expect([...built].sort()).toEqual([...ENEMIES.map(e => e.key), ...bosses].map(pictureId).sort());
+            /* and who is who, with the steps that give her nothing */
+            const icons = pictures.filter(id => !built.includes(id));
+            const named = JSON.stringify(pack.catalogue).match(/"(who|your)_[a-z]+"/g) ?? [];
+            expect([...icons].sort()).toEqual([...new Set(named.map(id => id.slice(1, -1)))].sort());
         },
         AREAS_MS,
     );

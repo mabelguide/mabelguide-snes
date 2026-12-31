@@ -1,4 +1,4 @@
-import type { Condition, ReferenceEntry } from '@mabelguide/sdk';
+import { actorLabelToSlug, type Condition } from '@mabelguide/sdk';
 import { roomSeen } from './flags.js';
 import {
     BOTWOON,
@@ -16,6 +16,7 @@ import {
 /*
  * The bosses, and how each is beaten. What hurts whom, and how much, is as the cartridge's own
  * tables have it (2026-12-30); the words are ours. A boss is told of once she has stood in its room.
+ * What is said of each is in the list of enemies (enemy-notes.ts), which its card on the Map shows too.
  */
 
 export interface Boss {
@@ -96,7 +97,7 @@ export const BOSSES: readonly Boss[] = [
     {
         id: 'ridley',
         name: 'Ridley',
-        how: 'Super missiles hurt most: 30 of them. Charged shots, missiles and power bombs work too. The tail can’t be hurt and hits hard, so keep moving.',
+        how: 'Once it stays to fight: super missiles hurt most, 30 of them. Charged shots, missiles and power bombs work too. The tail can’t be hurt and hits hard, so keep moving.',
         beaten: RIDLEY,
         room: { id: 0xb32e, area: 2 },
         at: [23, 16],
@@ -116,15 +117,17 @@ const ON_THE_STATION = {
     room: 0xe0b5,
     how: 'Nobody wins here. Shoot, stay out of the way of the tail, and hold out until it flies off.',
 };
-/** How the boss of a room is beaten. */
-export const howToBeat = (room: number): string | undefined =>
-    room === ON_THE_STATION.room ? ON_THE_STATION.how : BOSSES.find(b => b.room.id === room)?.how;
+/** What the mark of a boss's room says beside its card, which says how each is beaten. */
+export const saidInRoom = (room: number): string | undefined =>
+    room === ON_THE_STATION.room ? ON_THE_STATION.how : undefined;
 
-export const BOSS_ENTRIES: ReferenceEntry[] = BOSSES.map(
-    ({ id, name, how, beaten, room, at: [column, row] }) => ({
-        id: `boss-${id}`,
-        title: name,
-        summary: how,
-        revealWhen: { any: [beaten, roomSeen(room, [{ column, row }])] },
-    }),
-);
+/**
+ * The page of a boss in the enemies' file. The app finds a mark's page by the boss's name, made
+ * into a key this way, so no other key would be found.
+ */
+export const pageOfBoss = (name: string): string => actorLabelToSlug(name);
+
+/** She has stood in its room, or beaten it: from here on it is named. */
+export const metBoss = ({ beaten, room, at: [column, row] }: Boss): Condition => ({
+    any: [beaten, roomSeen(room, [{ column, row }])],
+});

@@ -128,7 +128,7 @@ describe('what she has', () => {
     });
 
     it('SMETROID-24: counts what she has, and says nothing of a kind she has none of yet', () => {
-        expect(stateOf().counters).toEqual({ energy: 99, energyMax: 99 });
+        expect(stateOf().counters).toEqual({ energy: 99, energyMax: 99, itemPercent: 0 });
         const words = {
             0x9c2: 250,
             0x9c4: 399,
@@ -152,6 +152,8 @@ describe('what she has', () => {
             powerBombsMax: 10,
             reserve: 120,
             reserveMax: 200,
+            /* three tanks and two in reserve, three, one and two lots of five */
+            itemPercent: 11,
         });
     });
 

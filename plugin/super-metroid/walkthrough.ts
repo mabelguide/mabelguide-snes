@@ -1,6 +1,8 @@
-import type { Condition, Walkthrough } from '@mabelguide/sdk';
+import type { Condition, StepShow, Walkthrough } from '@mabelguide/sdk';
 import { beenIn, itemTaken } from './flags.js';
+import { pageOfBoss } from './foes.js';
 import { POWER_BOMBS_AT, SUPER_MISSILES_AT } from './kinds.js';
+import { portraitId } from './picture-ids.js';
 import {
     ACID_GONE,
     BOTWOON,
@@ -39,8 +41,8 @@ export interface Step {
     readonly text: string;
     /** any of these: its own first, then what makes it needless. None: the game never says it is done */
     readonly over: readonly Condition[];
-    /** what it gives, where that isn't what ends it */
-    readonly shows?: string;
+    /** what it is about, where that isn't the thing that ends it */
+    readonly shows?: StepShow;
     readonly place: string;
     readonly spot: Spot;
 }
@@ -51,6 +53,8 @@ interface Chapter {
     readonly begun?: readonly [Condition, ...Condition[]];
     readonly steps: readonly [Step, ...Step[]];
 }
+
+const boss = (name: string): StepShow => ({ actor: pageOfBoss(name) });
 
 const has = (id: string): Condition => ({ has: id });
 const anyOf = (bits: readonly number[]): Condition => ({ any: bits.map(itemTaken) });
@@ -73,6 +77,7 @@ const ARRIVAL: Chapter = {
             title: 'See what happened on the station',
             text: 'Go to its far end. You can’t win what starts there: hold out until it’s over, then run back the way you came. A clock is ticking.',
             over: [ON_ZEBES],
+            shows: { icon: portraitId('hatchling') },
             place: 'ceres',
             spot: { pin: 'boss1-re0b5' },
         },
@@ -81,6 +86,7 @@ const ARRIVAL: Chapter = {
             title: 'Find a way down',
             text: 'Leave your ship to the left and go down the deepest shaft. A door at its foot leads through empty rooms to a lift.',
             over: [{ flag: beenIn(1) }, has('morph_ball')],
+            shows: { icon: portraitId('ship') },
             place: 'crateria',
             spot: { pin: 'way1-r97b5' },
         },
@@ -97,6 +103,7 @@ const ARRIVAL: Chapter = {
             title: 'Get your first missiles',
             text: 'Go right from the lift, under the low wall as a ball, and down through broken ground. A statue holds an orb: shoot it.',
             over: [itemTaken(34), ZEBES_AWAKE, SUPERS, ...FAR_IN],
+            shows: { icon: 'missile' },
             place: 'brinstar',
             spot: { pin: 'item34-ra107' },
         },
@@ -106,7 +113,7 @@ const ARRIVAL: Chapter = {
             text: 'Ride back up: the place has woken. High on the right of the big cave by your ship, roll through a gap to a red door. The statue in there gets up once you’ve taken what it holds. Missiles hurt it.',
             /* the fight begins once she has them. Whoever gets out without it has one of the rest next */
             over: [FIRST_STATUE, has('charge_beam'), SUPERS, POWER_BOMBS, ...FAR_IN],
-            shows: 'bombs',
+            shows: { item: 'bombs' },
             place: 'crateria',
             spot: { pin: 'item7-r9804' },
         },
@@ -131,6 +138,7 @@ const GREEN: Chapter = {
             title: 'Win some Super Missiles',
             text: 'The red door at the pink cave’s top right leads to a hall, and a hatch in that hall’s ceiling to a fight. Afterwards leave at the top and keep going: the floor gives way over what you came for.',
             over: [SUPERS, ...FAR_IN],
+            shows: { icon: 'super_missile' },
             place: 'brinstar',
             spot: { pin: 'item14-r9b5b' },
         },
@@ -153,6 +161,7 @@ const GREEN: Chapter = {
             title: 'Go through the door with the eye',
             text: 'It is east of the room with the lift. Open the way with a super missile low in the wall, and save first. What waits inside opens its mouth when its eye is hit: aim there, and climb as it grows.',
             over: [KRAID],
+            shows: boss('Kraid'),
             place: 'brinstar',
             spot: { pin: 'boss1-ra59f' },
         },
@@ -200,6 +209,7 @@ const HOT: Chapter = {
             title: 'Find Power Bombs',
             text: 'Climb the red shaft you once fell down: freeze what flies there and stand on it. At the top, cross to the next shaft, shoot through its floor and take the green door at the very bottom.',
             over: [POWER_BOMBS, PHANTOON, DRAYGON, RIDLEY, WAY_DOWN_OPEN],
+            shows: { icon: 'power_bomb' },
             place: 'brinstar',
             spot: { pin: 'item40-ra3ae' },
         },
@@ -233,6 +243,7 @@ const WRECK: Chapter = {
                 RIDLEY,
                 WAY_DOWN_OPEN,
             ],
+            shows: boss('Crocomire'),
             place: 'norfair',
             spot: { pin: 'boss2-ra98d' },
         },
@@ -272,6 +283,7 @@ const WRECK: Chapter = {
             title: 'Bring the power back',
             text: 'Go right from your own ship: a green door, a yellow one, then water to swing over. Inside the wreck fall to the very bottom, bomb the right corner and go in. Only an open eye can be hurt.',
             over: [PHANTOON],
+            shows: boss('Phantoon'),
             place: 'wrecked-ship',
             spot: { pin: 'boss1-rcd13' },
         },
@@ -304,6 +316,7 @@ const WATER: Chapter = {
             title: 'Get past the snake in the walls',
             text: 'Go up, then right, to a shaft with a green door at its foot. Behind it a power bomb breaks the floor. From the wide room below climb round to the way out at the top left: a hall to race through. The snake comes out of holes, and only its head can be hurt.',
             over: [BOTWOON, DRAYGON, has('space_jump'), WAY_DOWN_OPEN],
+            shows: boss('Botwoon'),
             place: 'maridia',
             spot: { pin: 'boss2-rd95e' },
         },
@@ -312,6 +325,7 @@ const WATER: Chapter = {
             title: 'Beat what rules the water',
             text: 'Keep going right to a room with two doors at its far end. The red one leads to a place to save, the green one down to the fight. Shoot the belly, and lie still as a ball when it dives at you.',
             over: [DRAYGON],
+            shows: boss('Draygon'),
             place: 'maridia',
             spot: { pin: 'boss1-rda60' },
         },
@@ -336,6 +350,7 @@ const DEEP: Chapter = {
             title: 'Drain the acid',
             text: 'South of the cave of bubbles, behind a yellow door, is a second lift. At its foot go left, stay in the air over the pool, and roll into the statue’s hands. It moves only for someone with the Space Jump.',
             over: [ACID_GONE, GOLD_STATUE, has('screw_attack'), RIDLEY, WAY_DOWN_OPEN],
+            shows: { icon: portraitId('chozo') },
             place: 'norfair',
             spot: { room: 0xb1e5, x: 56, y: 136 },
         },
@@ -344,6 +359,7 @@ const DEEP: Chapter = {
             title: 'Beat the golden statue',
             text: 'It steps round missiles and catches a super missile. While it holds one, hit it with the next. Charged shots work too.',
             over: [GOLD_STATUE, has('screw_attack'), RIDLEY, WAY_DOWN_OPEN],
+            shows: boss('Golden Torizo'),
             place: 'norfair',
             spot: { pin: 'boss4-rb283' },
         },
@@ -360,6 +376,7 @@ const DEEP: Chapter = {
             title: 'Find the one who took it',
             text: 'Go far right, down, and back left along the lowest hall. Fill up on everything first. Super missiles do the most; keep away from the tail.',
             over: [RIDLEY],
+            shows: boss('Ridley'),
             place: 'norfair',
             spot: { pin: 'boss1-rb32e' },
         },
@@ -392,6 +409,7 @@ const END: Chapter = {
             title: 'Get through the new base',
             text: 'Its Metroids are grown. Freeze one, then hit it with a super missile or five missiles. If one has hold of you, roll up and lay bombs. A grey door opens once its room is empty.',
             over: [METROIDS_GONE, GLASS_BROKEN, ESCAPING],
+            shows: { actor: 'metroid' },
             place: 'tourian',
             spot: { pin: 'door94-6-rdb7d' },
         },
@@ -400,6 +418,7 @@ const END: Chapter = {
             title: 'Break the glass, and what’s in it',
             text: 'Fill up in the room just before. Missiles break the barriers, the glass and what is behind it; beams don’t. Then it stands up: aim for the head, and don’t give up when you can’t move.',
             over: [ESCAPING],
+            shows: boss('Mother Brain'),
             place: 'tourian',
             spot: { pin: 'boss2-rdd58' },
         },
@@ -409,6 +428,7 @@ const END: Chapter = {
             text: 'Follow the only way out, up and up. With time to spare, look in where you found your bombs: someone there needs a way out.',
             /* the game never goes back to a save from here */
             over: [],
+            shows: { icon: portraitId('ship') },
             place: 'crateria',
             spot: { room: 0x91f8, x: 1152, y: 1144 },
         },
@@ -429,10 +449,10 @@ const told = ({ id, text }: Step): string => {
     return want === undefined ? text : `${text} You’ll want ${want}.`;
 };
 
-/* a step that gives her something is drawn with it */
+/* a step that gives her something is drawn with it, a fight with whom it is with */
 const showing = ({ shows, over: [first] }: Step) => {
-    const item = shows ?? (first && 'has' in first ? first.has : undefined);
-    return item === undefined ? {} : { shows: [{ item }] };
+    const show = shows ?? (first && 'has' in first ? { item: first.has } : undefined);
+    return show === undefined ? {} : { shows: [show] };
 };
 
 export const WALKTHROUGH: Walkthrough = {

@@ -4,12 +4,16 @@ import {
     type AssetOutput,
     type Condition,
 } from '@mabelguide/sdk';
-import { ENEMY_RECORD, ROM, STATE_CHECK } from './addresses.js';
+import { need } from '../console/need.js';
+import { BOSSES as BOSS_BEINGS, ENEMY, ENEMY_RECORD, ROM, STATE_CHECK } from './addresses.js';
 import { roomsIn } from './area-map.js';
 import { ENEMIES, type Enemy } from './enemy-list.js';
-import { drawEnemies, PICTURED_BOSSES, pictureId, pictureOutput } from './enemy-pictures.js';
-import { AREA_FILTER, ENEMIES_ASSET } from './enemy-reference.js';
+import { drawBosses } from './boss-pictures.js';
+import { drawEnemies, pictureId, pictureOutput } from './enemy-pictures.js';
+import { AREA_FILTER, BOSS_KIND, ENEMIES_ASSET, KIND_FILTER } from './enemy-reference.js';
 import { bossBeaten, happened } from './flags.js';
+import { BOSSES, metBoss, pageOfBoss, type Boss } from './foes.js';
+import { portraits } from './portraits.js';
 import { PLACES } from './places.js';
 import type { Rom } from './rom.js';
 import { beingsIn, type Room, type RoomState } from './rooms.js';
@@ -17,7 +21,7 @@ import { beingsIn, type Room, type RoomState } from './rooms.js';
 /*
  * The list of enemies in Ref and the card of each on the Map: its picture and numbers from the
  * player's cartridge, and how to fight it in our own words. One is named once she has been in a room
- * where it lives.
+ * where it lives, a boss once she has been in its room or beaten it.
  */
 
 const CHARGED = 0x13;
@@ -92,6 +96,24 @@ function factsOf(rom: Rom, enemy: Enemy, met: readonly Meeting[], isDrawn: boole
     };
 }
 
+/** A boss's page: its card on the Map is the same one. */
+function bossFacts(rom: Rom, boss: Boss, isDrawn: boolean): ActorFacts {
+    const being = need(BOSS_BEINGS.find(b => b.name === boss.name), `no ${boss.name}`).being;
+    const page = pageOfBoss(boss.name);
+    return {
+        name: boss.name,
+        seenWhen: metBoss(boss),
+        ...(isDrawn ? { picture: pictureId(page) } : {}),
+        filters: {
+            [KIND_FILTER]: [BOSS_KIND],
+            [AREA_FILTER]: [need(PLACES[boss.room.area], `no area for ${boss.name}`).id],
+        },
+        /* the last of all stands up again with more, twice: no one number is its health */
+        ...(being === ENEMY.brain ? {} : numbersOf(rom, being)),
+        tip: boss.how,
+    };
+}
+
 /** Where a kind lives, and what says she has been there while it did. */
 interface Meeting {
     readonly place: string;
@@ -159,6 +181,7 @@ export function enemyOutputs(
     rooms: readonly Room[],
 ): AssetOutput[] {
     const pictures = drawEnemies(cartridge, rom, rooms);
+    const bosses = drawBosses(cartridge, rom, rooms);
     const met = meetings(rom, rooms);
     const file: ActorNotesFile = {
         actors: Object.fromEntries([
@@ -168,14 +191,15 @@ export function enemyOutputs(
                     ? []
                     : [[enemy.key, factsOf(rom, enemy, at, pictures.has(enemy.key))] as const];
             }),
-            /* no name: the bosses have a page of their own, and this is for its card on the Map */
-            ...PICTURED_BOSSES.filter(([key]) => pictures.has(key)).map(
-                ([key, kind]) => [key, { ...numbersOf(rom, kind), picture: pictureId(key) }] as const,
-            ),
+            ...BOSSES.map(boss => {
+                const page = pageOfBoss(boss.name);
+                return [page, bossFacts(rom, boss, bosses.has(page))] as const;
+            }),
         ]),
     };
     return [
-        ...[...pictures].map(([key, picture]) => pictureOutput(key, picture)),
+        ...[...pictures, ...bosses].map(([key, picture]) => pictureOutput(key, picture)),
+        ...portraits({ cartridge, rom, rooms, bosses, enemies: pictures }),
         { kind: 'notes', id: ENEMIES_ASSET, json: JSON.stringify(file) },
     ];
 }

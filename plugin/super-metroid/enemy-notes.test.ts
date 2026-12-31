@@ -1,13 +1,14 @@
 import {
     ActorNotesFileSchema,
     actorFilterEntryProblems,
+    actorLabelToSlug,
     createEvaluationContext,
     evaluate,
     type ActorFacts,
 } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
-import { BOSSES } from './addresses.js';
+import { BOSSES } from './foes.js';
 import { CAVE, fileOf, FIRST } from './cartridge.fixtures.js';
 import { ENEMIES } from './enemy-list.js';
 import { ENEMIES_ASSET, ENEMIES_REFERENCE } from './enemy-reference.js';
@@ -164,20 +165,34 @@ describe('the page of each enemy', () => {
         expect(isNamed(grey, { room: FIRST, at: [10, 4], bytes: { [0xd821]: 0x40 } })).toBe(true);
     });
 
-    it('SMETROID-44: a boss that can be drawn has its picture for the Map, and no page in the list', () => {
+    it('SMETROID-52: every boss has its page in the list, by the key the app makes of its name', () => {
+        const { file } = fileIn(livingCartridge());
+        for (const boss of BOSSES) {
+            const its = need(file.actors[actorLabelToSlug(boss.name)], boss.name);
+            expect(its).toMatchObject({ name: boss.name, tip: boss.how, filters: { kind: ['boss'] } });
+            expect(its.filters?.['area']).toEqual([PLACES[boss.room.area]?.id]);
+            expect(isNamed(its, {}), boss.name).toBe(false);
+            expect(isNamed(its, { area: boss.room.area, room: boss.room.id }), boss.name).toBe(true);
+        }
+        const kind = need(ENEMIES_REFERENCE.filters?.find(f => f.id === 'kind'), 'no filter');
+        expect(kind.choices.map(c => c.label)).toEqual(['Bosses']);
+    });
+
+    it('SMETROID-44: a boss that can be drawn has its picture, on its page and for the Map', () => {
         const cart = livingCartridge();
         cart.record(RIDLEY, { health: 18000 });
         cart.acts([{ kind: RIDLEY, parts: 0xb000 }]);
         const { file, pictures } = fileIn(cart);
-        expect(file.actors['ridley']).toEqual({ hp: 18000, picture: 'enemy-ridley' });
-        expect(pictures).toEqual(['enemy-ridley']);
-        const pages = BOSSES.flatMap(({ notes }) => notes ?? []);
-        expect([...new Set(pages)].sort()).toEqual(['bomb-torizo', 'golden-torizo', 'ridley', 'spore-spawn']);
+        expect(file.actors['ridley']).toMatchObject({ hp: 18000, picture: 'enemy-ridley' });
+        expect(file.actors['kraid']).not.toHaveProperty('picture');
+        /* the second is who is who's */
+        expect(pictures).toEqual(['enemy-ridley', 'who_leader']);
+        const pages = BOSSES.map(({ name }) => actorLabelToSlug(name));
         expect(pages.filter(key => ENEMIES.some(e => e.key === key))).toEqual([]);
     });
 
     it('SMETROID-47: the list can be kept to each area but the station, where only a boss is', () => {
-        const choices = need(ENEMIES_REFERENCE.filters?.[0], 'no filter').choices;
+        const choices = need(ENEMIES_REFERENCE.filters?.find(f => f.id === 'area'), 'no filter').choices;
         expect(choices.map(c => c.locationId)).toEqual(
             PLACES.map(place => place.id).filter(id => id !== 'ceres'),
         );

@@ -219,7 +219,8 @@ describe('the step that is next', () => {
         const shown = new Map(WALKTHROUGH.chapters.flatMap(c => c.steps).map(s => [s.id, s.shows]));
         expect(shown.get('bombs')).toEqual([{ item: 'bombs' }]);
         expect(shown.get('ice')).toEqual([{ item: 'ice_beam' }]);
-        expect(shown.get('giant')).toBeUndefined();
+        /* and one that gives her nothing with whom it is against */
+        expect(shown.get('giant')).toEqual([{ actor: 'kraid' }]);
     });
 
     it('SMETROID-30: only the run home is never done', () => {

@@ -78,23 +78,44 @@ const KINDS_OF_AMMO = 3;
 export const isTank = (kind: number): boolean => kind === 0 || kind === IN_THE_GROUND.length - 1;
 export const isAmmo = (kind: number): boolean => kind >= 1 && kind <= KINDS_OF_AMMO;
 
+export const GEAR: readonly Gear[] = [...SUITS, ...ABILITIES, ...BEAMS];
+
 const GROUPS = [
     ['suits', 'Suits', SUITS],
     ['abilities', 'Abilities', ABILITIES],
     ['beams', 'Beams', BEAMS],
 ] as const;
 
-export const ITEMS: Catalogue['items'] = [...SUITS, ...ABILITIES, ...BEAMS].map(
-    ({ id, label }) => ({ id, label, icon: id }),
-);
+export const ITEMS: Catalogue['items'] = GEAR.map(({ id, label }) => ({ id, label, icon: id }));
 
-export const ITEM_LAYOUTS: Catalogue['inventoryLayouts'] = GROUPS.map(([id, title, list]) => ({
-    kind: 'slotGrid',
-    id,
-    title,
-    columns: 4,
-    /* what she hasn't found isn't there, nor counted as missing */
-    count: false,
-    slots: list.map(({ id: item }) => ({ id: item, when: { has: item } })),
-    revealWhen: { any: list.map(gear => ({ has: gear.id })) },
+/** The count that is there, as 1, while she has a thing and has switched it off on the game's own page. */
+export const offCounter = (gearId: string): string => `off_${gearId}`;
+export const OFF_COUNTERS: Catalogue['counters'] = GEAR.map(({ id, label }) => ({
+    id: offCounter(id),
+    label,
+    icon: id,
+    display: { '1': 'Off' },
+    amount: true,
 }));
+
+export const ITEM_LAYOUTS: Catalogue['inventoryLayouts'] = [
+    ...GROUPS.map(([id, title, list]) => ({
+        kind: 'slotGrid' as const,
+        id,
+        title,
+        columns: 4,
+        /* what she hasn't found isn't there, nor counted as missing */
+        count: false as const,
+        slots: list.map(({ id: item }) => ({ id: item, when: { has: item } })),
+        revealWhen: { any: list.map(gear => ({ has: gear.id })) },
+    })),
+    {
+        kind: 'counters',
+        id: 'off',
+        title: 'Switched off in the game',
+        counters: OFF_COUNTERS.map(({ id }) => id),
+        hideMissing: true,
+        /* always so in play: with nothing off the row isn't there, and isn't a secret either */
+        revealWhen: { counter: 'energyMax', gte: 1 },
+    },
+];

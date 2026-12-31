@@ -1,6 +1,6 @@
 import { extent, type AssetOutput } from '@mabelguide/sdk';
 import { blankPicture, channelOf, tileDrawer, TILE_PX, type Picture } from '../console/tiles.js';
-import { ENEMY_RECORD, ROM } from './addresses.js';
+import { ENEMY, ENEMY_RECORD, ROM } from './addresses.js';
 import { ENEMIES } from './enemy-list.js';
 import type { Rom } from './rom.js';
 import { beingsIn, type Room, type RoomState } from './rooms.js';
@@ -13,17 +13,9 @@ import { SLOTS, Stage, THEIR_TILES } from './stage.js';
 
 /** The picture of each kind it could be drawn of, by the enemy's key. */
 export const pictureId = (key: string): string => `enemy-${key}`;
-/** How a boss is drawn whose whole body is a moving thing, and no part of the room's picture. */
-export const PICTURED_BOSSES: ReadonlyArray<readonly [key: string, kind: number]> = [
-    ['spore-spawn', 0xdf3f],
-    ['ridley', 0xe17f],
-    ['bomb-torizo', 0xeeff],
-    ['golden-torizo', 0xef7f],
-];
-const WANTED: ReadonlyMap<number, string> = new Map([
-    ...ENEMIES.map(({ key, kinds: [kind] }) => [kind, key] as const),
-    ...PICTURED_BOSSES.map(([key, kind]) => [kind, key] as const),
-]);
+const WANTED: ReadonlyMap<number, string> = new Map(
+    ENEMIES.map(({ key, kinds: [kind] }) => [kind, key] as const),
+);
 
 /** What the game draws one by, as offsets into its record: `ENEMY` has the rest. */
 const DRAWN = { more: 0x10, parts: 0x16, colours: 0x1e, tiles: 0x20, bank: 0x2e } as const;
@@ -43,7 +35,7 @@ const TURNS = 90;
 /* less than this is a speck of it */
 const FEWEST_PIXELS = 12;
 
-interface Tile {
+export interface Tile {
     readonly x: number;
     readonly y: number;
     readonly word: number;
@@ -55,7 +47,11 @@ const TURN_Y = 0x8000;
 const NUMBER = 0x1ff;
 
 /** The tiles of 8 by 8 of one drawing: each piece of it is one, or two by two. */
-function tilesOf(rom: Rom, at: number, moved: readonly [x: number, y: number, word: (w: number) => number]) {
+export function tilesOf(
+    rom: Rom,
+    at: number,
+    moved: readonly [x: number, y: number, word: (w: number) => number],
+): Tile[] {
     const [left, top, own] = moved;
     const count = rom.word(at);
     if (count > MOST_TILES) return [];
@@ -77,7 +73,7 @@ function tilesOf(rom: Rom, at: number, moved: readonly [x: number, y: number, wo
 }
 
 /** Everything the game would draw of one of those in the room, as it is now. */
-function drawingOf(rom: Rom, stage: Stage, slot: number): Tile[] {
+export function drawingOf(rom: Rom, stage: Stage, slot: number): Tile[] {
     const list = stage.word(slot, DRAWN.parts);
     if (list < NEVER_A_LIST) return [];
     const bank = (stage.word(slot, DRAWN.bank) & 0xff) << 16;
@@ -93,32 +89,81 @@ function drawingOf(rom: Rom, stage: Stage, slot: number): Tile[] {
     );
 }
 
+/** Where the words are that the game draws of it into the picture behind the room. */
+export function bodyOf(rom: Rom, stage: Stage, slot: number): number[] {
+    const list = stage.word(slot, DRAWN.parts);
+    if (list < NEVER_A_LIST || (stage.word(slot, DRAWN.more) & IN_PARTS) === 0) return [];
+    const bank = (stage.word(slot, DRAWN.bank) & 0xff) << 16;
+    return Array.from({ length: rom.byte(bank | list) }, (_, i) => (bank | list) + 2 + i * PART_BYTES)
+        .map(part => bank | rom.word(part + 4))
+        .filter(drawing => rom.word(drawing) === BEHIND)
+        .map(drawing => drawing + 2);
+}
+
+/** Draws a living thing's tiles. Each has nine bits here, and its colours start one bit further on. */
+export function spriteDrawer(stage: Stage, colours: Uint8Array, into: Picture) {
+    const draw = tileDrawer({ vram: stage.vram, base: THEIR_TILES, colours }, into);
+    return (word: number, x: number, y: number): void =>
+        draw((word & (NUMBER | TURN_X | TURN_Y)) | (((word >> 9) & 7) << 10), x, y);
+}
+
 const paintedIn = ({ pixels }: Picture): number =>
     pixels.filter((value, i) => i % 4 === 3 && value !== 0).length;
 
+/* the golden statue is another colour until it gets up: the two rows it fights in, at full health */
+const GOLDEN = { kind: 0xef7f, firstRow: 1, rows: [0x8480f2, 0x8481f2] } as const;
+
 /* one can start dark, and brighten as its fight begins: its own row is as its record has it */
-function coloursOf(rom: Rom, stage: Stage, slot: number): Uint8Array {
+export function coloursOf(rom: Rom, stage: Stage, slot: number): Uint8Array {
     const colours = stage.colours();
     const kind = stage.word(slot, 0);
+    const putRow = (row: number, from: number): void => {
+        for (let i = 0; i < COLOURS_A_ROW; i++)
+            for (let c = 0; c < 3; c++)
+                colours[(row * COLOURS_A_ROW + i) * 4 + c] = channelOf(rom.word(from + i * 2), c);
+    };
+    if (kind === GOLDEN.kind) {
+        GOLDEN.rows.forEach((from, i) => putRow(GOLDEN.firstRow + i, from));
+        return colours;
+    }
     if (!stage.bringsColours(kind)) return colours;
     const record = ROM.enemies | kind;
     const from = (rom.byte(record + ENEMY_RECORD.bank) << 16) | rom.word(record + ENEMY_RECORD.colours);
-    const row = ((stage.word(slot, DRAWN.colours) >> ROW_AT) & 7) * COLOURS_A_ROW;
-    for (let i = 0; i < COLOURS_A_ROW; i++)
-        for (let c = 0; c < 3; c++) colours[(row + i) * 4 + c] = channelOf(rom.word(from + i * 2), c);
+    putRow((stage.word(slot, DRAWN.colours) >> ROW_AT) & 7, from);
     return colours;
 }
 
-function pictureOf(tiles: readonly Tile[], stage: Stage, colours: Uint8Array): Picture | undefined {
-    if (tiles.length === 0) return undefined;
-    const across = extent(tiles.map(t => t.x), 'its tiles');
-    const down = extent(tiles.map(t => t.y), 'its tiles');
+/** Tiles that are drawn the same way. */
+export interface Layer {
+    readonly tiles: readonly Tile[];
+    readonly drawer: (into: Picture) => (word: number, x: number, y: number) => void;
+}
+
+/** One picture, as big as what is in it, of layers and of tiles whose first is in front. */
+export function composed(layers: readonly Layer[]): Picture | undefined {
+    const all = layers.flatMap(({ tiles }) => tiles);
+    if (all.length === 0) return undefined;
+    const across = extent(all.map(t => t.x), 'its tiles');
+    const down = extent(all.map(t => t.y), 'its tiles');
     const picture = blankPicture(across.max - across.min + TILE_PX, down.max - down.min + TILE_PX);
-    const draw = tileDrawer({ vram: stage.vram, base: THEIR_TILES, colours }, picture);
-    /* the first is in front. A tile has nine bits here, and its colours start one bit further on */
-    for (const { x, y, word } of [...tiles].reverse())
-        draw((word & (NUMBER | TURN_X | TURN_Y)) | (((word >> 9) & 7) << 10), x - across.min, y - down.min);
+    for (const { tiles, drawer } of [...layers].reverse()) {
+        const draw = drawer(picture);
+        for (const { x, y, word } of [...tiles].reverse()) draw(word, x - across.min, y - down.min);
+    }
     return paintedIn(picture) < FEWEST_PIXELS ? undefined : picture;
+}
+
+/** One of those in the room as a layer, as far from another of them as it stands. */
+export function layerOf(rom: Rom, stage: Stage, slot: number, from = slot): Layer {
+    const [left, top] = [ENEMY.x, ENEMY.y].map(at => stage.word(slot, at) - stage.word(from, at));
+    return {
+        tiles: drawingOf(rom, stage, slot).map(({ x, y, word }) => ({
+            x: x + (left ?? 0),
+            y: y + (top ?? 0),
+            word,
+        })),
+        drawer: into => spriteDrawer(stage, coloursOf(rom, stage, slot), into),
+    };
 }
 
 interface Scene {
@@ -153,7 +198,7 @@ function drawScene(rom: Rom, stage: Stage, left: Set<number>, found: Map<number,
     for (let slot = 0; slot < SLOTS; slot++) {
         const kind = stage.word(slot, 0);
         if (!left.has(kind)) continue;
-        const picture = pictureOf(drawingOf(rom, stage, slot), stage, coloursOf(rom, stage, slot));
+        const picture = composed([layerOf(rom, stage, slot)]);
         if (!picture) continue;
         seen.add(kind);
         /* some are of several parts, each one of the 32: the most to see is the body */
@@ -164,8 +209,13 @@ function drawScene(rom: Rom, stage: Stage, left: Set<number>, found: Map<number,
 }
 
 /** The picture of each enemy, by its key. One that is never seen in its rooms has none. */
-export function drawEnemies(cartridge: Uint8Array, rom: Rom, rooms: readonly Room[]): Map<string, Picture> {
-    const left = new Set(WANTED.keys());
+export function drawEnemies(
+    cartridge: Uint8Array,
+    rom: Rom,
+    rooms: readonly Room[],
+    wanted: ReadonlyMap<number, string> = WANTED,
+): Map<string, Picture> {
+    const left = new Set(wanted.keys());
     const found = new Map<number, Picture>();
     for (const { room, state, kinds } of scenes(rom, rooms, left)) {
         const stage = new Stage(cartridge, rom, room, state);
@@ -174,7 +224,7 @@ export function drawEnemies(cartridge: Uint8Array, rom: Rom, rooms: readonly Roo
             drawScene(rom, stage, left, found);
         }
     }
-    return new Map([...found].map(([kind, picture]) => [WANTED.get(kind) ?? '', picture]));
+    return new Map([...found].map(([kind, picture]) => [wanted.get(kind) ?? '', picture]));
 }
 
 export const pictureOutput = (key: string, picture: Picture): AssetOutput => ({

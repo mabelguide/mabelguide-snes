@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (collectibles) | ref (11), chips, wayfind UI |
+| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (10), chips, wayfind UI |
 
-**4 stars: 82%**
+**4 stars: 86%**
 
-Map 19 of 24, Items 7 of 8, Missions 3 of 7, Manual 13 of 14, Chat 2 of 3
+Map 19 of 24, Items 8 of 8, Missions 4 of 7, Manual 13 of 14, Chat 2 of 3
 
 Not in this game: 3D tilt (The game is drawn from the side, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Switch floors (No area has a second drawing: each is one, from top to bottom); Floor names as in the game (No area has a second drawing to name); Other floors shown faintly (No area has a second drawing to lie under another); People (There is nobody to meet and talk to); Rivals and other players (There are no races and no other players); Tap a stair to change floor (No area has a second drawing to change to); Level and experience (There are no levels); Timeline or best results (The game has no timetable, and no table of best results)
 
@@ -36,8 +36,8 @@ this same file) and `InsaneFirebat/sm_disassembly` (0BSD). They were read for fa
   an orb, and its card says what is in it. One inside a block that looks like the others isn't marked, named or
   counted until you have it, or you choose to see everything. A tick is only ever in a room that is drawn.
 - **Doors** that need more than a shot, in their own colour, gone once open for good; **save and map rooms**;
-  **refills**; **lifts and ways out**, which open the other area's map; **bosses**, ticked once beaten, each saying how
-  to beat it once you have been in its room.
+  **refills**; **lifts and ways out**, which open the other area's map; **bosses**, ticked once beaten, each with its picture
+  and how to beat it once you have been in its room.
 - **Enemies**: each one in the room with you, where it is now, with its name and how much health it has left. Tap one for
   its picture, what hurts it and what doesn't, and how to fight it. A boss is the same mark as its pin.
 - **You**: an arrow where Samus is, pointing the way she faces.
@@ -48,27 +48,31 @@ same map on the 3D card.
 ## Vitals, Inventory, Missions & Reference
 
 Energy as a bar, with reserve, missiles, super missiles and power bombs once you have them; then the suits, beams
-and other things you hold, each with the game's own picture. Each opens the place on the Map where it lies.
+and other things you hold, each with the game's own picture. What you have switched off in the game is said in a
+row of its own. Each opens the place on the Map where it lies. The bar at the top has the game's own title.
 
 The energy tanks, reserve tanks, missiles, super missiles and power bombs you have found are counted, and each count opens a
 list: every one the game has in sight, ticked from the save, each opening its place on the Map.
 
 Missions is the story in seven chapters, in the order most players take it, each step ticked from the save and marked
 on the Map while it is next. In another order it still holds: what you have isn't asked for again, and a boss you left
-behind is what is next. A step says what you'll want for it, as help: many get there another way.
+behind is what is next. A step says what you'll want for it, as help: many get there another way. Under it are the four
+fights you can leave out, each named once met, and two things the game counts itself: how much you have found, of a
+hundred, and your friends getting away at the end.
 
-Ref is a short manual in our own words: the story as far as you are, who is who as you meet them, the buttons, doors, moves, what each thing is for,
-and how to beat the bosses you have met. Enemies is a page for each of the 73 kinds, once you have been in a room where it
+Ref is a short manual in our own words: the story as far as you are, who is who as you meet them, the buttons, doors, moves
+and what each thing is for. Enemies is a page for each of the 73 kinds and the ten bosses, once you have been in a room where it
 lives: its picture, health, what its touch costs, what hurts it most, what does nothing to it and whether it can be
-frozen, from your own cartridge, with a tip in our words. It can be kept to one area, and opens on yours.
+frozen, from your own cartridge, with a tip in our words. It can be kept to one area, and opens on yours, or to the bosses.
 
 ## Limitations
 
 - **Not shown:** the buttons are a list, not a drawn pad: Mabel has no picture of this console's pad.
 - **Not shown:** in the lists, one hidden in a block that looks like the others, until you have it.
 - **Not shown:** water, fog and lava's surface.
-- **Not shown:** pictures of Kraid, Phantoon, Draygon, Crocomire, Botwoon and Mother Brain: the game doesn't draw them the
-  way it draws the rest.
+- **Not shown:** Mother Brain as it is once it stands up: its picture is of what is in the glass.
+- **Not shown:** a picture for two steps of Missions that are about a place: the glass tube and the golden statues.
+- **Not shown:** a finish in under three hours, which the game counts only as it ends.
 - **Not shown:** an enemy's bar, until you come into a room, if Mabel was started while you were in it: only what is left
   of its health is known then. Mother Brain never has one, as the game fills hers up again.
 - **Not shown:** Ceres's last room, black here: the cartridge has a picture of a fight there, not of the room.
@@ -130,5 +134,8 @@ frozen, from your own cartridge, with a tip in our words. It can be kept to one 
     40 of 40, the item's bit was set, and it ticked on the Map.
   - The first save put, by us, at two other save rooms of the game's: Brinstar, where the game's map crosses out Kraid,
     beaten in what was read; and Norfair, whose map station she hadn't used, where the game showed only rooms she had been in.
-- **Built, not seen in play:** the enemies on the Map beside the running game, a boss or a map station's mark being made, what has happened in the story, a step
+- The boss pictures, the title at the top, the bosses in the list of enemies, a boss's card on the Map, the pictures of the
+  steps, the fights you can leave out and what is switched off (2026-12-31): looked at in the app at a phone's and an iPad's
+  size by who built them, fed shared saves and made-up points of a game, and by nobody else yet.
+- **Built, not seen in play:** what is switched off changing, a fight of the four ticking, the enemies on the Map beside the running game, a boss or a map station's mark being made, what has happened in the story, a step
   of Missions past the first four ticking, the reserve being used, and the Items, Missions and Ref pages beside the running game.
