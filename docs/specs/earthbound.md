@@ -54,3 +54,5 @@ own words, and nothing told before he comes to it.
   heard before its turn ends no other step.
 - **EB-44** What can be lost for good is said while it can still be had: the last shopping, the Sword of kings, and what Magicant holds.
 - **EB-45** The way to the last machine is a step for each stop, each with its own place and mark.
+- **EB-46** The old writing is next until it has been read and the copy of it is had, though he has sailed: the ship asks for neither, and without
+  the reading the Sphinx takes no notice of him. Once anything past the sea is done it is behind him.

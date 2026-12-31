@@ -42,7 +42,10 @@ describe('the story', () => {
             }
             expect(holds(done, stateWith(marks)), step.id).toBe('unmet');
             for (const mark of step.over)
-                expect(holds(done, stateWith([...marks, mark])), `${step.id} ${mark}`).toBe('met');
+                expect(
+                    holds(done, stateWith([...marks, mark, ...(step.also ?? [])])),
+                    `${step.id} ${mark}`,
+                ).toBe('met');
         }
     });
 
@@ -122,6 +125,25 @@ describe('the story', () => {
         /* the mark of setting down goes as the next is made */
         const before = need(moments().find(m => m.step.id === 'step-past'), 'no such step').marks;
         expect(nextOf(stateWith(before.filter(mark => mark !== 332)))).toBe('step-past');
+    });
+
+    it('EB-46: the old writing is next until it is read and its copy had, though he has sailed', () => {
+        const at = (id: string) => need(moments().find(m => m.step.id === id), id).marks;
+        const [sea, sands] = [at('step-writing'), at('step-sphinx')];
+        const [read, copied, sailed] = [148, 343, 217];
+        const unread = sands.filter(mark => mark !== read && mark !== copied);
+        expect(unread).toHaveLength(sands.length - 2);
+        /* passed by altogether; his copy taken from the man there, who never asks; and read, with no room for the copy */
+        for (const marks of [unread, [...unread, copied], [...unread, read]]) {
+            expect(nextOf(stateWith(marks))).toBe('step-writing');
+            const { revealWhen } = need(drawn.find(s => s.id === 'step-writing'), 'no such step');
+            expect(holds(revealWhen, stateWith(marks))).toBe('met');
+        }
+        expect(nextOf(stateWith([...unread, read, copied]))).toBe('step-sphinx');
+        /* nor does sailing hold him up once he has it, whatever melody is left (EB-43) */
+        expect(nextOf(stateWith([...sea, read, copied, sailed]))).toBe('step-sphinx');
+        /* and none of it matters once the Sphinx has let him by */
+        for (const past of [342, 348]) expect(nextOf(stateWith([...unread, past]))).not.toBe('step-writing');
     });
 
     it('EB-40: the opening, whose scene has marks of its own, ends no step', () => {

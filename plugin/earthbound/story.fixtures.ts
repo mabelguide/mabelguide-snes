@@ -32,7 +32,7 @@ export const stateWith = (marks: readonly number[] = []): GameState => ({
 
 export interface Moment {
     readonly step: Step;
-    /** one mark of each step before it */
+    /** one mark of each step before it, and what else it takes */
     readonly marks: readonly number[];
 }
 
@@ -41,7 +41,7 @@ export function moments(): Moment[] {
     const marks: number[] = [];
     return STEPS.map(step => {
         const moment = { step, marks: [...marks] };
-        marks.push(...step.over.slice(0, 1));
+        marks.push(...step.over.slice(0, 1), ...(step.also ?? []));
         return moment;
     });
 }

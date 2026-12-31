@@ -1,4 +1,10 @@
-import type { Catalogue, CatalogueMission, Condition, Walkthrough } from '@mabelguide/sdk';
+import {
+    guardNotNull,
+    type Catalogue,
+    type CatalogueMission,
+    type Condition,
+    type Walkthrough,
+} from '@mabelguide/sdk';
 import { HOW_TO_PLAY } from './how-to.js';
 import { happened } from './marks.js';
 import { isHeard, isTold, MELODIES } from './melodies.js';
@@ -8,7 +14,7 @@ import { CHAPTERS, STEPS, type Step } from './steps.js';
  * The steps as the app's pages, and what the save's marks say of them. A step is behind him too once
  * anything after it is, for a few can be passed by. A melody isn't: all eight are needed, so its step
  * is done by its own mark alone. Some can be heard long before their turn, so none says that the
- * steps before it are over.
+ * steps before it are over. The last step of a chapter waits for one that a later chapter needs.
  */
 
 /** the sdk takes a chain of names 16 deep at the most: a chapter's end stands for all after it */
@@ -45,8 +51,25 @@ export const CONDITIONS: Record<string, Condition> = Object.fromEntries(
 /** Holds once it is behind him, done or passed by. */
 const isOver = (step: Step): Condition | undefined =>
     step.over.length === 0 ? undefined : { ref: overName(step) };
-const doneOf = (step: Step): Condition | undefined =>
-    isMelody(step) ? { any: marksOf([step]) } : isOver(step);
+const stepBy = (id: string): Step => {
+    const step = STEPS.find(s => s.id === id);
+    guardNotNull(step, `no step ${id}`);
+    return step;
+};
+/** All of its own marks, or anything past its chapter. */
+const neededDone = (step: Step): Condition => {
+    const chapter = CHAPTERS.findIndex(c => c.steps.includes(step));
+    const own: Condition = { all: [{ any: marksOf([step]) }, ...(step.also ?? []).map(happened)] };
+    return { any: [own, { ref: endName(chapter) }] };
+};
+const WAITED = new Set<string>(STEPS.flatMap(step => step.waitsFor ?? []));
+const doneOf = (step: Step): Condition | undefined => {
+    if (isMelody(step)) return { any: marksOf([step]) };
+    if (WAITED.has(step.id)) return neededDone(step);
+    const over = isOver(step);
+    if (!over || !step.waitsFor) return over;
+    return { all: [over, ...step.waitsFor.map(id => neededDone(stepBy(id)))] };
+};
 /** Holds once he has come to this step: the one before it is over. */
 const reached = (step: Step): Condition | undefined => {
     const before = STEPS[STEPS.indexOf(step) - 1];

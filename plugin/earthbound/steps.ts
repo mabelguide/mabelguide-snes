@@ -12,6 +12,11 @@ export interface Step {
     /** The place it is done in, by its paint (places.ts), and the pin there that it is done at. */
     readonly place: `place-${number}`;
     readonly pin?: `goal-${number}` | `sanctuary-${number}`;
+    /** Marks it takes besides, every one of them. */
+    readonly also?: readonly number[];
+    /** For a chapter's last step that can be done early: the steps before it that a later chapter needs. Its tick waits for them,
+     * since Next leaves a chapter for good once its last step is done. They aren't behind him for what else their chapter has done. */
+    readonly waitsFor?: ReadonlyArray<Step['id']>;
     /** None for the last, which the game never saves. */
     readonly over: readonly number[];
 }
@@ -374,7 +379,9 @@ const SECOND: readonly Chapter[] = [
                 text: 'The man upstairs wants a small red gem for a look, and Tiny rubies are to be had close by. Answer the phone on your way out.',
                 place: 'place-187',
                 pin: 'goal-1038',
+                /* the man’s copy of it, which he gives whoever speaks to him; and the wall itself, read with the prince there */
                 over: [343],
+                also: [148],
             },
             {
                 id: 'step-sewer',
@@ -398,6 +405,7 @@ const SECOND: readonly Chapter[] = [
                 text: 'The harbour is at the end of the beach, in Toto. Go aboard rested: something waits out at sea.',
                 place: 'place-56',
                 pin: 'goal-1065',
+                waitsFor: ['step-writing'],
                 over: [217],
             },
         ],
