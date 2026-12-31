@@ -131,6 +131,9 @@ describe('the manual', () => {
             'who-scientists',
             'who-leader',
         ]);
+        /* and still on the way back, though the game marks no map in that room */
+        const back = { area: 6, room: 0xe06b, at: [18, 16], bytes: { [0xd82e]: 1 } } as const;
+        expect(named('who', back)).toContain('who-leader');
         expect(named('who')).toEqual([...start, ...landed]);
         const met: ReadonlyArray<readonly [area: number, room: number, at: [number, number], id: string]> = [
             [1, 0x9ad9, [11, 11], 'climbers'],

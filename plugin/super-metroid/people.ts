@@ -1,5 +1,5 @@
 import type { Condition, ReferenceEntry } from '@mabelguide/sdk';
-import { beenIn, roomSeen } from './flags.js';
+import { beenIn, bossBeaten, roomSeen } from './flags.js';
 import { ESCAPING, THE_FOUR } from './story.js';
 
 /*
@@ -29,6 +29,8 @@ export const MET = {
     brain: { room: { id: 0xdd58, area: 5 }, at: [[14, 18]] },
 } as const satisfies Record<string, Seen>;
 
+/* the station's own fight is over: the game marks no map in that room, so this holds on the way back */
+const HE_FLEW_OFF = bossBeaten(6, 1);
 const ON_ZEBES: Condition = { any: [0, 1, 2, 3, 4, 5].map(area => ({ flag: beenIn(area) })) };
 
 const PEOPLE: ReadonlyArray<
@@ -65,7 +67,7 @@ const PEOPLE: ReadonlyArray<
         'leader',
         'Whoever took it',
         'He has wings and a long tail, and leads the pirates. You have fought before.',
-        { any: [seenAt(MET.leader), ON_ZEBES] },
+        { any: [seenAt(MET.leader), HE_FLEW_OFF, ON_ZEBES] },
     ],
     [
         'climbers',
