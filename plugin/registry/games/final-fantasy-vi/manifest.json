@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "gameId": "final-fantasy-vi",
+  "requiresStateSchema": 2,
+  "title": "Final Fantasy VI",
+  "capabilities": [
+    "map_2d",
+    "location",
+    "stats",
+    "inventory"
+  ],
+  "items": {},
+  "locations": {
+    "world-1": {
+      "name": "World Map"
+    },
+    "world-2": {
+      "name": "World Map"
+    },
+    "menus": {
+      "name": "Menus"
+    }
+  }
+}

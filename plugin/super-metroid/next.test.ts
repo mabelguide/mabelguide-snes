@@ -1,0 +1,168 @@
+import {
+    createEvaluationContext,
+    evaluate,
+    findNextStep,
+    getChapterStatus,
+    type GameState,
+} from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { need } from '../console/need.js';
+import { pack } from './pack.js';
+import { FakeGame } from './running.fixtures.js';
+import { STEPS, WALKTHROUGH } from './walkthrough.js';
+
+/* What Missions says is next, over made-up saves: in the usual order, and in others. */
+
+/** A save: the bits it has, by the game's own numbers, written out rather than taken from the pack. */
+interface Save {
+    readonly gear?: number;
+    readonly beams?: number;
+    readonly items?: readonly number[];
+    readonly events?: readonly number[];
+    /** by area, then the fight's bit */
+    readonly beaten?: ReadonlyArray<readonly [area: number, mask: number]>;
+    readonly area?: number;
+}
+
+function stateOf(save: Save): GameState {
+    const bytes: Record<number, number> = {};
+    const set = (at: number, mask: number) => {
+        bytes[at] = (bytes[at] ?? 0) | mask;
+    };
+    for (const bit of save.items ?? []) set(0xd870 + (bit >> 3), 1 << (bit & 7));
+    for (const bit of save.events ?? []) set(0xd820 + (bit >> 3), 1 << (bit & 7));
+    for (const [area, mask] of save.beaten ?? []) set(0xd828 + area, mask);
+    const { gear = 0, beams = 0, area = 0 } = save;
+    const words = { 0x9a4: gear, 0x9a8: beams };
+    return need(new FakeGame({ area, bytes, words }).state(), 'no state');
+}
+const context = (state: GameState) => createEvaluationContext(pack.catalogue, state);
+const next = (save: Save): string | undefined => {
+    const state = stateOf(save);
+    return findNextStep(WALKTHROUGH, state, context(state))?.step.id;
+};
+
+const [KRAID, PHANTOON, DRAYGON, RIDLEY] = [
+    [1, 1],
+    [3, 1],
+    [4, 1],
+    [2, 1],
+] as const;
+const FOUR = [KRAID, PHANTOON, DRAYGON, RIDLEY];
+const BALL = 0x0004;
+const EARLY = { gear: 0x1004, items: [26, 34, 7], events: [0], beaten: [[0, 4]] } as const;
+/* every thing there is to wear, and every beam */
+const ALL_GEAR = 0xf32f;
+const ALL_BEAMS = 0x100f;
+const RICH = { ...EARLY, gear: ALL_GEAR, beams: ALL_BEAMS, items: [26, 34, 7, 14, 40] };
+const WITH_SUPERS = { ...EARLY, items: [26, 34, 7, 14] };
+const WITH_POWER_BOMBS = { ...EARLY, items: [26, 34, 7, 14, 40] };
+
+describe('the step that is next', () => {
+    it.each<[string, Save, string]>([
+        ['on the station', { area: 6 }, 'station'],
+        ['just landed', {}, 'lift'],
+        ['down the first lift', { area: 1 }, 'ball'],
+        ['with the ball', { gear: BALL }, 'missiles'],
+        ['the first missiles', { gear: BALL, items: [26, 34] }, 'bombs'],
+        ['other missiles alone are not those', { gear: BALL, items: [26, 25] }, 'missiles'],
+        ['the bombs', EARLY, 'charge'],
+        ['the charge beam', { ...EARLY, beams: 0x1000 }, 'plant'],
+        ['super missiles, and no charge beam', { ...WITH_SUPERS }, 'boots'],
+        ['the boots', { ...WITH_SUPERS, gear: 0x1104 }, 'giant'],
+        [
+            'the giant beaten',
+            { ...WITH_SUPERS, gear: 0x1104, beaten: [[0, 4], KRAID] },
+            'varia',
+        ],
+        [
+            'the first suit',
+            { ...WITH_SUPERS, gear: 0x1105, beaten: [[0, 4], KRAID] },
+            'speed',
+        ],
+        [
+            'the speed booster',
+            { ...WITH_SUPERS, gear: 0x3105, beaten: [[0, 4], KRAID] },
+            'wave',
+        ],
+        [
+            'the ice beam',
+            { ...WITH_SUPERS, gear: 0x3105, beams: 3, beaten: [[0, 4], KRAID] },
+            'power-bombs',
+        ],
+        [
+            'power bombs',
+            {
+                ...WITH_POWER_BOMBS,
+                gear: 0x3105,
+                beams: 2,
+                beaten: [[0, 4], KRAID],
+            },
+            'big-red',
+        ],
+        ['everything there is, and no fight won', RICH, 'giant'],
+        ['the last statue left', { ...RICH, beaten: FOUR }, 'statues'],
+        ['the way down open', { ...RICH, beaten: FOUR, events: [0, 0x0a] }, 'metroids'],
+        [
+            'no Metroid left',
+            { ...RICH, beaten: FOUR, events: [0, 0x0a, 0x10, 0x11, 0x12, 0x13] },
+            'brain',
+        ],
+        ['running', { ...RICH, beaten: [...FOUR, [5, 2]], events: [0, 0x0a, 0x0e] }, 'home'],
+    ])('SMETROID-30: %s', (_, save, step) => {
+        expect(next(save)).toBe(step);
+    });
+
+    it.each([
+        ['the giant', KRAID, 'giant'],
+        ['the ghost', PHANTOON, 'ghost'],
+        ['the one in the water', DRAYGON, 'sea'],
+        ['the thief', RIDLEY, 'thief'],
+    ] as const)('SMETROID-31: whichever of the four is left, here %s, is next', (_, left, step) => {
+        const beaten = [...FOUR.filter(b => b !== left)];
+        expect(next({ ...RICH, beaten, events: [0, 0x0b, 0x0c] })).toBe(step);
+    });
+
+    it('SMETROID-31: things found early are not asked for again, and nothing before them is lost', () => {
+        /* the speed booster without the first suit, before the giant */
+        const early = { ...WITH_SUPERS, gear: 0x3004 };
+        expect(next(early)).toBe('giant');
+        expect(next({ ...early, beaten: [[0, 4], KRAID] })).toBe('varia');
+        /* the ghost before the giant: what the wreck gives is after him */
+        expect(next({ ...early, items: WITH_POWER_BOMBS.items, beaten: [[0, 4], PHANTOON] })).toBe('giant');
+        /* down there with no way to freeze anything */
+        const cold = { ...RICH, beams: 0x1000, beaten: FOUR, events: [0, 0x0a] };
+        expect(next(cold)).toBe('cold');
+    });
+
+    it('SMETROID-30: only the run home is never done', () => {
+        expect(STEPS.filter(s => s.over.length === 0).map(s => s.id)).toEqual(['home']);
+        expect(WALKTHROUGH.chapters.at(-1)?.steps.at(-1)).not.toHaveProperty('done');
+        const state = stateOf({ events: [0x0e] });
+        const [end, ...before] = [...WALKTHROUGH.chapters].reverse();
+        expect(new Set(before.map(c => getChapterStatus(c, state, context(state))))).toEqual(
+            new Set(['done']),
+        );
+        expect(end?.steps.at(-1)?.id).toBe('home');
+    });
+
+    it('SMETROID-32: a chapter is named only once it has begun', () => {
+        const named = (save: Save) => {
+            const state = stateOf(save);
+            return WALKTHROUGH.chapters
+                .filter(
+                    c => !c.revealWhen || evaluate(c.revealWhen, state, context(state)) === 'met',
+                )
+                .map(c => c.id);
+        };
+        expect(named({})).toEqual(['arrival']);
+        expect(named(EARLY)).toEqual(['arrival', 'green']);
+        expect(named({ ...EARLY, gear: 0x1105 })).toEqual(['arrival', 'green', 'hot']);
+        expect(named({ ...EARLY, beaten: FOUR })).toHaveLength(7);
+    });
+
+    it('SMETROID-32: a step ahead of the next one is counted, not read out', () => {
+        for (const step of WALKTHROUGH.chapters.flatMap(c => c.steps).slice(0, -1))
+            expect(step.revealWhen, step.id).toEqual(step.done);
+    });
+});

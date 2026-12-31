@@ -1,0 +1,17 @@
+import type { PluginAssetsModule } from '@mabelguide/sdk/plugin';
+import { linkToThePastExtractor } from './a-link-to-the-past/extractor.js';
+import { GAME_ID as LINK_TO_THE_PAST } from './a-link-to-the-past/game-id.js';
+import { finalFantasyViExtractor } from './final-fantasy-vi/extractor.js';
+import { GAME_ID as FINAL_FANTASY_VI } from './final-fantasy-vi/game-id.js';
+import { superMetroidExtractor } from './super-metroid/extractor.js';
+import { GAME_ID as SUPER_METROID } from './super-metroid/game-id.js';
+
+const assets: PluginAssetsModule = {
+    id: 'snes',
+    extractors: new Map([
+        [LINK_TO_THE_PAST, linkToThePastExtractor],
+        [SUPER_METROID, superMetroidExtractor],
+        [FINAL_FANTASY_VI, finalFantasyViExtractor],
+    ]),
+};
+export default assets;

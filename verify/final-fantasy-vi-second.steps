@@ -1,0 +1,23 @@
+# From our second save, the second slot, under a town: on the World Map, then into the town.
+wait 30s
+A              # ends the opening, to the list of saves
+wait 5s
+Down
+wait 1s
+A
+wait 2s
+shot chosen
+A              # yes
+wait 9s
+shot world
+Right 0.2s
+wait 1s
+shot right
+Left 0.2s
+wait 1s
+Up 0.5s
+wait 6s
+shot town
+X
+wait 3s
+shot menu

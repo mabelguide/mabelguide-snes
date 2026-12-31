@@ -1,0 +1,39 @@
+# Final Fantasy VI (III in the US, version 1.1), RetroArch with Snes9x: power-on to the save in the second slot, in the first
+# town, a few steps, the menu, then out of the town to the World Map. The waits are guesses until the first run; followed
+# blind, the pictures are read after. The save is one we made from the cartridge's starting values, not anyone's play.
+wait 20s
+shot opening
+wait 10s
+A              # ends the opening, to the list of saves
+wait 5s
+shot saves     # the first thing to look at: are both there?
+Down           # from the first to the second
+wait 1s
+A
+wait 2s
+shot chosen
+A              # yes, this one
+wait 8s
+shot town
+Up 1.2s        # four tiles, then a wall
+wait 2s
+shot walked
+X              # the menu: the party, the GP and the time
+wait 3s
+shot menu
+A              # Items
+wait 2s
+shot items
+B              # up to the page's own top row
+wait 1s
+B              # the menu
+wait 1s
+B              # out of it
+wait 3s
+shot after
+Down 2.2s      # out of the town's south side
+wait 6s
+shot world
+Left 0.2s      # one tile on the World Map: which way he faces, and that x goes down
+wait 2s
+shot world-left

@@ -1,0 +1,101 @@
+# Super Metroid
+
+<!-- mabel:game-support:start -->
+
+| Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
+|---|---|---|---|---|---|---|---|
+| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; no missions | ref (9) |
+
+**2 stars: 44%**
+
+Map 13 of 32, Items 7 of 9, Missions 2 of 8, Manual 7 of 14, Chat 1 of 3
+
+<!-- mabel:game-support:end -->
+
+## Builds & Asset Extraction
+
+The Japan and US cartridge, in RetroArch's Snes9x core on Linux, matched by its header and checksum; the maps
+take only the file whose sha1 the manifest names. They are built on the player's PC from their own `.sfc` or `.smc`
+file, with the cog's build button.
+
+- Japan and US cartridge: sha1 `da957f0d63d14cb441d215462904c4fa8519c613`, from `mabel drive sha1` on the file, 2026-12-30.
+
+This repo holds names, addresses and formats only: no pictures, room tables, maps, code or text of the game's.
+
+Decomp search (2026-12-30): two sources give every address and format used here, `snesrev/sm` (MIT; its README names
+this same file) and `InsaneFirebat/sm_disassembly` (0BSD). They were read for facts; no code was taken.
+
+## Map
+
+- **Seven areas**, each one map: the game's own rooms from its own tiles, a pixel to a pixel, or as an outline.
+- **A room is hidden until you have been in it,** and all of it shows once you have.
+- **Items**: all 100, each where it lies with the game's own picture, ticked from the save. One in an orb is marked as
+  an orb, and its card says what is in it. One inside a block that looks like the others isn't marked, named or
+  counted until you have it, or you choose to see everything. A tick is only ever in a room that is drawn.
+- **Doors** that need more than a shot, in their own colour, gone once open for good; **save and map rooms**;
+  **refills**; **lifts and ways out**, which open the other area's map; **bosses**, ticked once beaten.
+- **You**: an arrow where Samus is, pointing the way she faces.
+
+The Map needs a Mabel that draws flat maps with ordinary pictures (MAP-598, in core 2.4.2). An older one draws the
+same map on the 3D card.
+
+## Vitals, Inventory, Missions & Reference
+
+Energy as a bar, with reserve, missiles, super missiles and power bombs once you have them; then the suits, beams
+and other things you hold, each with the game's own picture.
+
+Missions is the story in seven chapters, in the order most players take it, each step ticked from the save and marked
+on the Map while it is next. In another order it still holds: what you have isn't asked for again, and a boss you left
+behind is what is next.
+
+Ref is a short manual in our own words: the story as far as you are, the buttons, doors, moves, what each thing is for,
+and how to beat the bosses you have met, and the enemies of the areas you have been in.
+
+## Limitations
+
+- **Not shown:** the buttons are a list, not a drawn pad: Mabel has no picture of this console's pad.
+- **Not shown:** water, fog, lava's surface, and enemies.
+- **Not shown:** Ceres's last room, black here: the cartridge has a picture of a fight there, not of the room.
+- **Not shown:** each room is drawn one way: Zebes awake, the Wrecked Ship with its power on, and a boss's room as
+  it is after the fight.
+- **Not shown:** a save station and a refill have nothing to tick, and a door that shuts again keeps its mark.
+- **Not shown:** Ceres after you load a save: the game keeps no map of it, so its rooms are hidden again, and at
+  "Everything" its boss has no tick.
+- **Can be wrong:** three small rooms that share all their squares of the game's map with others (two in Crateria, one
+  in Maridia) show only while you are in them.
+- **Can be wrong:** a far background that moves against the room is drawn as it stands at the room's first corner.
+- **Can be wrong:** a step for something many players skip (a beam, the high jump) counts as done once you are past it.
+- **Not supported:** the European cartridge, randomizers and other changed games, other cores than Snes9x, and Windows.
+
+## Verification
+
+- Unit tests on a made-up cartridge and a made-up running game, and both halves in the core's own sandboxes.
+- Built from the real cartridge (2026-12-30): all seven areas in 22 seconds in the core's sandbox, 100 items pinned
+  (the game's own total), and every area's picture looked at whole.
+- In the app at a phone's and an iPad's size (2026-12-30), fed a made-up save: Crateria, Brinstar, Norfair.
+- Missions, Ref and Items in the app at six made-up points of a game, from landing to Tourian (2026-12-30), with each
+  step's place found in the real cartridge.
+- Eleven files of seven saves that players shared (2026-12-30), read through the pack: those said to have every item
+  have all 100 item bits set, and none that isn't on the Map. In each, energy, missiles and the rest come to what its
+  items give. This checks the save's part of the memory, not where she is. At "Where to go next", no pin of any of them
+  is outside a drawn room, but for the one Next points at.
+- On the gaming PC (2026-12-30), Snes9x in RetroArch, the title's own ten demos (`verify/super-metroid-demos.steps`),
+  no button pressed. The core's own reader found the game's memory 14 seconds after the start and read it each second.
+  In 21 pictures the energy, missiles, super missiles, power bombs, area, room, place, way she faces and the screens she had been on were
+  those on the screen, and in one demo five missiles went to none. The suits, the Grappling Beam and the X-Ray Scope
+  were seen worn or listed where they were read. For this a demo was read as if it were play: Mabel itself shows
+  nothing of a demo, and showed nothing. What was read at four of the
+  pictures was then drawn in the app, and the arrow stood where she does.
+- On the gaming PC (2026-12-30), Snes9x in RetroArch, two saves players shared on zophar.net (number 33686, sha1
+  `4187c564c1b94092acc0455af2cfface693d5d9f`, its first file; number 35474, sha1
+  `6e9b821552f1e8ff27d70a19e923819b491ffaa6`, its third), with a second Mabel open beside the game at a phone's
+  and an iPad's size. The presses were written before each start (`verify/super-metroid-load-save.steps` loads a save).
+  - Loaded from the title: energy 782 of 799, 200 in reserve, every count, and every beam, suit and other thing
+    held, as on the screen and the game's own item page. The pause screen was told from play.
+  - A yellow door opened with a power bomb: its bit was set and its mark went from the Map. Through it, the next room
+    was drawn as she came in. Hits took her from 399 energy to 304. She took the power bombs there: the count went from 35 to
+    40 of 40, the item's bit was set, and it ticked on the Map.
+  - The first save put, by us, at two other save rooms of the game's: Brinstar, where the game's map crosses out Kraid,
+    beaten in what was read; and Norfair, whose map station she hadn't used, where the game showed only rooms she had been in.
+- **Built, not seen in play:** a boss or a map station's mark being made, what has happened in the story, a step of
+  Missions ticking, a lift taken, the reserve being used, and the Items, Missions and Ref pages beside the running game.

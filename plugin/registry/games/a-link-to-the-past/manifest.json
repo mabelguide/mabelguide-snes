@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "gameId": "a-link-to-the-past",
+  "requiresStateSchema": 2,
+  "title": "The Legend of Zelda: A Link to the Past",
+  "capabilities": ["map_2d", "location", "stats"],
+  "items": {},
+  "locations": {
+    "light-world": {
+      "name": "Light World"
+    },
+    "dark-world": {
+      "name": "Dark World"
+    },
+    "dungeon-1": {
+      "name": "Sanctuary and Sewers"
+    },
+    "dungeon-2": {
+      "name": "Hyrule Castle"
+    },
+    "dungeon-3": {
+      "name": "Eastern Palace"
+    },
+    "dungeon-4": {
+      "name": "Desert Palace"
+    },
+    "dungeon-5": {
+      "name": "Castle Tower"
+    },
+    "dungeon-6": {
+      "name": "Swamp Palace"
+    },
+    "dungeon-7": {
+      "name": "Palace of Darkness"
+    },
+    "dungeon-8": {
+      "name": "Misery Mire"
+    },
+    "dungeon-9": {
+      "name": "Skull Woods"
+    },
+    "dungeon-10": {
+      "name": "Ice Palace"
+    },
+    "dungeon-11": {
+      "name": "Tower of Hera"
+    },
+    "dungeon-12": {
+      "name": "Thieves’ Town"
+    },
+    "dungeon-13": {
+      "name": "Turtle Rock"
+    },
+    "dungeon-14": {
+      "name": "Ganon’s Tower"
+    }
+  }
+}

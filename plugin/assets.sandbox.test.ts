@@ -1,0 +1,108 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { isValidAssetOutput } from '@mabelguide/sdk';
+import { buildPlugin } from '@mabelguide/sdk/build';
+import { AssetSandbox, InputSet, loadQuickJs, readPluginManifest } from '@mabelguide/sdk/host';
+import { expect, it } from 'vitest';
+import { fakeCartridge, fileOf, PALACE } from './a-link-to-the-past/cartridge.fixtures.js';
+import { linkToThePastExtractor } from './a-link-to-the-past/extractor.js';
+import { GAME_ID } from './a-link-to-the-past/game-id.js';
+import { PALACES } from './a-link-to-the-past/palaces.js';
+import { madeUpCartridge as fakeFantasy, TOWN } from './final-fantasy-vi/cartridge.fixtures.js';
+import { finalFantasyViExtractor } from './final-fantasy-vi/extractor.js';
+import { GAME_ID as FINAL_FANTASY_VI } from './final-fantasy-vi/game-id.js';
+import { fakeCartridge as fakeMetroid } from './super-metroid/cartridge.fixtures.js';
+import { superMetroidExtractor } from './super-metroid/extractor.js';
+import { GAME_ID as SUPER_METROID } from './super-metroid/game-id.js';
+import { PLACES } from './super-metroid/places.js';
+
+/* a world is 4,096 pixels a side, drawn by an interpreter in an interpreter: room for its work */
+const BUILD_AND_SANDBOX_TIMEOUT_MS = 180_000;
+/* A clock that never moves: this test isn't about the sandbox's time budgets. */
+const stillClock = (): number => 0;
+
+/* The extractor as the core runs it: bundled, in the asset sandbox, reading the file by range. */
+it(
+    'ALTTP-01, SMETROID-01, FFVI-01: lists each game’s maps and builds one in the sandbox from the file on disk',
+    async () => {
+        const out = fs.mkdtempSync(path.join(os.tmpdir(), 'snes-assets-'));
+        await buildPlugin({ srcDir: path.resolve(__dirname), outDir: out, testedWith: ['test'] });
+        const read = readPluginManifest(out);
+        if ('problem' in read) throw new Error(read.problem);
+        const assetsFile = read.manifest.assets?.file;
+        if (assetsFile === undefined) throw new Error('the build made no assets bundle');
+
+        const gameDir = fs.mkdtempSync(path.join(os.tmpdir(), 'snes-files-'));
+        const cartridge = path.join(gameDir, 'game.sfc');
+        fs.writeFileSync(cartridge, fakeCartridge());
+        const quickJs = await loadQuickJs();
+        /* a file is measured once, when it is opened: each cartridge is its own */
+        const open = (file: string) => {
+            const inputs = new InputSet([file], gameDir);
+            const sandbox = new AssetSandbox(quickJs, {
+                name: 'snes',
+                code: fs.readFileSync(path.join(out, assetsFile), 'utf8'),
+                inputs,
+                log: () => {},
+                now: stillClock,
+            });
+            const close = () => {
+                sandbox.dispose();
+                inputs.close();
+            };
+            return { sandbox, close };
+        };
+        const { sandbox, close } = open(cartridge);
+        try {
+            expect(sandbox.games()).toEqual([GAME_ID, SUPER_METROID, FINAL_FANTASY_VI]);
+            expect(sandbox.list(GAME_ID, 'folder').assets.map(a => a.id)).toEqual([
+                'item-pictures',
+                'light-world',
+                'dark-world',
+                ...PALACES.map(p => p.id),
+            ]);
+            const kindsOf = (id: string) => sandbox.build(GAME_ID, id).outputs.map(o => o.kind);
+            expect(kindsOf('light-world')).toEqual(['floorplan', 'location', 'image']);
+            expect(kindsOf(PALACE.id)).toContain('floorplan');
+        } finally {
+            close();
+        }
+
+        const metroid = path.join(gameDir, 'metroid.sfc');
+        fs.writeFileSync(metroid, fakeMetroid());
+        const other = open(metroid);
+        try {
+            const { assets } = other.sandbox.list(SUPER_METROID, 'folder');
+            expect(assets.map(a => a.id)).toEqual(['item-pictures', ...PLACES.map(p => p.id)]);
+            const { outputs } = other.sandbox.build(SUPER_METROID, 'crateria');
+            expect(outputs.map(o => o.kind).sort()).toEqual(['floorplan', 'image', 'location', 'mesh']);
+        } finally {
+            other.close();
+        }
+
+        const fantasy = path.join(gameDir, 'fantasy.sfc');
+        fs.writeFileSync(fantasy, fakeFantasy());
+        const last = open(fantasy);
+        try {
+            const { assets } = last.sandbox.list(FINAL_FANTASY_VI, 'folder');
+            expect(assets.map(a => a.id)).toEqual(expect.arrayContaining(['world-1', 'world-2']));
+            const { outputs } = last.sandbox.build(FINAL_FANTASY_VI, `map-${TOWN}`);
+            expect(new Set(outputs.map(o => o.kind))).toContain('floorplan');
+        } finally {
+            last.close();
+        }
+    },
+    BUILD_AND_SANDBOX_TIMEOUT_MS,
+);
+
+/* Outside the sandbox, an output straight from buildAsset is held to what the core takes. */
+it('makes what the core takes', () => {
+    const outputs = ['dark-world', PALACE.id].flatMap(id =>
+        linkToThePastExtractor().buildAsset(id, [fileOf(fakeCartridge())]),
+    );
+    outputs.push(...superMetroidExtractor().buildAsset('crateria', [fileOf(fakeMetroid())]));
+    outputs.push(...finalFantasyViExtractor().buildAsset(`map-${TOWN}`, [fileOf(fakeFantasy())]));
+    expect(outputs.length).toBeGreaterThan(7);
+    expect(outputs.every(isValidAssetOutput)).toBe(true);
+});

@@ -1,0 +1,256 @@
+{
+  "gameId": "a-link-to-the-past",
+  "title": "The Legend of Zelda: A Link to the Past",
+  "displayName": "A Link to the Past",
+  "builds": [
+    {
+      "id": "SNES-THE-LEGEND-OF-ZELDA.AF0D.v0",
+      "label": "US cartridge",
+      "verification": "unit_only"
+    }
+  ],
+  "map": {
+    "status": "partial",
+    "assetSource": "local_files",
+    "geometry": "vector_surfaces",
+    "layers": "multi_floor",
+    "actors": {
+      "enemies": "none",
+      "npcs": "none",
+      "rivalsOrPlayers": "none"
+    }
+  },
+  "vitals": [
+    "hearts",
+    "magic"
+  ],
+  "icons": "rom",
+  "reference": ["backstory", "so-far", "how-to-play", "people", "tools", "worn", "in-bottles"],
+  "features": {
+    "map.render": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+    },
+    "map.outline": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+    },
+    "map.hybrid": {
+      "state": "no"
+    },
+    "map.tilt3d": {
+      "state": "no"
+    },
+    "map.rotate": {
+      "state": "no"
+    },
+    "map.heightShading": {
+      "state": "no"
+    },
+    "map.floors": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, four recorded saves running in RetroArch's Snes9x, each inside a dungeon"
+    },
+    "map.floorNames": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, four recorded saves running in RetroArch's Snes9x, each inside a dungeon"
+    },
+    "map.floorsBelow": {
+      "state": "no"
+    },
+    "map.wholeMap": {
+      "state": "no"
+    },
+    "map.everyArea": {
+      "state": "no"
+    },
+    "map.playerPosition": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+    },
+    "map.playerHeading": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+    },
+    "map.follow": {
+      "state": "yes"
+    },
+    "map.fogOfWar": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, four recorded saves running in RetroArch's Snes9x, each inside a dungeon"
+    },
+    "map.secretAreasHidden": {
+      "state": "no"
+    },
+    "map.enemies": {
+      "state": "no"
+    },
+    "map.enemyPictures": {
+      "state": "no"
+    },
+    "map.enemyHealthBars": {
+      "state": "no"
+    },
+    "map.enemyTips": {
+      "state": "no"
+    },
+    "map.bosses": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, four recorded saves running in RetroArch's Snes9x, each inside a dungeon"
+    },
+    "map.bossTips": {
+      "state": "no"
+    },
+    "map.people": {
+      "state": "no"
+    },
+    "map.rivals": {
+      "state": "no"
+    },
+    "map.items": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+    },
+    "map.exits": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, four recorded saves running in RetroArch's Snes9x, each inside a dungeon"
+    },
+    "map.stairLinks": {
+      "state": "no"
+    },
+    "map.pointsOfInterest": {
+      "state": "no"
+    },
+    "map.clearsFound": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+    },
+    "map.nextMarked": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+    },
+    "map.routes": {
+      "state": "no"
+    },
+    "map.notes": {
+      "state": "yes"
+    },
+    "items.carried": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+    },
+    "items.equipment": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+    },
+    "items.counts": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+    },
+    "items.vitals": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+    },
+    "items.level": {
+      "state": "no"
+    },
+    "items.gamePictures": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+    },
+    "items.details": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+    },
+    "items.whereToFind": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+    },
+    "items.showOnMap": {
+      "state": "no"
+    },
+    "missions.main": {
+      "state": "no"
+    },
+    "missions.walkthrough": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+    },
+    "missions.side": {
+      "state": "no"
+    },
+    "missions.optionalBosses": {
+      "state": "no"
+    },
+    "missions.requirements": {
+      "state": "no"
+    },
+    "missions.collectibles": {
+      "state": "no"
+    },
+    "missions.showOnMap": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+    },
+    "missions.timeline": {
+      "state": "no"
+    },
+    "ref.controls": {
+      "state": "no"
+    },
+    "ref.controllerPicture": {
+      "state": "no"
+    },
+    "ref.onScreen": {
+      "state": "no"
+    },
+    "ref.howToPlay": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+    },
+    "ref.moves": {
+      "state": "no"
+    },
+    "ref.moveButtons": {
+      "state": "no"
+    },
+    "ref.enemies": {
+      "state": "no"
+    },
+    "ref.enemyPictures": {
+      "state": "no"
+    },
+    "ref.enemyWeaknesses": {
+      "state": "no"
+    },
+    "ref.enemyFilters": {
+      "state": "no"
+    },
+    "ref.storySoFar": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+    },
+    "ref.backstory": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+    },
+    "ref.people": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+    },
+    "ref.fillsInAsYouPlay": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, recorded saves from the start, the middle and the end of a game running in RetroArch's Snes9x"
+    },
+    "chat.knowsYourGame": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, the real game running in RetroArch's Snes9x"
+    },
+    "chat.suggestions": {
+      "state": "no"
+    },
+    "chat.hints": {
+      "state": "no"
+    }
+  }
+}

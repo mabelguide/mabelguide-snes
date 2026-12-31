@@ -1,0 +1,195 @@
+# From our second save, the first slot, before a chest in a cave: guests in the party, a chest opened, and the pages for espers,
+# spells and relics. The walk after it is too short for a fight to come.
+wait 30s
+A              # ends the opening, to the list of saves
+wait 5s
+shot saves
+A              # the first
+wait 2s
+shot chosen
+A              # yes
+wait 9s
+shot cave
+Up 0.15s
+wait 500ms
+A              # the chest
+wait 2s
+shot chest
+A
+wait 1s
+X
+wait 3s
+shot menu
+Down
+wait 300ms
+A              # Skills
+wait 1s
+A              # the first person
+wait 2s
+shot skills
+Up             # it starts on Magic
+wait 300ms
+A              # Espers
+wait 2s
+shot espers
+B
+wait 1s
+Down
+wait 300ms
+A              # Magic
+wait 2s
+shot magic
+B
+wait 1s
+B
+wait 1s
+Down
+wait 300ms
+Down
+wait 300ms
+Down
+wait 300ms
+A              # Relic
+wait 1s
+A              # the first person
+wait 2s
+shot relic
+B
+wait 1s
+B
+wait 1s
+B
+wait 1s
+B
+wait 3s
+shot after
+Left 0.8s
+wait 200ms
+Right 0.8s
+wait 200ms
+Left 0.8s
+wait 200ms
+Right 0.8s
+wait 200ms
+Left 0.8s
+wait 200ms
+Right 0.8s
+wait 200ms
+Left 0.8s
+wait 200ms
+Right 0.8s
+wait 200ms
+Left 0.8s
+wait 200ms
+Right 0.8s
+wait 200ms
+Left 0.8s
+wait 200ms
+Right 0.8s
+wait 200ms
+Left 0.8s
+wait 200ms
+Right 0.8s
+wait 200ms
+Left 0.8s
+wait 200ms
+Right 0.8s
+wait 200ms
+Left 0.8s
+wait 200ms
+Right 0.8s
+wait 200ms
+wait 3s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+shot fight-1
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+shot fight-2
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+shot fight-3
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+shot fight-4
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+wait 4s
+shot over
+X
+wait 3s
+shot menu-after

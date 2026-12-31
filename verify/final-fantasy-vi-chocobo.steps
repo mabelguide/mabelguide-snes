@@ -1,0 +1,43 @@
+# From our own save, the first slot: a town with a stable is the tile to his left. In, up its one way to the stable, and to the
+# keeper's counter, spoken to from the side he looks to. A ride costs 250 GP. Followed blind.
+wait 30s
+A              # ends the opening, to the list of saves
+wait 5s
+A              # the first
+wait 2s
+A              # yes
+wait 9s
+shot on-foot
+Left 0.2s
+wait 5s
+shot town
+Up 0.4s        # two, to row 59
+wait 1s
+Right 2.27s    # nine, to column 24
+wait 1s
+shot street
+Up 1.2s        # five, to the door
+wait 4s
+shot stable
+Up 0.15s
+wait 1s
+Left 0.6s      # to the counter
+wait 1s
+A
+wait 2s
+shot asked
+A              # yes
+wait 12s
+shot riding
+A 2s           # forward
+wait 1s
+shot forward
+Right 1s       # a turn to the right
+wait 1s
+shot turned
+A 2s
+wait 1s
+shot further
+B              # off it
+wait 5s
+shot landed

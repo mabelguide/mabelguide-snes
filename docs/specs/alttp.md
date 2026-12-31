@@ -1,0 +1,83 @@
+# A Link to the Past, live
+
+Both worlds and the dungeons with Link on them, what there is to find in each, the story's next
+step, and what he carries (the lead, 2026-12-29).
+
+Everything drawn is made on the player's PC from their own cartridge file. The repository holds names
+and addresses only: no pictures, positions, maps, code or text of the game's.
+
+## The maps
+
+- **ALTTP-01** Building gives one map for each of the two worlds, whole, from the player's cartridge
+  file alone, as the cartridge's own loader draws it.
+- **ALTTP-02** The outline tells water, walls, ledges, holes and things to lift from open ground, by
+  how the game itself says each tile behaves.
+- **ALTTP-03** Link is on the map of the world he is in, where he stands, pointing the way he faces.
+- **ALTTP-04** A heart piece lying in the open is pinned where the cartridge has it, and ticks once
+  the save says it is taken.
+- **ALTTP-05** Where there is no map of where he is (the far corners, a cave he was already in when
+  the game was opened), the Map stays on the world he is in and Link is not drawn, rather than drawn
+  somewhere he isn't.
+- **ALTTP-06** Another cartridge, or another version of this one, builds nothing and says why.
+
+## The dungeons
+
+- **ALTTP-30** Building gives each dungeon's floors from the player's cartridge file alone, by the
+  game's own names, each room where the game's own pause map has it.
+- **ALTTP-31** In a dungeon Link is on the floor he is on, where he stands, also in the rooms the
+  pause map puts elsewhere than their numbers do; a pin is in one place on a floor wherever he is.
+- **ALTTP-32** In a house or a cave Link is shown at the door he went in by.
+- **ALTTP-33** What he does in a room (a chest, a door, a quarter seen) shows at once, though the save
+  hears of it only as he leaves the room.
+- **ALTTP-34** A quarter of a room that is no part of the dungeon is not drawn.
+- **ALTTP-35** A floor is listed once, and below the last spoiler level only when he has been on it or
+  holds the dungeon's map. A part of a floor he hasn't seen is hidden until he has.
+- **ALTTP-36** Each chest is pinned where the room has it, says what it holds, and ticks opened.
+- **ALTTP-37** Each key that is in no chest is pinned, says who or what has it, and ticks taken.
+- **ALTTP-38** Each locked door and each weak wall is pinned once, though two rooms have it, and ticks
+  open. In a recorded game, keys taken less doors opened is the game's own count of keys left.
+- **ALTTP-39** A dungeon's boss is marked and named only once he has been in its room, and ticks beaten.
+- **ALTTP-40** The stairs say which floor they lead to, and the ways out lead to their world.
+- **ALTTP-41** Each way into a dungeon is pinned in its world and opens the dungeon's map. It is named
+  once he has been inside by one of them.
+- **ALTTP-42** A door that leads into no dungeon, but to chests or a heart piece, is pinned with how
+  many, once he has been inside, and ticks when all are found.
+
+## The story
+
+- **ALTTP-50** Missions gives the main story step by step, and what is next, from the save alone. Over a
+  recorded game what is next only ever moves on.
+- **ALTTP-51** A chapter is named only once the one before it is behind him; nothing is said on the title.
+- **ALTTP-52** A step that sends him somewhere has a pin there, found in the cartridge, which the Map
+  draws while that step is next. One step (the bird) has none: the cartridge has no list with its spot.
+- **ALTTP-53** The palaces of the dark world can be won in another order. What is next stays among them until
+  all seven crystals are his: Turtle Rock's own step ends only with the last of them. _(the lead session,
+  2026-12-30: with Turtle Rock won before the Ice Palace, what was next passed the Ice Palace by for good)_
+
+## The manual
+
+- **ALTTP-60** Ref has a page each for the story, how to play, the people, and what he may hold, with what
+  each thing is for and where it is had, for every one of them. A thing is named
+  once he has had it, or what replaces it.
+- **ALTTP-61** Each part of the story and each person is named only once the save says he has got there,
+  and stays named.
+
+## What he carries
+
+- **ALTTP-10** Items shows hearts, magic, rupees, bombs, arrows, heart pieces and, in a dungeon, small
+  keys, as the game counts them.
+- **ALTTP-11** Items shows what Link holds, the better thing in the place of the one it replaces: a
+  sword left with the smiths is not held.
+- **ALTTP-12** Each bottle is shown by what is in it, and how many hold the same.
+- **ALTTP-14** In a dungeon Items shows what he has found of that dungeon alone: its map, its compass,
+  its big key and how many small keys are left. Outside, none of it is there.
+- **ALTTP-15** Each thing in Items is drawn as the game's own menu draws it, from the player's cartridge.
+- **ALTTP-13** The pendants are told apart, and the crystals counted.
+
+## What isn't said
+
+- **ALTTP-20** A read that fails gives nothing at all, never a part of the truth.
+- **ALTTP-21** The title, the file menus, the demo, loading and the ending say nothing of a save.
+- **ALTTP-22** The dark world is not named before the save has it reached: not in the list of maps, nor
+  in what the build says it makes, and no count tells of the crystals before the first.
+- **ALTTP-23** The running half of the plugin does not carry the half that draws.

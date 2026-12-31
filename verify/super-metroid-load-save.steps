@@ -1,0 +1,34 @@
+# Super Metroid (Japan, USA), RetroArch with Snes9x: power-on to a save in the first file, then the map and the
+# item page. These waits landed in every one of four starts on the gaming PC (2026-12-30). Followed blind, the pictures
+# are read after. The save goes in the headless profile's own folder, never the player's.
+wait 25s
+Start
+wait 5s
+shot title
+Start
+wait 5s
+shot files
+Start
+wait 5s
+shot options
+Start
+wait 6s
+shot areas
+Start
+wait 5s
+shot station
+Start
+wait 12s
+shot loaded
+Right 0.3s
+wait 1s
+shot right
+Start
+wait 4s
+shot map
+R
+wait 4s
+shot items
+Start
+wait 4s
+shot after

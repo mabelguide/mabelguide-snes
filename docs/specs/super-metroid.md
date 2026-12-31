@@ -1,0 +1,63 @@
+# Super Metroid
+
+Asked for on 2026-12-30: the game's own rooms joined into a map of each area, drawn as the game has them, and
+what there is to find in them. The same day: Items with the game's own pictures, Missions and Ref.
+
+## The maps
+
+- **SMETROID-01** Each area (Crateria, Brinstar, Norfair, Wrecked Ship, Maridia, Tourian, Ceres) is one map, its
+  rooms joined where the game's own map has them, built on the player's PC from their cartridge.
+- **SMETROID-02** A room is drawn from the game's own tiles in its own colours, a pixel for a pixel, and isn't smoothed.
+- **SMETROID-03** The Outline draws where she can be, the slopes, the spikes and the doors. It doesn't tell a block
+  that breaks from one that doesn't.
+- **SMETROID-04** The arrow is where she is on the area's map, and points the way she faces.
+- **SMETROID-05** A room, and every pin in it, is shown once she has been in it, and stays shown when she is in
+  another area. It isn't shown early, not even when a map station has given its place.
+- **SMETROID-06** A part of a room nobody can get into isn't drawn.
+- **SMETROID-07** Only the cartridge these maps were made for is taken. Any other file builds nothing, and says why.
+- **SMETROID-13** An area isn't named before she has been in it.
+
+## What is marked
+
+- **SMETROID-08** Every item in the ground is marked where it lies, and ticks from its own bit in the save.
+- **SMETROID-14** An orb is marked as an orb, and doesn't say what is in it: that is on its card, behind a tap.
+- **SMETROID-15** An item inside a block that looks like the others is not drawn, named or counted before she has it,
+  at any level but Everything (MAP-170, MAP-172). Being in its room doesn't show it.
+- **SMETROID-16** An item, a boss or a map station is ticked only in a room that is drawn. The app shows a found pin
+  even in a room it hides, and a save can say more than the Map: it keeps no visited screens of Ceres, and the title's
+  demos have everything taken and nothing seen.
+- **SMETROID-09** A door that needs more than a shot is marked in its own colour and says what opens it. Once it is open
+  for good its mark goes, as its colour does in the game.
+- **SMETROID-10** Save, map, energy and missile stations are marked. The map station ticks once used. The refills are a
+  kind of their own, so they can be switched off.
+- **SMETROID-11** A lift or a way out to another area opens that area's map.
+- **SMETROID-12** A boss is marked in its room, and ticks once beaten.
+
+## What is read
+
+- **SMETROID-20** When any part of a sample can't be read, the whole sample is dropped.
+- **SMETROID-21** While the game goes from one room or screen to another, what was last so stands.
+- **SMETROID-22** At the title, in a film and in the game's own demos, nothing of a save is shown.
+- **SMETROID-23** Items lists each suit, beam and other thing she has, and none she hasn't.
+- **SMETROID-24** Energy, reserve, missiles, super missiles and power bombs are the game's own counts, and a kind she
+  has none of yet isn't listed.
+- **SMETROID-25** Each item's picture, in Items and on the Map, is the game's own, made on the player's PC from their
+  cartridge.
+- **SMETROID-26** The game is known by the id the core makes from the cartridge's own header, letter for letter.
+
+## What to do next
+
+- **SMETROID-30** Missions has the story in the order most players take it. A step ticks from what the save says: what
+  it gives, or what makes it needless. Only the run home, which the game never goes back to a save from, has none.
+- **SMETROID-31** Other orders are common. What she found early isn't asked for again, and whichever of the four bosses
+  is left is what is next, however far she is.
+- **SMETROID-32** A chapter is named once it has begun, and a step further on is counted, not read out.
+- **SMETROID-36** While a step is next, the Map marks where it is, also in a room she hasn't seen.
+
+## Ref
+
+- **SMETROID-33** A short manual in our own words: the story, how to play, doors, moves, items, beams, bosses and
+  enemies. Each thing she can find is there once, with what it is for and where it was.
+- **SMETROID-34** A boss is named once she has stood in its room or beaten it, an enemy once she has been in an area
+  where it lives, each with how to beat it.
+- **SMETROID-35** The story so far goes no further than she has, and a move is told of once she can make it.

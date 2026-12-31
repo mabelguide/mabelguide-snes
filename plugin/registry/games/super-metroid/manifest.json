@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "gameId": "super-metroid",
+  "requiresStateSchema": 2,
+  "title": "Super Metroid",
+  "capabilities": ["map_2d", "location", "stats"],
+  "items": {},
+  "locations": {
+    "crateria": {
+      "name": "Crateria"
+    },
+    "brinstar": {
+      "name": "Brinstar"
+    },
+    "norfair": {
+      "name": "Norfair"
+    },
+    "wrecked-ship": {
+      "name": "Wrecked Ship"
+    },
+    "maridia": {
+      "name": "Maridia"
+    },
+    "tourian": {
+      "name": "Tourian"
+    },
+    "ceres": {
+      "name": "Ceres Station"
+    }
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "gameId": "super-metroid",
+  "title": "Super Metroid",
+  "displayName": "Super Metroid",
+  "builds": [
+    {
+      "id": "SNES-Super-Metroid.F8DF.v0",
+      "label": "Japan and US cartridge",
+      "verification": "attract_only"
+    }
+  ],
+  "map": {
+    "status": "partial",
+    "assetSource": "local_files",
+    "geometry": "vector_surfaces",
+    "layers": "single",
+    "actors": {
+      "enemies": "none",
+      "npcs": "none",
+      "rivalsOrPlayers": "none"
+    }
+  },
+  "vitals": [
+    "energy"
+  ],
+  "icons": "rom",
+  "reference": [
+    "backstory",
+    "so-far",
+    "how-to-play",
+    "doors",
+    "tricks",
+    "worn",
+    "beams",
+    "bosses",
+    "enemies"
+  ],
+  "features": {
+    "map.render": {
+      "state": "yes",
+      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: Crateria, Brinstar and Norfair at a phone's and an iPad's size"
+    },
+    "map.outline": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "map.hybrid": {
+      "state": "no"
+    },
+    "map.tilt3d": {
+      "state": "no"
+    },
+    "map.rotate": {
+      "state": "no"
+    },
+    "map.heightShading": {
+      "state": "no"
+    },
+    "map.floors": {
+      "state": "no"
+    },
+    "map.floorNames": {
+      "state": "no"
+    },
+    "map.floorsBelow": {
+      "state": "no"
+    },
+    "map.wholeMap": {
+      "state": "no"
+    },
+    "map.everyArea": {
+      "state": "no"
+    },
+    "map.playerPosition": {
+      "state": "yes",
+      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: from the ship through a door into the next room, as pictured. In the title's demos too, in 21 pictures"
+    },
+    "map.playerHeading": {
+      "state": "yes",
+      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: left, right and facing out. In the title's demos too"
+    },
+    "map.follow": {
+      "state": "yes"
+    },
+    "map.fogOfWar": {
+      "state": "yes",
+      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: a room showed as she came into it. In the title's demos the screens were those of the game's own small map, in 21 pictures"
+    },
+    "map.secretAreasHidden": {
+      "state": "no"
+    },
+    "map.enemies": {
+      "state": "no"
+    },
+    "map.enemyPictures": {
+      "state": "no"
+    },
+    "map.enemyHealthBars": {
+      "state": "no"
+    },
+    "map.enemyTips": {
+      "state": "no"
+    },
+    "map.bosses": {
+      "state": "yes",
+      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: Kraid ticked where the game's own map crosses him out"
+    },
+    "map.bossTips": {
+      "state": "no"
+    },
+    "map.people": {
+      "state": "no"
+    },
+    "map.rivals": {
+      "state": "no"
+    },
+    "map.items": {
+      "state": "yes",
+      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: the power bombs behind Crateria's yellow door, ticked as she took them"
+    },
+    "map.exits": {
+      "state": "yes",
+      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: the lifts and ways out of Crateria, Brinstar and Norfair. None was used"
+    },
+    "map.stairLinks": {
+      "state": "no"
+    },
+    "map.pointsOfInterest": {
+      "state": "yes",
+      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: save rooms and doors, in three areas"
+    },
+    "map.clearsFound": {
+      "state": "yes",
+      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: a yellow door's mark went as a power bomb opened it, and an item ticked as it was taken"
+    },
+    "map.nextMarked": {
+      "state": "yes",
+      "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: the golden statues marked while they were next"
+    },
+    "map.routes": {
+      "state": "no"
+    },
+    "map.notes": {
+      "state": "yes"
+    },
+    "items.carried": {
+      "state": "yes"
+    },
+    "items.equipment": {
+      "state": "yes",
+      "seen": "Read on the gaming PC, 2026-12-30: in two shared saves the suits, beams, boots and the rest were those of the game's own item page. The Items page itself was seen with a made-up save"
+    },
+    "items.counts": {
+      "state": "yes",
+      "seen": "Shared saves on the gaming PC, 2026-12-30: missiles, super missiles, power bombs (35, 34, 35, then 40 of 40) and 200 in reserve as on the screen. In the title's demos missiles ran from 5 to 0"
+    },
+    "items.vitals": {
+      "state": "yes",
+      "seen": "Shared saves on the gaming PC, 2026-12-30: 782 of 799, and 399 falling to 304 as she was hit, as on the screen"
+    },
+    "items.level": {
+      "state": "no"
+    },
+    "items.gamePictures": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "items.details": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "items.whereToFind": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "items.showOnMap": {
+      "state": "no"
+    },
+    "missions.main": {
+      "state": "no"
+    },
+    "missions.walkthrough": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "missions.side": {
+      "state": "no"
+    },
+    "missions.optionalBosses": {
+      "state": "no"
+    },
+    "missions.requirements": {
+      "state": "no"
+    },
+    "missions.collectibles": {
+      "state": "no"
+    },
+    "missions.showOnMap": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "missions.timeline": {
+      "state": "no"
+    },
+    "ref.controls": {
+      "state": "no"
+    },
+    "ref.controllerPicture": {
+      "state": "no"
+    },
+    "ref.onScreen": {
+      "state": "no"
+    },
+    "ref.howToPlay": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "ref.moves": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "ref.moveButtons": {
+      "state": "no"
+    },
+    "ref.enemies": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "ref.enemyPictures": {
+      "state": "no"
+    },
+    "ref.enemyWeaknesses": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "ref.enemyFilters": {
+      "state": "no"
+    },
+    "ref.storySoFar": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "ref.backstory": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "ref.people": {
+      "state": "no"
+    },
+    "ref.fillsInAsYouPlay": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "chat.knowsYourGame": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+    },
+    "chat.suggestions": {
+      "state": "no"
+    },
+    "chat.hints": {
+      "state": "no"
+    }
+  }
+}

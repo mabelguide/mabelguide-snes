@@ -1,0 +1,33 @@
+# From our own save, the first slot: outside, on the airship's own tile. Up it goes, forward, a turn, and down again.
+# Followed blind. Pressing A on the tile already lifts it off.
+wait 30s
+A              # ends the opening, to the list of saves
+wait 5s
+A              # the first
+wait 2s
+A              # yes
+wait 9s
+shot on-foot
+A              # on board
+wait 5s
+shot deck
+Left 0.5s
+wait 1s
+A              # the wheel
+wait 2s
+shot wheel
+A              # the first answer: lift off
+wait 8s
+shot up
+A 3s           # forward
+wait 1s
+shot forward
+Left 1s        # a turn to the left
+wait 1s
+shot turned
+A 2s
+wait 1s
+shot further
+B              # land
+wait 8s
+shot landed

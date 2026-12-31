@@ -1,0 +1,147 @@
+import type { Catalogue, Condition, ReferenceSection, Walkthrough } from '@mabelguide/sdk';
+import { happened, isLed } from './flags.js';
+import { HOW_TO_PLAY } from './how-to.js';
+import { SIDE_QUESTS } from './side-quests.js';
+import { SKILLS } from './skills.js';
+import { APART, CHAPTERS, type Chapter, type Step } from './steps.js';
+import { waysOver } from './step-marks.js';
+
+/*
+ * The guide's words as the app's pages, and what the save's marks say of them. The save keeps no one
+ * count of the story, so a step is behind him too once anything after it is: some marks can be
+ * passed by, and the game wipes a few.
+ */
+
+const nameOf = ({ id }: Chapter): string => id.slice('chapter-'.length);
+/* of the three roads only one leads on at a time, and each is behind him by its own mark */
+const MAIN = CHAPTERS.filter(({ road }) => road === undefined);
+const TOGETHER = MAIN.find(({ id }) => id === 'chapter-together');
+
+/* the last step of a chapter, or of any after it, is done; none for the last, which has no end */
+const ended = (chapter: Chapter): Condition[] =>
+    chapter.steps.slice(-1).some(({ over }) => over.length > 0)
+        ? [{ ref: `ended-${nameOf(chapter)}` }]
+        : [];
+/** The chapter is behind him: it has ended, or some of the next is done already. */
+const past = (chapter: Chapter): Condition[] =>
+    ended(chapter).length > 0 ? [{ ref: `past-${nameOf(chapter)}` }] : [];
+
+const CHAPTER_CONDITIONS: Record<string, Condition> = Object.fromEntries(
+    MAIN.flatMap((chapter, i): Array<[string, Condition]> => {
+        const next = MAIN[i + 1];
+        if (!next) return [];
+        const last = chapter.steps.slice(-1).flatMap(waysOver);
+        return [
+            [`ended-${nameOf(chapter)}`, { any: [...last, ...ended(next)] }],
+            [
+                `past-${nameOf(chapter)}`,
+                { any: [...ended(chapter), ...next.steps.flatMap(waysOver)] },
+            ],
+        ];
+    }),
+);
+
+const overName = ({ id }: Step): string => `over-${id.slice('step-'.length)}`;
+/** The step is behind him; none for one the game never saves. Many ask, so it is written once. */
+const doneOf = (step: Step): Condition | undefined =>
+    step.over.length === 0 ? undefined : { ref: overName(step) };
+/* listed whole: the sdk takes a chain of 16 names at most, too few to go from step to step */
+function waysPast(chapter: Chapter, step: Step): Condition {
+    const rest = chapter.steps.slice(chapter.steps.indexOf(step)).flatMap(waysOver);
+    const after = chapter.road ? TOGETHER : chapter;
+    return { any: [...rest, ...(after ? past(after) : [])] };
+}
+
+export const CONDITIONS: Record<string, Condition> = {
+    ...CHAPTER_CONDITIONS,
+    ...Object.fromEntries(
+        CHAPTERS.flatMap(chapter =>
+            chapter.steps
+                .filter(({ over }) => over.length > 0)
+                .map(step => [overName(step), waysPast(chapter, step)] as const),
+        ),
+    ),
+};
+
+/* the road of whoever is being led, or one that is behind him */
+const whenOf = ({ road }: Chapter): Condition | undefined =>
+    road && {
+        all: [
+            happened(APART),
+            {
+                any: [happened(road.finished), ...road.people.map(isLed)],
+            },
+        ],
+    };
+
+/** Holds once he has come to this step: the one before it is over. */
+function reached(chapter: Chapter, step: Step): Condition | undefined {
+    const before = chapter.steps[chapter.steps.indexOf(step) - 1];
+    if (before) return doneOf(before);
+    if (chapter.road) return whenOf(chapter);
+    if (chapter.id === 'chapter-together') return happened(APART);
+    const last = MAIN[MAIN.indexOf(chapter) - 1];
+    return last && past(last)[0];
+}
+
+const walkthrough: Walkthrough = {
+    chapters: CHAPTERS.map(chapter => {
+        const { id, title, steps } = chapter;
+        const [first] = steps;
+        const begun = first && reached(chapter, first);
+        const when = whenOf(chapter);
+        return {
+            id,
+            title,
+            ...(begun ? { revealWhen: begun } : {}),
+            ...(when ? { when } : {}),
+            steps: steps.map(step => {
+                const done = doneOf(step);
+                /* what lies ahead is counted, not read out */
+                const told = done ?? reached(chapter, step);
+                return {
+                    id: step.id,
+                    title: step.title,
+                    text: step.text,
+                    locationId: step.place,
+                    ...(step.pin === undefined ? {} : { pinId: step.pin }),
+                    ...(done ? { done } : {}),
+                    ...(told ? { revealWhen: told } : {}),
+                };
+            }),
+        };
+    }),
+};
+
+/** The story's fights, by the step they are in: who it is can tell, so a line names nobody. */
+const fights: ReferenceSection = {
+    id: 'story-fights',
+    title: 'The Story’s Fights',
+    intro: 'In the order you meet them, by what you are doing.',
+    defaultOpen: false,
+    entries: CHAPTERS.flatMap(chapter =>
+        chapter.steps.flatMap(step => {
+            if (!step.fights) return [];
+            const revealWhen = reached(chapter, step);
+            return [
+                {
+                    id: `fight-${step.id.slice('step-'.length)}`,
+                    title: step.title,
+                    summary: 'Who is there, and what to know.',
+                    notes: step.fights.map(({ name, tip }) => `${name}. ${tip}`),
+                    ...(revealWhen ? { revealWhen } : {}),
+                },
+            ];
+        }),
+    ),
+};
+
+export const GUIDE: Pick<
+    Catalogue,
+    'conditions' | 'missions' | 'missionSections' | 'walkthrough' | 'reference'
+> = {
+    conditions: CONDITIONS,
+    ...SIDE_QUESTS,
+    walkthrough,
+    reference: [HOW_TO_PLAY, ...SKILLS, fights],
+};

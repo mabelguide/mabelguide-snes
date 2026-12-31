@@ -1,0 +1,52 @@
+# Super Metroid (Japan, USA), RetroArch with Snes9x: power-on to the title's own ten demos. No presses.
+# Timed from a first run on the gaming PC (2026-12-30): each demo is pictured at least twice, a few seconds apart,
+# so that what the game itself changed can be set beside what was read. A start can run up to 5 s later than another,
+# and then up to six pictures fall in the dark between two demos. Followed blind; the pictures are read after.
+wait 49.3s
+shot title
+wait 7.4s
+shot demo-1a
+wait 5.4s
+shot demo-1b
+wait 5.4s
+shot demo-1c
+wait 4.4s
+shot demo-1d
+wait 5.4s
+shot demo-2a
+wait 2.4s
+shot demo-2b
+wait 6.4s
+shot demo-3a
+wait 2.4s
+shot demo-3b
+wait 5.4s
+shot demo-4a
+wait 4.4s
+shot demo-4b
+wait 5.4s
+shot demo-5a
+wait 4.4s
+shot demo-5b
+wait 5.4s
+shot demo-6a
+wait 3.4s
+shot demo-6b
+wait 4.4s
+shot demo-6c
+wait 47.4s
+shot demo-7a
+wait 6.4s
+shot demo-7b
+wait 5.4s
+shot demo-8a
+wait 3.4s
+shot demo-8b
+wait 5.4s
+shot demo-9a
+wait 2.4s
+shot demo-9b
+wait 5.4s
+shot demo-10a
+wait 6.4s
+shot demo-10b

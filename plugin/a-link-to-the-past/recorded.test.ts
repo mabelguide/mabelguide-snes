@@ -1,0 +1,79 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+    createEvaluationContext,
+    evaluate,
+    type Condition,
+    type GameState,
+    type MapLandmark,
+} from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { need } from '../console/need.js';
+import { fileOf } from './cartridge.fixtures.js';
+import { linkToThePastExtractor } from './extractor.js';
+import { PALACES } from './palaces.js';
+import { pack } from './pack.js';
+import { FakeGame } from './running.fixtures.js';
+
+/*
+ * A whole game somebody recorded, one work RAM at the end of each chapter, against the dungeons as
+ * they are built from the cartridge (.env.local.example).
+ */
+
+const ROM = process.env.ALTTP_ROM;
+const SNAPSHOTS = process.env.ALTTP_SNAPSHOTS;
+/* every dungeon is loaded and drawn: no time budget is under test */
+const DUNGEONS_MS = 300_000;
+/** the game's own count of the keys left in each dungeon, by its number halved */
+const KEYS_LEFT = 0xf37c;
+/* The run is the 13-chapter playthrough that comes with snesrev/zelda3. In chapter 10 its player used
+ * that program's debugging command to give himself a key. The count is written here because the
+ * snapshots hold no trace of it: only the recording's own log has the write, and a count worked out
+ * from the difference would make this test agree with anything. */
+const GIVEN = { id: 'dungeon-10', from: '10.ram', keys: 1 };
+const IN_PLAY = 0x09;
+
+const isKey = (p: MapLandmark) => p.label === 'Small key' || p.holds === 'Holds a small key.';
+
+describe.runIf(ROM && SNAPSHOTS)('a recorded game', () => {
+    const folder = SNAPSHOTS ?? '';
+    const games = (folder ? fs.readdirSync(folder) : [])
+        .filter(name => name.endsWith('.ram'))
+        .map(name => {
+            const game = new FakeGame();
+            game.ram.set(fs.readFileSync(path.join(folder, name)));
+            game.ram[0x10] = IN_PLAY;
+            return { name, game, state: need(game.state(), `nothing read of ${name}`) };
+        });
+    const isMet = (condition: Condition | undefined, state: GameState) =>
+        evaluate(
+            need(condition, 'no condition'),
+            state,
+            createEvaluationContext(pack.catalogue, state),
+        ) === 'met';
+
+    it(
+        'ALTTP-36, ALTTP-37, ALTTP-38: keys taken less doors opened is the game’s own count',
+        () => {
+            const input = [fileOf(fs.readFileSync(need(ROM, 'no cartridge')))];
+            let compared = 0;
+            for (const { id, number } of PALACES) {
+                const place = linkToThePastExtractor()
+                    .buildAsset(id, input)
+                    .find(o => o.kind === 'location');
+                const layers = place?.location.map?.layers ?? [];
+                const pins = [...new Map(layers.flatMap(l => l.landmarks).map(p => [p.id, p]))];
+                for (const { name, game, state } of games) {
+                    const count = (is: (pin: MapLandmark) => boolean) =>
+                        pins.filter(([, p]) => is(p) && isMet(p.collectedBy, state)).length;
+                    const given = id === GIVEN.id && name >= GIVEN.from ? GIVEN.keys : 0;
+                    const left = count(isKey) + given - count(p => p.label === 'Locked door');
+                    expect(left, `${id} in ${name}`).toBe(game.ram[KEYS_LEFT + number / 2]);
+                    compared++;
+                }
+            }
+            expect(compared).toBeGreaterThan(100);
+        },
+        DUNGEONS_MS,
+    );
+});

@@ -1,0 +1,173 @@
+# From our own save, the first slot, outside: the menu's pages beside what is read, then a fight that comes by chance as he walks to
+# and fro on the World Map, won by A alone. He stays off the airship's tile, where A would take him on board.
+wait 30s
+A              # ends the opening, to the list of saves
+wait 5s
+A              # the first
+wait 2s
+A              # yes
+wait 9s
+X
+wait 3s
+shot menu
+A
+wait 2s
+shot items
+B              # up to the page's own top row
+wait 1s
+B              # the menu
+wait 1s
+Down
+wait 300ms
+Down
+wait 300ms
+A              # Equip
+wait 1s
+A              # the first person
+wait 2s
+shot equip
+B
+wait 1s
+B
+wait 1s
+B
+wait 1s
+B
+wait 2s
+shot back
+Right 2s
+wait 1s
+shot walked
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+shot fight-1
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight-2
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight-3
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight-4
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+wait 4s
+shot over
+X
+wait 3s
+shot menu-after

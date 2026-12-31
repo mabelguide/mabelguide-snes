@@ -1,0 +1,83 @@
+# Final Fantasy VI
+
+Asked for on 2026-12-30: the game's own places drawn from the player's own cartridge, both worlds and every town,
+cave and room; the ways out, chests, shops and save points; and what the running game says. What is read was
+proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
+
+## The maps
+
+- **FFVI-01** Both worlds and every room the game uses are built on the player's PC from their cartridge. The list of
+  what is built names no place.
+- **FFVI-02** A room is drawn alone, from the game's own tiles with its layers together, a pixel for a pixel. The other
+  rooms the game keeps on the same sheet aren't drawn with it.
+- **FFVI-03** The Outline has the ground, what stands in the way, and the doors, each in a colour of its own.
+- **FFVI-04** A spot in the game falls on its own tile of the picture.
+- **FFVI-05** A room is called what the game calls it. One the game leaves out has a name of ours, or the nearest place's:
+  no room is without one.
+- **FFVI-06** A world is one picture of all of it, from straight above, and is called "World Map": that there are two isn't
+  said.
+- **FFVI-07** Only the US cartridge, version 1.1, is taken. Any other file builds nothing, and says why.
+- **FFVI-54** The game is known by the id the core makes from the cartridge's own header, letter for letter.
+
+## What is marked
+
+- **FFVI-10** Each way out says where it leads and opens that place's map. Where it leads waits until he has been there.
+- **FFVI-11** Each chest is marked, and ticks from its own mark in the save. What is in it waits for a tap.
+- **FFVI-12** A shop is marked where its keeper stands, with its kind and what it sells.
+- **FFVI-13** A save point is marked.
+- **FFVI-14** On a world, each place to go into is marked. One the story moves, or puts another map
+  in the place of, is marked only as it now is.
+
+## What is read
+
+- **FFVI-20** When any part of a sample can't be read, or the game moved on under it, the whole sample is dropped.
+- **FFVI-21** Nothing is shown of a value no run on the game has proved.
+- **FFVI-22** The room he is in is found from the running game's own tiles, as the maps' builder finds it.
+- **FFVI-23** The arrow is in the middle of his tile and points the way he faces.
+- **FFVI-24** Tiles that change while he is in a room don't make it another room.
+- **FFVI-25** While the game goes from one map to another, what was last so stands.
+- **FFVI-26** Out in a world, he is on that world's map.
+- **FFVI-27** A fight and the menu keep the place. The title says nothing of a save.
+- **FFVI-52** Coming into a map or a world, and back from a fight or the menu, nothing of it is said or kept before the game's
+  clock has moved: the game loads with it stopped.
+- **FFVI-53** In the airship and on a chocobo the arrow goes where they go, and points the way they go.
+- **FFVI-30** The party now is the one shown, in its order, each with their level, HP and MP, and what they wear counted in.
+- **FFVI-31** The GP, the time, the things in the bag and the espers are the game's own.
+- **FFVI-32** The marks of chests, of the story and of battles fought are the save's own.
+- **FFVI-33** An esper isn't named before it is held.
+- **FFVI-55** Who is with him for a while and never joins has their own name and face, the game's, never those of the one whose
+  place in the save they stand in. Somebody the pack has no name for is left out.
+- **FFVI-56** In a fight HP and MP are the fight's own. When the fight has none for somebody, none is given: never the ones from before.
+- **FFVI-57** What anybody who ever joined has on counts as held, with him now or not, wherever a page asks whether he has it. A
+  guest's doesn't.
+- **FFVI-34** What each in the party wears and the esper they have on, and how many espers, spells and kinds of things he
+  has, those worn counted in. Nothing is said of an empty hand, nor of espers before the first.
+- **FFVI-60** All that anybody can have on is named, a guest's own gear included. What the pack says of itself stays small
+  enough to load on a busy PC: no name is there that can't be shown.
+
+## The story, and what it never asks for
+
+- **FFVI-40** Each step of the story is over by the game's own marks, and the next is the one after the furthest. A mark
+  passed by, or wiped by the game, doesn't hold him back. One set on the way, before the step's fight is won, doesn't end it. Unread, nothing is ticked and no step is given.
+- **FFVI-41** While the party is in three, Next is on the road of whoever is led.
+- **FFVI-42** A step is a few short sentences in our own words. It names nobody who is fought and nothing that is to come.
+- **FFVI-43** Who a story fight is against, and how to win it, is in Ref once he has come to it.
+- **FFVI-44** Each errand, lost friend and dragon ticks by its own mark, and by no other, whichever way it ends. Everybody who
+  can be found again is there.
+- **FFVI-45** None is told before it can be done, and nothing of the second half before he is in it. One the story closes for
+  good says so.
+- **FFVI-58** A friend who can't come back because of what he did reads as missed.
+- **FFVI-59** What the game holds back until somebody has moved on from Thamasa (the paintings in Jidoor when he was left
+  behind for good, and the fight at the Colosseum) isn't offered before.
+- **FFVI-46** What each person alone can do, with the presses in words, is in Ref once they have joined.
+
+## From the cartridge
+
+- **FFVI-47** Each enemy has its HP, level, what it is weak to and takes in, what can be stolen and what it leaves, and where
+  it comes by chance, from the player's own cartridge.
+- **FFVI-48** An enemy is named once he has fought it. One no mark tells of isn't listed.
+- **FFVI-49** Faces, espers, enemies and the signs before the names of things are the game's own drawings.
+- **FFVI-50** Items says what each thing he has does, what each esper teaches and how fast, and what each spell he knows costs, in
+  the game's own words.
+- **FFVI-51** Items and its three lists leave out who isn't with him and what he hasn't got, with no "?" in their place, and gives each thing in the
+  bag by name.
