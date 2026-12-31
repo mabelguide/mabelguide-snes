@@ -3,7 +3,8 @@ import { from, type Stretch } from './marks.js';
 /*
  * The story in short steps, in our own words: the place, and the one trick worth knowing. Nothing here
  * is the game's text, and no title says how a step turns out. A step is over once its mark of the
- * save is in the stretch given, or once anything after it is.
+ * save is in the stretch given, and says nothing of the others (guide.ts). The app takes a chapter to be behind
+ * them with its last step, so that one can't be had while anything the story still needs is to do.
  */
 
 /** Somebody or something on a map that a step is done at, by the event it sets off. */
@@ -23,8 +24,10 @@ export interface Step {
     readonly pin?: string;
     /** None for the last, which the game never saves. */
     readonly over: Stretch | null;
-    /** done in any order with its neighbours: only its own mark ends it */
+    /** done in any order with its neighbours: told as soon as the first is */
     readonly isFree?: true;
+    /** once it is over, what was left of its chapter in front of it can't be done any more */
+    readonly isShut?: true;
 }
 
 export interface Chapter {
@@ -124,7 +127,7 @@ const THREE: Chapter = {
         {
             id: 'step-axe',
             title: 'Buy the axe',
-            text: 'The smith has one for 100 GP. It breaks boulders, and cuts what grows across the Haunted Forest.',
+            text: 'The smith has one for 100 GP. It breaks the boulders the sword can’t.',
             place: 'dwarf-village',
             goal: { map: 294, event: 0x1b0 },
             over: from(0x14, 7),
@@ -144,13 +147,6 @@ const THREE: Chapter = {
             pin: 'chest-306-1673',
             over: from(0xd9, 2),
         },
-    ],
-};
-
-const SEEDS: Chapter = {
-    id: 'chapter-seeds',
-    title: 'Water and Earth',
-    steps: [
         {
             id: 'step-falls',
             title: 'Look behind the waterfall',
@@ -158,6 +154,13 @@ const SEEDS: Chapter = {
             place: 'underground-cave',
             over: from(0xa9, 1),
         },
+    ],
+};
+
+const SEEDS: Chapter = {
+    id: 'chapter-seeds',
+    title: 'Earth and Ruins',
+    steps: [
         {
             id: 'step-lava',
             title: 'Cool the lava below the dwarves',
@@ -184,7 +187,7 @@ const SEEDS: Chapter = {
         {
             id: 'step-rope',
             title: 'Fetch a rope from Gaia’s Navel',
-            text: 'It is in a chest where the lava used to be. Without it nobody lets you down the new hole in the Dwarf Village. On your way: the treasury of Pandora Castle is open to you now, with six chests.',
+            text: 'It is in a chest where the lava used to be. Without it nobody lets you down the new hole in the Dwarf Village. On your way: open the six chests in the treasury of Pandora Castle now. Weapon orbs from elsewhere can shut two of them for good.',
             place: 'gaias-navel',
             pin: 'chest-289-1671',
             over: from(0xd7, 1),
@@ -222,7 +225,7 @@ const UPPER: Chapter = {
         {
             id: 'step-moogles',
             title: 'Give the moogles their village back',
-            text: 'It is reached from the summer wood. Two chests with weapon orbs stand there: open them now, for each is gone once you have found a later orb of its kind.',
+            text: 'It is reached from the summer wood. Two chests with weapon orbs stand there: open them now, for each is gone once you have found two of its kind.',
             place: 'moogle-village',
             over: from(0x20, 3),
         },
@@ -252,7 +255,7 @@ const UPPER: Chapter = {
         {
             id: 'step-matango',
             title: 'Call on the king of Matango',
-            text: 'He sends you to the cave behind the castle. A chest upstairs in his bedroom holds a weapon orb.',
+            text: 'He sends you to the cave behind the castle. The chest upstairs in his bedroom holds a weapon orb: open it now, for it is gone once you have found two of its kind.',
             place: 'matango',
             over: from(0x24, 3),
         },
@@ -360,6 +363,7 @@ const EMPIRE: Chapter = {
             place: 'empire-castle',
             pin: 'chest-383-1650',
             over: from(0x35, 8),
+            isShut: true,
         },
         {
             id: 'step-thanks',
@@ -466,6 +470,13 @@ const SUNKEN: Chapter = {
             place: 'tree-palace',
             over: from(0x41, 3),
         },
+    ],
+};
+
+const CLOUDS: Chapter = {
+    id: 'chapter-clouds',
+    title: 'Behind the Clouds',
+    steps: [
         {
             id: 'step-clouds',
             title: 'Fly to the land behind the clouds',
@@ -491,6 +502,6 @@ const SUNKEN: Chapter = {
 };
 
 export const CHAPTERS: readonly Chapter[] = [
-    ...[SWORD, THREE, SEEDS, UPPER, SAND, EMPIRE, SKIES, SUNKEN],
+    ...[SWORD, THREE, SEEDS, UPPER, SAND, EMPIRE, SKIES, SUNKEN, CLOUDS],
 ];
 export const STEPS: readonly Step[] = CHAPTERS.flatMap(c => c.steps);

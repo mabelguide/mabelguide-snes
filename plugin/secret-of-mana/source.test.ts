@@ -78,11 +78,37 @@ describe('a sample', () => {
 
     it('MANA-21: what ships is what README names a run for', () => {
         const readme = fs.readFileSync(new URL('README.md', import.meta.url), 'utf8');
-        const proved = readme.slice(readme.indexOf('### What the runs proved'));
-        expect(proved).toMatch(/^### What the runs proved/);
+        const runs = readme.slice(readme.indexOf('### What the runs proved'));
+        expect(runs).toMatch(/^### What the runs proved/);
+        const proved = runs.slice(runs.indexOf('| Group | Run |'));
         const named = [...proved.matchAll(/^\| `(\w+)`/gm)].map(([, group]) => group);
         expect(new Set(named)).toEqual(TRACKED);
         expect(TRACKED).toBe(ALL_GROUPS);
+    });
+
+    it('MANA-21: README’s Caveats has a line for all that ships and no run saw the game change', () => {
+        const readme = fs.readFileSync(new URL('README.md', import.meta.url), 'utf8');
+        const [at, after] = ['\n## Caveats\n', '\n## Limitations\n'].map(h => readme.indexOf(h));
+        const caveats = readme.slice(at, after);
+        expect(at).toBeGreaterThan(0);
+        expect(caveats).toContain('[Limitations](#limitations)');
+        const lines = [...caveats.matchAll(/^- \*\*(.+) \(untested\):\*\* \S/gm)];
+        expect(lines.map(([, what]) => what)).toEqual([
+            'Spells',
+            'Every weapon but the sword',
+            'How far a weapon is forged',
+            'The Girl and the Sprite',
+            'A level above 1',
+            'Weapon orbs but the sword’s first',
+            'The story after the first village',
+            'Chests but the elder’s',
+            'Ways out that come and go with the story',
+        ]);
+        /* each is of something that ships, and no bullet there goes without the word */
+        expect(caveats.match(/^- /gm)).toHaveLength(lines.length);
+    });
+
+    it('MANA-20: a look is dated, and the shipped reader sends every group', () => {
         const heldAt = 1_700_000_000_000;
         vi.useFakeTimers({ now: heldAt, toFake: ['Date'] });
         const game = new FakeGame();

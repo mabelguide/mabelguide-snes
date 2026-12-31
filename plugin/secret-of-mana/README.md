@@ -68,8 +68,11 @@ how far each kind of weapon is forged, once it is found; and the spells each spi
 
 How many orbs of each kind of weapon were found is counted, from the first on.
 
-**Missions** has the story in 52 steps of ours, in eight chapters: the place, and the one trick worth knowing. Each is ticked by a mark of the save, or by any later
-step's; six in the middle can be done in any order. Beside it are the seven Mana Seeds one seals, and two favours that end in a gift. Nobody of the story is
+**Missions** has the story in 52 steps of ours, in nine chapters: the place, and the one trick worth knowing. Each is ticked by its own mark of the save alone; six
+in the middle can be done in any order. We walked every map with each step's mark held off, and found that nearly every later mark can be had with some step in front of
+it still to do: the rope's chest from the first visit, the wood's castle before the queen's. So a mark says nothing of the steps before it. Only the
+throne room, which shuts the Empire's castle, ends the five steps that led there. The app takes a chapter to be behind you with its last step, so each chapter ends
+with a step that needs all of it the story still asks for. The walk counts too much rather than too little: it lets every spell and whip post be had. Beside it are the seven Mana Seeds one seals, and two favours that end in a gift. Nobody of the story is
 named. No player's guide was read: the steps are from the game's own events.
 
 There is no Ref yet.
@@ -78,14 +81,30 @@ There is no Ref yet.
 
 From the cartridge: under the marks of nine moments of the story, every way on foot was followed from every spot one can land at.
 
-- **One place shuts for good with something in it: the Empire's castle.** In it are an axe orb and a whip orb (Room 1) and 1000 GP (Cellars 1). It can be searched until
-  one goes into the throne room; the steps before it say so. The other places that shut (the ship in the desert, rooms of scenes and bosses) hold no chest.
+- **Two places shut for good with something in them.** Potos Village does once the elder has sent the hero away, with 50 GP in the chest in his house. The Empire's castle
+  does once one goes into the throne room, with an axe orb and a whip orb (Room 1) and 1000 GP (Cellars 1). The steps before each say so. The other places that shut (the ship in the desert, rooms of scenes and bosses) hold no chest.
 - **An orb chest can be lost to another one.** Such a chest stands while fewer than so many orbs of its kind were found, and every orb counts. So an orb had
-  from a later place first can shut an earlier chest. Each says until how many it stands; the two in Moogle Village go first, after two orbs of their kind, and the whip's on the
-  iron ship after one.
+  from a later place first can shut an earlier chest. Each says until how many it stands. The whip's on the
+  iron ship goes first, after one orb of its kind. Five go after two of theirs: both in Moogle Village, the sword's and the spear's in the treasury of Pandora Castle, and the
+  javelin's in Matango. The steps that lead to the ship, the village and the treasury say so.
 - **The sword's last chest stands in two places** (Tree Palace and Lost Continent), and is one orb: opening either shuts the other.
 - **No shop, no spirit and no weapon was found to go away.** What a shop sells is sold somewhere that stays open.
 - Not proved: that the tunnels of the Lost Continent can be walked to again once the story is past them. Our search came to them only through a scene.
+
+## Caveats
+
+What ships though no run saw the game itself change it. Each is read where a named source has it ("Builds & Asset Extraction", above) or where the cartridge's own
+orders write it. [Limitations](#limitations) has the rest, and "What the runs proved" what was seen.
+
+- **Spells (untested):** the ring showed each where it is listed here, but after an order of the game's that we had it follow out of turn. No run met a spirit.
+- **Every weapon but the sword (untested):** six of the other seven were given by such orders too, the Boomerang not even so, and nobody was seen to take another in hand.
+- **How far a weapon is forged (untested):** no run paid for it.
+- **The Girl and the Sprite (untested):** they were brought in by such orders. Only the Girl's MP was then seen to change, by a spell of hers.
+- **A level above 1 (untested):** no run gained one.
+- **Weapon orbs but the sword’s first (untested):** no run found another.
+- **The story after the first village (untested):** each step, Mana Seed and favour is ticked by a mark the cartridge's events set, and no run saw one of those set.
+- **Chests but the elder’s (untested):** each is ticked by the mark its own event sets.
+- **Ways out that come and go with the story (untested):** no run stood by one as it moved.
 
 ## Limitations
 
@@ -154,12 +173,24 @@ This reader was run over the console's memory, kept every fifteenth of a second 
   for having been put there; what it did next does.
 - `flight`: a flight asked for by us, then flown.
 
+The presses and the pictures stay on the laptop they were made on, for they show the game. Each run began where the one named left off:
+
+| Run | Began from | Recipes | Snapshot folders |
+|---|---|---|---|
+| `new` | the console switched on, no save | `new.steps`, `sword.py` | `new1`, `sword2`, `snap-new`, `snap-new2` |
+| `fight` | `new` | `fight.py`, `ring2.py` | `fight4`, `ring2`, `snap-fight` |
+| `home` | `fight` | `onward.py`, `onward2.py`, `pit.py`, `chest.py`, `chest3.py`, `elder.py`, `out.py` | `onward1`, `onward2`, `pit1`, `chest2`, `chest3`, `elder1`, `out1` |
+| `three` | `fight`; two heroes, six weapons and the spells put in by the game's orders | `party2.py`, `spells.py`, `spells2.py`, `bits.py` | `party4`, `spells1`, `spells2`, `bits1` |
+| `flight` | `three`; the flight itself asked for by us | `fly.py`, `fly3.py` | `fly1`, `snap-fly`, `snap-fly2`, `fly-ram` |
+
+`status.py` (`status1`) opened the status page after `new`, `fight` and `home`, for the money.
+
 | Group | Run | What agreed |
 |---|---|---|
 | `place` | all | The title, the list of names and the opening's scenes told as no play; the fallen log, the stream, the way home; the world in a flight |
-| `position` | `new`, `fight`, `flight` | He stands where the picture has him, facing his way; the way out was where its mark is; in the flight the spot moved with it, and the game's compass agreed on the heading twice |
-| `party` | `fight`, `three` | A hit took HP from 50 to 46, as the meter and the status page said, and another to 42; level 1. With three, HP 50, 45 and 40, and MP 8 and 8. The Girl's Stone Saber took hers from 8 to 4, and the ring said so |
-| `money` | `fight` | 0, then 2 GP once an enemy was beaten, as the status page had it |
+| `position` | `new`, `fight`, `flight` | He stands where the picture has him, facing his way; the way out was where its mark is; in the flight three spots, over the river, at sea and by the desert's coast, are where our world has them, and the game's compass agreed on the heading at each |
+| `party` | `new`, `fight`, `three` | HP 50, then 46 and 42 after two hits, as the meter and the status page said; level 1. With three, HP 50, 45 and 40, and MP 8 and 8. The Girl's Stone Saber took hers from 8 to 4, and the ring said so |
+| `money` | `new`, `fight`, `home` | 0, then 2 GP once an enemy was beaten, then 152 after the pit and the chest, as the status page had it each time |
 | `weapons` | `new`, `three` | No sword told of before it was pulled out, though the pack has it; then the sword. Six more, given by the game's orders, by their kinds on the ring |
 | `story` | `new`, `fight`, `home` | The first four steps, each next in its turn: the sword (mark 16 at 1), a bush cut (2), the first enemy (3), the pit (6), its fight won (7 to 10), sent away (11). The orb the boss left made the sword's count 1. The chest gave 50 GP and set its mark |
 | `spells` | `three` | Each spirit's spells on the ring, in the order and for whom they are listed here |

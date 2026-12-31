@@ -26,6 +26,13 @@ const nextOf = (marks: Marks): string | undefined => {
     return next.kind === 'next' ? next.next.step.id : undefined;
 };
 const at = (id: string): Marks => need(moments().find(m => m.step.id === id)?.marks, id);
+const step = (id: string) =>
+    need(
+        STEPS.find(s => s.id === id),
+        id,
+    );
+/** what leads into the castle that shuts for good */
+const CASTLE = ['southtown', 'halls', 'news', 'invited', 'cellars'].map(id => `step-${id}`);
 const drawnStep = (id: string) =>
     need(
         drawn.find(s => s.id === id),
@@ -81,10 +88,64 @@ describe('the story', () => {
         }
     });
 
-    it('MANA-41: one passed by is behind them once a later one is done', () => {
-        const late: Marks = new Map([[0x20, 3]]);
-        expect(nextOf(late)).toBe('step-seasons');
-        expect(nextOf(new Map([[0x46, 1]]))).toBe('step-gates');
+    it('MANA-41: an end one can have early says nothing of the steps in front of it', () => {
+        /* asked of every end, for nearly all can be had with some step before them still to do */
+        const isDone = (id: string, marks: Marks) =>
+            holds(drawnStep(id).done, stateWith(marks)) === 'met';
+        const lastOf = (id: string) =>
+            need(
+                walkthrough.chapters
+                    .find(c => c.steps.some(s => s.id === id))
+                    ?.steps.filter(s => s.done)
+                    .at(-1),
+                id,
+            );
+        let asked = 0;
+        for (const [i, had] of STEPS.entries()) {
+            if (had.over === null) continue;
+            for (const { step, marks } of moments().slice(0, i)) {
+                const early = after(marks, had);
+                expect(isDone(had.id, early)).toBe(true);
+                /* one mark can count for several steps, and the app takes a chapter to be behind
+                 * them with its last (below) */
+                const isShut = CASTLE.includes(step.id) && had.id === 'step-throne';
+                const isPassed = step.over?.mark === had.over.mark || isShut;
+                expect(isDone(step.id, early), `${had.id} at ${step.id}`).toBe(isPassed);
+                if (isPassed || isDone(lastOf(step.id).id, early)) continue;
+                expect(nextOf(early), `${had.id} at ${step.id}`).toBe(step.id);
+                asked++;
+            }
+        }
+        expect(asked).toBeGreaterThan(900);
+    });
+
+    it('MANA-41: a chapter ends with a step one can’t have before what the story needs of it', () => {
+        /* found by walking every map with each step's own mark held off (README.md) */
+        expect(walkthrough.chapters.map(c => c.steps.at(-1)?.id)).toEqual([
+            'step-palace',
+            'step-falls',
+            'step-return',
+            'step-cave',
+            'step-fire',
+            'step-thanks',
+            'step-sage',
+            'step-round',
+            'step-fortress',
+        ]);
+        /* the lady of the castle can be met before the queen, and that says nothing of the queen */
+        expect(nextOf(after(at('step-castle'), step('step-witch')))).toBe('step-castle');
+        expect(nextOf(after(at('step-navel'), step('step-witch')))).toBe('step-navel');
+    });
+
+    it('MANA-41: the steps that led into a place that has shut are behind them', () => {
+        expect(STEPS.filter(s => s.isShut).map(s => s.id)).toEqual(['step-throne']);
+        for (const id of CASTLE) {
+            const marks = after(at(id), step('step-throne'));
+            expect(nextOf(marks), id).toBe('step-thanks');
+        }
+        /* and nothing before them is */
+        const early = after(at('step-fire'), step('step-throne'));
+        expect(nextOf(early)).toBe('step-fire');
     });
 
     it('MANA-42: with the wings, what can be done in any order waits for its own mark', () => {
@@ -99,8 +160,8 @@ describe('the story', () => {
             /* and all are told from the start, for any can be the next */
             expect(holds(drawnStep(step.id).revealWhen, stateWith(start))).toBe('met');
         }
-        /* once the sage has let them pass, none is asked for any more */
-        expect(nextOf(new Map([...start, [0x3f, 6]]))).toBe('step-tree');
+        /* once all are done, the sage is next */
+        expect(nextOf(free.reduce(after, start))).toBe('step-sage');
     });
 
     it('MANA-42: a seed that is stolen again is not one that is home', () => {
@@ -132,6 +193,8 @@ describe('the story', () => {
         /* its step ends only once they have left */
         expect(STEPS.find(s => s.id === 'step-throne')?.over).toMatchObject({ mark: 0x35 });
         expect(textOf('step-moogles')).toMatch(/Two chests.*open them now/);
+        expect(textOf('step-rope')).toMatch(/open the six chests in the treasury.*now\./);
+        expect(textOf('step-matango')).toMatch(/chest.*open it now/);
         expect(textOf('step-elder')).toMatch(/Before you leave the village, open the chest/);
     });
 

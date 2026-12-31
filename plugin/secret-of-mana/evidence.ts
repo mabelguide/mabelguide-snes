@@ -1,6 +1,6 @@
 /*
  * Which of the values the reader reads are shown. A group is added once README.md names the run
- * that proved it (.claude/rules/memory-offsets.md). A new one stays out until then.
+ * that looked at it, and a line for what of it is untested (.claude/rules/memory-offsets.md).
  */
 export const EVIDENCE_GROUPS = [
     /* which map one is on: every state needs it */
@@ -23,5 +23,7 @@ export type EvidenceGroup = (typeof EVIDENCE_GROUPS)[number];
 /** Every group on: for the reader's tests, and for a run that is to prove one. */
 export const ALL_GROUPS: ReadonlySet<EvidenceGroup> = new Set(EVIDENCE_GROUPS);
 
-/** What ships: all of it, by the runs of 2026-12-31. */
+/** What ships. The runs of 2026-12-31 proved a part of each group; what no run saw the game change ships
+ * untested, from a named source or the cartridge's own orders, and README.md's Caveats has a line for
+ * each. */
 export const TRACKED: ReadonlySet<EvidenceGroup> = ALL_GROUPS;

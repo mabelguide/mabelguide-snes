@@ -3,39 +3,28 @@ import { atLeast, SEED_MARKS, within } from './marks.js';
 import { CHAPTERS, sealed, STEPS, type Step } from './steps.js';
 
 /*
- * The steps as the app's pages, and what the save says of them. A step is behind them too once
- * anything after it is, for a few can be passed by. A step done in any order is over by its own mark
- * alone, and says nothing of the others.
+ * The steps as the app's pages, and what the save says of them. A step is over by its own mark alone:
+ * nearly every mark of the story can be had while some step in front of it is still to do, and a step
+ * ticked for the sake of a later one would never be asked for again. Only where a place shuts behind
+ * them are the steps that led there over too, for they can't be done any more.
  */
 
-/** the sdk takes a chain of names 16 deep at the most: a chapter's end stands for all after it */
-const endName = (chapter: number): string => `past-chapter-${chapter + 1}`;
 const overName = ({ id }: Step): string => `over-${id.slice('step-'.length)}`;
 
 const ownEnd = ({ over }: Step): Condition[] => (over === null ? [] : [within(over)]);
-const laterEnds = (steps: readonly Step[]): Condition[] =>
-    steps.filter(step => !step.isFree).flatMap(ownEnd);
 
 export const CONDITIONS: Record<string, Condition> = Object.fromEntries(
-    CHAPTERS.flatMap(({ steps }, chapter): Array<[string, Condition]> => {
-        const rest = CHAPTERS.slice(chapter + 1).flatMap(c => c.steps);
-        const isLast = rest.length === 0;
-        const later = isLast ? [] : [{ ref: endName(chapter) }];
-        return [
-            ...(isLast
-                ? []
-                : [[endName(chapter), { any: laterEnds(rest) }] satisfies [string, Condition]]),
-            ...steps
-                .filter(({ over }) => over !== null)
-                .map((step, i): [string, Condition] => [
-                    overName(step),
-                    { any: [...ownEnd(step), ...laterEnds(steps.slice(i + 1)), ...later] },
-                ]),
-        ];
-    }),
+    CHAPTERS.flatMap(({ steps }) =>
+        steps
+            .filter(({ over }) => over !== null)
+            .map((step): [string, Condition] => {
+                const shut = steps.slice(steps.indexOf(step) + 1).filter(s => s.isShut);
+                return [overName(step), { any: [step, ...shut].flatMap(ownEnd) }];
+            }),
+    ),
 );
 
-/** Holds once it is behind them, done or passed by. */
+/** Holds once it is behind them: done, or shut. */
 const isOver = (step: Step): Condition | undefined =>
     step.over === null ? undefined : { ref: overName(step) };
 /** Holds once they have come to this step: the one before it that isn't free is over. */

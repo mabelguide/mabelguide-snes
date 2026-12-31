@@ -32,7 +32,8 @@ reader. A second part, asked for the same day: Missions and Next, and the chests
 ## What is read
 
 - **MANA-20** When any part of a sample can't be read, or the game moved on under it, the whole sample is dropped.
-- **MANA-21** Nothing is shown of a value no run on the game has proved.
+- **MANA-21** What is shown was proved by a run on the game, or is read where a named source or the cartridge's own orders have it and has a line of its
+  own, "(untested)", in the README's Caveats.
 - **MANA-22** The arrow is where the hero who is led stands, and points the way he faces.
 - **MANA-23** While the game goes from one map to another, what was last so stands.
 - **MANA-24** In a flight the arrow is over the world and points the way flown. A flight that goes by itself, a scene of the story's or a
@@ -49,8 +50,9 @@ reader. A second part, asked for the same day: Missions and Next, and the chests
 Decided with milestone 2 (2026-12-31): the place and the one trick, never a guide's steps, and no names before the player has met them.
 
 - **MANA-40** What the save remembers of the story is read from the save's own marks, and a page asks for a mark's value or a stretch of them.
-- **MANA-41** Each step of the story is next once the one before it is done, and is done by a mark of the save or by any later step's. Where the marks
-  aren't read, nothing is said to be done.
+- **MANA-41** Each step of the story is next once the one before it is done. It is done by its own mark of the save alone, for nearly every later mark can be had
+  with a step in front of it still to do; only the steps that led into a place that shuts for good are done with it. A chapter ends with a step that can't be had while the story still needs something of it. Where the marks aren't read, nothing is said to
+  be done.
 - **MANA-42** What can be done in any order may be told as soon as the first of it is, and ends by its own mark alone. A seed that was stolen isn't at rest, and a mark
   that comes down again is read as what it then says.
 - **MANA-43** A step is told in a few words of ours: the place, the one trick. It is read out only once they come to it, and names nobody.
