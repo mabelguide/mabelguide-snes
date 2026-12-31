@@ -117,6 +117,16 @@ describe('what of it is switched on', () => {
         }
     });
 
+    it('SMETROID-56: the last fight’s beam switches the others itself, which isn’t said to be her doing', () => {
+        const words = { 0x9a4: 0x0005, 0x9a2: 0x0001, 0x9a8: 0x100f, 0x9a6: 0x1009 };
+        const row = (more: Record<number, number>) => shown({ words: { ...words, ...more } })['off'];
+        expect(row({})).toEqual(['off_morph_ball', 'off_ice_beam', 'off_spazer']);
+        /* the word the game sets with it, before the escape has begun */
+        expect(row({ 0xa76: 0xe695 })).toEqual(['off_morph_ball']);
+        const told = pack.describeState?.(stateOf({ words: { ...words, 0xa76: 0xe695 } }));
+        expect(told).toContain('Switched off: Morph Ball');
+    });
+
     it('SMETROID-56: with nothing off the row is empty, not a “not seen yet”', () => {
         const row = need(ITEM_LAYOUTS.find(l => l.id === 'off'), 'no row');
         expect(evaluate(need(row.revealWhen, 'kept back'), stateOf({}))).toBe('met');

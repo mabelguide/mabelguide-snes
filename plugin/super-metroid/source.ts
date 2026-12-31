@@ -119,14 +119,19 @@ const PERCENT_FOR = [
 const percentOf = (word: (offset: number) => number): number =>
     PERCENT_FOR.reduce((sum, [at, each]) => sum + Math.floor(word(at) / each), 0) +
     readGear(word(RAM.items), word(RAM.beams)).length;
-/* what she has and doesn't wear: the game keeps the two apart */
-const offOf = (word: (offset: number) => number): string[] =>
-    readGear(word(RAM.items) & ~word(RAM.itemsOn), word(RAM.beams) & ~word(RAM.beamsOn));
+/* What she has and doesn't wear: the game keeps the two apart. With the last fight's beam it switches
+ * the others itself and its own page lists none of them, so nothing is said of beams then. */
+const offOf = (word: (offset: number) => number, hasLastBeam: boolean): string[] =>
+    readGear(
+        word(RAM.items) & ~word(RAM.itemsOn),
+        hasLastBeam ? 0 : word(RAM.beams) & ~word(RAM.beamsOn),
+    );
 
-function countsOf({ hers, save }: Raw): Record<string, number> {
+function countsOf({ hers, body, save }: Raw): Record<string, number> {
     const word = (offset: number) => hers.readUInt16LE(offset - HERS_AT);
     const taken = RAM.itemsTaken - SAVE_AT;
     const reserveMax = word(RAM.reserveMax);
+    const hasLastBeam = body.readUInt16LE(RAM.lastBeam - BODY_AT) !== 0;
     /* a kind she has none of yet is left out: a nought would tell of it */
     const ammo = (id: string, now: number, most: number): Record<string, number> =>
         word(most) === 0 ? {} : { [id]: word(now), [`${id}Max`]: word(most) };
@@ -138,7 +143,7 @@ function countsOf({ hers, save }: Raw): Record<string, number> {
         ...ammo('superMissiles', RAM.superMissiles, RAM.superMissilesMax),
         ...ammo('powerBombs', RAM.powerBombs, RAM.powerBombsMax),
         [ITEM_PERCENT]: percentOf(word),
-        ...Object.fromEntries(offOf(word).map(id => [offCounter(id), 1])),
+        ...Object.fromEntries(offOf(word, hasLastBeam).map(id => [offCounter(id), 1])),
         ...foundIn([...save.data.subarray(taken, taken + TAKEN_BYTES)]),
     };
 }

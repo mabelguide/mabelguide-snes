@@ -53,7 +53,8 @@ what there is to find in them. The same day: Items with the game's own pictures,
   cartridge.
 - **SMETROID-26** The game is known by the id the core makes from the cartridge's own header, letter for letter.
 
-- **SMETROID-56** Items says what she has switched off on the game's own page, and nothing of it while all is on.
+- **SMETROID-56** Items says what she has switched off on the game's own page, and nothing of it while all is on. Of her
+  beams it says nothing once the last fight has given her its own, as the game then switches them itself.
 - **SMETROID-55** The bar at the top has the game's name as its title screen draws it, made on the player's PC.
 
 ## Who is there
@@ -80,14 +81,16 @@ what there is to find in them. The same day: Items with the game's own pictures,
   door is as the cartridge has it on that step's way. Nothing is said where nothing she may lack is asked for,
   and no step names a thing that a later one is for.
 - **SMETROID-36** While a step is next, the Map marks where it is, also in a room she hasn't seen.
-- **SMETROID-51** The fights she can leave out are a list of their own: the four whose rooms no way to the end, to the statues
-  or to the four on the statue has to go through. Each ticks from the save, opens its mark on the Map, says what leaving
-  it out means, and is named once met.
+- **SMETROID-51** The fights she can leave out are a list of their own: Spore Spawn, Crocomire, Botwoon and the Golden Torizo.
+  The way down asks the save for none of them, and no room the end needs lies only behind one. That is by the rooms and
+  their doors: what a door or a gap takes isn't in it. The Bomb Torizo passes that too and isn't listed: its room holds the
+  Bombs, and it wakes as she takes them. Each ticks from the save, opens its mark on the Map, says what she would miss,
+  and is named once met.
 - **SMETROID-53** Two things the game keeps count of itself are listed too: how much she has found, as the ending counts it,
   from the landing on; and her friends getting away, from when the way out begins. The game sets no quests, and none is
   made up.
 - **SMETROID-54** A step is drawn with what it gives, whom it is against or what it is about, from the player's own
-  cartridge. The two that are about a place have none. Who is who shows whom the game can show.
+  cartridge. One she can be past without its fight is drawn with what it takes, so nobody is shown whom she hasn't met. The two that are about a place have none. Who is who shows whom the game can show.
 
 ## Ref
 

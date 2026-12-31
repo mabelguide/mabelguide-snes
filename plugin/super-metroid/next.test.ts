@@ -3,10 +3,12 @@ import {
     evaluate,
     findNextStep,
     getChapterStatus,
+    type Condition,
     type GameState,
 } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
+import { BOSSES, metBoss, pageOfBoss } from './foes.js';
 import { pack } from './pack.js';
 import { FakeGame } from './running.fixtures.js';
 import { STEPS, WALKTHROUGH } from './walkthrough.js';
@@ -37,6 +39,22 @@ function stateOf(save: Save): GameState {
     return need(new FakeGame({ area, bytes, words }).state(), 'no state');
 }
 const context = (state: GameState) => createEvaluationContext(pack.catalogue, state);
+/** Each way a condition can hold, as a state where nothing else has happened. */
+function holding(condition: Condition): GameState[] {
+    const none = stateOf({});
+    if ('any' in condition) return condition.any.flatMap(holding);
+    if ('has' in condition) return [{ ...none, inventory: [condition.has] }];
+    if ('flag' in condition) return [{ ...none, flags: { ...none.flags, [condition.flag]: true } }];
+    if ('bit' in condition) {
+        const { set, index, mask } = condition.bit;
+        const bytes = [...need(none.flagSets?.[set], `no ${set}`)];
+        bytes[index] = mask;
+        return [{ ...none, flagSets: { ...none.flagSets, [set]: bytes } }];
+    }
+    /* all of several: the rooms of Metroids, whose step names no boss */
+    if ('all' in condition) return [];
+    throw new Error(`a step ends on ${JSON.stringify(condition)}`);
+}
 const next = (save: Save): string | undefined => {
     const state = stateOf(save);
     return findNextStep(WALKTHROUGH, state, context(state))?.step.id;
@@ -221,6 +239,29 @@ describe('the step that is next', () => {
         expect(shown.get('ice')).toEqual([{ item: 'ice_beam' }]);
         /* and one that gives her nothing with whom it is against */
         expect(shown.get('giant')).toEqual([{ actor: 'kraid' }]);
+    });
+
+    it('SMETROID-54: a step that is done without its boss being met shows nobody', () => {
+        const shown = new Map(WALKTHROUGH.chapters.flatMap(c => c.steps).map(s => [s.id, s.shows]));
+        const actorOf = (id: string) =>
+            shown.get(id)?.flatMap(s => (typeof s === 'object' && 'actor' in s ? [s.actor] : [])) ?? [];
+        const spoilt = STEPS.flatMap(({ id, over }) =>
+            actorOf(id).flatMap(actor => {
+                const boss = BOSSES.find(({ name }) => pageOfBoss(name) === actor);
+                if (!boss) return [];
+                /* the escape ends every step too, and can't begin before the four are beaten */
+                return over
+                    .flatMap(holding)
+                    .filter(state => evaluate(metBoss(boss), state) !== 'met')
+                    .map(() => `${id}: ${actor}`);
+            }),
+        );
+        expect(spoilt).toEqual([]);
+        /* it looked at some, and at all but these, who live where nobody gets past (cartridge.test.ts) */
+        const actors = STEPS.flatMap(({ id }) => actorOf(id));
+        const bosses = new Set(BOSSES.map(({ name }) => pageOfBoss(name)));
+        expect(actors.filter(a => bosses.has(a))).toHaveLength(5);
+        expect(actors.filter(a => !bosses.has(a))).toEqual(['metroid']);
     });
 
     it('SMETROID-30: only the run home is never done', () => {

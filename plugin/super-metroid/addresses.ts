@@ -48,6 +48,8 @@ export const RAM = {
     reserve: 0x9d6,
     /** which way she faces: 4 is left, 8 is right (a byte) */
     facing: 0xa1e,
+    /** not 0 once the last fight gives her its beam: the game then sets `beamsOn` itself, and leaves `beams` (a word) */
+    lastBeam: 0xa76,
     /** the middle of her, in the room's pixels (words) */
     x: 0xaf6,
     y: 0xafa,

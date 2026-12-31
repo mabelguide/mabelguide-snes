@@ -243,7 +243,8 @@ const WRECK: Chapter = {
                 RIDLEY,
                 WAY_DOWN_OPEN,
             ],
-            shows: boss('Crocomire'),
+            /* not who is there: she may have gone round it, and then it isn't named yet */
+            shows: { icon: 'power_bomb' },
             place: 'norfair',
             spot: { pin: 'boss2-ra98d' },
         },
@@ -316,7 +317,7 @@ const WATER: Chapter = {
             title: 'Get past the snake in the walls',
             text: 'Go up, then right, to a shaft with a green door at its foot. Behind it a power bomb breaks the floor. From the wide room below climb round to the way out at the top left: a hall to race through. The snake comes out of holes, and only its head can be hurt.',
             over: [BOTWOON, DRAYGON, has('space_jump'), WAY_DOWN_OPEN],
-            shows: boss('Botwoon'),
+            shows: { item: 'speed_booster' },
             place: 'maridia',
             spot: { pin: 'boss2-rd95e' },
         },
@@ -359,7 +360,7 @@ const DEEP: Chapter = {
             title: 'Beat the golden statue',
             text: 'It steps round missiles and catches a super missile. While it holds one, hit it with the next. Charged shots work too.',
             over: [GOLD_STATUE, has('screw_attack'), RIDLEY, WAY_DOWN_OPEN],
-            shows: boss('Golden Torizo'),
+            shows: { icon: 'super_missile' },
             place: 'norfair',
             spot: { pin: 'boss4-rb283' },
         },
@@ -449,7 +450,8 @@ const told = ({ id, text }: Step): string => {
     return want === undefined ? text : `${text} You’ll want ${want}.`;
 };
 
-/* a step that gives her something is drawn with it, a fight with whom it is with */
+/* a step that gives her something is drawn with it, a fight nobody gets round with whom it is with, and one
+ * that some do with what it takes */
 const showing = ({ shows, over: [first] }: Step) => {
     const show = shows ?? (first && 'has' in first ? { item: first.has } : undefined);
     return show === undefined ? {} : { shows: [show] };

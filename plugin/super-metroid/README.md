@@ -127,6 +127,9 @@ frozen, from your own cartridge, with a tip in our words. It can be kept to one 
   `4187c564c1b94092acc0455af2cfface693d5d9f`, its first file; number 35474, sha1
   `6e9b821552f1e8ff27d70a19e923819b491ffaa6`, its third), with a second Mabel open beside the game at a phone's
   and an iPad's size. The presses were written before each start (`verify/super-metroid-load-save.steps` loads a save).
+  - The game's own item page of each, read again on 2026-12-31 beside what the pack makes of the same file: in the second
+    save's third file the page has the Spazer alone in grey, and the pack says the Spazer alone is off; in the first the page
+    has all lit, and the pack says nothing. Switching one on or off while Mabel watches hasn't been seen.
   - Loaded from the title: energy 782 of 799, 200 in reserve, every count, and every beam, suit and other thing
     held, as on the screen and the game's own item page. The pause screen was told from play.
   - A yellow door opened with a power bomb: its bit was set and its mark went from the Map. Through it, the next room
@@ -137,5 +140,5 @@ frozen, from your own cartridge, with a tip in our words. It can be kept to one 
 - The boss pictures, the title at the top, the bosses in the list of enemies, a boss's card on the Map, the pictures of the
   steps, the fights you can leave out and what is switched off (2026-12-31): looked at in the app at a phone's and an iPad's
   size by who built them, fed shared saves and made-up points of a game, and by nobody else yet.
-- **Built, not seen in play:** what is switched off changing, a fight of the four ticking, the enemies on the Map beside the running game, a boss or a map station's mark being made, what has happened in the story, a step
+- **Built, not seen in play:** a thing being switched off, the last fight's own beam, a fight of the four ticking, the enemies on the Map beside the running game, a boss or a map station's mark being made, what has happened in the story, a step
   of Missions past the first four ticking, the reserve being used, and the Items, Missions and Ref pages beside the running game.

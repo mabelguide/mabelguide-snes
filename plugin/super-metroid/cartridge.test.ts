@@ -16,12 +16,13 @@ import { superMetroidExtractor } from './extractor.js';
 import { JU_BUILD } from './game-id.js';
 import { BOSSES, ROM as AT } from './addresses.js';
 import { doorsNamed } from './blocks.js';
+import { bossBeaten } from './flags.js';
 import { BOSSES as FIGHTS, pageOfBoss } from './foes.js';
 import { OPTIONAL_BOSSES } from './missions.js';
 import { pack } from './pack.js';
 import { BEAM_ENTRIES, WORN_ENTRIES } from './item-notes.js';
 import { ITEMS as ITEMS_LIST } from './items.js';
-import { KINDS, LISTS_ASSET } from './kinds.js';
+import { KINDS, LISTS_ASSET, SUPER_MISSILES_AT } from './kinds.js';
 import { rowsIn } from './lists.fixtures.js';
 import { TANK_ENERGY } from './on-screen.js';
 import { PLACES } from './places.js';
@@ -43,6 +44,9 @@ const ITEMS = 100;
 /* the room of the four statues, and the lift down from the far east of the first area */
 const STATUES = 0xa66a;
 const FAR_EAST_LIFT = 0x94cc;
+const METROID_ROOMS = [0xdae1, 0xdb31, 0xdb7d, 0xdbcd];
+/* what the statues do, and the order in it that goes on only if a boss of some area is beaten */
+const STATUES_SCRIPT = { from: 0x878380, to: 0x878560, ifBeaten: 0x8303 };
 /* the last room of the run home: its door lets nobody in from outside, so it is no way to the end */
 const WAY_OUT = 0xdede;
 /* the amount in the list the energy tank goes by, after the word that hands it over */
@@ -156,36 +160,99 @@ describe.runIf(ROM)('the real cartridge', () => {
         AREAS_MS,
     );
 
-    it('SMETROID-51: with any one of the four fights left out, a way still leads to all the game asks for', () => {
-        const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
-        const rooms = new Map(findRooms(rom, doorsNamed).map(r => [r.id, r]));
-        const reached = (without: number | undefined, from = AT.landingSite & 0xffff) => {
-            const seen = new Set<number>();
-            for (const left = [from]; left.length > 0; ) {
-                const id = need(left.pop(), 'none left');
-                if (seen.has(id) || id === without || id === WAY_OUT) continue;
-                seen.add(id);
-                left.push(...need(rooms.get(id), `no room ${id}`).doors.flatMap(d => (d.to ? [d.to] : [])));
-            }
-            return seen;
-        };
+    describe('the fights she can leave out', () => {
+        const romNow = () => new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
         const roomOf = (id: string) => need(FIGHTS.find(b => b.id === id), id).room.id;
-        /* the four on the statue, the statues’ own room, and the end */
-        const asked = ['kraid', 'phantoon', 'draygon', 'ridley', 'mother-brain'].map(roomOf);
-        const needed = [...asked, STATUES];
-        const lost = (id: string) => needed.filter(room => !reached(roomOf(id)).has(room));
-        expect(OPTIONAL_BOSSES.map(id => [id, lost(id)])).toEqual(OPTIONAL_BOSSES.map(id => [id, []]));
-        /* what is said of each: rooms that lie only behind the fight, and the other way in */
-        const behind = (id: string) => reached(undefined).size - 1 - reached(roomOf(id)).size;
-        expect(OPTIONAL_BOSSES.map(id => [id, behind(id) > 0])).toEqual([
-            ['spore-spawn', false],
-            ['crocomire', true],
-            ['botwoon', false],
-            ['golden-torizo', false],
-        ]);
-        expect(reached(roomOf('botwoon'), FAR_EAST_LIFT).has(roomOf('draygon'))).toBe(true);
-        /* the check can fail: nobody gets to the end but past the statues */
-        expect(reached(STATUES).has(roomOf('mother-brain'))).toBe(false);
+        /* by the rooms and their doors alone: not what a door or a gap on the way takes */
+        const roomsReached = () => {
+            const rooms = new Map(findRooms(romNow(), doorsNamed).map(r => [r.id, r]));
+            return (without: number | undefined, from = AT.landingSite & 0xffff) => {
+                const seen = new Set<number>();
+                for (const left = [from]; left.length > 0; ) {
+                    const id = need(left.pop(), 'none left');
+                    if (seen.has(id) || id === without || id === WAY_OUT) continue;
+                    seen.add(id);
+                    const { doors } = need(rooms.get(id), `no room ${id}`);
+                    left.push(...doors.flatMap(d => (d.to ? [d.to] : [])));
+                }
+                return seen;
+            };
+        };
+
+        it('SMETROID-51: the way down asks for four bosses, and none of the fights she can leave out', () => {
+            const rom = romNow();
+            /* the statues' own script: this order, then the bit of who must be beaten and the area */
+            const asked: string[] = [];
+            for (let at = STATUES_SCRIPT.from; at < STATUES_SCRIPT.to; at++) {
+                if (rom.word(at) !== STATUES_SCRIPT.ifBeaten) continue;
+                const mask = rom.word(at + 2) & 0xff;
+                const area = rom.word(at + 2) >> 8;
+                const beaten = bossBeaten(area, mask);
+                asked.push(
+                    ...FIGHTS.filter(b => JSON.stringify(b.beaten) === JSON.stringify(beaten)).map(
+                        b => b.id,
+                    ),
+                );
+            }
+            expect(asked.sort()).toEqual(['draygon', 'kraid', 'phantoon', 'ridley']);
+            expect(OPTIONAL_BOSSES.filter(id => asked.includes(id))).toEqual([]);
+        });
+
+        it('SMETROID-51: no room the end needs lies only behind one of them', () => {
+            const reached = roomsReached();
+            const needed = ['kraid', 'phantoon', 'draygon', 'ridley', 'mother-brain'];
+            const lost = (id: string) => {
+                const left = reached(roomOf(id));
+                return [
+                    ...needed.filter(other => !left.has(roomOf(other))),
+                    ...(left.has(STATUES) ? [] : ['statues']),
+                ];
+            };
+            expect(Object.fromEntries(FIGHTS.map(({ id }) => [id, lost(id)]))).toEqual({
+                'bomb-torizo': [],
+                'spore-spawn': [],
+                crocomire: [],
+                botwoon: [],
+                'golden-torizo': [],
+                kraid: ['kraid'],
+                phantoon: ['phantoon'],
+                draygon: ['draygon'],
+                ridley: ['ridley'],
+                'mother-brain': ['mother-brain'],
+            });
+            /* so five pass, and one of them isn't listed: its room holds the Bombs, and it wakes as she takes them */
+            const free = FIGHTS.map(b => b.id).filter(id => lost(id).length === 0);
+            expect(free.filter(id => !OPTIONAL_BOSSES.includes(id))).toEqual(['bomb-torizo']);
+            expect(need(STEPS.find(s => s.id === 'bombs'), 'no step').spot).toEqual({
+                pin: `item7-r${roomOf('bomb-torizo').toString(16)}`,
+            });
+            /* the check can fail: nobody gets to the end but past the statues and each room of Metroids */
+            for (const room of [STATUES, ...METROID_ROOMS])
+                expect([room, reached(room).has(roomOf('mother-brain'))]).toEqual([room, false]);
+        });
+
+        it('SMETROID-51: what is said of each is so', () => {
+            const reached = roomsReached();
+            const onlyBehind = (id: string) => {
+                const left = reached(roomOf(id));
+                return [...reached(undefined)].filter(r => r !== roomOf(id) && !left.has(r));
+            };
+            expect(onlyBehind('spore-spawn')).toEqual([]);
+            expect(onlyBehind('botwoon')).toEqual([]);
+            expect(onlyBehind('golden-torizo')).toEqual([]);
+            const roomOfStep = (id: string) => {
+                const { spot } = need(STEPS.find(s => s.id === id), id);
+                return 'pin' in spot ? parseInt(spot.pin.replace(/.*-r/, ''), 16) : spot.room;
+            };
+            expect(onlyBehind('crocomire')).toContain(roomOfStep('grapple'));
+            /* one door on: the first super missiles, and the Screw Attack */
+            const rooms = new Map(findRooms(romNow(), doorsNamed).map(r => [r.id, r]));
+            const next = (id: string) => need(rooms.get(roomOf(id)), id).doors.map(d => d.to);
+            expect(next('spore-spawn')).toContain(roomOfStep('plant'));
+            expect(next('golden-torizo')).toContain(roomOfStep('screw'));
+            expect(SUPER_MISSILES_AT.length).toBeGreaterThan(1);
+            expect(reached(roomOf('botwoon'), FAR_EAST_LIFT).has(roomOf('draygon'))).toBe(true);
+        });
     });
 
     it('SMETROID-55: the bar’s picture is the title’s own', () => {
