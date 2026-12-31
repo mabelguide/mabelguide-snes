@@ -2,7 +2,7 @@
   "id": "snes",
   "name": "Super Nintendo",
   "author": "Ryandev",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sdkApi": 5,
   "minSdk": "0.55.0",
   "credits": [
