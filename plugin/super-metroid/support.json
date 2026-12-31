@@ -107,7 +107,8 @@
       "seen": "Saves players shared, on the gaming PC, 2026-12-30, in a second Mabel beside the running game: Kraid ticked where the game's own map crosses him out"
     },
     "map.bossTips": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with saves players shared, 2026-12-31: not yet beside the running game"
     },
     "map.people": {
       "state": "no"
@@ -175,7 +176,8 @@
       "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
     },
     "items.showOnMap": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with saves players shared, 2026-12-31: not yet beside the running game"
     },
     "missions.main": {
       "state": "no"
@@ -191,7 +193,8 @@
       "state": "no"
     },
     "missions.requirements": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with saves players shared, 2026-12-31: not yet beside the running game"
     },
     "missions.collectibles": {
       "state": "partial",

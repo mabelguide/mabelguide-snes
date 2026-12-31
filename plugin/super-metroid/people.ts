@@ -21,6 +21,7 @@ const seenAt = ({ room, at }: Seen): Condition =>
 
 /** Where she first meets those who have a place of their own. */
 export const MET = {
+    scientists: { room: { id: 0xe021, area: 6 }, at: [[16, 16], [17, 16]] },
     leader: { room: { id: 0xe0b5, area: 6 }, at: [[20, 16]] },
     statues: { room: { id: 0xa66a, area: 0 }, at: [[17, 8], [17, 9]] },
     climbers: { room: { id: 0x9ad9, area: 1 }, at: [[11, 11]] },
@@ -28,9 +29,7 @@ export const MET = {
     brain: { room: { id: 0xdd58, area: 5 }, at: [[14, 18]] },
 } as const satisfies Record<string, Seen>;
 
-const ON_THE_STATION: Condition = { flag: beenIn(6) };
 const ON_ZEBES: Condition = { any: [0, 1, 2, 3, 4, 5].map(area => ({ flag: beenIn(area) })) };
-const BEGUN: Condition = { any: [ON_THE_STATION, ON_ZEBES] };
 
 const PEOPLE: ReadonlyArray<
     readonly [id: string, title: string, summary: string, revealWhen?: Condition]
@@ -54,7 +53,7 @@ const PEOPLE: ReadonlyArray<
         'scientists',
         'The scientists',
         'They had the hatchling to study, and learnt that its power could do people good. None of them was alive when you came back.',
-        BEGUN,
+        { any: [seenAt(MET.scientists), seenAt(MET.leader), ON_ZEBES] },
     ],
     [
         'pirates',

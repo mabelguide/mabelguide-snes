@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (collectibles) | ref (10) |
 
-**2.5 stars: 46%**
+**2.5 stars: 52%**
 
-Map 13 of 32, Items 7 of 9, Missions 2 of 8, Manual 8 of 14, Chat 1 of 3
+Map 14 of 32, Items 8 of 9, Missions 3 of 8, Manual 8 of 14, Chat 1 of 3
 
 <!-- mabel:game-support:end -->
 
@@ -33,7 +33,8 @@ this same file) and `InsaneFirebat/sm_disassembly` (0BSD). They were read for fa
   an orb, and its card says what is in it. One inside a block that looks like the others isn't marked, named or
   counted until you have it, or you choose to see everything. A tick is only ever in a room that is drawn.
 - **Doors** that need more than a shot, in their own colour, gone once open for good; **save and map rooms**;
-  **refills**; **lifts and ways out**, which open the other area's map; **bosses**, ticked once beaten.
+  **refills**; **lifts and ways out**, which open the other area's map; **bosses**, ticked once beaten, each saying how
+  to beat it once you have been in its room.
 - **You**: an arrow where Samus is, pointing the way she faces.
 
 The Map needs a Mabel that draws flat maps with ordinary pictures (MAP-598, in core 2.4.2). An older one draws the
@@ -42,18 +43,22 @@ same map on the 3D card.
 ## Vitals, Inventory, Missions & Reference
 
 Energy as a bar, with reserve, missiles, super missiles and power bombs once you have them; then the suits, beams
-and other things you hold, each with the game's own picture.
+and other things you hold, each with the game's own picture. Each opens the place on the Map where it lies.
+
+The energy tanks, reserve tanks, missiles, super missiles and power bombs you have found are counted, and each count opens a
+list: every one the game has in sight, ticked from the save, each opening its place on the Map.
 
 Missions is the story in seven chapters, in the order most players take it, each step ticked from the save and marked
 on the Map while it is next. In another order it still holds: what you have isn't asked for again, and a boss you left
-behind is what is next.
+behind is what is next. A step says what you'll want for it, as help: many get there another way.
 
-Ref is a short manual in our own words: the story as far as you are, the buttons, doors, moves, what each thing is for,
+Ref is a short manual in our own words: the story as far as you are, who is who as you meet them, the buttons, doors, moves, what each thing is for,
 and how to beat the bosses you have met, and the enemies of the areas you have been in.
 
 ## Limitations
 
 - **Not shown:** the buttons are a list, not a drawn pad: Mabel has no picture of this console's pad.
+- **Not shown:** in the lists, one hidden in a block that looks like the others, until you have it.
 - **Not shown:** water, fog, lava's surface, and enemies.
 - **Not shown:** Ceres's last room, black here: the cartridge has a picture of a fight there, not of the room.
 - **Not shown:** each room is drawn one way: Zebes awake, the Wrecked Ship with its power on, and a boss's room as
@@ -69,6 +74,8 @@ and how to beat the bosses you have met, and the enemies of the areas you have b
 
 ## Verification
 
+- The pages as they are now, in the app at a phone's and an iPad's size (2026-12-31), fed three files players shared, from the
+  middle to the end: Missions, the lists and the way from a list's row to the Map, an item's place, who is who.
 - Unit tests on a made-up cartridge and a made-up running game, and both halves in the core's own sandboxes.
 - Built from the real cartridge (2026-12-30): all seven areas in 22 seconds in the core's sandbox, 100 items pinned
   (the game's own total), and every area's picture looked at whole.

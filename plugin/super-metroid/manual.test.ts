@@ -123,8 +123,9 @@ describe('the manual', () => {
     it('SMETROID-42: nobody is told of before the game has shown them', () => {
         const start = ['who-samus', 'who-hatchling', 'who-chozo'];
         const landed = ['who-scientists', 'who-pirates', 'who-leader'];
-        /* on the station, before and in the room where he waits */
-        expect(named('who', { area: 6, room: 0xdf45, at: [12, 13] })).toEqual([...start, 'who-scientists']);
+        /* on the station: as she comes in, where they lie, and where he waits */
+        expect(named('who', { area: 6, room: 0xdf45, at: [12, 13] })).toEqual(start);
+        expect(named('who', { area: 6, room: 0xe021, at: [16, 16] })).toEqual([...start, 'who-scientists']);
         expect(named('who', { area: 6, room: 0xe0b5, at: [20, 16] })).toEqual([
             ...start,
             'who-scientists',
