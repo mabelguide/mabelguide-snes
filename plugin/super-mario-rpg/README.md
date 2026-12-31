@@ -1,7 +1,7 @@
 # Super Mario RPG
 
-**The first piece, not offered in the app.** The maps of thirteen places build from the player's cartridge; nothing is read from the running
-game yet, and nothing here has been seen beside it.
+**The first piece, not offered in the app.** The maps of thirteen places build from the player's cartridge. The running game
+is read too, but none of it is shown until a run beside the game's own screen has proved it.
 
 ## What stands in the way
 
@@ -42,7 +42,8 @@ No player's guide was read.
 
 ## Where the running game keeps things
 
-None of it was seen in a run of ours. "Twice" is the disassembly's reading of the game's own code and Data Crystal's page, which agree.
+"Twice" is the disassembly's reading of the game's own code and Data Crystal's page, which agree. "Rehearsed" is what this reader gave on
+2026-12-31 beside Snes9x's core run alone on the laptop, at 15 stops from power-on to a fight, set beside what the core itself says is there.
 
 | Where | What | Known from |
 |---|---|---|
@@ -50,19 +51,34 @@ None of it was seen in a run of ours. "Twice" is the disassembly's reading of th
 | `7F:F864`, `7F:F882`, `7F:F8A0` | What can be worn (30), used (30), and kept (15); `FF` for an empty place | Twice |
 | `7F:F8AF` to `7F:F8B4` | Coins, FP, most FP, Frog Coins | Twice |
 | `7E:FA80`, 128 bytes for each of three; `7E:FC00`, the same for each enemy | A fight's own HP | Twice |
-| `7E:0009` | Which part of the game runs: about, in a fight, in the menu | The disassembly |
-| `00:3030` | The room, 9 bits | The disassembly |
+| `7E:0009`, three bytes | Which part of the game runs: `C0:0283` about, `C2:0656` a fight, `C3:00DF` a page, `FF:A4E2` the parade | The disassembly; all but the parade rehearsed |
+| `7E:0058` | Which page: 0 the files, 1 the menu, 2 the map of the world, 3 a shop, 4 saving; 12 and 14 before the title | The disassembly; 1, 2, 12 and 14 rehearsed |
+| `7E:0042` | Not 0 while the scenes before the title play real rooms by themselves | The disassembly; rehearsed |
+| `00:3180` | The picture: 0 dark. Room, spot and marks change one after the other in the dark | The disassembly; rehearsed |
+| `7F:6000`, `7F:7000`, `7F:76B0` | In a fight: his spot, the scripts' numbers and the chests, whose own places the fight uses | The disassembly; rehearsed |
+| `7E:0701`, bit 7; `7E:FA0C` | In a fight: the fighters are up; its FP | The disassembly |
+| `00:3030` | The room, 9 bits | The disassembly; rehearsed, and seen on the PC |
 | `00:3032` | How many walk with him, then who | The disassembly |
-| `40:2000`, `40:2002`, `40:2004` | Where he stands: across, down, and how high, 16 to a pixel | The disassembly |
+| `40:2000`, `40:2002`, `40:2004` | Where he stands: across, down, and how high, 16 to a pixel. `40:2008`, bits 0-2: which way he faces, from right and on clockwise | The disassembly; rehearsed, and the spot seen on the PC |
 | `40:3000` to `40:30FF` | The scripts' own numbers and the marks of the story | The disassembly, and the cartridge's scripts |
 | `40:3D80` | Which chests still hold something | The disassembly |
+
+### What the runs proved
+
+The run on the gaming PC on 2026-12-31 was the core's reader alone: the room, his spot and a mark of the story agreed with the screen in
+three pictures. This reader hasn't run beside a screen, so nothing is shown (`evidence.ts`).
+
+| Group | Run |
+|---|---|
 
 ## Limitations
 
 - **Not shown:** the river itself in Midas River, whose two ways in say "Down Midas River" and open nothing: its falls and tunnels are ridden down, and share one sheet.
 - **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
 - **By design:** the Crossroads in the Forest Maze doesn't say which way is right. Each way counts those taken before it.
-- **Not shown:** where he is, what he carries, HP, the story, and whether a chest is empty.
+- **Not shown:** where he is, what he carries, HP, the story, and whether a chest is empty: all of it is read, and waits for its run.
+- **Not known:** how many of a thing are in the bag, and which chest on the Map is which of the game's own marks.
+- **By design:** a menu, the map of the world, the mine cart and the like have nothing of the field in memory: his spot stays what it was.
 - **Not shown:** what is in a chest whose own script decides it: the castle's vault and one in the sewers.
 - **Can be wrong:** in the keep's throne room the picture goes past the floor, for the chandeliers above it are part of the same sheet.
 - **Can be wrong:** where one can get to is followed over the ground's squares, not over how high he jumps, so the Outline can have a ledge

@@ -183,6 +183,11 @@ export const PLACES: readonly PlacePlan[] = [
 /** Midas River itself, which is ridden down from fall to fall: its rooms share one sheet and have no map. */
 export const RIVER: readonly number[] = [68, 69, 70, 71, 72, 73];
 
+/** Where he is when it is no place of these: before play, on the map of the world, and in a room that has no map yet. */
+export const MENUS = 'menus';
+export const WORLD = 'world-map';
+export const ELSEWHERE = 'elsewhere';
+
 const FLOORS = PLACES.flatMap(place => place.floors.map(floor => ({ place, floor })));
 
 export function floorWith(room: number): { place: PlacePlan; floor: FloorPlan } | undefined {

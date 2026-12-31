@@ -36,3 +36,31 @@ export const ROM = {
 } as const;
 
 export const ROOMS = 512;
+
+/*
+ * Where the running game keeps things, by the console's own addresses. While a fight runs its
+ * figures lie where the field's were, and the field's wait in `fight.kept` (README.md).
+ */
+export const RUNNING = {
+    /** where the interrupt goes, three bytes: each part of the game has its own */
+    part: 0x7e0009,
+    /** not 0: the scenes before the title, which play real rooms by themselves */
+    isDemo: 0x7e0042,
+    /** which of the pages runs, while the part is the pages' */
+    page: 0x7e0058,
+    /** the room, then how many walk with him, then who */
+    room: 0x003030,
+    /** the picture: 0 is dark */
+    light: 0x003180,
+    field: { hero: 0x402000, story: 0x403040, chests: 0x403d80 },
+    fight: {
+        /** the second byte's top bit: the fighters are up */
+        state: 0x7e0700,
+        points: 0x7efa0c,
+        /** three of them, 128 bytes each */
+        members: 0x7efa80,
+        kept: { hero: 0x7f6000, story: 0x7f7040, chests: 0x7f76b0 },
+    },
+    /** what a saved game holds first: the five, then the bag, then the coins */
+    save: 0x7ff800,
+} as const;

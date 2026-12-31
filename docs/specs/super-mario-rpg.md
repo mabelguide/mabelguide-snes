@@ -23,3 +23,20 @@ not offered in the app yet: `plugin/super-mario-rpg/README.md`, "What stands in 
 - **SMRPG-10** Where a way's end depends on the ways he took before, as at a crossroads one can walk round in, the mark says just that and
   names no place. A spot that only starts the same room again, as a race’s end does, is no way out and has no mark; in a room where
   another way depends on those before it, it is the wrong way, and its mark reads as the others do.
+
+## The running game
+
+Read, and shown only group by group as a run proves it (SMRPG-17).
+
+- **SMRPG-11** Which part of the game runs decides what is said. Before the title, on the choice of a file and in the scenes the game plays
+  by itself, nothing is said of a game. In a menu he stays where he was, and what the menu changes is told. On the map of the world he is
+  in none of the places. A page opened in another room than the last one seen, as a save state does, keeps nothing of that one.
+- **SMRPG-12** While the picture is dark, and in rides and shows of their own, what was last so stands; before anything was seen, nothing is
+  said. A room with no map yet is said to be elsewhere, never one of the places.
+- **SMRPG-13** His spot is on the picture where he stands on the screen, his height counted in, and he faces the way he faces there.
+- **SMRPG-14** In a fight he stays where he stood, also when Mabel starts in the middle of it. HP and FP are the fight's own once its
+  fighters are up; one who isn't found among them has no HP rather than an old one.
+- **SMRPG-15** Level, HP and what they wear are told of those who walk with him; the bag is what can be worn, used and kept, together.
+- **SMRPG-16** A look holds only what was the same twice in a row. When any of it can't be read, or memory has what the game never puts there,
+  nothing is said.
+- **SMRPG-17** Nothing is shown that README.md names no run for.

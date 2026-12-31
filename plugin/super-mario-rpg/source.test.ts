@@ -1,0 +1,361 @@
+import fs from 'node:fs';
+import type { GameState } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { need } from '../console/need.js';
+import { ALL_GROUPS, TRACKED } from './evidence.js';
+import { FakeGame } from './running.fixtures.js';
+import { source } from './source.js';
+
+const stateOf = (game: FakeGame): GameState => need(game.look(), 'no state');
+const counters = (game: FakeGame): Record<string, number> => need(stateOf(game).counters, 'none');
+
+describe('which part of the game runs', () => {
+    it('SMRPG-11: walking is play, in the place his room belongs to', () => {
+        expect(stateOf(new FakeGame())).toMatchObject({
+            phase: 'in_stage',
+            locationId: 'marios-pad',
+            flags: { fighting: false },
+        });
+    });
+
+    it.each<[string, (game: FakeGame) => void]>([
+        ['the logos, with nobody in the party', g => g.party()],
+        ['the choice of a file', g => g.page(0)],
+        ['the look at the files at the start', g => g.page(12)],
+        ['the opening scene', g => g.page(14)],
+        ['a room the opening plays by itself', g => g.demo(true)],
+        ['a fight the opening plays by itself', g => [g.fight(), g.demo(true)]],
+    ])('SMRPG-11: %s is the title, and says nothing of a game', (_, spoil) => {
+        const game = new FakeGame();
+        stateOf(game);
+        spoil(game);
+        const state = stateOf(game);
+        expect(state).toMatchObject({ phase: 'title', locationId: 'menus', position: null });
+        expect([state.counters, state.inventory, state.flagSets]).toEqual([
+            undefined,
+            undefined,
+            undefined,
+        ]);
+        /* and nothing said before it comes back after */
+        game.demo(false);
+        game.party(0);
+        game.walking();
+        game.light(0);
+        expect(game.look()).toBeNull();
+    });
+
+    it.each([1, 3, 4, 5, 7, 8])(
+        'SMRPG-11: page %i is a menu: he stays where he was, and what it changes is told',
+        page => {
+            const game = new FakeGame();
+            game.put(0x403040, 4);
+            const before = stateOf(game);
+            game.page(page);
+            /* what the page draws with lies where he stood */
+            game.fill(0x402000, 9, 0x77);
+            game.fill(0x403d80, 32, 0x77);
+            game.member(0, { level: 1, hp: 7, maxHp: 20 });
+            const now = stateOf(game);
+            expect(now).toMatchObject({ phase: 'paused', locationId: 'marios-pad' });
+            expect(now.position).toEqual(before.position);
+            expect(now.flagSets).toEqual(before.flagSets);
+            expect(now.counters).toEqual({ ...before.counters, member0_hp: 7 });
+        },
+    );
+
+    it('SMRPG-11: a menu that is the first thing seen gives his place, and no spot or marks', () => {
+        const game = new FakeGame();
+        game.page(1);
+        const state = stateOf(game);
+        expect(state).toMatchObject({ locationId: 'marios-pad', position: null, flagSets: {} });
+        expect(state.counters).not.toHaveProperty('hiddenFound');
+    });
+
+    it.each([1, 2])('SMRPG-11: page %i opened in another room, as by a save state, keeps nothing', page => {
+        const game = new FakeGame();
+        game.put(0x403040, 4);
+        stateOf(game);
+        game.room(3);
+        game.page(page);
+        const state = stateOf(game);
+        expect(state).toMatchObject({
+            locationId: page === 1 ? 'bowsers-keep' : 'world-map',
+            position: null,
+            flagSets: {},
+        });
+        expect(state.counters).not.toHaveProperty('hiddenFound');
+    });
+
+    it('SMRPG-11: on the map of the world he is in none of the places', () => {
+        const game = new FakeGame();
+        game.put(0x403040, 4);
+        const { flagSets } = stateOf(game);
+        game.page(2);
+        expect(stateOf(game)).toMatchObject({
+            phase: 'in_stage',
+            locationId: 'world-map',
+            position: null,
+            flagSets,
+        });
+    });
+
+    it('SMRPG-12: in the dark between two rooms, what was last so stands', () => {
+        const game = new FakeGame();
+        const before = stateOf(game);
+        game.light(0);
+        game.room(510);
+        game.at(0x402000, 48, 5);
+        expect(game.look()).toEqual(before);
+        game.room(189);
+        expect(game.look()).toEqual(before);
+        /* and it is told while the picture still gets light */
+        game.light(4);
+        expect(stateOf(game).position).toMatchObject({ x: 48, roomId: 189 });
+        /* a ride, or the parade at the end, is no room either */
+        const there = stateOf(game);
+        game.page(9);
+        game.fill(0x402000, 9, 0x77);
+        expect(game.look()).toEqual(there);
+        game.parade();
+        expect(game.look()).toEqual(there);
+    });
+
+    it('SMRPG-12: in the dark before anything was seen, nothing is made up', () => {
+        const game = new FakeGame();
+        game.light(0);
+        expect(game.look()).toBeNull();
+    });
+
+    it('SMRPG-12: a room with no map yet is said to be elsewhere', () => {
+        const game = new FakeGame();
+        game.room(439);
+        expect(stateOf(game)).toMatchObject({ phase: 'in_stage', locationId: 'elsewhere' });
+    });
+});
+
+describe('where he is', () => {
+    it.each([
+        [0, 90],
+        [1, 117],
+        [2, 180],
+        [3, 243],
+        [4, 270],
+        [5, 297],
+        [6, 0],
+        [7, 63],
+    ])('SMRPG-13: his spot, as high as he stands, facing way %i as %i degrees', (way, headingDeg) => {
+        const game = new FakeGame();
+        game.at(0x402000, 128, 525, 80, way);
+        expect(stateOf(game).position).toEqual({ x: 128, y: 0, z: -445, headingDeg, roomId: 16 });
+    });
+
+    it('SMRPG-13: between two pixels he is between them', () => {
+        const game = new FakeGame();
+        game.word(0x402000, 383 * 16 + 8);
+        expect(stateOf(game).position?.x).toBe(383.5);
+    });
+});
+
+describe('a fight', () => {
+    const inFight = (): FakeGame => {
+        const game = new FakeGame();
+        game.party(0, 4, 3, 1);
+        game.member(4, { level: 3, hp: 30, maxHp: 33 });
+        game.member(3, { level: 4, hp: 40, maxHp: 44 });
+        game.member(1, { level: 5, hp: 50, maxHp: 55 });
+        game.put(0x403040, 4);
+        game.put(0x403d80, 9);
+        game.put(0x7ff8b1, 10, 12);
+        game.put(0x7efa0c, 6);
+        [[0, 11], [4, 22], [3, 0]].forEach(([who = 0, hp = 0], i) => game.fighter(i, who, hp));
+        return game;
+    };
+
+    it('SMRPG-14: leaves him where he stood, and the story as it was', () => {
+        const game = inFight();
+        const before = stateOf(game);
+        game.fight();
+        const now = stateOf(game);
+        expect(now).toMatchObject({ phase: 'in_stage', flags: { fighting: true } });
+        expect(now.position).toEqual(before.position);
+        expect(now.flagSets).toEqual(before.flagSets);
+        /* also when Mabel starts in the middle of it */
+        const late = inFight();
+        late.fight();
+        expect(stateOf(late).position).toEqual(before.position);
+    });
+
+    it('SMRPG-14: has HP and FP of its own, and who stays out of it keeps theirs', () => {
+        const game = inFight();
+        game.fight();
+        expect(counters(game)).toMatchObject({
+            member0_hp: 11,
+            member4_hp: 22,
+            member3_hp: 0,
+            member1_hp: 50,
+            fp: 6,
+            maxFp: 12,
+        });
+    });
+
+    it('SMRPG-14: until its fighters are up, HP and FP are those from before it', () => {
+        const game = inFight();
+        game.fight(false);
+        expect(counters(game)).toMatchObject({ member0_hp: 20, member4_hp: 30, fp: 10 });
+    });
+
+    it('SMRPG-14: one who isn’t at his place among the fighters has no HP known', () => {
+        const game = inFight();
+        game.fighter(1, 2, 22);
+        game.fight();
+        const now = counters(game);
+        expect(now).toMatchObject({ member0_hp: 11, member4_level: 3 });
+        expect(now).not.toHaveProperty('member4_hp');
+    });
+});
+
+describe('what he has', () => {
+    it('SMRPG-15: is of those who walk with him, and what each wears', () => {
+        const game = new FakeGame();
+        game.party(0, 4);
+        game.member(0, { level: 2, hp: 300, maxHp: 301, worn: [5, 0xff, 74] });
+        game.member(4, { level: 1, hp: 9, maxHp: 20 });
+        game.member(1, { level: 9, hp: 99, maxHp: 99 });
+        game.word(0x7ff8af, 999);
+        game.put(0x7ff8b1, 7, 12);
+        game.word(0x7ff8b3, 300);
+        game.put(0x403040 + 0x88, 3);
+        expect(counters(game)).toEqual({
+            member0_with: 1,
+            member1_with: 0,
+            member2_with: 0,
+            member3_with: 0,
+            member4_with: 1,
+            member0_level: 2,
+            member0_hp: 300,
+            member0_maxHp: 301,
+            member0_weapon: 5,
+            member0_accessory: 74,
+            member4_level: 1,
+            member4_hp: 9,
+            member4_maxHp: 20,
+            coins: 999,
+            fp: 7,
+            maxFp: 12,
+            frogCoins: 300,
+            hiddenFound: 3,
+        });
+    });
+
+    it('SMRPG-15: the bag is all three of its lists, and an empty place is none', () => {
+        const game = new FakeGame();
+        game.put(0x7ff864, 37);
+        game.put(0x7ff864 + 30, 96, 96);
+        game.put(0x7ff864 + 60 + 14, 0);
+        expect(stateOf(game).inventory).toEqual(['thing_37', 'thing_96', 'thing_0']);
+    });
+
+    it('SMRPG-15: the marks of the story and the chests are the game’s own', () => {
+        const game = new FakeGame();
+        game.put(0x403040, 1);
+        game.put(0x40309f, 128);
+        game.put(0x4030a0, 5);
+        game.put(0x403d80, 2);
+        game.put(0x403d9f, 3);
+        const { story, chestsFull } = need(stateOf(game).flagSets, 'none');
+        expect([story?.length, story?.[0], story?.[95]]).toEqual([96, 1, 128]);
+        expect([chestsFull?.length, chestsFull?.[0], chestsFull?.[31]]).toEqual([32, 2, 3]);
+    });
+});
+
+describe('a look', () => {
+    it.each<[string, (game: FakeGame) => void]>([
+        ['walking', () => {}],
+        ['a fight', g => g.fight()],
+        ['a menu', g => g.page(1)],
+    ])('SMRPG-16: is nothing at all when any of it can’t be read: %s', (_, set) => {
+        const whole = new FakeGame();
+        set(whole);
+        stateOf(whole);
+        const count = whole.reads.length;
+        expect(count).toBeGreaterThan(9);
+        for (let failing = 0; failing < count; failing++) {
+            const game = new FakeGame();
+            set(game);
+            game.failing = failing;
+            expect(game.look(), `read ${failing}`).toBeNull();
+            expect(stateOf(game).phase).not.toBe('title');
+        }
+    });
+
+    it('SMRPG-16: is taken again when the game moved on under it', () => {
+        const game = new FakeGame();
+        stateOf(game);
+        const aLook = game.reads.length / 2;
+        /* a new room, between two reads of the first look */
+        for (let read = 0; read < aLook; read++) {
+            const moving = new FakeGame();
+            moving.onRead = n => {
+                if (n !== read) return;
+                moving.room(189);
+                moving.at(0x402000, 90, 70);
+                moving.member(0, { level: 1, hp: 5, maxHp: 20 });
+            };
+            expect(stateOf(moving), `read ${read}`).toMatchObject({
+                position: { x: 90, roomId: 189 },
+                counters: { member0_hp: 5 },
+            });
+        }
+    });
+
+    it('SMRPG-16: is nothing when the game never stands still', () => {
+        const game = new FakeGame();
+        game.onRead = n => game.word(0x402000, n);
+        expect(game.look()).toBeNull();
+    });
+
+    it.each<[string, (game: FakeGame) => void]>([
+        ['another part', g => g.put(0x7e0009, 0x55, 0x55, 0x55)],
+        ['six in the party', g => g.put(0x3032, 6)],
+        ['nobody we know in it', g => g.party(0, 5)],
+    ])('SMRPG-16: is nothing where memory has what the game never puts there: %s', (_, spoil) => {
+        const game = new FakeGame();
+        spoil(game);
+        expect(game.look()).toBeNull();
+    });
+});
+
+describe('what is shown', () => {
+    it('SMRPG-17: is only what a run has proved', () => {
+        expect(new FakeGame(new Set()).look()).toBeNull();
+        const place = stateOf(new FakeGame(new Set(['place'])));
+        expect(place).toMatchObject({ locationId: 'marios-pad', position: null });
+        expect([place.inventory, place.counters, place.flagSets]).toEqual([undefined, {}, {}]);
+        const has: Record<string, (state: GameState) => unknown> = {
+            position: ({ position }) => position,
+            party: state => state.counters?.member0_level,
+            coins: state => state.counters?.coins,
+            bag: ({ inventory }) => inventory,
+            story: state => state.flagSets?.story,
+            chests: state => state.flagSets?.chestsFull,
+        };
+        for (const [group, of] of Object.entries(has)) {
+            const most = new Set([...ALL_GROUPS].filter(g => g !== group));
+            const state = stateOf(new FakeGame(most));
+            for (const [other, value] of Object.entries(has))
+                expect(value(state) === undefined || value(state) === null, `${other} without ${group}`).toBe(
+                    other === group,
+                );
+            expect(of(stateOf(new FakeGame()))).toBeDefined();
+        }
+    });
+
+    it('SMRPG-17: README.md names the run for each', () => {
+        const readme = fs.readFileSync(new URL('README.md', import.meta.url), 'utf8');
+        const proved = readme.slice(readme.indexOf('### What the runs proved'));
+        expect(proved).toMatch(/^### What the runs proved/);
+        const named = [...proved.matchAll(/^\| `(\w+)`/gm)].map(([, group]) => group);
+        expect(new Set(named)).toEqual(TRACKED);
+        expect(source.createSession(new FakeGame().memory)?.poll() ?? null).toBeNull();
+    });
+});

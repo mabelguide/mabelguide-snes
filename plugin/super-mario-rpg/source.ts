@@ -1,0 +1,167 @@
+import type { GameState } from '@mabelguide/sdk';
+import type { GameMemory, GamePlugin } from '@mabelguide/sdk/plugin';
+import { need } from '../console/need.js';
+import type { Member } from './carried.js';
+import { TRACKED, type EvidenceGroup } from './evidence.js';
+import { GAME_ID, US_BUILD } from './game-id.js';
+import { momentOf, type Field, type Moment } from './moment.js';
+import { ELSEWHERE, floorWith, MENUS, toWorld, WORLD } from './places.js';
+
+/*
+ * The running game as the app has it. Walking and a fight say where he is; a menu leaves that as
+ * it was; in the dark between two rooms what was last so stands.
+ */
+
+type Tracked = ReadonlySet<EvidenceGroup>;
+type InPlay = Exclude<Moment, { kind: 'title' | 'between' }>;
+
+const PIXEL = 16;
+/* from right and on clockwise: a slanting way goes twice as far across as down */
+const HEADINGS = [90, 117, 180, 243, 270, 297, 0, 63] as const;
+
+export const MEMBER_KEYS = ['level', 'hp', 'maxHp', 'weapon', 'armour', 'accessory'] as const;
+/** A member's own counter: a counter has one label, and it says whose it is. */
+export const memberCounter = (who: number, key: (typeof MEMBER_KEYS)[number]): string =>
+    `member${who}_${key}`;
+/** Whether a member walks with him, by number: 1 is with him. */
+export const withHim = (who: number): string => `member${who}_with`;
+export const STORY_SET = 'story';
+/** A bit for each chest that still holds something. */
+export const CHESTS_SET = 'chestsFull';
+export const HIDDEN_FOUND = 'hiddenFound';
+export const FIGHTING = 'fighting';
+
+const title = (asOf: number): GameState => ({
+    phase: 'title',
+    provenance: { source: 'ram', asOf },
+    locationId: MENUS,
+    position: null,
+    objectives: {},
+    flags: {},
+});
+
+/** What a member has left: in a fight its own count, or nothing known of one who isn't found there. */
+function hpOf(moment: InPlay, who: number, { hp }: Member): number | undefined {
+    if (moment.kind !== 'fighting' || !moment.fight) return hp;
+    const place = moment.who.indexOf(who);
+    const fighter = moment.fight.fighters[place];
+    /* the fourth and fifth stay out of it */
+    if (!fighter) return hp;
+    return fighter.who === who ? fighter.hp : undefined;
+}
+
+function partyOf(moment: InPlay): Record<string, number> {
+    const counters: Record<string, number> = {};
+    moment.carried.members.forEach((member, who) => {
+        const isWith = moment.who.includes(who);
+        counters[withHim(who)] = isWith ? 1 : 0;
+        if (!isWith) return;
+        const all = { ...member, hp: hpOf(moment, who, member) };
+        for (const key of MEMBER_KEYS) {
+            const value = all[key];
+            if (value !== null && value !== undefined) counters[memberCounter(who, key)] = value;
+        }
+    });
+    return counters;
+}
+
+function countersOf(moment: InPlay, tracked: Tracked): Record<string, number> {
+    const { coins, fp, maxFp, frogCoins } = moment.carried;
+    const inFight = moment.kind === 'fighting' ? moment.fight : null;
+    return {
+        ...(tracked.has('party') ? partyOf(moment) : {}),
+        ...(tracked.has('coins') ? { coins, frogCoins, fp: inFight?.fp ?? fp, maxFp } : {}),
+        ...(tracked.has('story') && 'field' in moment
+            ? { [HIDDEN_FOUND]: moment.field.hiddenFound }
+            : {}),
+    };
+}
+
+function positionOf({ x, y, height, way }: Field, room: number): NonNullable<GameState['position']> {
+    /* as high up the sheet as he stands, which is where the picture has the ground under him */
+    const [wx, wy, wz] = toWorld(x / PIXEL, (y - height) / PIXEL);
+    return { x: wx, y: wy, z: wz, headingDeg: need(HEADINGS[way], 'a way'), roomId: room };
+}
+
+const placeOf = (room: number): string => floorWith(room)?.place.id ?? ELSEWHERE;
+
+function stateOf(moment: InPlay, asOf: number, tracked: Tracked): GameState {
+    const field = 'field' in moment ? moment.field : null;
+    return {
+        phase: moment.kind === 'menu' ? 'paused' : 'in_stage',
+        provenance: { source: 'ram', asOf },
+        locationId: moment.kind === 'world' ? WORLD : placeOf(moment.room),
+        position: field && tracked.has('position') ? positionOf(field, moment.room) : null,
+        ...(tracked.has('bag')
+            ? { inventory: [...new Set(moment.carried.bag)].map(thing => `thing_${thing}`) }
+            : {}),
+        flagSets: {
+            ...(field && tracked.has('story') ? { [STORY_SET]: [...field.marks] } : {}),
+            ...(field && tracked.has('chests') ? { [CHESTS_SET]: [...field.chests] } : {}),
+        },
+        objectives: {},
+        flags: { [FIGHTING]: moment.kind === 'fighting' },
+        counters: countersOf(moment, tracked),
+    };
+}
+
+class Session {
+    /** what was last said of a game in play, and the room the game had then */
+    private last: { readonly state: GameState; readonly room: number } | null = null;
+
+    constructor(
+        private readonly memory: GameMemory,
+        private readonly tracked: Tracked,
+    ) {}
+
+    /** null when it can't be read, or before there is anything to say */
+    sample(): GameState | null {
+        if (!this.tracked.has('place')) return null;
+        const moment = momentOf(this.memory);
+        if (!moment) return null;
+        const asOf = Date.now();
+        if (moment.kind === 'between') return this.last?.state ?? null;
+        if (moment.kind === 'title') {
+            this.last = null;
+            return title(asOf);
+        }
+        const state = this.keepingPlace(moment, stateOf(moment, asOf, this.tracked));
+        this.last = { state, room: moment.room };
+        return state;
+    }
+
+    /** A page has nothing of the field in memory: his spot and the story stay as they were. */
+    private keepingPlace(moment: InPlay, now: GameState): GameState {
+        /* a save state can open a page in another room: nothing known of that one is kept */
+        if ('field' in moment || this.last?.room !== moment.room) return now;
+        const last = this.last.state;
+        return {
+            ...now,
+            /* the page's own way to say where he is: the world's map is somewhere else */
+            ...(moment.kind === 'menu'
+                ? { locationId: last.locationId, position: last.position }
+                : {}),
+            flagSets: last.flagSets ?? {},
+            counters: { ...now.counters, ...storyCounters(last) },
+        };
+    }
+}
+
+const storyCounters = ({ counters }: GameState): Record<string, number> => {
+    const found = counters?.[HIDDEN_FOUND];
+    return found === undefined ? {} : { [HIDDEN_FOUND]: found };
+};
+
+export const sourceFor = (tracked: Tracked): GamePlugin => ({
+    gameId: GAME_ID,
+    stateSchemaVersion: 2,
+    capabilities: ['stats', 'location', 'inventory', 'map_2d'],
+    supportedBuildIds: new Map([[US_BUILD, { region: 'US' }]]),
+    executableHints: ['retroarch', 'snes9x', 'snes9x-x64.exe'],
+    createSession: memory => {
+        const session = new Session(memory, tracked);
+        return { poll: () => session.sample(), close: () => {} };
+    },
+});
+
+export const source: GamePlugin = sourceFor(TRACKED);
