@@ -8,8 +8,10 @@ import { JU_BUILD } from './game-id.js';
 import { BOSSES } from './addresses.js';
 import { BEAM_ENTRIES, WORN_ENTRIES } from './item-notes.js';
 import { ITEMS as ITEMS_LIST } from './items.js';
+import { KINDS, LISTS_ASSET } from './kinds.js';
+import { rowsIn } from './lists.fixtures.js';
 import { PLACES } from './places.js';
-import { POWER_BOMBS_AT, stepPin, STEPS, SUPER_MISSILES_AT } from './walkthrough.js';
+import { stepPin, STEPS } from './walkthrough.js';
 
 /* Every area from your own cartridge, where it is at hand (.env.local.example). */
 
@@ -39,7 +41,7 @@ describe.runIf(ROM)('the real cartridge', () => {
     });
 
     it(
-        'SMETROID-01, SMETROID-02, SMETROID-08, SMETROID-16, SMETROID-36, SMETROID-38, SMETROID-40: every area is drawn as a sheet, with each item pinned once',
+        'SMETROID-01, SMETROID-02, SMETROID-08, SMETROID-16, SMETROID-36, SMETROID-38, SMETROID-40, SMETROID-41: every area is drawn as a sheet, with each item pinned once',
         () => {
             const file = fileOf(fs.readFileSync(need(ROM, 'no cartridge')));
             const extractor = superMetroidExtractor();
@@ -72,8 +74,17 @@ describe.runIf(ROM)('the real cartridge', () => {
                     .filter(p => p.label === label || p.holds === `Holds: ${label}.`)
                     .map(p => Number(/^item(\d+)-/.exec(p.id)?.[1]))
                     .sort((a, b) => a - b);
-            expect(bitsOf('Super Missiles')).toEqual(SUPER_MISSILES_AT);
-            expect(bitsOf('Power Bombs')).toEqual(POWER_BOMBS_AT);
+            /* each kind there are many of, and nothing left over but the things there is one of */
+            for (const { label, bits } of KINDS) expect([label, bitsOf(label)]).toEqual([label, bits]);
+            expect(KINDS.flatMap(k => k.bits)).toHaveLength(ITEMS - ITEMS_LIST.length);
+            /* a row for each, opening the very pin; the hidden ones wait */
+            const rows = Object.values(rowsIn(extractor.buildAsset(LISTS_ASSET, [file])));
+            expect(rows.map(r => r.length)).toEqual(KINDS.map(k => k.bits.length));
+            for (const { pinId, locationId, id, when } of rows.flat()) {
+                const it = need(pinned.find(p => p.pin.id === pinId), id);
+                expect(it.place).toBe(locationId);
+                expect([id, when !== undefined]).toEqual([id, it.pin.cell?.startsWith('h')]);
+            }
             /* what each suit, beam and other thing opens on the Map is where that very thing lies */
             const gear = [...WORN_ENTRIES, ...BEAM_ENTRIES];
             expect(gear).toHaveLength(ITEMS_LIST.length);

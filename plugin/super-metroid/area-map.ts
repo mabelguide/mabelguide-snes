@@ -2,8 +2,9 @@ import { extent, type AssetOutput, type LocalManifest, type MapLandmark } from '
 import { ROM } from './addresses.js';
 import { BLOCK_PX, SCREEN_BLOCKS, SCREEN_PX, usedScreens } from './blocks.js';
 import { beenIn, roomSeen } from './flags.js';
+import { foundLists } from './found-lists.js';
 import { cellOf, pinsCellOf, pinsOf } from './pins.js';
-import { toWorld, type Place } from './places.js';
+import { PLACES, toWorld, type Place } from './places.js';
 import type { Rom } from './rom.js';
 import { Outline, UNITS_A_PX } from './room-outline.js';
 import { readTileSet, RoomTiles, type TileSet } from './room-tiles.js';
@@ -134,6 +135,28 @@ function ownScreens(drawn: Drawn, all: readonly Drawn[]) {
     return screensOf(drawn).filter(s => !others.has(`${s.column},${s.row}`));
 }
 
+/** An area's rooms, each with its pins and what says she has been in it. */
+function roomsIn(rom: Rom, area: number, everyRoom: readonly Room[]) {
+    const rooms = everyRoom
+        .filter(room => room.area === area)
+        .map((room): Drawn => {
+            const level = readLevel(rom, room.state.level);
+            return { room, level, used: usedScreens(room, level) };
+        });
+    const byId = new Map(everyRoom.map(room => [room.id, room]));
+    return rooms.map(drawn => {
+        const { room, level } = drawn;
+        const seen = roomSeen(room, ownScreens(drawn, rooms));
+        return { ...drawn, seen, ...pinsOf({ rom, room, level, rooms: byId, seen }) };
+    });
+}
+
+/** The five lists of what there are many of, over every area. */
+export const listOutput = (rom: Rom, everyRoom: readonly Room[]): AssetOutput =>
+    foundLists(
+        PLACES.map(({ id }, area) => ({ place: id, rooms: roomsIn(rom, area, everyRoom) })),
+    );
+
 /** Everything the Map has of one area: its picture, the outline and the pins. */
 export function areaOutputs(
     rom: Rom,
@@ -141,24 +164,14 @@ export function areaOutputs(
     area: number,
     everyRoom: readonly Room[],
 ): AssetOutput[] {
-    const rooms = everyRoom
-        .filter(room => room.area === area)
-        .map((room): Drawn => {
-            const level = readLevel(rom, room.state.level);
-            return { room, level, used: usedScreens(room, level) };
-        });
+    const rooms = roomsIn(rom, area, everyRoom);
     const frame = frameOf(rooms);
-    const byId = new Map(everyRoom.map(room => [room.id, room]));
-    const shown = rooms.map(d => ({ ...d, seen: roomSeen(d.room, ownScreens(d, rooms)) }));
-    const seen = new Map(shown.map(d => [d.room, d.seen] as const));
-    const pinned = shown.map(({ room, level, seen: when }) =>
-        pinsOf({ rom, room, level, rooms: byId, seen: when }),
-    );
-    const pins = pinned.flatMap(p => p.pins);
+    const seen = new Map(rooms.map(d => [d.room, d.seen] as const));
+    const pins = rooms.flatMap(d => d.pins);
     /* what is shut until its own condition, whatever the level shows of the rooms */
     const secretWhen = Object.fromEntries([
         ...[...seen].map(([room, when]) => [pinsCellOf(room), when] as const),
-        ...pinned.flatMap(({ secrets }) => Object.entries(secrets)),
+        ...rooms.flatMap(({ secrets }) => Object.entries(secrets)),
     ]);
     const outline = new Outline(rom);
     for (const drawn of rooms) {

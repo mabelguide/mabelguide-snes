@@ -13,6 +13,7 @@ import {
 } from './flags.js';
 import { GAME_ID, JU_BUILD } from './game-id.js';
 import { readGear } from './items.js';
+import { foundIn } from './kinds.js';
 import { MENUS, PLACES, toWorld } from './places.js';
 
 /*
@@ -94,8 +95,9 @@ function exploredOf({ room, maps }: Raw, area: number): number[] {
     return explored;
 }
 
-function countsOf({ hers }: Raw): Record<string, number> {
+function countsOf({ hers, save }: Raw): Record<string, number> {
     const word = (offset: number) => hers.readUInt16LE(offset - HERS_AT);
+    const taken = RAM.itemsTaken - SAVE_AT;
     const reserveMax = word(RAM.reserveMax);
     /* a kind she has none of yet is left out: a nought would tell of it */
     const ammo = (id: string, now: number, most: number): Record<string, number> =>
@@ -107,6 +109,7 @@ function countsOf({ hers }: Raw): Record<string, number> {
         ...ammo('missiles', RAM.missiles, RAM.missilesMax),
         ...ammo('superMissiles', RAM.superMissiles, RAM.superMissilesMax),
         ...ammo('powerBombs', RAM.powerBombs, RAM.powerBombsMax),
+        ...foundIn([...save.data.subarray(taken, taken + TAKEN_BYTES)]),
     };
 }
 

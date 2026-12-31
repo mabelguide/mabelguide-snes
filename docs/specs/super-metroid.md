@@ -43,6 +43,9 @@ what there is to find in them. The same day: Items with the game's own pictures,
 - **SMETROID-23** Items lists each suit, beam and other thing she has, and none she hasn't.
 - **SMETROID-24** Energy, reserve, missiles, super missiles and power bombs are the game's own counts, and a kind she
   has none of yet isn't listed.
+- **SMETROID-41** Items counts the energy tanks, reserve tanks, missiles, super missiles and power bombs she has found, and
+  each count opens a list. A row ticks by the save's own mark and opens its place on the Map; it waits until she has been in
+  its room, and one in an orb until she has it. A hidden one joins the list once found, and the list says so.
 - **SMETROID-25** Each item's picture, in Items and on the Map, is the game's own, made on the player's PC from their
   cartridge.
 - **SMETROID-26** The game is known by the id the core makes from the cartridge's own header, letter for letter.

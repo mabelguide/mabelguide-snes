@@ -1,5 +1,6 @@
 import type { Condition, Walkthrough } from '@mabelguide/sdk';
 import { beenIn, itemTaken } from './flags.js';
+import { POWER_BOMBS_AT, SUPER_MISSILES_AT } from './kinds.js';
 import {
     ACID_GONE,
     BOTWOON,
@@ -55,8 +56,6 @@ const has = (id: string): Condition => ({ has: id });
 const anyOf = (bits: readonly number[]): Condition => ({ any: bits.map(itemTaken) });
 /* every place there are some, by the item's own bit: a count she has none of yet isn't read, and a
  * step that waits for it would be one the save says nothing of */
-export const SUPER_MISSILES_AT = [11, 14, 16, 31, 71, 133, 134, 137, 140, 149] as const;
-export const POWER_BOMBS_AT = [0, 13, 24, 27, 39, 40, 57, 75, 76, 147] as const;
 const SUPERS = anyOf(SUPER_MISSILES_AT);
 const POWER_BOMBS = anyOf(POWER_BOMBS_AT);
 /* only a game well past its first hour has any of these */

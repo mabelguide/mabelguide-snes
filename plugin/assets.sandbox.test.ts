@@ -90,7 +90,7 @@ it(
         const other = open(metroid);
         try {
             const { assets } = other.sandbox.list(SUPER_METROID, 'folder');
-            expect(assets.map(a => a.id)).toEqual(['item-pictures', ...PLACES.map(p => p.id)]);
+            expect(assets.map(a => a.id)).toEqual(['item-pictures', 'lists', ...PLACES.map(p => p.id)]);
             const { outputs } = other.sandbox.build(SUPER_METROID, 'crateria');
             expect(outputs.map(o => o.kind).sort()).toEqual([
                 'floorplan',

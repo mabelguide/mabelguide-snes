@@ -2,6 +2,7 @@ import { themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@
 import { FLAG_SETS } from './flags.js';
 import { GAME_ID } from './game-id.js';
 import { ITEM_LAYOUTS, ITEMS, PICTURE_IDS } from './items.js';
+import { FOUND_COUNTERS, FOUND_LISTS } from './kinds.js';
 import { MANUAL, REFERENCE } from './manual.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { WALKTHROUGH } from './walkthrough.js';
@@ -30,6 +31,7 @@ const catalogue: Catalogue = {
             { id, label, icon, max: `${id}Max`, amount: true as const },
             { id: `${id}Max`, label: `${label}, full`, amount: true as const },
         ]),
+        ...FOUND_COUNTERS,
     ],
     flagSets: FLAG_SETS,
     inventoryLayouts: [
@@ -41,10 +43,17 @@ const catalogue: Catalogue = {
             counters: ['energy', 'reserve', ...AMMO.map(([id]) => id)],
             hideMissing: true,
         },
+        {
+            kind: 'counters',
+            id: 'found',
+            title: 'Found in the ground',
+            counters: FOUND_COUNTERS.map(({ id }) => id),
+            hideMissing: true,
+        },
         ...ITEM_LAYOUTS,
     ],
     missions: [],
-    collectibles: [],
+    collectibles: [...FOUND_LISTS],
     reference: REFERENCE,
     manual: MANUAL,
     walkthrough: WALKTHROUGH,

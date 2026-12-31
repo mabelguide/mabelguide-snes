@@ -310,6 +310,7 @@ describe('the files taken', () => {
     it('SMETROID-07: another game, or another version, builds nothing and says why', () => {
         expect(list(fileOf(fakeCartridge())).assets.map(a => a.id)).toEqual([
             'item-pictures',
+            'lists',
             ...PLACES.map(p => p.id),
         ]);
         for (const at of [0x7fc0, 0x7fde]) {

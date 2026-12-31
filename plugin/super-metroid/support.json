@@ -193,7 +193,8 @@
       "state": "no"
     },
     "missions.collectibles": {
-      "state": "no"
+      "state": "partial",
+      "note": "Five lists. One inside a block that looks like any other is listed only once found"
     },
     "missions.showOnMap": {
       "state": "yes",

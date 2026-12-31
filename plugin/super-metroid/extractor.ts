@@ -1,9 +1,10 @@
 import { isCoreInput, type AssetList, type InputFile } from '@mabelguide/sdk';
 import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
-import { areaOutputs } from './area-map.js';
+import { areaOutputs, listOutput } from './area-map.js';
 import { doorsNamed } from './blocks.js';
 import { itemPictures } from './item-pictures.js';
+import { LISTS_ASSET } from './kinds.js';
 import { PLACES } from './places.js';
 import { Rom } from './rom.js';
 import { findRooms, type Room } from './rooms.js';
@@ -14,6 +15,7 @@ const CHECKSUM = 0xf8df;
 
 /* first: what she holds is wanted before any map is */
 const ITEM_ASSET = { id: 'item-pictures', label: 'Pictures for Items' };
+const LIST_ASSET = { id: LISTS_ASSET, label: 'Lists for Items' };
 /* named by number: the list is read before the game is played */
 const ASSETS = PLACES.map(({ id }, i) => ({
     id,
@@ -42,13 +44,17 @@ export function superMetroidExtractor(): AssetExtractor {
     return {
         listAssets: (inputs): AssetList =>
             inputs.some(isOurs)
-                ? { assets: [ITEM_ASSET, ...ASSETS], notes: [] }
+                ? { assets: [ITEM_ASSET, LIST_ASSET, ...ASSETS], notes: [] }
                 : {
                       assets: [],
                       notes: ['No Japan or US cartridge file of Super Metroid (.sfc or .smc) here.'],
                   },
         buildAsset: (id, inputs) => {
             if (id === ITEM_ASSET.id) return itemPictures(cartridgeIn(inputs).rom);
+            if (id === LIST_ASSET.id) {
+                const { rom, rooms } = cartridgeIn(inputs);
+                return [listOutput(rom, rooms)];
+            }
             const area = PLACES.findIndex(p => p.id === id);
             const place = PLACES[area];
             if (!place) throw new Error(`no part called ${id}`);

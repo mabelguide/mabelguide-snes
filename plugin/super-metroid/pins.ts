@@ -45,6 +45,9 @@ interface Found {
     readonly secretUntil?: { readonly cell: string; readonly when: Condition };
 }
 
+/** What an orb's card says of it. */
+export const holdsLine = (item: string): string => `Holds: ${item}.`;
+
 /* an item is in the open, in an orb, or in a block that looks like any other */
 const HOLDERS = ['open', 'orb', 'hidden'] as const;
 
@@ -70,7 +73,7 @@ function itemIn({ id, x, y, value }: Placed): Found[] {
                     label: 'Chozo orb',
                     context:
                         'Shoot the orb and it opens. There is no telling what is inside before that.',
-                    holds: `Holds: ${item}.`,
+                    holds: holdsLine(item),
                     category: PIN_CATEGORIES.items,
                     collectedBy,
                 }
