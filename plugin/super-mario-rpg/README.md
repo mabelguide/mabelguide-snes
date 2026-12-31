@@ -1,6 +1,6 @@
 # Super Mario RPG
 
-**The first piece, not offered in the app.** The maps of twenty-three places build from the player's cartridge. The running game
+**The first piece, not offered in the app.** The maps of its thirty-four places build from the player's cartridge. The running game
 is read too, but none of it is shown until a run beside the game's own screen has proved it.
 
 ## What stands in the way
@@ -30,15 +30,20 @@ No player's guide was read.
 
 ## Map
 
-- **Twenty-three places, 219 floors:** Bowser's Keep as it is at the start, Mario's Pad, Mushroom Way, Mushroom Kingdom, Bandit's Way, Kero
-  Sewers, Midas River's landing, Tadpole Pond, Rose Way, Rose Town, Forest Maze, Pipe Vault, Yo'ster Isle, Moleville, Moleville Mines,
-  Booster Pass, Booster Tower, Marrymore, Star Hill, Seaside Town, the Sea, the Sunken Ship and Land's End.
-  The game has 510 rooms; the others draw too, but have no place or name yet.
+- **Thirty-four places, 375 floors: the whole game.** Bowser's Keep as it is at the start, Mario's Pad, Mushroom Way, Mushroom Kingdom,
+  Bandit's Way, Kero Sewers, Midas River's landing, Tadpole Pond, Rose Way, Rose Town, Forest Maze, Pipe Vault, Yo'ster Isle, Moleville,
+  Moleville Mines, Booster Pass, Booster Tower, Marrymore, Star Hill, Seaside Town, the Sea, the Sunken Ship, Land's End, Vista Hill, Belome
+  Temple, Monstro Town, Bean Valley, the Casino, Nimbus Land, Nimbus Castle, Barrel Volcano, Bowser's Keep farther in, Weapon World and the
+  Factory.
+- **Rooms left out:** what is ridden or run down (68 to 73, 14, 54, 238), the dreams of an inn (502 to 504), the room behind Monstro Town's
+  sealed door, which is black (351), where the last fight and the ending play (88, 496), other scenes of the story (63, 382, 429, 436), and
+  those of the opening, the ending and the makers that nobody walks in.
 - **One floor, several numbers.** The story gives a room a new number when it changes what is in it. Rooms whose pictures are the same to
   the pixel are one floor; the town under attack differs only in its picture's details, and is drawn as it is in peace.
 - **Render** is the game's own drawing. **Outline** is where one can get to from the room's ways in, with the walls that stop one.
 - **Pins:** ways out, treasure chests, hidden chests (off at first) and save blocks. A chest is hidden when its script counts it for the
-  man in Monstro Town who says how many are left; there are 39 in the whole game.
+  man in Monstro Town who says how many are left. He counts to 39, and 33 are marked: some of those are no chests to the game but have a mark
+  of the story for their own. The other six haven't been found in the scripts.
 - **Heights:** the cartridge gives a spot's height in steps of 16 pixels, as it does the ground's. Where a way sets him down agrees with the
   ground there nearly everywhere, and each chest hangs three steps or more over the shadow drawn for it. A picture goes up as far as
   its highest chest.
@@ -95,17 +100,16 @@ Nothing is shown yet (`evidence.ts`), so the table is empty.
 - **By design:** in the menu HP stays what it was until the menu closes, as the game keeps it.
 - **Not shown:** the river itself in Midas River, and Booster Hill: they are ridden and run down. The ways there say "Down Midas River" and
   "To Booster Hill" and open nothing.
-- **Not shown:** Booster Tower's balcony, where only a scene of the story takes him.
-- **Not named:** the way on from the Fourth Cave of Land's End, to a place that has no map yet, says "A way out".
 - **Not known:** the desert's sinkholes are marked where they are as a room is entered. Whether they move hasn't been looked at.
 - **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
 - **By design:** the Crossroads in the Forest Maze doesn't say which way is right. Each way counts those taken before it.
 - **Not shown:** where he is, what he carries, HP, the story, and whether a chest is empty: all of it is read, and waits for its run.
 - **Not shown:** how many of a thing are in the bag.
-- **Not ticked:** 16 of the 81 chests marked. Each is there again in a later state of its room, with a mark of its own in the game for each.
+- **Not ticked:** 23 of the 161 chests marked. Each is there again in a later state of its room, with a mark of its own in the game for each.
 - **By design:** a menu, the map of the world, the mine cart and the like have nothing of the field in memory: his spot stays what it was.
 - **Not shown:** what is in a chest whose own script decides it: the castle's vault and one in the sewers.
-- **Can be wrong:** in the keep's throne room the picture goes past the floor, for the chandeliers above it are part of the same sheet.
+- **By design:** Bowser's Keep from outside, Booster Tower's balcony, the volcano from outside and the beanstalks are drawn whole, with the
+  sky, for their pieces hang apart.
 - **Can be wrong:** in Booster Tower the Railway's picture has a sliver of another room at its right.
 - **Can be wrong:** where one can get to is followed over the ground's squares, not over how high he jumps, so the Outline can have a ledge
   he never stands on.

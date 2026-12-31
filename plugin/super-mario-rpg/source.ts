@@ -3,7 +3,7 @@ import type { GameMemory, GamePlugin } from '@mabelguide/sdk/plugin';
 import { need } from '../console/need.js';
 import type { Member } from './carried.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
-import { CHESTS_SET, GAME_ID, US_BUILD } from './game-id.js';
+import { CHESTS_SET, GAME_ID, STORY_SET, US_BUILD } from './game-id.js';
 import { momentOf, type Field, type Moment } from './moment.js';
 import { ELSEWHERE, floorWith, MENUS, toWorld, WORLD } from './places.js';
 
@@ -19,13 +19,14 @@ const PIXEL = 16;
 /* from right and on clockwise: a slanting way goes twice as far across as down */
 const HEADINGS = [90, 117, 180, 243, 270, 297, 0, 63] as const;
 
-export const MEMBER_KEYS = ['level', 'hp', 'maxHp', 'weapon', 'armour', 'accessory'] as const;
+const STRENGTHS = ['level', 'hp', 'maxHp'] as const;
+export const WORN = ['weapon', 'armour', 'accessory'] as const;
+type MemberKey = (typeof STRENGTHS)[number] | (typeof WORN)[number];
 /** A member's own counter: a counter has one label, and it says whose it is. */
-export const memberCounter = (who: number, key: (typeof MEMBER_KEYS)[number]): string =>
+export const memberCounter = (who: number, key: MemberKey): string =>
     `member${who}_${key}`;
 /** Whether a member walks with him, by number: 1 is with him. */
 export const withHim = (who: number): string => `member${who}_with`;
-export const STORY_SET = 'story';
 export const HIDDEN_FOUND = 'hiddenFound';
 export const FIGHTING = 'fighting';
 
@@ -49,14 +50,15 @@ function hpOf(moment: InPlay, who: number, { hp }: Member): number | undefined {
     return moment.who.indexOf(who) < fighters.length ? undefined : hp;
 }
 
-function partyOf(moment: InPlay): Record<string, number> {
+function partyOf(moment: InPlay, tracked: Tracked): Record<string, number> {
     const counters: Record<string, number> = {};
+    const keys = [...(tracked.has('party') ? STRENGTHS : []), ...(tracked.has('gear') ? WORN : [])];
     moment.carried.members.forEach((member, who) => {
         const isWith = moment.who.includes(who);
-        counters[withHim(who)] = isWith ? 1 : 0;
+        if (tracked.has('party')) counters[withHim(who)] = isWith ? 1 : 0;
         if (!isWith) return;
         const all = { ...member, hp: hpOf(moment, who, member) };
-        for (const key of MEMBER_KEYS) {
+        for (const key of keys) {
             const value = all[key];
             if (value !== null && value !== undefined) counters[memberCounter(who, key)] = value;
         }
@@ -68,9 +70,10 @@ function countersOf(moment: InPlay, tracked: Tracked): Record<string, number> {
     const { coins, fp, maxFp, frogCoins } = moment.carried;
     const inFight = moment.kind === 'fighting' ? moment.fight : null;
     return {
-        ...(tracked.has('party') ? partyOf(moment) : {}),
-        ...(tracked.has('coins') ? { coins, frogCoins, fp: inFight?.fp ?? fp, maxFp } : {}),
-        ...(tracked.has('story') && 'field' in moment
+        ...partyOf(moment, tracked),
+        ...(tracked.has('coins') ? { coins, fp: inFight?.fp ?? fp, maxFp } : {}),
+        ...(tracked.has('frogCoins') ? { frogCoins } : {}),
+        ...(tracked.has('hidden') && 'field' in moment
             ? { [HIDDEN_FOUND]: moment.field.hiddenFound }
             : {}),
     };

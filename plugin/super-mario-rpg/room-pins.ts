@@ -1,12 +1,13 @@
 import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import type { Cartridge } from '../console/rom.js';
 import { ROM } from './addresses.js';
+import { SQUARE_PX } from './graphics.js';
 import { besideOf, pixelOf, type Cell } from './ground.js';
-import { CHESTS_SET } from './game-id.js';
+import { CHESTS_SET, STORY_SET } from './game-id.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { floorId, floorWith, RIDES, toWorld, type FloorPlan, type PlacePlan } from './places.js';
-import { firstChestOf, floorsOf, thingsOf, waysOf, type Spot, type Thing } from './rooms.js';
-import { isHiddenChest, leadsOf, type Leads } from './scripts.js';
+import { firstChestOf, floorsOf, roomOf, thingsOf, waysOf, type Spot, type Thing } from './rooms.js';
+import { hiddenThingOf, isHiddenChest, leadsOf, type HiddenThing, type Leads } from './scripts.js';
 
 /* What a floor's map marks: the ways out of it, its chests, and where the game is saved. */
 
@@ -109,10 +110,20 @@ const LEADS_NOWHERE: ReadonlyArray<readonly [from: number, to: number]> = [
     [329, 332],
     [332, 329],
 ];
+/* dreams of a night at an inn: he wakes where he lay down */
+const DREAMS: readonly number[] = [502, 503, 504];
 const isDead = (from: number, { to }: Way): boolean =>
-    LEADS_NOWHERE.some(([a, b]) => a === from && to.kind === 'room' && b === to.number);
+    to.kind === 'room' &&
+    (DREAMS.includes(to.number) || LEADS_NOWHERE.some(([a, b]) => a === from && b === to.number));
 
-/** A way to a room that isn't sorted yet. */
+/** Whether a way is within the room's edges: one that shares its sheet has some of the same list. */
+function isWithin(rom: Cartridge, room: number, { at }: Way): boolean {
+    const { left, top, right, bottom } = roomOf(rom, room);
+    const [x, y] = [at.x / SQUARE_PX, at.y / SQUARE_PX];
+    return x >= left && x <= right + 1 && y >= top && y <= bottom + 1;
+}
+
+/** A way to a room that is in no place. */
 const UNSORTED = 'A way out';
 const DEPENDS = 'Where this leads depends on the ways taken before';
 
@@ -126,12 +137,12 @@ function wayPins(
     { plan: floor, cells }: PlannedFloor,
 ): MapLandmark[] {
     const pins: Array<{ readonly label: string; readonly opens: string | null; readonly at: Way['at'] }> = [];
-    const exits = floor.rooms.flatMap(room => exitsOf(rom, cells, room).filter(way => !isDead(room, way)));
+    const exits = floor.rooms.flatMap(room => exitsOf(rom, cells, room).filter(way => !isDead(room, way) && isWithin(rom, room, way)));
     for (const { to, at, depends } of exits) {
         const there = to.kind === 'room' && !depends ? floorWith(to.number) : undefined;
         if (there?.floor === floor) continue;
-        const isWithin = there?.place === place;
-        const room = there ? `To ${isWithin ? there.floor.name : there.place.name}` : UNSORTED;
+        const isSamePlace = there?.place === place;
+        const room = there ? `To ${isSamePlace ? there.floor.name : there.place.name}` : UNSORTED;
         const ride = to.kind === 'room' ? RIDES.find(({ rooms }) => rooms.includes(to.number)) : undefined;
         const known = to.kind === 'world' ? 'To the map of the world' : (ride?.way ?? room);
         const label = depends ? DEPENDS : known;
@@ -139,7 +150,7 @@ function wayPins(
         const isSame = (pin: { readonly label: string }): boolean =>
             pin.label === label || label === UNSORTED;
         if (pins.some(pin => isSame(pin) && isNear(pin.at, at))) continue;
-        pins.push({ label, at, opens: there && !isWithin ? there.place.id : null });
+        pins.push({ label, at, opens: there && !isSamePlace ? there.place.id : null });
     }
     const first = (opens: string | null, i: number): boolean =>
         opens !== null && pins.findIndex(pin => pin.opens === opens) === i;
@@ -163,6 +174,18 @@ function opened(rom: Cartridge, room: number, things: readonly Thing[], i: numbe
     return { not: { bit: { set: CHESTS_SET, index: number >> 3, mask: 1 << (number & 7) } } };
 }
 
+/** What is hidden and no chest to the game has a mark of the story for its own. */
+function hiddenPin(rom: Cartridge, { found, gives }: HiddenThing): Pick<MapLandmark, 'label' | 'category' | 'holds' | 'collectedBy'> {
+    const thing = gives === 'frog coin' ? 'Frog Coin' : gives;
+    const holds = typeof thing === 'number' ? nameOf(rom, thing) : thing;
+    return {
+        label: 'Hidden chest',
+        category: PIN_CATEGORIES.hidden,
+        ...(holds === null ? {} : { holds }),
+        collectedBy: { bit: { set: STORY_SET, ...found } },
+    };
+}
+
 function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
     const seen = new Set<string>();
     const chests = rooms
@@ -175,9 +198,11 @@ function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
     return rooms.flatMap(room =>
         thingsOf(rom, room).flatMap((thing, i, things): MapLandmark[] => {
             const isSave = thing.kind === 'thing' && thing.event === SAVES;
-            /* a room in another state has the same chests again */
-            if ((thing.kind !== 'chest' && !isSave) || seen.has(spotKey(thing.at))) return [];
-            seen.add(spotKey(thing.at));
+            const hidden = thing.kind === 'thing' ? hiddenThingOf(rom, thing.event) : null;
+            /* a room in another state has the same things again, and one spot may hold two after each other */
+            const key = hidden ? `${thing.event}` : spotKey(thing.at);
+            if ((thing.kind !== 'chest' && !isSave && !hidden) || seen.has(key)) return [];
+            seen.add(key);
             const { x, y } = pixelOf(thing.at);
             const world = toWorld(x, y);
             if (isSave)
@@ -190,6 +215,7 @@ function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
                         category: PIN_CATEGORIES.saves,
                     },
                 ];
+            if (hidden) return [{ id: `hidden-${room}-${i}`, world, kind: 'poi', ...hiddenPin(rom, hidden) }];
             const holds = heldBy(rom, thing);
             const isHidden = isHiddenChest(rom, thing.event);
             return [

@@ -191,7 +191,7 @@ const THIRD_FIRST: typeof ORDER = [
 ];
 
 export interface Painted extends Picture {
-    /** 1 for each pixel with something drawn, 0 where only the colour behind it all shows */
+    /** 1 for each pixel with something drawn, 0 where only the sky or the colour behind it all shows */
     readonly drawn: Uint8Array;
 }
 
@@ -202,6 +202,8 @@ export function paintRoom(graphics: Graphics, room: Room): Painted {
     const picture = blankPicture((right - left + 1) * SQUARE_PX, (bottom - top + 1) * SQUARE_PX);
     const drawn = new Uint8Array(picture.width * picture.height);
     const order = isThirdInFront ? THIRD_FIRST : ORDER;
+    /* a third layer with no gap at all is a sky, and holds no two rooms together */
+    const hasSky = layers[2]?.every(pixel => pixel !== 0) ?? false;
     /* the first that isn't see-through; the colour behind it all where none is */
     const seen = (shown: number, x: number, y: number): { colour: number; bit: number } => {
         for (const [layer, front] of order) {
@@ -219,7 +221,8 @@ export function paintRoom(graphics: Graphics, room: Room): Painted {
         const x = left * SQUARE_PX + (i % picture.width);
         const y = top * SQUARE_PX + Math.floor(i / picture.width);
         const main = seen(screens.main, x, y);
-        if (main.bit !== BACK_BIT) drawn[i] = 1;
+        const inFrontOfSky = hasSky && main.bit === LAYER_BITS[2] ? seen(screens.main & ~main.bit, x, y) : main;
+        if (inFrontOfSky.bit !== BACK_BIT) drawn[i] = 1;
         const isMixed = (screens.math & main.bit) !== 0;
         const under = isMixed ? seen(screens.sub, x, y) : null;
         picture.pixels.set(mix(main.colour, under, screens.math), i * RGBA);

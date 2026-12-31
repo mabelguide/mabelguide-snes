@@ -7,14 +7,19 @@ export const EVIDENCE_GROUPS = [
     'place',
     /* his spot and facing */
     'position',
-    /* who walks with him: level, HP, and what each wears */
+    /* who walks with him, with level and HP */
     'party',
-    /* coins, Frog Coins and FP */
+    /* what each of them wears */
+    'gear',
+    /* coins and FP */
     'coins',
+    'frogCoins',
     /* what is in the bag */
     'bag',
-    /* the marks of the story, and how many hidden chests were found */
+    /* the marks of the story */
     'story',
+    /* how many hidden chests were found */
+    'hidden',
     /* which chests were not opened yet */
     'chests',
 ] as const;

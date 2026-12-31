@@ -37,6 +37,15 @@ function hangsTogether({ drawn, width, height }: Painted, from: readonly number[
     return mine;
 }
 
+/** A room as it is within its own edges, the sky behind it too. */
+export const wholeOf = ({ width, height, pixels }: Painted, room: Room): Part => ({
+    left: room.left * SQUARE_PX,
+    top: room.top * SQUARE_PX,
+    width,
+    height,
+    pixels,
+});
+
 /** `hangs`: how far down the sheet each thing is that must be on the picture, drawn there or not. */
 export function partOf(
     painted: Painted,
@@ -64,7 +73,7 @@ export function partOf(
         );
     const [left, right] = [edge(lefts, Math.min), edge(lefts, Math.max)];
     const top = Math.min(edge(tops, Math.min), ...hangs.map(y => y - sheetTop));
-    const bottom = edge(tops, Math.max);
+    const bottom = Math.max(edge(tops, Math.max), ...hangs.map(y => y - sheetTop));
     const [across, down] = [right - left + 1, bottom - top + 1];
     const out = new Uint8Array(across * down * RGBA);
     for (let i = 0; i < across * down; i++) {

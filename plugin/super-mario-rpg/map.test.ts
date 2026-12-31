@@ -13,15 +13,20 @@ import {
     LEDGE,
     madeUpCartridge,
     MOUND,
+    NEVER_MARKS,
+    SETS_DOWN,
     pack,
     POND,
     SEEN,
 } from './cartridge.fixtures.js';
 import { OUTLINE } from './colours.js';
 import { superMarioRpgExtractor } from './extractor.js';
-import { floorId, PLACES } from './places.js';
-import { thingsOf, waysOf } from './rooms.js';
-import { leadsOf } from './scripts.js';
+import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
+import { floorId, PLACES, type FloorPlan } from './places.js';
+import { drawFloor } from './room-map.js';
+import { pinsOf as pinsOfFloor } from './room-pins.js';
+import { roomOf, thingsOf, waysOf } from './rooms.js';
+import { hiddenThingOf, leadsOf } from './scripts.js';
 import { unpack } from './unpack.js';
 
 const bytes = madeUpCartridge();
@@ -174,6 +179,46 @@ describe('a room that no way leads into', () => {
     });
 });
 
+describe('a room of a kind of its own', () => {
+    const store = new GraphicsStore(rom);
+    const drawn = (floor: FloorPlan) =>
+        drawFloor(rom, store, { id: 'made-up', name: 'Made Up', floors: [floor] }, floor);
+
+    it('SMRPG-02: one that only a script comes into is drawn from where the event named for it sets him down', () => {
+        expect(() => drawn({ name: 'Fall', rooms: [300] })).toThrow(/no picture where its ground is/);
+        const { part } = drawn({ name: 'Fall', rooms: [300], startsBy: SETS_DOWN });
+        expect([part.width, part.height]).toEqual([FIELD_AT.width, FIELD_AT.height]);
+        expect(() => drawn({ name: 'Fall', rooms: [301], startsBy: SETS_DOWN })).toThrow(/doesn't lead there/);
+    });
+
+    it('SMRPG-02: one whose pieces hang apart in the air is all that is within its edges', () => {
+        const { part } = drawn({ name: 'Air', rooms: [301], isWhole: true });
+        expect([part.left, part.top, part.width, part.height]).toEqual([0, 0, 10 * SQUARE_PX, 12 * SQUARE_PX]);
+    });
+
+    it('SMRPG-05: a way of the room beside it on the sheet is not marked', () => {
+        const floor = { name: 'Alone', rooms: [301] } satisfies FloorPlan;
+        const place = { id: 'made-up', name: 'Made Up', floors: [floor] };
+        const labels = pinsOfFloor(rom, place, drawFloor(rom, store, place, floor)).map(({ label }) => label);
+        expect(labels).toEqual(['To Mario’s Pad']);
+    });
+
+    it('SMRPG-02: a sky behind it holds no two rooms of a sheet together', () => {
+        const room = { ...roomOf(rom, 16), screens: { main: 5, sub: 0, math: 0 } };
+        const graphics = store.of(room);
+        const [first = new Uint8Array()] = graphics.layers;
+        const countDrawn = (third: Uint8Array): number =>
+            paintRoom({ ...graphics, layers: [first, first, third] }, room).drawn.reduce((a, b) => a + b, 0);
+        const sky = new Uint8Array(first.length).fill(1);
+        const field = countDrawn(new Uint8Array(first.length));
+        expect(field).toBeGreaterThan(0);
+        expect(countDrawn(sky)).toBe(field);
+        /* with one gap it is part of the room */
+        sky[first.length - 1] = 0;
+        expect(countDrawn(sky)).toBe(20 * 12 * SQUARE_PX * SQUARE_PX);
+    });
+});
+
 describe('what is marked', () => {
     it('SMRPG-04: a spot of the game falls on its own spot of the picture', () => {
         const { affine, viewBox } = layerOf('Outside');
@@ -241,6 +286,8 @@ describe('what is marked', () => {
         const labels = pinsOf('Mario’s House').map(({ label }) => label);
         expect(labels).not.toContain('To Yo’ster Isle');
         expect(labels.filter(label => label === 'To Mushroom Way')).toHaveLength(1);
+        /* nor is a bed, for all that he dreams in a room of its own */
+        expect(labels).not.toContain('A way out');
     });
 
     it('SMRPG-05: a way to the world’s map says so, though a scene once takes its place', () => {
@@ -300,6 +347,20 @@ describe('what is marked', () => {
     it('SMRPG-07: a hidden chest is of a kind of its own', () => {
         const { category, holds } = pinCalled('Hidden chest');
         expect([category, holds]).toEqual(['hidden', 'Cookie']);
+    });
+
+    it('SMRPG-07: what is hidden and no chest to the game has the story’s own mark for it', () => {
+        const store = new GraphicsStore(rom);
+        const floor = { name: 'Two', rooms: [302], startsBy: SETS_DOWN } satisfies FloorPlan;
+        const place = { id: 'made-up', name: 'Made Up', floors: [floor] };
+        const pins = pinsOfFloor(rom, place, drawFloor(rom, store, place, floor));
+        const found = (index: number, mask: number) => ({ bit: { set: 'story', index, mask } });
+        /* 7093.3 and 7059.2, counted from 7040; both, though one spot has them one after the other */
+        expect(pins.map(({ label, category, holds, collectedBy }) => [label, category, holds, collectedBy])).toEqual([
+            ['Hidden chest', 'hidden', 'Cookie', found(0x53, 8)],
+            ['Hidden chest', 'hidden', 'Frog Coin', found(0x19, 4)],
+        ]);
+        expect(() => hiddenThingOf(rom, NEVER_MARKS)).toThrow(/never marks it/);
     });
 
     it('SMRPG-08: a save block is marked, and somebody who talks is not', () => {

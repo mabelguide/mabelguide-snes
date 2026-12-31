@@ -1,5 +1,6 @@
 /*! Derived from verdite-project/super-mario-rpg-disasm (MIT, Copyright (c) 2026 the tales-of-phantasia-disasm contributors) */
 import { guard } from '@mabelguide/sdk';
+import { need } from '../console/need.js';
 import type { Cartridge } from '../console/rom.js';
 import { ROM } from './addresses.js';
 import { spotAt, type Spot } from './rooms.js';
@@ -32,8 +33,20 @@ const COLOURS = 0x8a;
 const ONE_MORE = 0xaa;
 /* the game's own count of hidden chests found, of 39: a byte from 0x70a0 on */
 const HIDDEN_FOUND = 0x28;
+/* 32 bytes of marks to each: goes on elsewhere where one is set, and sets one */
+const IF_MARKED: readonly number[] = [0xd8, 0xd9, 0xda];
+const SET_MARK: readonly number[] = [0xa0, 0xa1, 0xa2];
+const MARKS_A_CODE = 32;
+const GIVE = 0x50;
+const GIVE_FROG_COINS = 0x53;
 const JUMPS: readonly number[] = [0xd0, 0xd2, 0xd3];
 const BACK: readonly number[] = [0xfe, 0xff];
+
+/** A mark of the story: a byte of the reader's `story`, and its bit. */
+export interface StoryMark {
+    readonly index: number;
+    readonly mask: number;
+}
 
 interface Order {
     readonly code: number;
@@ -110,6 +123,40 @@ export const isHiddenChest = (rom: Cartridge, event: number): boolean =>
     [...ordersOf(rom, event)].some(
         ({ code, at }) => code === ONE_MORE && rom.byte(at) === HIDDEN_FOUND,
     );
+
+/** The flag an order names: its byte of the story's marks, and its bit. */
+const markOf = (rom: Cartridge, first: number, { code, at }: Order): StoryMark => {
+    const which = rom.byte(at);
+    return { index: (code - first) * MARKS_A_CODE + (which >> 3), mask: 1 << (which & 7) };
+};
+
+export interface HiddenThing {
+    /** its own mark, set as it is found */
+    readonly found: StoryMark;
+    /** the thing it gives, by number, or a Frog Coin; null where its event decides more */
+    readonly gives: number | 'frog coin' | null;
+}
+
+/**
+ * What is hidden behind somebody or something that is no chest to the game: its event asks for its
+ * own mark, sets that and counts one more. null for any other event.
+ */
+export function hiddenThingOf(rom: Cartridge, event: number): HiddenThing | null {
+    if (!isHiddenChest(rom, event)) return null;
+    const orders = [...ordersOf(rom, event)];
+    const [asks] = orders;
+    if (!asks || !IF_MARKED.includes(asks.code)) return null;
+    const found = markOf(rom, need(IF_MARKED[0], 'an order'), asks);
+    const isSet = orders.some(order => {
+        if (!SET_MARK.includes(order.code)) return false;
+        const { index, mask } = markOf(rom, need(SET_MARK[0], 'an order'), order);
+        return index === found.index && mask === found.mask;
+    });
+    guard(isSet, () => `event ${event}: it counts a hidden chest and never marks it`);
+    const gives = orders.find(({ code }) => code === GIVE);
+    if (gives) return { found, gives: rom.byte(gives.at) };
+    return { found, gives: orders.some(({ code }) => code === GIVE_FROG_COINS) ? 'frog coin' : null };
+}
 
 export interface RowsPutOn {
     readonly row: number;

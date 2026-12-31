@@ -78,6 +78,8 @@ interface MadeUpRoom {
     readonly ways?: readonly number[];
     readonly floors?: readonly number[];
     readonly things?: readonly number[];
+    /** left, top, right and bottom, in squares */
+    readonly edges?: readonly [number, number, number, number];
 }
 
 const spot = (x: number, y: number, level = 0): number[] => [x, y, level];
@@ -106,6 +108,13 @@ const PARTS_ONCE = 14;
 const LAST_FROM_WORLD = 3870;
 const SWALLOWS = 15;
 const HIDDEN = 1546;
+/** hidden behind no chest: a thing, and a Frog Coin; and one that never marks itself */
+export const FINDS_THING = 16;
+export const FINDS_COIN = 17;
+export const NEVER_MARKS = 18;
+const DREAMS = 19;
+/** sets him down in two rooms that no way leads into */
+export const SETS_DOWN = 21;
 /** the 21st thing one can carry */
 const COOKIE = 20;
 
@@ -172,6 +181,9 @@ export const MADE_ROOMS: Readonly<Record<number, MadeUpRoom>> = {
             ...[0x01, 0, 0, ...word(0), 0, ...word(LEAVES)],
             ...[0, ...spot(IS_THERE | 9, 60)],
             ...[0, ...spot(9, 61)],
+            /* and who lets a bed to him */
+            ...[0x00, 0, 0, ...word(0), 0, ...word(DREAMS)],
+            ...[0, ...spot(IS_THERE | 2, 11)],
         ],
     },
     /* a room with no way out of its own in either state, and the one that leads into it */
@@ -204,6 +216,26 @@ export const MADE_ROOMS: Readonly<Record<number, MadeUpRoom>> = {
         ],
     },
     77: { ways: [], things: [0, ...chest(99, 0, spot(HUNG.column, HUNG.row, HUNG.steps))] },
+    /* one that nothing leads into, and one whose edges leave out the other room on its sheet */
+    300: { ways: [] },
+    301: {
+        edges: [0, 0, 9, 11],
+        ways: [
+            ...[...word(16), ...spot(2, 6), ...spot(2, 6)],
+            ...[...word(189), ...spot(DEEP.column, DEEP.row), ...spot(2, 6)],
+        ],
+    },
+    /* two things hidden at one spot, one after the other, both no chests to the game */
+    302: {
+        ways: [],
+        things: [
+            0,
+            ...[0x00, 0, 0, ...word(0), 0, ...word(FINDS_THING)],
+            ...[0, ...spot(2, 8)],
+            ...[0x00, 0, 0, ...word(0), 0, ...word(FINDS_COIN)],
+            ...[0, ...spot(2, 8)],
+        ],
+    },
     /* and one that only the map of the world leads into */
     206: { ways: [] },
     49: { ways: [...word(52), ...spot(2, 12), ...spot(2, 6)] },
@@ -225,6 +257,13 @@ const EVENTS: Readonly<Record<number, readonly number[]>> = {
     [REDDENS]: [0x8a, 0x01, 33, 0xfe],
     /* the same colours, but only where the story has come so far */
     [ASKS_FIRST]: [0xd8, 0, 0, 0, 0x8a, 0x01, 33, 0xfe],
+    /* asks for its own mark, sets it, counts one more hidden chest, and gives */
+    [FINDS_THING]: [0xda, 0x9b, 0, 0, 0xa2, 0x9b, 0x50, COOKIE, 0xaa, 0x28, 0xfe],
+    [FINDS_COIN]: [0xd8, 0xca, 0, 0, 0xa0, 0xca, 0x53, 1, 0xaa, 0x28, 0xfe],
+    /* a night at the inn */
+    [DREAMS]: [0x68, ...word(502), ...spot(4, 4), 0xfe],
+    [SETS_DOWN]: [0x68, ...word(300), ...spot(2, 6), 0x68, ...word(302), ...spot(2, 6), 0xfe],
+    [NEVER_MARKS]: [0xd8, 0xca, 0, 0, 0xa0, 0xcb, 0xaa, 0x28, 0xfe],
     /* counts one more of the hidden chests */
     [HIDDEN]: [0xaa, 0x28, 0xfe],
 };
@@ -299,7 +338,7 @@ export function madeUpCartridge(): Uint8Array {
     });
     lists(0xd48000, room => MADE_ROOMS[room]?.things ?? []);
     for (let room = 0; room < ROOMS; room++)
-        put(0xdd0040 + room * ROOM_BYTES, [0, 0, 0, 0, 19, 11]);
+        put(0xdd0040 + room * ROOM_BYTES, [0, 0, ...(MADE_ROOMS[room]?.edges ?? [0, 0, 19, 11])]);
     for (const [i, bank] of [0xde0000, 0xdf0000, 0xe00000].entries()) {
         let next = EVENTS_A_BANK * 2;
         for (let n = 0; n < EVENTS_A_BANK; n++) {

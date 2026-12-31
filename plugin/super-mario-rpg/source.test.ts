@@ -128,7 +128,7 @@ describe('which part of the game runs', () => {
 
     it('SMRPG-12: a room with no map yet is said to be elsewhere', () => {
         const game = new FakeGame();
-        game.room(439);
+        game.room(351);
         expect(stateOf(game)).toMatchObject({ phase: 'in_stage', locationId: 'elsewhere' });
     });
 });
@@ -350,19 +350,29 @@ describe('what is shown', () => {
         const has: Record<string, (state: GameState) => unknown> = {
             position: ({ position }) => position,
             party: state => state.counters?.member0_level,
+            gear: state => state.counters?.member0_weapon,
             coins: state => state.counters?.coins,
+            frogCoins: state => state.counters?.frogCoins,
             bag: ({ inventory }) => inventory,
             story: state => state.flagSets?.story,
+            hidden: state => state.counters?.hiddenFound,
             chests: state => state.flagSets?.chestsFull,
+        };
+        /* every group but the one that all the others need */
+        expect(new Set(['place', ...Object.keys(has)])).toEqual(ALL_GROUPS);
+        const armed = (groups: typeof ALL_GROUPS): FakeGame => {
+            const game = new FakeGame(groups);
+            game.member(0, { level: 1, hp: 20, maxHp: 20, worn: [5, 37, 74] });
+            return game;
         };
         for (const [group, of] of Object.entries(has)) {
             const most = new Set([...ALL_GROUPS].filter(g => g !== group));
-            const state = stateOf(new FakeGame(most));
+            const state = stateOf(armed(most));
             for (const [other, value] of Object.entries(has))
                 expect(value(state) === undefined || value(state) === null, `${other} without ${group}`).toBe(
                     other === group,
                 );
-            expect(of(stateOf(new FakeGame()))).toBeDefined();
+            expect(of(stateOf(armed(ALL_GROUPS)))).toBeDefined();
         }
     });
 

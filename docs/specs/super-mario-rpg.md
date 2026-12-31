@@ -1,6 +1,6 @@
 # Super Mario RPG
 
-Asked for on 2026-12-31. The first piece: the Map drawn from the cartridge's own rooms, from the first fight to Land’s End. The game is
+Asked for on 2026-12-31. The first piece: the Map drawn from the cartridge's own rooms, from the first fight to the last place. The game is
 not offered in the app yet: `plugin/super-mario-rpg/README.md`, "What stands in the way", says why.
 
 ## The maps
@@ -8,7 +8,8 @@ not offered in the app yet: `plugin/super-mario-rpg/README.md`, "What stands in 
 - **SMRPG-01** Only the US cartridge is taken. Any other file builds nothing, and says why. The list of what is built names no place, and
   the game is known by the id the core makes from the cartridge's own header, letter for letter.
 - **SMRPG-02** A room is drawn alone, from the game's own packed drawings, a pixel for a pixel, in the colours it has as it is entered.
-  Packed data or a list that goes wrong stops the build.
+  Packed data or a list that goes wrong stops the build. A room whose pieces hang apart in the air is all that is within its edges, and a sky
+  behind them doesn’t make two rooms one. A room only a script comes into is drawn from the spot it sets him down on.
 - **SMRPG-03** The Outline has the ground, water and what stands in the way, each in a colour of its own. A room wholly under water has its
   bed there, for the surface is above it.
 - **SMRPG-04** A spot in the game falls on its own spot of the picture, its height counted in, and the picture goes up as far as the chest
@@ -20,9 +21,10 @@ not offered in the app yet: `plugin/super-mario-rpg/README.md`, "What stands in 
 - **SMRPG-05** Each way out says where it leads, and one to another place opens that place's map. A way that a script opens is marked too,
   and so is a pipe or the like that he goes into, once it is there. Each stands as high as he does there: under a bridge or on it, in a
   doorway or in the side of a ledge. A ride, down the river or to the hill, says so, though what is ridden has no map. Who only plays a
-  scene is no way out. A way to the map of the world says that, though a scene of the story takes its place once.
+  scene is no way out, nor is a way of the room beside it on the same sheet. A way to the map of the world says that, though a scene of the story takes its place once.
 - **SMRPG-06** Each treasure chest is marked. What is in it waits for a tap, and is said only where the game's own data says it plainly.
-- **SMRPG-07** A chest the game itself counts as hidden is of a kind of its own, off at first.
+- **SMRPG-07** What the game itself counts as a hidden chest is of a kind of its own, off at first, a chest or not: one that is none has a
+  mark of the story, which ticks it.
 - **SMRPG-18** A chest is ticked once its own mark says it was opened. One with several coins is ticked at the first: the rest are
   gone once he leaves the room. The game numbers its chests from room to room and keeps a mark for each.
   One that is there again in a later state of its room has several, and is never ticked.
