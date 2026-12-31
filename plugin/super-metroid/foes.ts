@@ -80,7 +80,7 @@ const BOSSES: readonly Boss[] = [
     {
         id: 'draygon',
         name: 'Draygon',
-        how: 'Only the belly can be hurt: 20 super missiles, or 60 missiles. Lie still as a ball while it dives. Break a turret first, and when it grabs you, hang on to the sparks with the Grappling Beam: it hurts you both, and Draygon far more.',
+        how: 'Only the belly can be hurt: 20 super missiles, or 60 missiles. Lie still as a ball while it dives. Break a turret first, and when it grabs you, fire your grapple into the sparks: it hurts you both, and Draygon far more.',
         beaten: DRAYGON,
         room: { id: 0xda60, area: 4 },
         at: [39, 9],
@@ -110,6 +110,15 @@ const BOSSES: readonly Boss[] = [
         at: [14, 18],
     },
 ];
+
+/** Who gets away here, and is fought again far below. */
+const ON_THE_STATION = {
+    room: 0xe0b5,
+    how: 'Nobody wins here. Shoot, stay out of the way of the tail, and hold out until it flies off.',
+};
+/** How the boss of a room is beaten. */
+export const howToBeat = (room: number): string | undefined =>
+    room === ON_THE_STATION.room ? ON_THE_STATION.how : BOSSES.find(b => b.room.id === room)?.how;
 
 export const BOSS_ENTRIES: ReferenceEntry[] = BOSSES.map(
     ({ id, name, how, beaten, room, at: [column, row] }) => ({

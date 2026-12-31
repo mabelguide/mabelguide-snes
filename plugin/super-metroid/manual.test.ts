@@ -2,6 +2,7 @@ import { createEvaluationContext, evaluate, type Condition, type GameState } fro
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { exploredBit } from './addresses.js';
+import { howToBeat } from './foes.js';
 import { ITEMS } from './items.js';
 import { MANUAL, REFERENCE } from './manual.js';
 import { pack } from './pack.js';
@@ -78,6 +79,16 @@ describe('the manual', () => {
                 `boss-${id}`,
             ]);
         expect(beaten).toHaveLength(section('bosses').entries.length);
+    });
+
+    it('SMETROID-40: a boss’s mark says what the manual does of it, and on the station that nobody wins', () => {
+        const rooms = [
+            0x9804, 0x9dc7, 0xa59f, 0xa98d, 0xcd13, 0xd95e, 0xda60, 0xb283, 0xb32e, 0xdd58,
+        ];
+        const told = section('bosses').entries.map(e => e.summary);
+        expect(rooms.map(howToBeat)).toEqual(told);
+        expect(howToBeat(0xe0b5)).toMatch(/Nobody wins/);
+        expect(howToBeat(0x91f8)).toBeUndefined();
     });
 
     it('SMETROID-34: an enemy is told of once she has been where it lives', () => {

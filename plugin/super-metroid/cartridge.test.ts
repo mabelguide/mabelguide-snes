@@ -5,6 +5,7 @@ import { need } from '../console/need.js';
 import { fileOf } from './cartridge.fixtures.js';
 import { superMetroidExtractor } from './extractor.js';
 import { JU_BUILD } from './game-id.js';
+import { BOSSES } from './addresses.js';
 import { BEAM_ENTRIES, WORN_ENTRIES } from './item-notes.js';
 import { ITEMS as ITEMS_LIST } from './items.js';
 import { PLACES } from './places.js';
@@ -38,7 +39,7 @@ describe.runIf(ROM)('the real cartridge', () => {
     });
 
     it(
-        'SMETROID-01, SMETROID-02, SMETROID-08, SMETROID-16, SMETROID-36, SMETROID-38: every area is drawn as a sheet, with each item pinned once',
+        'SMETROID-01, SMETROID-02, SMETROID-08, SMETROID-16, SMETROID-36, SMETROID-38, SMETROID-40: every area is drawn as a sheet, with each item pinned once',
         () => {
             const file = fileOf(fs.readFileSync(need(ROM, 'no cartridge')));
             const extractor = superMetroidExtractor();
@@ -82,6 +83,13 @@ describe.runIf(ROM)('the real cartridge', () => {
                 expect([it?.pin.label, it?.pin.holds]).toEqual(
                     it?.pin.holds ? ['Chozo orb', `Holds: ${title}.`] : [title, undefined],
                 );
+            }
+            /* how each boss is beaten is told once she has been in its room, and not before */
+            const bosses = pins.filter(p => p.category === 'bosses');
+            expect(bosses).toHaveLength(BOSSES.length);
+            for (const { label, context, contextRevealWhen, collectedBy } of bosses) {
+                expect([label, typeof context]).toEqual([label, 'string']);
+                expect(collectedBy, label).toMatchObject({ all: [contextRevealWhen, {}] });
             }
             /* both ways between two areas are marked, or neither */
             const areas = new Set(pins.filter(p => p.kind === 'exit').map(p => p.opensPlace));

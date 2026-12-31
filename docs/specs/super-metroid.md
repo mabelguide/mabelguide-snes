@@ -15,6 +15,8 @@ what there is to find in them. The same day: Items with the game's own pictures,
   another area. It isn't shown early, not even when a map station has given its place.
 - **SMETROID-06** A part of a room nobody can get into isn't drawn.
 - **SMETROID-07** Only the cartridge these maps were made for is taken. Any other file builds nothing, and says why.
+- **SMETROID-40** A boss's mark says how it is beaten, once she has been in its room. On the station, where nobody wins,
+  it says that.
 - **SMETROID-13** An area isn't named before she has been in it.
 
 ## What is marked

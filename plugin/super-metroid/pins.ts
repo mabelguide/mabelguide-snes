@@ -2,6 +2,7 @@ import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import { BOSSES, DOOR_ID_BYTES, DOOR_WAYS, ITEM_ID_BYTES, PLACED } from './addresses.js';
 import { BLOCK_PX, doorsAt, SCREEN_BLOCKS, SCREEN_PX } from './blocks.js';
 import { beenIn, bossBeaten, doorOpened, itemTaken, mapGiven } from './flags.js';
+import { howToBeat } from './foes.js';
 import { IN_THE_GROUND, isAmmo, isTank } from './items.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { PLACES, toWorld } from './places.js';
@@ -25,6 +26,7 @@ type Named = Pick<
     | 'label'
     | 'category'
     | 'context'
+    | 'contextRevealWhen'
     | 'holds'
     | 'collectedBy'
     | 'hiddenWhen'
@@ -199,7 +201,8 @@ function stationIn({ id, x, y }: Placed, area: number): Found[] {
 }
 
 /* a boss who comes in from outside the room is marked in its middle */
-function bossesIn(rom: Rom, room: Room): Found[] {
+function bossesIn(rom: Rom, room: Room, seen: Condition): Found[] {
+    const how = howToBeat(room.id);
     const beings = room.states.flatMap(state => beingsIn(rom, state));
     const [width, height] = [room.width * SCREEN_PX, room.height * SCREEN_PX];
     return BOSSES.flatMap(({ being, name, mask }) => {
@@ -214,6 +217,7 @@ function bossesIn(rom: Rom, room: Room): Found[] {
                 named: {
                     label: name,
                     category: PIN_CATEGORIES.bosses,
+                    ...(how === undefined ? {} : { context: how, contextRevealWhen: seen }),
                     collectedBy: bossBeaten(room.area, mask),
                 },
             },
@@ -265,7 +269,7 @@ export function pinsOf({ rom, room, level, rooms, seen }: RoomPins): {
         ...items,
         ...placed.flatMap(doorIn),
         ...placed.flatMap(thing => stationIn(thing, room.area)),
-        ...bossesIn(rom, room),
+        ...bossesIn(rom, room, seen),
         ...waysIn(room, level, rooms),
     ];
     /* the app shows a found pin even in a room it hides, so nothing is found before its room is drawn */
