@@ -41,6 +41,8 @@ const WALL_CELL = 0;
 const GROUND_CELL = 1;
 const WATER_CELL = 2;
 const HIGH_CELL = 3;
+const BRIDGE_CELL = 4;
+const DOOR_CELL = 5;
 
 /** The field: squares 2 to 7 across and 2 to 6 down; the other room's floor is from 12 on. */
 export const FIELD_AT = { left: 32, top: 32, width: 96, height: 80 } as const;
@@ -50,9 +52,18 @@ const isField = (x: number, y: number): boolean =>
 /** cells of the ground, by column and row */
 export const POND = { column: 2, row: 8, surface: 2 } as const;
 export const MOUND = { column: 3, row: 8, level: 4 } as const;
+/** the far square of a ledge as high as the mound, two squares from the ground below it */
+export const LEDGE = { column: 1, row: 5 } as const;
+const LEDGE_SQUARES = ['1:5', '1:6', '2:6'];
+/** ground with a bridge over it, and a doorway in the wall */
+export const BRIDGE = { column: 3, row: 11, level: 8 } as const;
+export const DOOR = { column: 4, row: 8, level: 2 } as const;
 function cellAt(column: number, row: number): number {
     if (column === POND.column && row === POND.row) return WATER_CELL;
     if (column === MOUND.column && row === MOUND.row) return HIGH_CELL;
+    if (LEDGE_SQUARES.includes(`${column}:${row}`)) return HIGH_CELL;
+    if (column === BRIDGE.column && row === BRIDGE.row) return BRIDGE_CELL;
+    if (column === DOOR.column && row === DOOR.row) return DOOR_CELL;
     return column >= 1 && column <= 3 && row >= 5 && row <= 12 ? GROUND_CELL : WALL_CELL;
 }
 
@@ -84,6 +95,8 @@ const MAY_COME_BACK = 9;
 const STARTS_AGAIN = 10;
 const GOES_BACK = 11;
 const RIDES = 12;
+const SCENE = 13;
+const PARTS_ONCE = 14;
 const HIDDEN = 1546;
 /** the 21st thing one can carry */
 const COOKIE = 20;
@@ -110,6 +123,8 @@ export const MADE_ROOMS: Readonly<Record<number, MadeUpRoom>> = {
             ...[...word(DIVES), ...spot(POND.column, POND.row)],
             /* a spot that only sets him down in the same room again */
             ...[...word(STARTS_AGAIN), ...spot(3, 12)],
+            /* a way to the world's map that a scene takes the place of once */
+            ...[...word(PARTS_ONCE), ...spot(3, 5)],
         ],
         things: [
             0,
@@ -129,7 +144,7 @@ export const MADE_ROOMS: Readonly<Record<number, MadeUpRoom>> = {
         ways: [...word(16), ...spot(2, 12), ...spot(2, 6)],
         /* a spot whose event may bring him back here, or not, and one that always does: the wrong way */
         floors: [
-            ...[...word(MAY_COME_BACK), ...spot(2, 6)],
+            ...[...word(MAY_COME_BACK), ...spot(2, 7)],
             ...[...word(GOES_BACK), ...spot(1, 14)],
         ],
         things: [
@@ -142,11 +157,32 @@ export const MADE_ROOMS: Readonly<Record<number, MadeUpRoom>> = {
             ...[0x01, 0, 0, ...word(0), 0, ...word(RIDES)],
             ...[0, ...spot(IS_THERE | 3, 12)],
             ...[0, ...spot(1, 12)],
+            /* somebody whose scene ends here again, and one who waits off the floor for a scene */
+            ...[0x01, 0, 0, ...word(0), 0, ...word(SCENE)],
+            ...[0, ...spot(IS_THERE | 1, 8)],
+            ...[0, ...spot(2, 8)],
+            ...[0x01, 0, 0, ...word(0), 0, ...word(LEAVES)],
+            ...[0, ...spot(IS_THERE | 9, 60)],
+            ...[0, ...spot(9, 61)],
         ],
     },
     /* a room with no way out of its own in either state, and the one that leads into it */
     52: { ways: [] },
     494: { ways: [] },
+    /* its way is level with the ground around it, though the mound it goes into stands four high */
+    203: { ways: [...word(16), ...spot(MOUND.column, MOUND.row), ...spot(2, 6)] },
+    204: {
+        ways: [
+            /* under the bridge, on it, and through the door */
+            ...[...word(16), ...spot(BRIDGE.column, BRIDGE.row), ...spot(2, 6)],
+            ...[...word(203), ...spot(BRIDGE.column, BRIDGE.row, 1), ...spot(2, 6)],
+            ...[...word(76), ...spot(DOOR.column, DOOR.row, 1), ...spot(2, 6)],
+            /* deep in the ledge */
+            ...[...word(205), ...spot(LEDGE.column, LEDGE.row), ...spot(2, 6)],
+        ],
+        /* a script's spot under the bridge */
+        floors: [...word(RIDES), ...spot(BRIDGE.column, BRIDGE.row)],
+    },
     49: { ways: [...word(52), ...spot(2, 12), ...spot(2, 6)] },
 };
 
@@ -158,6 +194,8 @@ const EVENTS: Readonly<Record<number, readonly number[]>> = {
     [STARTS_AGAIN]: [0x68, ...word(16), ...spot(4, 4), 0xfe],
     [GOES_BACK]: [0x68, ...word(189), ...spot(4, 4), 0xfe],
     [RIDES]: [0x68, ...word(69), ...spot(4, 4), 0xfe],
+    [SCENE]: [0x68, ...word(34), ...spot(4, 4), 0x68, ...word(189), ...spot(4, 4), 0xfe],
+    [PARTS_ONCE]: [0x68, ...word(191), ...spot(4, 4), 0x4b, ...word(18), 0xfe],
     [REDDENS]: [0x8a, 0x01, 33, 0xfe],
     /* the same colours, but only where the story has come so far */
     [ASKS_FIRST]: [0xd8, 0, 0, 0, 0x8a, 0x01, 33, 0xfe],
@@ -207,6 +245,8 @@ export function madeUpCartridge(): Uint8Array {
     /* water two deep: its surface is higher than what lies in it */
     put(0xfdc000 + WATER_CELL * 6, [0, 0, 0, 0, 0x80 | (POND.surface / 2), 0]);
     put(0xfdc000 + HIGH_CELL * 6, [MOUND.level / 2, 0, 0, 0, 0, 0]);
+    put(0xfdc000 + BRIDGE_CELL * 6, [0, BRIDGE.level / 2 - 1, 1, 0, 0, 0]);
+    put(0xfdc000 + DOOR_CELL * 6, [0x80 | (DOOR.level / 2), 3, 0, 0, 0, 0]);
     /* the first layer only */
     put(0xdd0000, [1, 0, 0]);
     put(0xdd2440, [0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0xff, 0, 0, 0]);

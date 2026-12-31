@@ -1,9 +1,9 @@
 import type { MapLandmark } from '@mabelguide/sdk';
 import type { Cartridge } from '../console/rom.js';
 import { ROM } from './addresses.js';
-import { pixelOf, type Cell } from './ground.js';
+import { besideOf, pixelOf, type Cell } from './ground.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
-import { floorId, floorWith, RIVER, toWorld, type FloorPlan, type PlacePlan } from './places.js';
+import { floorId, floorWith, RIDES, toWorld, type FloorPlan, type PlacePlan } from './places.js';
 import { floorsOf, thingsOf, waysOf, type Spot, type Thing } from './rooms.js';
 import { isHiddenChest, leadsOf, type Leads } from './scripts.js';
 
@@ -52,18 +52,31 @@ export interface PlannedFloor {
 
 /** A room's ways out: those of its own list, and the spots whose event takes him elsewhere. */
 function exitsOf(rom: Cartridge, cells: readonly Cell[], room: number): Way[] {
-    /* a script's spot says from how low it can be set off, so the ground itself says where it is;
-     * water is as high as its surface, and what is in it lies where the script says */
-    const onGround = (at: Spot): Way['at'] =>
-        cells.find(
-            ({ column, row, kind }) => column === at.x && row === at.y && kind !== 'water',
-        ) ?? pixelOf(at);
+    const cellAt = (at: Spot): Cell | undefined =>
+        cells.find(({ column, row }) => column === at.x && row === at.y);
+    /* a spot says from how low it can be set off, so the ground itself says how high it is: its
+     * first floor from there on. In water, or over every floor, it is where the spot says */
+    const onGround = (at: Spot): Way['at'] => {
+        const floors = cellAt(at)?.floors ?? [];
+        const level = floors.find(floor => floor >= at.level) ?? at.level;
+        return pixelOf({ ...at, level });
+    };
+    /* a listed way level with the ground by it goes into what stands there: a door in a ledge,
+     * up to two squares deep */
+    const wayAt = (at: Spot): Way['at'] => {
+        const near = besideOf(at.x, at.y).flatMap(side => [side, ...besideOf(side.x, side.y)]);
+        const isLevel = near.some(side => {
+            const cell = cellAt({ ...side, level: at.level });
+            return cell?.kind === 'ground' && cell.floors.includes(at.level);
+        });
+        return isLevel ? pixelOf(at) : onGround(at);
+    };
     const spots = floorsOf(rom, room).map(({ event, at }) => ({ at, leads: leadsOf(rom, event) }));
     const isHere = ({ to }: Leads): boolean => to.kind === 'room' && to.number === room;
     const dependsHere = spots.some(({ leads }) => leads.some(isHere) && !leads.every(isHere));
     return [
         ...waysOf(rom, room).map(({ to, at, squares, goesDown }) => {
-            const first = pixelOf(at);
+            const first = wayAt(at);
             const along = ((squares - 1) * 16) / 2;
             return { to, at: { x: first.x + along, y: first.y + (goesDown ? along : -along) / 2 } };
         }),
@@ -72,12 +85,21 @@ function exitsOf(rom: Cartridge, cells: readonly Cell[], room: number): Way[] {
             /* where no way of the room depends, one that only leads back to it starts it again: a race's end */
             if (first && leads.some(isHere))
                 return dependsHere ? [{ to: first.to, at: onGround(at), depends: true }] : [];
-            return leads.map(({ to }) => ({ to, at: onGround(at) }));
+            /* a scene of the story takes the place of a way to the world's map once */
+            const toWorldOnly = leads.filter(({ to }) => to.kind === 'world');
+            return (toWorldOnly.length > 0 ? toWorldOnly : leads).map(({ to }) => ({
+                to,
+                at: onGround(at),
+            }));
         }),
-        /* a pipe or the like that he goes into; one the story brings later isn't there yet */
+        /* a pipe or the like that he goes into, or who takes him away. One the story brings later
+         * isn't there yet, one off the floor waits for a scene, and a scene ends here again */
         ...thingsOf(rom, room)
-            .filter(({ kind, isThere }) => kind === 'thing' && isThere)
-            .flatMap(({ event, at }) => leadsOf(rom, event).map(({ to }) => ({ to, at: pixelOf(at) }))),
+            .filter(({ kind, isThere, at }) => kind === 'thing' && isThere && cellAt(at))
+            .flatMap(({ event, at }) => {
+                const leads = leadsOf(rom, event);
+                return leads.some(isHere) ? [] : leads.map(({ to }) => ({ to, at: pixelOf(at) }));
+            }),
     ];
 }
 
@@ -91,7 +113,6 @@ const isDead = (from: number, { to }: Way): boolean =>
 
 /** A way to a room that isn't sorted yet. */
 const UNSORTED = 'A way out';
-const DOWN_THE_RIVER = 'Down Midas River';
 const DEPENDS = 'Where this leads depends on the ways taken before';
 
 const NEAR_PX = 48;
@@ -110,9 +131,8 @@ function wayPins(
         if (there?.floor === floor) continue;
         const isWithin = there?.place === place;
         const room = there ? `To ${isWithin ? there.floor.name : there.place.name}` : UNSORTED;
-        const isRiver = to.kind === 'room' && RIVER.includes(to.number);
-        const inside = isRiver ? DOWN_THE_RIVER : room;
-        const known = to.kind === 'world' ? 'To the map of the world' : inside;
+        const ride = to.kind === 'room' ? RIDES.find(({ rooms }) => rooms.includes(to.number)) : undefined;
+        const known = to.kind === 'world' ? 'To the map of the world' : (ride?.way ?? room);
         const label = depends ? DEPENDS : known;
         /* the same way in another state of the room, or a spot beside it */
         const isSame = (pin: { readonly label: string }): boolean =>

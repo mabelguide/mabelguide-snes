@@ -1,6 +1,6 @@
 # Super Mario RPG
 
-**The first piece, not offered in the app.** The maps of thirteen places build from the player's cartridge. The running game
+**The first piece, not offered in the app.** The maps of eighteen places build from the player's cartridge. The running game
 is read too, but none of it is shown until a run beside the game's own screen has proved it.
 
 ## What stands in the way
@@ -30,8 +30,9 @@ No player's guide was read.
 
 ## Map
 
-- **Thirteen places, 84 floors:** Bowser's Keep as it is at the start, Mario's Pad, Mushroom Way, Mushroom Kingdom, Bandit's Way, Kero
-  Sewers, Midas River's landing, Tadpole Pond, Rose Way, Rose Town, Forest Maze, Pipe Vault and Yo'ster Isle.
+- **Eighteen places, 145 floors:** Bowser's Keep as it is at the start, Mario's Pad, Mushroom Way, Mushroom Kingdom, Bandit's Way, Kero
+  Sewers, Midas River's landing, Tadpole Pond, Rose Way, Rose Town, Forest Maze, Pipe Vault, Yo'ster Isle, Moleville, Moleville Mines,
+  Booster Pass, Booster Tower and Marrymore.
   The game has 510 rooms; the others draw too, but have no place or name yet.
 - **One floor, several numbers.** The story gives a room a new number when it changes what is in it. Rooms whose pictures are the same to
   the pixel are one floor; the town under attack differs only in its picture's details, and is drawn as it is in peace.
@@ -73,7 +74,9 @@ three pictures. This reader hasn't run beside a screen, so nothing is shown (`ev
 
 ## Limitations
 
-- **Not shown:** the river itself in Midas River, whose two ways in say "Down Midas River" and open nothing: its falls and tunnels are ridden down, and share one sheet.
+- **Not shown:** the river itself in Midas River, and Booster Hill: they are ridden and run down. The ways there say "Down Midas River" and
+  "To Booster Hill" and open nothing.
+- **Not shown:** Booster Tower's balcony, where only a scene of the story takes him.
 - **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
 - **By design:** the Crossroads in the Forest Maze doesn't say which way is right. Each way counts those taken before it.
 - **Not shown:** where he is, what he carries, HP, the story, and whether a chest is empty: all of it is read, and waits for its run.
@@ -81,6 +84,7 @@ three pictures. This reader hasn't run beside a screen, so nothing is shown (`ev
 - **By design:** a menu, the map of the world, the mine cart and the like have nothing of the field in memory: his spot stays what it was.
 - **Not shown:** what is in a chest whose own script decides it: the castle's vault and one in the sewers.
 - **Can be wrong:** in the keep's throne room the picture goes past the floor, for the chandeliers above it are part of the same sheet.
+- **Can be wrong:** in Booster Tower the Railway's picture has a sliver of another room at its right.
 - **Can be wrong:** where one can get to is followed over the ground's squares, not over how high he jumps, so the Outline can have a ledge
   he never stands on.
 - **Can be wrong:** a room is drawn as it is entered. A sewer whose water the story lets out is drawn one way.

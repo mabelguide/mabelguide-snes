@@ -29,6 +29,8 @@ export interface Cell {
     readonly x: number;
     readonly y: number;
     readonly kind: GroundKind;
+    /** how high one can stand on it, the lowest first: under a bridge and on it, or in a doorway */
+    readonly floors: readonly number[];
 }
 
 /** Where a square's middle is on the whole sheet, in pixels. */
@@ -37,16 +39,27 @@ export const pixelOf = ({ x, y, level }: Spot): { x: number; y: number } => ({
     y: y * (CELL_HIGH / 2) - level * LEVEL_PX,
 });
 
-/** What a record says of a cell: how high one stands on it, and on what. */
-function readRecord(rom: Cartridge, at: number): { level: number; kind: GroundKind } {
+/** The four squares that share a side with one: every other row is half a square to the right. */
+export const besideOf = (column: number, row: number): Array<{ x: number; y: number }> =>
+    [(row & 1) - 1, row & 1].flatMap(side => [-1, 1].map(down => ({ x: column + side, y: row + down })));
+
+interface Record {
+    /** how high it is seen from above */
+    readonly level: number;
+    readonly kind: GroundKind;
+    readonly floors: readonly number[];
+}
+
+function readRecord(rom: Cartridge, at: number): Record {
     const low = rom.word(at);
     const isWater = (rom.byte(at + 4) & 0x80) !== 0;
     const [height, gap, thick] = [low & 15, (low >> 8) & 15, rom.byte(at + 2) & 15];
-    if (low & 0x80) return { level: (height + gap) * 2, kind: 'wall' };
+    if (low & 0x80) return { level: (height + gap) * 2, kind: 'wall', floors: [height * 2] };
     /* the upper of two floors: the one seen from above */
     const steps = thick === 0 ? height : height + gap + thick;
-    if (isWater) return { level: (height + (rom.byte(at + 4) & 15)) * 2, kind: 'water' };
-    return { level: steps * 2 + ((low >> 6) & 1), kind: 'ground' };
+    if (isWater) return { level: (height + (rom.byte(at + 4) & 15)) * 2, kind: 'water', floors: [] };
+    const level = steps * 2 + ((low >> 6) & 1);
+    return { level, kind: 'ground', floors: thick === 0 ? [level] : [height * 2, level] };
 }
 
 /** Every cell of a room's sheet, a row at a time: a room's own ones are among them. */
@@ -57,8 +70,8 @@ function cellsOf(rom: Cartridge, store: GraphicsStore, graphics: Graphics): Cell
         Array.from({ length: STRAIGHT - (row & 1) }, (__, column): Cell => {
             const at = ((row >> 1) * PAIR + (row & 1) * STRAIGHT + column) * 2;
             const n = ((cells[at] ?? 0) | ((cells[at + 1] ?? 0) << 8)) & 0x3ff;
-            const { level, kind } = readRecord(rom, records + n * RECORD_BYTES);
-            return { column, row, kind, ...pixelOf({ x: column, y: row, level }) };
+            const { level, kind, floors } = readRecord(rom, records + n * RECORD_BYTES);
+            return { column, row, kind, floors, ...pixelOf({ x: column, y: row, level }) };
         }),
     ).flat();
 }
@@ -85,8 +98,7 @@ export function groundOf(
         reached.add(key);
         if (cell.kind === 'wall') continue;
         const { column, row } = cell;
-        for (const side of [(row & 1) - 1, row & 1])
-            for (const down of [-1, 1]) next.push(keyOf(column + side, row + down));
+        next.push(...besideOf(column, row).map(({ x, y }) => keyOf(x, y)));
     }
     return [...all].filter(([key]) => reached.has(key)).map(([, cell]) => cell);
 }

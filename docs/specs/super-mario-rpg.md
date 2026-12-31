@@ -1,6 +1,6 @@
 # Super Mario RPG
 
-Asked for on 2026-12-31. The first piece: the Map drawn from the cartridge's own rooms, from the first fight to Yo’ster Isle. The game is
+Asked for on 2026-12-31. The first piece: the Map drawn from the cartridge's own rooms, from the first fight to Marrymore. The game is
 not offered in the app yet: `plugin/super-mario-rpg/README.md`, "What stands in the way", says why.
 
 ## The maps
@@ -16,7 +16,9 @@ not offered in the app yet: `plugin/super-mario-rpg/README.md`, "What stands in 
 ## What is marked
 
 - **SMRPG-05** Each way out says where it leads, and one to another place opens that place's map. A way that a script opens is marked too,
-  on the ground where it is, and so is a pipe or the like that he goes into. A ride down the river says so, though the river has no map.
+  and so is a pipe or the like that he goes into, once it is there. Each stands as high as he does there: under a bridge or on it, in a
+  doorway or in the side of a ledge. A ride, down the river or to the hill, says so, though what is ridden has no map. Who only plays a
+  scene is no way out. A way to the map of the world says that, though a scene of the story takes its place once.
 - **SMRPG-06** Each treasure chest is marked. What is in it waits for a tap, and is said only where the game's own data says it plainly.
 - **SMRPG-07** A chest the game itself counts as hidden is of a kind of its own, off at first.
 - **SMRPG-08** Save blocks are marked where they stand.

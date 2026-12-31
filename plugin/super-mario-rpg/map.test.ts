@@ -3,7 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
 import { ROOMS } from './addresses.js';
-import { fileOf, FIELD_AT, madeUpCartridge, MOUND, pack, POND, SEEN } from './cartridge.fixtures.js';
+import {
+    BRIDGE,
+    DOOR,
+    fileOf,
+    FIELD_AT,
+    LEDGE,
+    madeUpCartridge,
+    MOUND,
+    pack,
+    POND,
+    SEEN,
+} from './cartridge.fixtures.js';
 import { OUTLINE } from './colours.js';
 import { superMarioRpgExtractor } from './extractor.js';
 import { floorId, PLACES } from './places.js';
@@ -133,7 +144,7 @@ describe('what is marked', () => {
     });
 
     it('SMRPG-10: a way that may bring him back where he is names no place', () => {
-        const at = worldOf(2 * 32, 48);
+        const at = worldOf(2 * 32 + 16, 56);
         const there = pinsOf('Mario’s House').filter(({ world }) => String(world) === String(at));
         expect(there.map(({ label, opensPlace }) => [label, opensPlace])).toEqual([
             ['Where this leads depends on the ways taken before', undefined],
@@ -145,6 +156,34 @@ describe('what is marked', () => {
                 .filter(({ world }) => String(world) === String(wrong))
                 .map(({ label }) => label),
         ).toEqual(['Where this leads depends on the ways taken before']);
+    });
+
+    it.each([
+        ['in the side of a mound', 0, 'To Mario’s Pad', MOUND.column * 32, MOUND.row, 0],
+        ['deep in a ledge', 1, 'To Last Path', LEDGE.column * 32 + 16, LEDGE.row, 0],
+        ['under a bridge', 1, 'To Mario’s Pad', BRIDGE.column * 32 + 16, BRIDGE.row, 0],
+        ['of a script under a bridge', 1, 'Down Midas River', BRIDGE.column * 32 + 16, BRIDGE.row, 0],
+        ['on a bridge', 1, 'To First Path', BRIDGE.column * 32 + 16, BRIDGE.row, BRIDGE.level],
+        ['in a doorway', 1, 'To Bandit’s Way', DOOR.column * 32, DOOR.row, DOOR.level],
+    ])('SMRPG-05: a way %s stands as high as he does there', (_, floor, label, x, row, level) => {
+        const place = buildOf('mushroom-way').find(o => o.kind === 'location');
+        if (place?.kind !== 'location') throw new Error('no place');
+        const pins = need(place.location.map?.layers[floor], 'no floor').landmarks;
+        expect(pins.filter(pin => pin.label === label).map(({ world }) => world)).toContainEqual(
+            worldOf(x, row * 8 - level * 8),
+        );
+    });
+
+    it('SMRPG-05: whoever only plays a scene, here or off the floor, is no way out', () => {
+        const labels = pinsOf('Mario’s House').map(({ label }) => label);
+        expect(labels).not.toContain('To Yo’ster Isle');
+        expect(labels.filter(label => label === 'To Mushroom Way')).toHaveLength(1);
+    });
+
+    it('SMRPG-05: a way to the world’s map says so, though a scene once takes its place', () => {
+        const labels = pinsOf('Outside').map(({ label }) => label);
+        expect(labels.filter(label => label === 'To the map of the world')).toHaveLength(2);
+        expect(labels).not.toContain('To Mushroom Kingdom');
     });
 
     it('SMRPG-10: a spot that only starts the same room again is no way out', () => {
@@ -176,7 +215,7 @@ describe('what is marked', () => {
 
     it('SMRPG-08: a save block is marked, and somebody who talks is not', () => {
         expect(pinCalled('Save block').world).toEqual(worldOf(32, 64));
-        expect(pinsOf('Outside')).toHaveLength(9);
+        expect(pinsOf('Outside')).toHaveLength(10);
     });
 });
 

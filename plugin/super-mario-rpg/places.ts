@@ -16,7 +16,7 @@ export interface PlacePlan {
     readonly floors: readonly FloorPlan[];
 }
 
-/** From the first fight to Yo’ster Isle: the rest of the 510 rooms is not sorted yet. */
+/** From the first fight to Marrymore: the rest of the 510 rooms is not sorted yet. */
 export const PLACES: readonly PlacePlan[] = [
     {
         id: 'bowsers-keep',
@@ -178,10 +178,104 @@ export const PLACES: readonly PlacePlan[] = [
             { name: 'Race Track', rooms: [34] },
         ],
     },
+    {
+        id: 'moleville',
+        name: 'Moleville',
+        floors: [
+            { name: 'Town', rooms: [108, 102] },
+            { name: 'Item Shop', rooms: [336] },
+            { name: 'Inn', rooms: [337] },
+            { name: 'Dyna and Mite’s House', rooms: [338, 105] },
+            { name: 'Fireworks Shop', rooms: [339] },
+            { name: 'Trading Shop', rooms: [340] },
+        ],
+    },
+    {
+        id: 'moleville-mines',
+        name: 'Moleville Mines',
+        floors: [
+            { name: 'Entrance', rooms: [276] },
+            { name: 'Upper and Lower Ledge', rooms: [274] },
+            { name: 'Stalagmites', rooms: [278] },
+            { name: 'Trampoline', rooms: [273] },
+            { name: 'Three Lamps', rooms: [277] },
+            { name: 'Small Room with a Sign', rooms: [275] },
+            { name: 'Two Crates by the Track', rooms: [281] },
+            { name: 'Crate Stack', rooms: [279] },
+            { name: 'Bent Track', rooms: [283] },
+            { name: 'End of the Track', rooms: [282] },
+            { name: 'Two Lights', rooms: [272] },
+            { name: 'Way Down', rooms: [286] },
+            { name: 'Long Track', rooms: [285] },
+            { name: 'Row of Crates', rooms: [287] },
+            { name: 'High Ledge', rooms: [280] },
+            { name: 'Save Room', rooms: [288] },
+            { name: 'Deepest Room', rooms: [289, 271] },
+            { name: 'Mine Cart', rooms: [284] },
+            { name: 'Back Way In', rooms: [290] },
+        ],
+    },
+    {
+        id: 'booster-pass',
+        name: 'Booster Pass',
+        floors: [
+            { name: 'First Path', rooms: [100] },
+            { name: 'Second Path', rooms: [101] },
+            { name: 'Hidden Wall', rooms: [405] },
+        ],
+    },
+    {
+        id: 'booster-tower',
+        name: 'Booster Tower',
+        floors: [
+            { name: 'Outside', rooms: [202] },
+            { name: 'Main Hall', rooms: [43] },
+            { name: 'Tall Corner', rooms: [197] },
+            { name: 'Steps by Two Windows', rooms: [196] },
+            { name: 'Railway', rooms: [194] },
+            { name: 'Steps by the Curtains', rooms: [193] },
+            { name: 'Bare Room', rooms: [259] },
+            { name: 'Checkered Pillar', rooms: [42] },
+            { name: 'Three Ledges', rooms: [37] },
+            { name: 'Steps Down to the Right', rooms: [39] },
+            { name: 'Save Room', rooms: [201] },
+            { name: 'Row of Portraits', rooms: [195] },
+            { name: 'Low Ledges', rooms: [200] },
+            { name: 'Three Floors in One', rooms: [36] },
+            { name: 'Climb by the Wall', rooms: [35] },
+            { name: 'Wide Checkered Floor', rooms: [41] },
+            { name: 'Tall Room', rooms: [48] },
+            { name: 'Long Steps', rooms: [40] },
+            { name: 'Rails by the Curtain', rooms: [38] },
+            { name: 'Long Way Up the Wall', rooms: [198] },
+            { name: 'Yellow Platforms', rooms: [199] },
+            { name: 'Curtain Room', rooms: [192] },
+        ],
+    },
+    {
+        id: 'marrymore',
+        name: 'Marrymore',
+        floors: [
+            { name: 'Town', rooms: [64, 5] },
+            { name: 'Inn', rooms: [7] },
+            { name: 'Inn, Second Floor', rooms: [6] },
+            { name: 'Inn, Guest Room', rooms: [9] },
+            { name: 'Inn, Third Floor', rooms: [11] },
+            { name: 'Inn, Suite', rooms: [12] },
+            { name: 'Chapel, Main Hall', rooms: [152] },
+            { name: 'Chapel, Kitchen', rooms: [155] },
+            { name: 'Chapel, Back Room', rooms: [156] },
+            { name: 'Chapel, Way to the Sanctuary', rooms: [153] },
+            { name: 'Chapel, Sanctuary', rooms: [65, 154] },
+        ],
+    },
 ];
 
-/** Midas River itself, which is ridden down from fall to fall: its rooms share one sheet and have no map. */
-export const RIVER: readonly number[] = [68, 69, 70, 71, 72, 73];
+/** What is ridden or run down from one end to the other: rooms with a name for their way in, and no map. */
+export const RIDES: ReadonlyArray<{ readonly way: string; readonly rooms: readonly number[] }> = [
+    { way: 'Down Midas River', rooms: [68, 69, 70, 71, 72, 73] },
+    { way: 'To Booster Hill', rooms: [14, 54] },
+];
 
 /** Where he is when it is no place of these: before play, on the map of the world, and in a room that has no map yet. */
 export const MENUS = 'menus';
