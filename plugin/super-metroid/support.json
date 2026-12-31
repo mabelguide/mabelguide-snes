@@ -80,11 +80,11 @@
     },
     "map.playerPosition": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “in area one, on the map of each” and “on the area’s map, by the room’s place in it; facing one is one”"
+      "seen": "Held by tests, run 2026-12-31: “in area %i, on the map of %s” and “on the area’s map, by the room’s place in it; facing %i is %i”"
     },
     "map.playerHeading": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “on the area’s map, by the room’s place in it; facing one is one”"
+      "seen": "Held by a test, run 2026-12-31: “on the area’s map, by the room’s place in it; facing %i is %i”"
     },
     "map.follow": {
       "state": "yes"
@@ -104,7 +104,7 @@
     },
     "map.enemyPictures": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every enemy on the list lives somewhere, and has its page and picture” and “each is drawn from its own tiles, in its own colours, as the game puts it together”"
+      "seen": "Held by tests, run 2026-12-31: “every enemy on the list lives somewhere, and has its page and picture” and “each is drawn from its own tiles, in its own colours, as the game puts it together”. Looked at by a reviewer, 2026-12-31: all 77 pictures, none blank or garbled. The Choot's alone was held beside the game's own screen, by the lead"
     },
     "map.enemyHealthBars": {
       "state": "yes",
@@ -134,7 +134,7 @@
     },
     "map.exits": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a way to another area opens its map; a door within the area is no pin”"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a way to another area opens its map; a door within the area is no pin”. Counted by the same reviewer, 2026-12-31, on maps built from the cartridge: a way out for each of the 31 doors between areas"
     },
     "map.stairLinks": {
       "state": "na"
@@ -161,12 +161,12 @@
     },
     "items.carried": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “item bit one is each” and “beam bit one is each”"
+      "seen": "Held by tests, run 2026-12-31: “item bit %i is %s” and “beam bit %i is %s”"
     },
     "items.equipment": {
       "state": "partial",
       "note": "What you own, not which of it you have switched on",
-      "seen": "Held by tests, run 2026-12-31: “item bit one is each” and “beam bit one is each”"
+      "seen": "Held by tests, run 2026-12-31: “item bit %i is %s” and “beam bit %i is %s”"
     },
     "items.counts": {
       "state": "yes",
@@ -253,7 +253,7 @@
     },
     "ref.enemyPictures": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “every enemy on the list lives somewhere, and has its page and picture”"
+      "seen": "Held by a test, run 2026-12-31: “every enemy on the list lives somewhere, and has its page and picture”. Looked at by a reviewer, 2026-12-31: all 77 pictures, none blank or garbled. The Choot's alone was held beside the game's own screen, by the lead"
     },
     "ref.enemyWeaknesses": {
       "state": "yes",
