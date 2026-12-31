@@ -31,3 +31,4 @@ particular to these games is here.
 | [super-metroid.md](super-metroid.md) | SMETROID-01 to SMETROID-36: Super Metroid |
 | [final-fantasy-vi.md](final-fantasy-vi.md) | FFVI-01 to FFVI-60: Final Fantasy VI |
 | [earthbound.md](earthbound.md) | EB-01 to EB-42: EarthBound |
+| [super-mario-rpg.md](super-mario-rpg.md) | SMRPG-01 to SMRPG-09: Super Mario RPG |

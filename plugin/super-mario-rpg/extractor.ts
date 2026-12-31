@@ -1,0 +1,52 @@
+import { guardNotNull, isCoreInput, type AssetList, type InputFile } from '@mabelguide/sdk';
+import type { AssetExtractor } from '@mabelguide/sdk/plugin';
+import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
+import { need } from '../console/need.js';
+import { Cartridge, hirom } from '../console/rom.js';
+import { PLACES } from './places.js';
+import { placeOutputs } from './room-map.js';
+
+/* What the player's cartridge gives: the places sorted so far, each with its rooms as floors. */
+
+/* what the cartridge calls itself, its checksum, and which pressing it is */
+const TITLE = 'SUPER MARIO RPG';
+const CHECKSUM = 0x3bb4;
+const VERSION = 0;
+
+const isOurs = (file: InputFile): boolean => {
+    if (isCoreInput(file.name)) return false;
+    const name = cartridgeNameOf(file, 'lorom');
+    return name?.title === TITLE && name.checksum === CHECKSUM && name.version === VERSION;
+};
+
+export function superMarioRpgExtractor(): AssetExtractor {
+    /* read once: a job may read its files only a few times over */
+    let cached: { file: InputFile; rom: Cartridge } | undefined;
+    const cartridgeIn = (file: InputFile): Cartridge => {
+        if (cached?.file !== file)
+            cached = { file, rom: new Cartridge(readCartridge(file), hirom) };
+        return cached.rom;
+    };
+    return {
+        listAssets: (inputs): AssetList => {
+            if (!inputs.some(isOurs))
+                return { assets: [], notes: ['No US cartridge file of Super Mario RPG here.'] };
+            /* by number only: the list is read before the game is played */
+            const assets = PLACES.map(({ id }, i) => ({
+                id,
+                label: `Rooms ${i + 1}`,
+                locations: [id],
+            }));
+            return { assets, notes: [] };
+        },
+        buildAsset: (id, inputs) => {
+            const file = inputs.find(isOurs);
+            guardNotNull(file, 'no cartridge of Super Mario RPG in the chosen files');
+            const place = need(
+                PLACES.find(p => p.id === id),
+                `no part called ${id}`,
+            );
+            return placeOutputs(cartridgeIn(file), place);
+        },
+    };
+}

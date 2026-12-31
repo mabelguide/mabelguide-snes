@@ -1,0 +1,165 @@
+import type { MapLandmark } from '@mabelguide/sdk';
+import type { Cartridge } from '../console/rom.js';
+import { ROM } from './addresses.js';
+import { pixelOf, type Cell } from './ground.js';
+import { PIN_CATEGORIES } from './pin-categories.js';
+import { floorId, floorWith, toWorld, type FloorPlan, type PlacePlan } from './places.js';
+import { floorsOf, thingsOf, waysOf, type Spot, type Thing } from './rooms.js';
+import { isHiddenChest, leadsOf, type Leads } from './scripts.js';
+
+/* What a floor's map marks: the ways out of it, its chests, and where the game is saved. */
+
+/* the event of the block one saves at */
+const SAVES = 80;
+/* chests whose own event gives just what the chest's number says, and those with coins */
+const GIVES_BY_KIND: readonly number[] = [32, 1538, 3145, 3625, 3832, 3833];
+const GIVES_COINS = 34;
+/* a hidden chest with a thing in it, by the thing's number */
+const GIVES_THING = 1546;
+const KINDS: ReadonlyMap<number, string> = new Map([
+    [0, 'Recovery Mushroom'],
+    [1, 'Star'],
+    [2, 'Flower'],
+    [3, 'Frog Coin'],
+]);
+const NAME_BYTES = 15;
+
+/** A thing's name, from the player's cartridge: its first letter is a small picture. */
+const nameOf = (rom: Cartridge, thing: number): string =>
+    [...rom.part(ROM.thingNames + thing * NAME_BYTES + 1, NAME_BYTES - 1)]
+        .map(letter => String.fromCharCode(letter))
+        .join('')
+        .trim();
+
+/** What is in a chest, where its event says so plainly. */
+function heldBy(rom: Cartridge, { event, holds }: Thing): string | undefined {
+    if (event === GIVES_COINS) return 'Coins';
+    if (event === GIVES_THING) return nameOf(rom, holds);
+    return GIVES_BY_KIND.includes(event) ? KINDS.get(holds >> 4) : undefined;
+}
+
+interface Way extends Pick<Leads, 'to'> {
+    readonly at: { readonly x: number; readonly y: number };
+}
+
+/** A floor and the ground of its room. */
+export interface PlannedFloor {
+    readonly plan: FloorPlan;
+    readonly cells: readonly Cell[];
+}
+
+/** A room's ways out: those of its own list, and the spots whose event takes him elsewhere. */
+function exitsOf(rom: Cartridge, cells: readonly Cell[], room: number): Way[] {
+    /* a script's spot says from how low it can be set off, so the ground itself says where it is;
+     * water is as high as its surface, and what is in it lies where the script says */
+    const onGround = (at: Spot): Way['at'] =>
+        cells.find(
+            ({ column, row, kind }) => column === at.x && row === at.y && kind !== 'water',
+        ) ?? pixelOf(at);
+    return [
+        ...waysOf(rom, room).map(({ to, at, squares, goesDown }) => {
+            const first = pixelOf(at);
+            const along = ((squares - 1) * 16) / 2;
+            return { to, at: { x: first.x + along, y: first.y + (goesDown ? along : -along) / 2 } };
+        }),
+        ...floorsOf(rom, room).flatMap(({ event, at }) =>
+            leadsOf(rom, event).map(({ to }) => ({ to, at: onGround(at) })),
+        ),
+    ];
+}
+
+/* ways the lists have between two spots of black: nobody can stand at either end */
+const LEADS_NOWHERE: ReadonlyArray<readonly [from: number, to: number]> = [
+    [329, 332],
+    [332, 329],
+];
+const isDead = (from: number, { to }: Way): boolean =>
+    LEADS_NOWHERE.some(([a, b]) => a === from && to.kind === 'room' && b === to.number);
+
+/** A way to a room that isn't sorted yet. */
+const UNSORTED = 'A way out';
+
+const NEAR_PX = 48;
+const isNear = (a: Way['at'], b: Way['at']): boolean =>
+    Math.abs(a.x - b.x) <= NEAR_PX && Math.abs(a.y - b.y) <= NEAR_PX;
+
+function wayPins(
+    rom: Cartridge,
+    place: PlacePlan,
+    { plan: floor, cells }: PlannedFloor,
+): MapLandmark[] {
+    const pins: Array<{ readonly label: string; readonly opens: string | null; readonly at: Way['at'] }> = [];
+    const exits = floor.rooms.flatMap(room => exitsOf(rom, cells, room).filter(way => !isDead(room, way)));
+    for (const { to, at } of exits) {
+        const there = to.kind === 'room' ? floorWith(to.number) : undefined;
+        if (there?.floor === floor) continue;
+        const isWithin = there?.place === place;
+        const room = there ? `To ${isWithin ? there.floor.name : there.place.name}` : UNSORTED;
+        const label = to.kind === 'world' ? 'To the map of the world' : room;
+        /* the same way in another state of the room, or a spot beside it */
+        const isSame = (pin: { readonly label: string }): boolean =>
+            pin.label === label || label === UNSORTED;
+        if (pins.some(pin => isSame(pin) && isNear(pin.at, at))) continue;
+        pins.push({ label, at, opens: there && !isWithin ? there.place.id : null });
+    }
+    const first = (opens: string | null, i: number): boolean =>
+        opens !== null && pins.findIndex(pin => pin.opens === opens) === i;
+    return pins.map(({ label, at, opens }, i) => ({
+        id: `way-${floorId(floor)}-${i + 1}`,
+        label,
+        world: toWorld(at.x, at.y),
+        kind: 'exit',
+        category: PIN_CATEGORIES.ways,
+        ...(opens === null ? {} : { area: opens }),
+        ...(opens !== null && first(opens, i) ? { opensPlace: opens } : {}),
+    }));
+}
+
+const spotKey = ({ x, y, level }: Spot): string => `${x}:${y}:${level}`;
+
+function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
+    const seen = new Set<string>();
+    return rooms.flatMap(room =>
+        thingsOf(rom, room).flatMap((thing, i): MapLandmark[] => {
+            const isSave = thing.kind === 'thing' && thing.event === SAVES;
+            /* a room in another state has the same chests again */
+            if ((thing.kind !== 'chest' && !isSave) || seen.has(spotKey(thing.at))) return [];
+            seen.add(spotKey(thing.at));
+            const { x, y } = pixelOf(thing.at);
+            const world = toWorld(x, y);
+            if (isSave)
+                return [
+                    {
+                        id: `save-${room}-${i}`,
+                        label: 'Save block',
+                        world,
+                        kind: 'poi',
+                        category: PIN_CATEGORIES.saves,
+                    },
+                ];
+            const holds = heldBy(rom, thing);
+            const isHidden = isHiddenChest(rom, thing.event);
+            return [
+                {
+                    id: `chest-${room}-${i}`,
+                    label: isHidden ? 'Hidden chest' : 'Treasure chest',
+                    world,
+                    kind: 'poi',
+                    ...(isHidden
+                        ? { category: PIN_CATEGORIES.hidden }
+                        : { category: PIN_CATEGORIES.chests }),
+                    ...(holds === undefined ? {} : { holds }),
+                },
+            ];
+        }),
+    );
+}
+
+export const pinsOf = (
+    rom: Cartridge,
+    place: PlacePlan,
+    floor: PlannedFloor,
+): MapLandmark[] => [
+    ...wayPins(rom, place, floor),
+    ...thingPins(rom, floor.plan),
+];

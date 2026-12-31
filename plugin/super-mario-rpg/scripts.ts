@@ -1,0 +1,133 @@
+/*! Derived from verdite-project/super-mario-rpg-disasm (MIT, Copyright (c) 2026 the tales-of-phantasia-disasm contributors) */
+import { guard } from '@mabelguide/sdk';
+import type { Cartridge } from '../console/rom.js';
+import { ROM } from './addresses.js';
+import { spotAt, type Spot } from './rooms.js';
+
+/*
+ * The game's events, read only as far as a map needs: where one takes him, and the colours a room
+ * puts on as it is entered. An event is a run of orders of one byte, or two after 0xfd, and what
+ * belongs to them.
+ */
+
+/* how many bytes follow each order from 0x30 on; a dot for one the game has not got */
+const FIRST_ORDER = 0x30;
+const FOLLOW =
+    '0033111013665243224.221100321.21111120100..02000322100245.22....001100112200000043012..353211223111002222..0122211101110221122003311112311112200213011111100....22221210333233324444554424222222122200004..00.00';
+const FOLLOW_SECOND =
+    '00033........3530000002000001100000000001000020.002.0020................................1111303120001133100.12100000000.111.2...222111210...........0000200.....0...............................4.......0000000.';
+const SECOND = 0xfd;
+/* the only order whose length its own bits say */
+const LONG_ORDER = 0x89;
+const LONG_BITS = 0x60;
+const LONG_IS = 0x20;
+/* an order below 0x30 is for somebody: a script of his own, or one order from this byte on */
+const OWN_SCRIPT_AFTER = 0xf0;
+const FIRST_FOR_SOMEBODY = 0xf2;
+const LAST_WITH_WORD = 0xf5;
+
+const GO_TO_WORLD = 0x4b;
+const GO_TO_ROOM = 0x68;
+const COLOURS = 0x8a;
+const ONE_MORE = 0xaa;
+/* the game's own count of hidden chests found, of 39: a byte from 0x70a0 on */
+const HIDDEN_FOUND = 0x28;
+const JUMPS: readonly number[] = [0xd0, 0xd2, 0xd3];
+const BACK: readonly number[] = [0xfe, 0xff];
+
+interface Order {
+    readonly code: number;
+    /** where what belongs to it begins */
+    readonly at: number;
+}
+
+function addressOf(rom: Cartridge, event: number): { at: number; end: number } {
+    let n = event;
+    for (const bank of ROM.events) {
+        const count = rom.word(bank) / 2;
+        if (n < count)
+            return {
+                at: bank + rom.word(bank + n * 2),
+                end: n + 1 < count ? bank + rom.word(bank + n * 2 + 2) : bank + 0x10000,
+            };
+        n -= count;
+    }
+    throw new Error(`no event ${event}`);
+}
+
+/** The orders of an event one after the other, whatever they jump over. */
+function* ordersOf(rom: Cartridge, event: number): Generator<Order> {
+    const { at: first, end } = addressOf(rom, event);
+    let at = first;
+    while (at < end) {
+        const code = rom.byte(at);
+        if (code < FIRST_ORDER) {
+            const what = rom.byte(at + 1);
+            if (what < OWN_SCRIPT_AFTER) at += 2 + (what & 0x7f);
+            else if (what < FIRST_FOR_SOMEBODY) at += 3 + (rom.byte(at + 2) & 0x7f);
+            else at += what <= LAST_WITH_WORD ? 4 : 2;
+            continue;
+        }
+        const isSecond = code === SECOND;
+        const order = isSecond ? rom.byte(at + 1) : code;
+        const follow = Number((isSecond ? FOLLOW_SECOND : FOLLOW)[order - FIRST_ORDER]);
+        guard(!Number.isNaN(follow), () => `event ${event}: an order the game has not got`);
+        at += isSecond ? 2 : 1;
+        if (!isSecond) yield { code, at };
+        const isLong = code === LONG_ORDER && (rom.byte(at) & LONG_BITS) === LONG_IS;
+        at += follow + (isLong ? 1 : 0);
+    }
+}
+
+export interface Leads {
+    readonly to: { readonly kind: 'room' | 'world'; readonly number: number };
+    readonly arrives: Spot | null;
+}
+
+/** Everywhere an event may take him: more than one place where the story decides. */
+export function leadsOf(rom: Cartridge, event: number): Leads[] {
+    const leads: Leads[] = [];
+    for (const { code, at } of ordersOf(rom, event)) {
+        if (code === GO_TO_WORLD)
+            leads.push({ to: { kind: 'world', number: rom.byte(at) }, arrives: null });
+        if (code === GO_TO_ROOM)
+            leads.push({
+                to: { kind: 'room', number: rom.word(at) & 0x1ff },
+                arrives: spotAt(rom, at + 2),
+            });
+    }
+    return leads;
+}
+
+/** Whether a chest's event counts it among the hidden ones, as the game itself does. */
+export const isHiddenChest = (rom: Cartridge, event: number): boolean =>
+    [...ordersOf(rom, event)].some(
+        ({ code, at }) => code === ONE_MORE && rom.byte(at) === HIDDEN_FOUND,
+    );
+
+export interface RowsPutOn {
+    readonly row: number;
+    readonly rows: number;
+    readonly from: number;
+}
+
+const isJump = (code: number): boolean =>
+    JUMPS.includes(code) || BACK.includes(code) || (code >= 0xd8 && code <= 0xef);
+
+/** The rows of colours a room always puts on as it is entered: up to where its event decides. */
+export function coloursOnEntry(rom: Cartridge, room: number): RowsPutOn[] {
+    const at = (ROM.floors & 0xff0000) + rom.word(ROM.floors + room * 2);
+    if (at === (ROM.floors & 0xff0000) + rom.word(ROM.floors + room * 2 + 2)) return [];
+    const found: RowsPutOn[] = [];
+    for (const { code, at: from } of ordersOf(rom, rom.word(at + 1) & 0xfff)) {
+        if (isJump(code)) break;
+        if (code === COLOURS)
+            found.push({
+                row: rom.byte(from) & 15,
+                rows: (rom.byte(from) >> 4) + 1,
+                from: rom.byte(from + 1),
+            });
+    }
+    /* the rows from 8 on are people's */
+    return found.filter(({ row }) => row > 0 && row < 8);
+}

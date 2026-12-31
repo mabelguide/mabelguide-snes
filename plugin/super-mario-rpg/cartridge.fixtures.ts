@@ -1,0 +1,218 @@
+import type { InputFile } from '@mabelguide/sdk';
+
+/*
+ * A made-up cartridge laid out as the real one is: every room has the same sheet, a field with
+ * a pond, and across a strip of black another room's floor. The addresses are written out, not
+ * the reader's own, so a slip in its table shows. Nothing of the game is in it.
+ */
+
+const SIZE = 0x400000;
+const BANKS = 0xc00000;
+const ROOMS = 512;
+const ROOM_BYTES = 18;
+const EVENTS_A_BANK = 1536;
+
+export const word = (n: number): number[] => [n & 0xff, (n >> 8) & 0xff];
+
+/** Packs bytes as the game's are: a byte nobody reads, runs of one byte, or bytes as they are. */
+export function pack(bytes: readonly number[]): number[] {
+    const out: number[] = [0];
+    for (let at = 0; at < bytes.length; ) {
+        let run = 1;
+        while (run < 259 && bytes[at + run] === bytes[at]) run++;
+        if (run >= 4) out.push(0xf1, run - 4, bytes[at] ?? 0);
+        else {
+            run = Math.min(16, bytes.length - at);
+            out.push(run - 1, ...bytes.slice(at, at + run));
+        }
+        at += run;
+    }
+    return [...out, 0xff];
+}
+
+/* the console's own colours: five bits each of red, green and blue */
+const RED = 0x001f;
+const GREEN = 0x03e0;
+export const SEEN = { red: [255, 0, 0, 255], green: [0, 255, 0, 255], black: [0, 0, 0, 255] };
+
+/* what a square of the sheet is made of, and what a cell of the ground is */
+const FIELD = 1;
+const WALL_CELL = 0;
+const GROUND_CELL = 1;
+const WATER_CELL = 2;
+const HIGH_CELL = 3;
+
+/** The field: squares 2 to 7 across and 2 to 6 down; the other room's floor is from 12 on. */
+export const FIELD_AT = { left: 32, top: 32, width: 96, height: 80 } as const;
+const isField = (x: number, y: number): boolean =>
+    y >= 2 && y <= 6 && ((x >= 2 && x <= 7) || (x >= 12 && x <= 14));
+
+/** cells of the ground, by column and row */
+export const POND = { column: 2, row: 8, surface: 2 } as const;
+export const MOUND = { column: 3, row: 8, level: 4 } as const;
+function cellAt(column: number, row: number): number {
+    if (column === POND.column && row === POND.row) return WATER_CELL;
+    if (column === MOUND.column && row === MOUND.row) return HIGH_CELL;
+    return column >= 1 && column <= 3 && row >= 5 && row <= 12 ? GROUND_CELL : WALL_CELL;
+}
+
+interface MadeUpRoom {
+    readonly entry?: number;
+    readonly ways?: readonly number[];
+    readonly floors?: readonly number[];
+    readonly things?: readonly number[];
+}
+
+const spot = (x: number, y: number, level = 0): number[] => [x, y, level];
+const chest = (event: number, holds: number, at: readonly number[]): number[] => [
+    0x10,
+    0,
+    0,
+    ...word(0),
+    0,
+    ...word(event),
+    holds,
+    ...at,
+];
+
+/** events: the real ones' numbers for chests and save blocks, and three of our own */
+const LEAVES = 5;
+const REDDENS = 6;
+const ASKS_FIRST = 7;
+const DIVES = 8;
+const HIDDEN = 1546;
+/** the 21st thing one can carry */
+const COOKIE = 20;
+
+const TO_WORLD = 0x4000;
+const IN_A_ROW = 0x8000;
+
+export const MADE_ROOMS: Readonly<Record<number, MadeUpRoom>> = {
+    16: {
+        entry: ASKS_FIRST,
+        ways: [
+            ...word(189),
+            ...spot(2, 6),
+            ...spot(1, 1),
+            /* two squares in a row, going up the screen */
+            ...word(TO_WORLD | IN_A_ROW | 18),
+            ...spot(1, 11),
+            1,
+        ],
+        /* set off from the floor, though the mound stands four high */
+        floors: [
+            ...[...word(LEAVES), ...spot(MOUND.column, MOUND.row)],
+            ...[...word(DIVES), ...spot(POND.column, POND.row)],
+        ],
+        things: [
+            0,
+            ...chest(32, 32, spot(2, 10, 3)),
+            ...chest(34, 0, spot(3, 10, 3)),
+            ...chest(HIDDEN, COOKIE, spot(2, 11, 3)),
+            /* a chest whose own event says more than its number */
+            ...chest(99, 0, spot(1, 10)),
+            /* a save block, and somebody who only talks */
+            ...[0x01, 0, 0, ...word(0), 0, ...word(80)],
+            ...[0, ...spot(1, 8)],
+            ...[0x20, ...spot(1, 9)],
+        ],
+    },
+    189: { entry: REDDENS, ways: [...word(16), ...spot(2, 12), ...spot(2, 6)] },
+};
+
+const EVENTS: Readonly<Record<number, readonly number[]>> = {
+    /* somebody's own orders first, which are passed over; then to room 203 */
+    [LEAVES]: [16, 0x02, 0x68, 0x68, 0x68, ...word(203), ...spot(4, 4), 0xfe],
+    [DIVES]: [0x68, ...word(76), ...spot(4, 4), 0xfe],
+    [REDDENS]: [0x8a, 0x01, 33, 0xfe],
+    /* the same colours, but only where the story has come so far */
+    [ASKS_FIRST]: [0xd8, 0, 0, 0, 0x8a, 0x01, 33, 0xfe],
+    /* counts one more of the hidden chests */
+    [HIDDEN]: [0xaa, 0x28, 0xfe],
+};
+
+const solidTile = (): number[] => Array.from({ length: 32 }, (_, i) => (i < 16 && i % 2 === 0 ? 0xff : 0));
+
+export function madeUpCartridge(): Uint8Array {
+    const rom = new Uint8Array(SIZE);
+    const put = (address: number, bytes: readonly number[]): void => {
+        rom.set(bytes, address - BANKS);
+    };
+    put(
+        0xc07fc0,
+        [...'SUPER MARIO RPG'.padEnd(21)].map(c => c.charCodeAt(0)),
+    );
+    put(0xc07fde, word(0x3bb4));
+    /* packed blocks: a word for each, all of a run the same one but for those named */
+    const blocks = (bank: number, count: number, bytes: readonly number[]): void => {
+        put(bank, Array.from({ length: count }, () => word(count * 2)).flat());
+        put(bank + count * 2, pack(bytes));
+    };
+    /* tile 1 is all of colour 1 */
+    blocks(0xca0000, 80, [...Array.from({ length: 32 }, () => 0), ...solidTile()]);
+    /* square 1 is four of that tile, in the second row of colours */
+    const tile = word(0x0400 | 1);
+    const ofFour = Array.from({ length: 128 }, () => 0);
+    for (const at of [4, 6, 68, 70]) ofFour.splice(at, 2, ...tile);
+    blocks(0xfb0000, 40, ofFour);
+    blocks(
+        0xd60000,
+        70,
+        Array.from({ length: 64 * 64 }, (_, i) =>
+            word(isField(i % 64, Math.floor(i / 64)) ? FIELD : 0),
+        ).flat(),
+    );
+    blocks(
+        0xdb0000,
+        1,
+        Array.from({ length: 129 }, (_, row) =>
+            Array.from({ length: 33 - (row & 1) }, (__, column) => word(cellAt(column, row))),
+        ).flat(2),
+    );
+    put(0xfdc000 + WALL_CELL * 6, [0x80, 0, 0, 0, 0, 0]);
+    /* water two deep: its surface is higher than what lies in it */
+    put(0xfdc000 + WATER_CELL * 6, [0, 0, 0, 0, 0x80 | (POND.surface / 2), 0]);
+    put(0xfdc000 + HIGH_CELL * 6, [MOUND.level / 2, 0, 0, 0, 0, 0]);
+    /* the first layer only */
+    put(0xdd0000, [1, 0, 0]);
+    put(0xdd2440, [0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0xff, 0, 0, 0]);
+    /* row 1's first colour is green, and red in the row a script puts there */
+    put(0xe4a002, word(GREEN));
+    put(0xf7a000 + 33 * 30, word(RED));
+    put(0xfa46ef + COOKIE * 15, [...'*Cookie'.padEnd(15)].map(c => c.charCodeAt(0)));
+
+    /* a word for each room, then what each has */
+    const lists = (at: number, of: (room: number) => readonly number[]): void => {
+        let next = (at & 0xffff) + ROOMS * 2;
+        for (let room = 0; room < ROOMS; room++) {
+            put(at + room * 2, word(next));
+            put((at & 0xff0000) + next, of(room));
+            next += of(room).length;
+        }
+    };
+    put(0xdd0034, word(0x8000));
+    lists(0xdd8000, room => MADE_ROOMS[room]?.ways ?? [...word(TO_WORLD | 18), ...spot(2, 6)]);
+    lists(0xe0e000, room => {
+        const { entry = 0, floors = [] } = MADE_ROOMS[room] ?? {};
+        return [0, ...word(entry), ...floors];
+    });
+    lists(0xd48000, room => MADE_ROOMS[room]?.things ?? []);
+    for (let room = 0; room < ROOMS; room++)
+        put(0xdd0040 + room * ROOM_BYTES, [0, 0, 0, 0, 19, 11]);
+    for (const [i, bank] of [0xde0000, 0xdf0000, 0xe00000].entries()) {
+        let next = EVENTS_A_BANK * 2;
+        for (let n = 0; n < EVENTS_A_BANK; n++) {
+            const event = EVENTS[i * EVENTS_A_BANK + n] ?? [0xfe];
+            put(bank + n * 2, word(next));
+            put(bank + next, event);
+            next += event.length;
+        }
+    }
+    return rom;
+}
+
+export const fileOf = (bytes: Uint8Array, name = 'game.sfc'): InputFile => ({
+    name,
+    size: bytes.length,
+    read: (offset, length) => bytes.slice(offset, offset + length),
+});

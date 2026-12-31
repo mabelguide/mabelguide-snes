@@ -1,0 +1,223 @@
+import { isValidAssetOutput, type AssetOutput, type MapLandmark } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { need } from '../console/need.js';
+import { Cartridge, hirom } from '../console/rom.js';
+import { ROOMS } from './addresses.js';
+import { fileOf, FIELD_AT, madeUpCartridge, MOUND, pack, POND, SEEN } from './cartridge.fixtures.js';
+import { OUTLINE } from './colours.js';
+import { superMarioRpgExtractor } from './extractor.js';
+import { floorId, PLACES } from './places.js';
+import { thingsOf, waysOf } from './rooms.js';
+import { leadsOf } from './scripts.js';
+import { unpack } from './unpack.js';
+
+const bytes = madeUpCartridge();
+const rom = new Cartridge(bytes, hirom);
+
+function buildOf(id: string, file = fileOf(bytes)): readonly AssetOutput[] {
+    return superMarioRpgExtractor().buildAsset(id, [file]);
+}
+const outputs = buildOf('marios-pad');
+
+function layerOf(name: string) {
+    const place = outputs.find(o => o.kind === 'location');
+    if (place?.kind !== 'location') throw new Error('no place');
+    return need(
+        place.location.map?.layers.find(l => l.name === name),
+        name,
+    );
+}
+function pictureOf(id: string) {
+    const picture = outputs.find(o => o.kind === 'image' && o.id === id);
+    if (picture?.kind !== 'image') throw new Error('no picture');
+    return picture;
+}
+const pinsOf = (name: string): MapLandmark[] =>
+    layerOf(name).landmarks.filter(({ kind }) => kind !== 'calibration');
+const pinCalled = (label: string): MapLandmark =>
+    need(
+        pinsOf('Outside').find(pin => pin.label === label),
+        label,
+    );
+/** where a spot of the sheet is in the app's world */
+const worldOf = (x: number, y: number): number[] => [x, 0, -y];
+
+describe('what is taken', () => {
+    it('SMRPG-01: the US cartridge is, and its list of places tells no name', () => {
+        const { assets, notes } = superMarioRpgExtractor().listAssets([fileOf(bytes)], 'folder');
+        expect(notes).toEqual([]);
+        expect(assets.map(({ id }) => id)).toEqual(PLACES.map(({ id }) => id));
+        expect(assets.map(({ label }) => label)).toEqual(PLACES.map((_, i) => `Rooms ${i + 1}`));
+    });
+
+    it.each([
+        ['another title', 0x7fc0],
+        ['another checksum', 0x7fde],
+        ['another version', 0x7fdb],
+    ])('SMRPG-01: %s builds nothing, and says why', (_, at) => {
+        const other = bytes.slice();
+        other[at] = (other[at] ?? 0) + 1;
+        const { assets, notes } = superMarioRpgExtractor().listAssets([fileOf(other)], 'folder');
+        expect(assets).toEqual([]);
+        expect(notes).toEqual(['No US cartridge file of Super Mario RPG here.']);
+        expect(() => buildOf('marios-pad', fileOf(other))).toThrow(/no cartridge/);
+    });
+});
+
+describe('a room’s picture', () => {
+    it('SMRPG-02: is the room alone, though another is on its sheet', () => {
+        const { width, height } = pictureOf('room-16');
+        expect([width, height]).toEqual([FIELD_AT.width, FIELD_AT.height]);
+        expect(outputs.every(o => isValidAssetOutput(o))).toBe(true);
+    });
+
+    it('SMRPG-02: has the colours the room puts on as it is entered, not those the story may', () => {
+        expect([...pictureOf('room-16').pixels.subarray(0, 4)]).toEqual(SEEN.green);
+        expect([...pictureOf('room-189').pixels.subarray(0, 4)]).toEqual(SEEN.red);
+    });
+
+    it('SMRPG-03: the Outline has the ground, water and what stands in the way', () => {
+        const plan = outputs.find(o => o.kind === 'floorplan' && o.id === 'room-16');
+        if (plan?.kind !== 'floorplan') throw new Error('no outline');
+        expect(plan.drawing.layers.map(({ fill }) => fill)).toEqual([
+            OUTLINE.wall,
+            OUTLINE.water,
+            OUTLINE.ground,
+        ]);
+        const [, water, ground] = plan.drawing.layers.map(({ paths }) => paths.join(''));
+        const top = POND.row * 8 - POND.surface * 8 - 8 - FIELD_AT.top;
+        expect(water).toBe(`M${POND.column * 32 - FIELD_AT.left} ${top}l16 8l-16 8l-16 -8Z`);
+        /* 24 cells of ground in all, one of them the pond; the other room's floor is not here */
+        expect(ground?.split('Z').length).toBe(24);
+    });
+});
+
+describe('what is marked', () => {
+    it('SMRPG-04: a spot of the game falls on its own spot of the picture', () => {
+        const { affine, viewBox } = layerOf('Outside');
+        expect(affine).toEqual([1, 0, -FIELD_AT.left, 0, -1, -FIELD_AT.top]);
+        expect(viewBox).toEqual([FIELD_AT.width, FIELD_AT.height]);
+    });
+
+    it('SMRPG-05: each way out says where it leads, and another place opens its own map', () => {
+        expect(pinCalled('To Mario’s House').world).toEqual(worldOf(64, 48));
+        expect(pinCalled('To Mario’s House').opensPlace).toBeUndefined();
+        /* in the middle of its two squares */
+        expect(pinCalled('To the map of the world').world).toEqual(worldOf(56, 84));
+        const away = pinCalled('To Mushroom Way');
+        expect(away.opensPlace).toBe('mushroom-way');
+        expect(away.area).toBe('mushroom-way');
+    });
+
+    it('SMRPG-05: a way that a script opens stands on the ground there, however high', () => {
+        expect(pinCalled('To Mushroom Way').world).toEqual(
+            worldOf(MOUND.column * 32, MOUND.row * 8 - MOUND.level * 8),
+        );
+    });
+
+    it('SMRPG-05: a way under water stands where it lies, not on the surface', () => {
+        expect(pinCalled('To Bandit’s Way').world).toEqual(worldOf(POND.column * 32, POND.row * 8));
+    });
+
+    it('SMRPG-06: a chest says what is in it only after a tap, and only where the game says so', () => {
+        const chests = pinsOf('Outside').filter(({ category }) => category === 'chests');
+        expect(chests.map(({ label, holds }) => [label, holds])).toEqual([
+            ['Treasure chest', 'Flower'],
+            ['Treasure chest', 'Coins'],
+            ['Treasure chest', undefined],
+        ]);
+    });
+
+    it('SMRPG-07: a hidden chest is of a kind of its own', () => {
+        const { category, holds } = pinCalled('Hidden chest');
+        expect([category, holds]).toEqual(['hidden', 'Cookie']);
+    });
+
+    it('SMRPG-08: a save block is marked, and somebody who talks is not', () => {
+        expect(pinCalled('Save block').world).toEqual(worldOf(32, 64));
+        expect(pinsOf('Outside')).toHaveLength(9);
+    });
+});
+
+describe('the places', () => {
+    it('SMRPG-09: no room is on two floors, and no two floors of a place read alike', () => {
+        const rooms = PLACES.flatMap(({ floors }) => floors.flatMap(floor => floor.rooms));
+        expect(new Set(rooms).size).toBe(rooms.length);
+        expect(rooms.every(room => room < ROOMS)).toBe(true);
+        for (const { floors } of PLACES)
+            expect(new Set(floors.map(({ name }) => name)).size).toBe(floors.length);
+    });
+
+    it('SMRPG-09: a floor is known by every number the game has for its room', () => {
+        const place = need(PLACES[3], 'a place');
+        const built = buildOf(place.id).find(o => o.kind === 'location');
+        if (built?.kind !== 'location') throw new Error('no place');
+        expect(built.location.map?.layers.map(({ id, rooms }) => [id, rooms])).toEqual(
+            place.floors.map(floor => [floorId(floor), [...floor.rooms]]),
+        );
+    });
+});
+
+describe('data gone wrong stops the build', () => {
+    const packed = (orders: readonly number[]): Uint8Array => {
+        const at = 0x1000;
+        const made = new Uint8Array(0x2000);
+        made.set([0, ...orders, 0xff], at);
+        return unpack(new Cartridge(made, address => address), at);
+    };
+
+    it.each<[string, number[], number[]]>([
+        ['bytes as they are', [2, 7, 8, 9], [7, 8, 9]],
+        ['a small byte over again', [0xf0, 0x52], [5, 5, 5, 5, 5]],
+        ['a byte over again', [0xf1, 0, 9], [9, 9, 9, 9]],
+        ['two small bytes in turn', [0xf2, 0, 0x21], [1, 2, 1, 2]],
+        ['two bytes in turn', [0xf3, 0, 7, 8], [7, 8, 7, 8]],
+        ['three bytes in turn', [0xf4, 0, 7, 8, 9], [7, 8, 9, 7, 8, 9]],
+        ['a byte in front of each', [0xf5, 0, 9, 1, 2, 3, 4], [9, 1, 9, 2, 9, 3, 9, 4]],
+        ['two in front of each', [0xf6, 0, 8, 9, 1, 2, 3], [8, 9, 1, 8, 9, 2, 8, 9, 3]],
+        ['three in front of each', [0xf7, 0, 7, 8, 9, 1, 2], [7, 8, 9, 1, 7, 8, 9, 2]],
+        ['counting up', [0xf8, 0, 254], [254, 255, 0, 1]],
+        ['counting down', [0xf9, 0, 1], [1, 0, 255, 254]],
+        ['counting by a step', [0xfa, 0, 0, 3], [0, 3, 6, 9, 12]],
+        ['words counting back', [0xfb, 0, 1, 1, 0xff], [1, 1, 0, 1, 255, 0]],
+        ['a copy from far back', [1, 7, 8, 0xfc, 1, 0], [7, 8, 7, 8, 7, 8]],
+        ['a long copy', [0, 7, 0xfd, 0, 0], Array.from({ length: 21 }, () => 7)],
+        [
+            'a copy from eights back',
+            [7, 1, 2, 3, 4, 5, 6, 7, 8, 0xfe, 0],
+            [1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3],
+        ],
+    ])('SMRPG-02: unpacks %s', (_, orders, want) => {
+        expect([...packed(orders)]).toEqual(want);
+    });
+
+    it('SMRPG-02: a copy of what is not there yet, and a block past a bank, throw', () => {
+        expect(() => packed([0xfc, 1, 0])).toThrow(/not there yet/);
+        const long = Array.from({ length: 300 }, () => [0xf1, 0xff, 1]).flat();
+        expect(() => packed(long)).toThrow(/past a bank/);
+    });
+
+    it('SMRPG-02: a list that ends elsewhere than the next begins throws', () => {
+        const broken = bytes.slice();
+        /* room 17's part begins a byte late */
+        for (const list of [0x1d8000, 0x148000]) broken[list + 17 * 2] = (broken[list + 34] ?? 0) - 1;
+        const other = new Cartridge(broken, hirom);
+        expect(() => waysOf(other, 16)).toThrow(/ways out don't end/);
+        expect(() => thingsOf(other, 16)).toThrow(/things don't end/);
+    });
+
+    it('SMRPG-02: an order the game has not got throws', () => {
+        const broken = bytes.slice();
+        const at = 0x1e0000 + rom.word(0xde0000 + 5 * 2);
+        broken[at] = 0x43;
+        expect(() => leadsOf(new Cartridge(broken, hirom), 5)).toThrow(/has not got/);
+    });
+
+    it('the fixture packs what the reader unpacks', () => {
+        const some = [1, 2, 3, 9, 9, 9, 9, 9, 4];
+        const at = 0x100;
+        const made = new Uint8Array(0x200);
+        made.set(pack(some), at);
+        expect([...unpack(new Cartridge(made, address => address), at)]).toEqual(some);
+    });
+});
