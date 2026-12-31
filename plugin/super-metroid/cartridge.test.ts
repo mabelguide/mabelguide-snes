@@ -1,8 +1,11 @@
 import fs from 'node:fs';
-import { parseMesh, type MapLandmark } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, parseMesh, type MapLandmark } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { fileOf } from './cartridge.fixtures.js';
+import { ENEMIES } from './enemy-list.js';
+import { pictureId } from './enemy-pictures.js';
+import { ENEMIES_ASSET } from './enemy-reference.js';
 import { superMetroidExtractor } from './extractor.js';
 import { JU_BUILD } from './game-id.js';
 import { BOSSES } from './addresses.js';
@@ -107,6 +110,22 @@ describe.runIf(ROM)('the real cartridge', () => {
             expect([...areas].sort()).toEqual(
                 PLACES.map(p => p.id).filter(id => id !== 'ceres').sort(),
             );
+        },
+        AREAS_MS,
+    );
+
+    it(
+        'SMETROID-46, SMETROID-47: every enemy on the list lives somewhere, and has its page and picture',
+        () => {
+            const file = fileOf(fs.readFileSync(need(ROM, 'no cartridge')));
+            const outputs = superMetroidExtractor().buildAsset(ENEMIES_ASSET, [file]);
+            const pictures = outputs.flatMap(o => (o.kind === 'image' ? [o.id] : []));
+            const json = outputs.flatMap(o => (o.kind === 'notes' ? [o.json] : []));
+            const { actors } = ActorNotesFileSchema.parse(JSON.parse(need(json[0], 'no notes')));
+            for (const { key, name } of ENEMIES)
+                expect(actors[key], key).toMatchObject({ name, picture: pictureId(key) });
+            const bosses = [...new Set(BOSSES.flatMap(({ notes }) => notes ?? []))];
+            expect([...pictures].sort()).toEqual([...ENEMIES.map(e => e.key), ...bosses].map(pictureId).sort());
         },
         AREAS_MS,
     );

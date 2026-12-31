@@ -1,4 +1,5 @@
 import { themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
+import { ENEMIES_FILE, ENEMIES_REFERENCE } from './enemy-reference.js';
 import { FLAG_SETS } from './flags.js';
 import { GAME_ID } from './game-id.js';
 import { ITEM_LAYOUTS, ITEMS, PICTURE_IDS } from './items.js';
@@ -55,6 +56,7 @@ const catalogue: Catalogue = {
     missions: [],
     collectibles: [...FOUND_LISTS],
     reference: REFERENCE,
+    actorNotes: { file: ENEMIES_FILE, reference: ENEMIES_REFERENCE },
     manual: MANUAL,
     walkthrough: WALKTHROUGH,
     chips: [],

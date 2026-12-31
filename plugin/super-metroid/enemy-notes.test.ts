@@ -1,0 +1,156 @@
+import {
+    ActorNotesFileSchema,
+    actorFilterEntryProblems,
+    createEvaluationContext,
+    evaluate,
+    type ActorFacts,
+} from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { need } from '../console/need.js';
+import { BOSSES } from './addresses.js';
+import { CAVE, fileOf, FIRST } from './cartridge.fixtures.js';
+import { ENEMIES } from './enemy-list.js';
+import { ENEMIES_ASSET, ENEMIES_REFERENCE } from './enemy-reference.js';
+import { superMetroidExtractor } from './extractor.js';
+import { ABILITIES, BEAMS, SUITS } from './items.js';
+import { namesItem } from './lists.fixtures.js';
+import { GEEMER, GREY_GEEMER, livingCartridge, RIDLEY, type LivingCartridge } from './living.fixtures.js';
+import { pack } from './pack.js';
+import { PLACES } from './places.js';
+import { FakeGame, type FakeGameOptions } from './running.fixtures.js';
+
+const fileIn = ({ bytes }: LivingCartridge) => {
+    const outputs = superMetroidExtractor().buildAsset(ENEMIES_ASSET, [fileOf(bytes)]);
+    const json = outputs.flatMap(o => (o.kind === 'notes' ? [o.json] : []));
+    expect(json).toHaveLength(1);
+    const file = ActorNotesFileSchema.parse(JSON.parse(need(json[0], 'no notes')));
+    expect(actorFilterEntryProblems(ENEMIES_REFERENCE.filters, file)).toEqual([]);
+    return { file, pictures: outputs.flatMap(o => (o.kind === 'image' ? [o.id] : [])) };
+};
+const page = (cart: LivingCartridge, key: string): ActorFacts =>
+    need(fileIn(cart).file.actors[key], `no ${key}`);
+const isNamed = ({ seenWhen }: ActorFacts, options: FakeGameOptions): boolean => {
+    const state = need(new FakeGame(options).state(), 'no state');
+    const context = createEvaluationContext(pack.catalogue, state);
+    return evaluate(need(seenWhen, 'always named'), state, context) === 'met';
+};
+
+/* as the cartridge has them: twenty-two ways to hurt one, each its own place in the list */
+const EACH_WAY = 22;
+const hurts = (ways: Readonly<Record<number, number>>, rest = 2) =>
+    Array.from({ length: EACH_WAY }, (_, i) => ways[i] ?? rest);
+
+describe('the page of each enemy', () => {
+    it('SMETROID-47: its health, its touch and what hurts it are the cartridge’s own', () => {
+        const cart = livingCartridge();
+        const ways = { 0x00: 0, 0x0c: 4, 0x0e: 0, 0x0f: 6, 0x13: 0xff };
+        cart.record(GEEMER, { health: 321, touch: 17, hurts: hurts(ways) });
+        expect(page(cart, 'geemer')).toMatchObject({
+            name: 'Geemer',
+            picture: 'enemy-geemer',
+            hp: 321,
+            stats: [
+                { label: 'Damage by touch', value: '17 in your first suit' },
+                { label: 'Can be frozen', value: 'Yes' },
+            ],
+            weakTo: ['A missile', 'A power bomb'],
+            immuneTo: ['Your plain beam', 'A charged shot', 'A bomb'],
+            tip: ENEMIES.find(e => e.key === 'geemer')?.tip,
+        });
+    });
+
+    it('SMETROID-47: one that has no list of its own goes by the one most share', () => {
+        const cart = livingCartridge();
+        cart.bytes.set(hurts({ 0x0d: 8 }), (0x34 << 15) | 0x6c1c);
+        expect(page(cart, 'geemer').weakTo).toEqual(['A super missile']);
+        expect(page(cart, 'geemer')).not.toHaveProperty('immuneTo');
+    });
+
+    it.each<[string, Readonly<Record<number, number>>, number, string]>([
+        ['only frozen by it', { 0x02: 0xff }, 0, 'Yes'],
+        ['hurt by it, and marked never to freeze', { 0x02: 0x82 }, 2, 'No'],
+        ['not touched by it', { 0x02: 0, 0x13: 0 }, 2, 'No'],
+        ['hurt by it only when charged', { 0x02: 0, 0x13: 2 }, 0, 'Yes'],
+    ])('SMETROID-47: whether it can be frozen: %s', (_, ways, rest, answer) => {
+        const cart = livingCartridge();
+        cart.record(GEEMER, { hurts: hurts(ways, rest) });
+        expect(page(cart, 'geemer').stats).toContainEqual({ label: 'Can be frozen', value: answer });
+    });
+
+    it('SMETROID-47: “every weapon” is said only where nothing at all hurts it', () => {
+        const cart = livingCartridge();
+        cart.record(GEEMER, { hurts: hurts({}, 0) });
+        cart.record(GREY_GEEMER, { hurts: hurts({ 0x10: 2 }, 0) });
+        expect(page(cart, 'geemer').immuneTo).toEqual(['Every weapon']);
+        expect(page(cart, 'geemer-grey').immuneTo).toHaveLength(6);
+    });
+
+    it('SMETROID-47: what no shot is meant to finish has no number', () => {
+        const cart = livingCartridge();
+        cart.record(GEEMER, { health: 0x7fff, touch: 0 });
+        expect(page(cart, 'geemer')).not.toHaveProperty('hp');
+        expect(page(cart, 'geemer').stats?.map(s => s.label)).toEqual(['Can be frozen']);
+    });
+
+    it('SMETROID-34: is named once she has been in a room where it lives', () => {
+        const geemer = page(livingCartridge(), 'geemer');
+        expect(geemer.filters).toEqual({ area: ['crateria'] });
+        expect(isNamed(geemer, { room: CAVE, at: [9, 4] })).toBe(false);
+        expect(isNamed(geemer, { room: FIRST, at: [10, 4] })).toBe(true);
+        /* the room's own square of the map, from another room */
+        const index = (4 + 1) * 4 + 1;
+        expect(isNamed(geemer, { room: CAVE, at: [9, 4], bytes: { [0x7f7 + index]: 0x20 } })).toBe(true);
+    });
+
+    it('SMETROID-34: one that comes only once the planet is awake isn’t named before', () => {
+        const cart = livingCartridge();
+        cart.lives(FIRST, GEEMER);
+        /* the cave as it is once awake has another list of who is in it */
+        cart.words(0x8fc8e1, 0x9a00);
+        cart.lives(0x9a00, GREY_GEEMER, GEEMER);
+        const grey = page(cart, 'geemer-grey');
+        const inCave = { room: CAVE, at: [9, 4] } as const;
+        expect(isNamed(grey, inCave)).toBe(false);
+        expect(isNamed(grey, { ...inCave, bytes: { [0xd820]: 1 } })).toBe(true);
+        expect(isNamed(grey, { bytes: { [0xd820]: 1 } })).toBe(false);
+    });
+
+    it('SMETROID-34: one that comes only in the flight at the end has its page then', () => {
+        const cart = livingCartridge();
+        /* the first room as it is in the flight has another list of who is in it */
+        cart.words(0x8fc1f8 + 0x80 + 8, 0x9b00);
+        cart.lives(0x9b00, GREY_GEEMER);
+        cart.lives(FIRST, GEEMER);
+        const grey = page(cart, 'geemer-grey');
+        expect(isNamed(grey, { room: FIRST, at: [10, 4] })).toBe(false);
+        expect(isNamed(grey, { room: FIRST, at: [10, 4], bytes: { [0xd821]: 0x40 } })).toBe(true);
+    });
+
+    it('SMETROID-44: a boss that can be drawn has its picture for the Map, and no page in the list', () => {
+        const cart = livingCartridge();
+        cart.record(RIDLEY, { health: 18000 });
+        cart.acts([{ kind: RIDLEY, parts: 0xb000 }]);
+        const { file, pictures } = fileIn(cart);
+        expect(file.actors['ridley']).toEqual({ hp: 18000, picture: 'enemy-ridley' });
+        expect(pictures).toEqual(['enemy-ridley']);
+        const pages = BOSSES.flatMap(({ notes }) => notes ?? []);
+        expect([...new Set(pages)].sort()).toEqual(['bomb-torizo', 'golden-torizo', 'ridley', 'spore-spawn']);
+        expect(pages.filter(key => ENEMIES.some(e => e.key === key))).toEqual([]);
+    });
+
+    it('SMETROID-47: the list can be kept to each area but the station, where only a boss is', () => {
+        const choices = need(ENEMIES_REFERENCE.filters?.[0], 'no filter').choices;
+        expect(choices.map(c => c.locationId)).toEqual(
+            PLACES.map(place => place.id).filter(id => id !== 'ceres'),
+        );
+        choices.forEach((choice, area) => expect(choice.revealWhen).toEqual({ flag: `been-in-${area}` }));
+    });
+
+    it('SMETROID-35: no page names a thing she can find', () => {
+        const { file } = fileIn(livingCartridge());
+        const words = [JSON.stringify(file), JSON.stringify(ENEMIES)];
+        const things = [...SUITS, ...ABILITIES, ...BEAMS].map(i => i.label);
+        expect(things.filter(label => words.some(text => namesItem(text, label)))).toEqual([]);
+        expect(ENEMIES.filter(e => e.tip.length < 20 || e.tip.length > 400)).toEqual([]);
+    });
+});

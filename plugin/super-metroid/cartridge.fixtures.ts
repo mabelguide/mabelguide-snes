@@ -114,7 +114,8 @@ export class FakeCartridge {
         const packed = this.pack(level);
         const state = (address: number, things: number): void => {
             this.long(address, packed);
-            this.words(address + 8, id);
+            /* who is in it, and the one list of kinds every room here has */
+            this.words(address + 8, id, 0xd000);
             this.words(address + 12, 0x0101);
             this.words(address + 20, things);
         };

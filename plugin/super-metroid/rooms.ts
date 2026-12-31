@@ -21,6 +21,11 @@ export interface Door {
 
 /** What a room is in one state of the story. */
 export interface RoomState {
+    /** where the cartridge has this, in the rooms' bank */
+    readonly at: number;
+    /** what the game looks at to choose this one, and of which event or boss (`STATE_CHECK`) */
+    readonly check: number;
+    readonly argument: number;
     readonly level: number;
     readonly tileSet: number;
     /** how far the picture behind moves as the room does, or that it is a picture of its own */
@@ -30,6 +35,8 @@ export interface RoomState {
     readonly placed: number;
     /** the list of who is in it */
     readonly beings: number;
+    /** the list of the kinds whose tiles the room loads */
+    readonly beingSet: number;
     /** how the picture behind is loaded */
     readonly behind: number;
     readonly code: number;
@@ -93,12 +100,16 @@ function isDrawn(check: number, argument: number, area: number): boolean {
     return check === STATE_CHECK.morphBallAndMissiles || check === STATE_CHECK.otherwise;
 }
 
-function readState(rom: Rom, offset: number): RoomState {
+function readState(rom: Rom, offset: number, check: number, argument = 0): RoomState {
     const at = ROM.rooms + offset;
     return {
+        at: offset,
+        check,
+        argument,
         level: rom.long(at),
         tileSet: rom.byte(at + 3),
         beings: rom.word(at + 8),
+        beingSet: rom.word(at + 10),
         behindX: rom.byte(at + 12),
         behindY: rom.byte(at + 13),
         code: rom.word(at + 18),
@@ -116,7 +127,7 @@ function readStates(rom: Rom, room: number, area: number) {
         const check = rom.word(at);
         at += 2;
         if (check === STATE_CHECK.otherwise) {
-            const state = readState(rom, at & 0xffff);
+            const state = readState(rom, at & 0xffff, check);
             return {
                 state: drawn ?? state,
                 states: [...states, state],
@@ -126,7 +137,7 @@ function readStates(rom: Rom, room: number, area: number) {
         const bytes = ARGUMENT_BYTES.get(check);
         guard(bytes !== undefined && states.length < MOST_IN_LIST, 'a room’s states are not a list');
         const argument = bytes === 1 ? rom.byte(at) : rom.word(at);
-        const state = readState(rom, rom.word(at + bytes));
+        const state = readState(rom, rom.word(at + bytes), check, argument);
         states.push(state);
         if (check !== STATE_CHECK.event || argument !== EVENT.escape) inPlay.push(state);
         if (isDrawn(check, argument, area)) drawn ??= state;

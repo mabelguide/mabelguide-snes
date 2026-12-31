@@ -321,6 +321,7 @@ describe('the files taken', () => {
         expect(list(fileOf(fakeCartridge())).assets.map(a => a.id)).toEqual([
             'item-pictures',
             'lists',
+            'enemies',
             ...PLACES.map(p => p.id),
         ]);
         for (const at of [0x7fc0, 0x7fde]) {

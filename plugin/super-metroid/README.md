@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (collectibles) | ref (10) |
+| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (collectibles) | ref (10) |
 
-**2.5 stars: 52%**
+**3 stars: 57%**
 
-Map 14 of 32, Items 8 of 9, Missions 3 of 8, Manual 8 of 14, Chat 1 of 3
+Map 14 of 32, Items 8 of 9, Missions 3 of 8, Manual 10 of 14, Chat 1 of 3
 
 <!-- mabel:game-support:end -->
 
@@ -35,6 +35,8 @@ this same file) and `InsaneFirebat/sm_disassembly` (0BSD). They were read for fa
 - **Doors** that need more than a shot, in their own colour, gone once open for good; **save and map rooms**;
   **refills**; **lifts and ways out**, which open the other area's map; **bosses**, ticked once beaten, each saying how
   to beat it once you have been in its room.
+- **Enemies**: each one in the room with you, where it is now, with its name and how much health it has left. Tap one for
+  its picture, what hurts it and what doesn't, and how to fight it. A boss is the same mark as its pin.
 - **You**: an arrow where Samus is, pointing the way she faces.
 
 The Map needs a Mabel that draws flat maps with ordinary pictures (MAP-598, in core 2.4.2). An older one draws the
@@ -53,13 +55,19 @@ on the Map while it is next. In another order it still holds: what you have isn'
 behind is what is next. A step says what you'll want for it, as help: many get there another way.
 
 Ref is a short manual in our own words: the story as far as you are, who is who as you meet them, the buttons, doors, moves, what each thing is for,
-and how to beat the bosses you have met, and the enemies of the areas you have been in.
+and how to beat the bosses you have met. Enemies is a page for each of the 73 kinds, once you have been in a room where it
+lives: its picture, health, what its touch costs, what hurts it most, what does nothing to it and whether it can be
+frozen, from your own cartridge, with a tip in our words. It can be kept to one area, and opens on yours.
 
 ## Limitations
 
 - **Not shown:** the buttons are a list, not a drawn pad: Mabel has no picture of this console's pad.
 - **Not shown:** in the lists, one hidden in a block that looks like the others, until you have it.
-- **Not shown:** water, fog, lava's surface, and enemies.
+- **Not shown:** water, fog and lava's surface.
+- **Not shown:** pictures of Kraid, Phantoon, Draygon, Crocomire, Botwoon and Mother Brain: the game doesn't draw them the
+  way it draws the rest.
+- **Not shown:** an enemy's bar, until you come into a room, if Mabel was started while you were in it: only what is left
+  of its health is known then. Mother Brain never has one, as the game fills hers up again.
 - **Not shown:** Ceres's last room, black here: the cartridge has a picture of a fight there, not of the room.
 - **Not shown:** each room is drawn one way: Zebes awake, the Wrecked Ship with its power on, and a boss's room as
   it is after the fight.
@@ -80,6 +88,10 @@ and how to beat the bosses you have met, and the enemies of the areas you have b
   PC: the station and its fight, the way back in time, the landing, the lift, the Morph Ball, the first missiles. The pack read
   its memory along the way: each of the four first steps ticked as its thing happened and not before, the counts were
   those on the screen, and the app drew the ship's room and Brinstar with Next at the right place.
+- Enemies (2026-12-31), in Snes9x with no window, off the gaming PC: a program put Samus into each of the 200 rooms that has
+  somebody in it, three times, with the story at another point each time, and into two of them again to fight. In 4,860 looks at
+  the memory every enemy the pack named was of a kind the cartridge puts in that room, and none had more health than its
+  kind has. Ten kinds never came up; the unit tests hold those. The Map, a card and the list were then looked at in the app.
 - Unit tests on a made-up cartridge and a made-up running game, and both halves in the core's own sandboxes.
 - Built from the real cartridge (2026-12-30): all seven areas in 22 seconds in the core's sandbox, 100 items pinned
   (the game's own total), and every area's picture looked at whole.
@@ -108,5 +120,5 @@ and how to beat the bosses you have met, and the enemies of the areas you have b
     40 of 40, the item's bit was set, and it ticked on the Map.
   - The first save put, by us, at two other save rooms of the game's: Brinstar, where the game's map crosses out Kraid,
     beaten in what was read; and Norfair, whose map station she hadn't used, where the game showed only rooms she had been in.
-- **Built, not seen in play:** a boss or a map station's mark being made, what has happened in the story, a step
+- **Built, not seen in play:** the enemies on the Map beside the running game, a boss or a map station's mark being made, what has happened in the story, a step
   of Missions past the first four ticking, the reserve being used, and the Items, Missions and Ref pages beside the running game.

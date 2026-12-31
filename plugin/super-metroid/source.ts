@@ -1,6 +1,7 @@
 import type { Bytes, GameState } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { AREAS, EVENT_BYTES, EXPLORED_BYTES, RAM, TAKEN_BYTES } from './addresses.js';
+import { ENEMIES_AT, ENEMIES_BYTES, enemiesIn, learn, type FullHealth, type RoomNow } from './enemies.js';
 import {
     BEEN_IN,
     BOSSES_SET,
@@ -17,9 +18,9 @@ import { foundIn } from './kinds.js';
 import { MENUS, PLACES, toWorld } from './places.js';
 
 /*
- * The running game, read from the console's work RAM. Five reads a sample: the room and the map of
- * its area, what she has, where she is, the other areas' maps, and the save as it is in play. Any
- * failing gives no sample.
+ * The running game, read from the console's work RAM. Six reads a sample: the room and the map of
+ * its area, what she has, where she is, who is in there with her, the other areas' maps, and the save
+ * as it is in play. Any failing gives no sample.
  */
 
 const WORK_RAM = 0x7e0000n;
@@ -52,6 +53,8 @@ const PLAYING: ReadonlyMap<number, Phase> = new Map([
 const BETWEEN: ReadonlySet<number> = new Set([
     0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x10, 0x11, 0x12,
 ]);
+/* on the way into a room: through a door, or as a save is loaded */
+const COMING_IN: ReadonlySet<number> = new Set([0x06, 0x09, 0x0a, 0x0b, 0x1f]);
 const LOADING: ReadonlySet<number> = new Set([0x06, 0x1f]);
 const FILMS: ReadonlySet<number> = new Set([
     0x1e, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27,
@@ -67,6 +70,7 @@ interface Raw {
     readonly room: Bytes;
     readonly hers: Bytes;
     readonly body: Bytes;
+    readonly enemies: Bytes;
     readonly maps: Bytes;
     readonly save: Bytes;
 }
@@ -121,8 +125,19 @@ function positionOf({ room, body }: Raw): GameState['position'] {
     return { x, y, z, roomId: room.readUInt16LE(0), headingDeg: headingOf(body.readUInt8(0)) };
 }
 
+function roomOf({ room }: Raw): RoomNow {
+    const word = (offset: number) => room.readUInt16LE(offset - ROOM_AT);
+    return {
+        id: word(RAM.room),
+        column: word(RAM.roomX),
+        row: word(RAM.roomY),
+        width: word(RAM.roomWidth),
+        height: word(RAM.roomHeight),
+    };
+}
+
 /** What she sees now, or `between` while the game is between two rooms or two screens. */
-export function stateOf(raw: Raw, asOf: number): GameState | 'between' {
+export function stateOf(raw: Raw, asOf: number, full: FullHealth): GameState | 'between' {
     const { room, hers, save } = raw;
     const doing = hers.readUInt16LE(0);
     if (BETWEEN.has(doing)) return 'between';
@@ -159,6 +174,7 @@ export function stateOf(raw: Raw, asOf: number): GameState | 'between' {
             [EVENTS_SET]: saved(RAM.events, EVENT_BYTES),
         },
         counters: countsOf(raw),
+        enemies: enemiesIn(raw.enemies, roomOf(raw), full),
     };
 }
 
@@ -167,10 +183,11 @@ function readRaw(memory: GameMemory): Raw | null {
     const room = read(ROOM_AT, ROOM_BYTES);
     const hers = read(HERS_AT, HERS_BYTES);
     const body = read(BODY_AT, BODY_BYTES);
+    const enemies = read(ENEMIES_AT, ENEMIES_BYTES);
     const maps = read(RAM.exploredBefore, MAPS_BYTES);
     const save = read(SAVE_AT, SAVE_BYTES);
-    if (!room || !hers || !body || !maps || !save) return null;
-    return { room, hers, body, maps, save };
+    if (!room || !hers || !body || !enemies || !maps || !save) return null;
+    return { room, hers, body, enemies, maps, save };
 }
 
 export const source: GamePlugin = {
@@ -181,13 +198,27 @@ export const source: GamePlugin = {
     executableHints: ['retroarch', 'snes9x', 'snes9x-x64.exe'],
     createSession: memory => {
         let last: GameState | null = null;
+        const full: FullHealth = new Map();
+        /* the room she was seen to come into, once she is in it: who is there started there */
+        let entered: number | null = null;
+        let isComingIn = false;
+        const follow = ({ room, hers, enemies }: Raw): void => {
+            const doing = hers.readUInt16LE(0);
+            if (COMING_IN.has(doing)) isComingIn = true;
+            if (!PLAYING.has(doing)) return;
+            const id = room.readUInt16LE(0);
+            if (isComingIn) entered = id;
+            isComingIn = false;
+            if (entered === id) learn(enemies, full);
+        };
         return {
             poll: () => {
                 const frame = () =>
                     memory.read(WORK_RAM + BigInt(RAM.frame), 2)?.readUInt16LE(0) ?? null;
                 const sample = seqlockSample(frame, () => readRaw(memory));
                 if (!sample) return null;
-                const state = stateOf(sample.value, Date.now());
+                follow(sample.value);
+                const state = stateOf(sample.value, Date.now(), full);
                 if (state !== 'between') last = state;
                 return last;
             },

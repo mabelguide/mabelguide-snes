@@ -21,9 +21,9 @@ import { GAME_ID as SUPER_MARIO_RPG } from './super-mario-rpg/game-id.js';
 import { madeUpCartridge as fakeMana } from './secret-of-mana/cartridge.fixtures.js';
 import { secretOfManaExtractor } from './secret-of-mana/extractor.js';
 import { GAME_ID as SECRET_OF_MANA } from './secret-of-mana/game-id.js';
-import { fakeCartridge as fakeMetroid } from './super-metroid/cartridge.fixtures.js';
 import { superMetroidExtractor } from './super-metroid/extractor.js';
 import { GAME_ID as SUPER_METROID } from './super-metroid/game-id.js';
+import { livingCartridge } from './super-metroid/living.fixtures.js';
 import { PLACES } from './super-metroid/places.js';
 
 /* a world is 4,096 pixels a side, drawn by an interpreter in an interpreter: room for its work */
@@ -86,11 +86,13 @@ it(
         }
 
         const metroid = path.join(gameDir, 'metroid.sfc');
-        fs.writeFileSync(metroid, fakeMetroid());
+        fs.writeFileSync(metroid, livingCartridge().bytes);
         const other = open(metroid);
         try {
             const { assets } = other.sandbox.list(SUPER_METROID, 'folder');
-            expect(assets.map(a => a.id)).toEqual(['item-pictures', 'lists', ...PLACES.map(p => p.id)]);
+            expect(assets.map(a => a.id)).toEqual(['item-pictures', 'lists', 'enemies', ...PLACES.map(p => p.id)]);
+            const enemies = other.sandbox.build(SUPER_METROID, 'enemies').outputs;
+            expect(enemies.map(o => o.kind)).toEqual(['image', 'image', 'notes']);
             const { outputs } = other.sandbox.build(SUPER_METROID, 'crateria');
             expect(outputs.map(o => o.kind).sort()).toEqual([
                 'floorplan',
@@ -166,7 +168,7 @@ it('makes what the core takes', () => {
     const outputs = ['dark-world', PALACE.id].flatMap(id =>
         linkToThePastExtractor().buildAsset(id, [fileOf(fakeCartridge())]),
     );
-    outputs.push(...superMetroidExtractor().buildAsset('crateria', [fileOf(fakeMetroid())]));
+    outputs.push(...superMetroidExtractor().buildAsset('crateria', [fileOf(livingCartridge().bytes)]));
     outputs.push(...finalFantasyViExtractor().buildAsset(`map-${TOWN}`, [fileOf(fakeFantasy())]));
     outputs.push(...earthboundExtractor().buildAsset('place-81', [fileOf(fakeEarthbound())]));
     for (const id of ['lists', 'enemies', 'marios-pad'])

@@ -52,6 +52,14 @@ what there is to find in them. The same day: Items with the game's own pictures,
   cartridge.
 - **SMETROID-26** The game is known by the id the core makes from the cartridge's own header, letter for letter.
 
+## Who is there
+
+- **SMETROID-43** The Map shows each enemy in the room with her where it is now, by name, with its card. What can't be
+  fought, waits outside the room or isn't there yet is left out, and a failed read shows no state at all.
+- **SMETROID-44** A boss is the same mark as its pin, also while it hides, with its picture where it can be drawn.
+- **SMETROID-45** An enemy's health is as the game has it. It is shown as a bar where its full health is known: once she
+  was seen to come into the room. One the game gives no real end to has none.
+
 ## What to do next
 
 - **SMETROID-30** Missions has the story in the order most players take it. A step ticks from what the save says: what
@@ -72,7 +80,11 @@ what there is to find in them. The same day: Items with the game's own pictures,
 - **SMETROID-33** A short manual in our own words: the story, how to play, doors, moves, items, beams, bosses and
   enemies. Each thing she can find is there once, with what it is for and where it was.
 - **SMETROID-38** Each suit, beam and other thing she can find opens its own place on the Map.
-- **SMETROID-34** A boss is named once she has stood in its room or beaten it, an enemy once she has been in an area
-  where it lives, each with how to beat it.
+- **SMETROID-34** A boss is named once she has stood in its room or beaten it, an enemy once she has been in a room
+  where it lives while it lives there, each with how to beat it.
+- **SMETROID-46** Each enemy's picture is the game's own, made on the player's PC by the cartridge's own routines. One that
+  can't be drawn has none.
+- **SMETROID-47** An enemy's page has its health, what its touch costs, what hurts it most, what does nothing to it and
+  whether it can be frozen, read from the player's cartridge. The list can be kept to one area, and opens on hers.
 - **SMETROID-35** The story so far goes no further than she has, and a move is told of once she can make it.
   No entry names a thing she hasn't got.

@@ -1,5 +1,5 @@
 import type { Condition, ReferenceEntry } from '@mabelguide/sdk';
-import { beenIn, roomSeen } from './flags.js';
+import { roomSeen } from './flags.js';
 import {
     BOTWOON,
     CROCOMIRE,
@@ -14,7 +14,7 @@ import {
 } from './story.js';
 
 /*
- * Who she fights and how each is beaten. What hurts whom, and how much, is as the cartridge's own
+ * The bosses, and how each is beaten. What hurts whom, and how much, is as the cartridge's own
  * tables have it (2026-12-30); the words are ours. A boss is told of once she has stood in its room.
  */
 
@@ -128,85 +128,3 @@ export const BOSS_ENTRIES: ReferenceEntry[] = BOSSES.map(
         revealWhen: { any: [beaten, roomSeen(room, [{ column, row }])] },
     }),
 );
-
-const [CRATERIA, BRINSTAR, NORFAIR, WRECKED_SHIP, MARIDIA, TOURIAN] = [0, 1, 2, 3, 4, 5] as const;
-const FOES: ReadonlyArray<
-    readonly [id: string, name: string, areas: readonly [number, ...number[]], how: string]
-> = [
-    [
-        'skree',
-        'Skree',
-        [CRATERIA, BRINSTAR, NORFAIR],
-        'Hangs from the ceiling and drops when you walk under. One shot, aimed up before you get there.',
-    ],
-    [
-        'geemer',
-        'Geemer',
-        [CRATERIA, BRINSTAR, NORFAIR],
-        'Crawls along floors and walls. Any shot; a bomb hurts it twice as much.',
-    ],
-    [
-        'ripper',
-        'Ripper',
-        [CRATERIA, BRINSTAR, MARIDIA, NORFAIR],
-        'Flies to and fro and ignores your beam. Frozen, most are a step to stand on; a super missile kills it.',
-    ],
-    [
-        'pirates',
-        'Space Pirates',
-        [CRATERIA, BRINSTAR, NORFAIR, MARIDIA, TOURIAN],
-        'Missiles hurt most of them twice as much. The gold ones deep in Norfair can be hurt only as they leap at you.',
-    ],
-    [
-        'kihunter',
-        'Kihunter',
-        [CRATERIA, BRINSTAR, WRECKED_SHIP, NORFAIR],
-        'A flying pirate. Missiles hurt it far more than your beam does. Without its wings it hops, and spits acid.',
-    ],
-    [
-        'sidehopper',
-        'Sidehopper',
-        [BRINSTAR, NORFAIR, TOURIAN],
-        'Jumps on you. Stay under it, crouch, and shoot up as it lands. The big ones take missiles, the biggest only super missiles.',
-    ],
-    ['cacatac', 'Cacatac', [BRINSTAR, NORFAIR, MARIDIA], 'Throws needles all round it. Any shot, from a distance.'],
-    [
-        'firefly',
-        'Fireflea',
-        [BRINSTAR, NORFAIR],
-        'It lights the room. Leave it be: each one you shoot makes the room darker.',
-    ],
-    [
-        'multiviola',
-        'Multiviola',
-        [NORFAIR],
-        'A ball of fire that bounces off the walls. Any shot; a freezing one hurts it twice as much.',
-    ],
-    [
-        'robot',
-        'Work Robot',
-        [WRECKED_SHIP],
-        'Nothing destroys it. It walks once the power is back: stand on it, or step round it.',
-    ],
-    [
-        'mochtroid',
-        'Mochtroid',
-        [MARIDIA],
-        'The pirates’ first try at making their own hatchlings. It takes hold of you too, but any shot hurts it.',
-    ],
-    ['evir', 'Evir', [MARIDIA], 'Shoots thorns from its tail. Any shot; a freezing one stops it.'],
-    [
-        'metroid',
-        'Metroid',
-        [TOURIAN],
-        'Freeze it, then one super missile or five missiles. If it has hold of you, roll up and lay bombs until it lets go.',
-    ],
-    ['rinka', 'Rinka', [TOURIAN], 'A ring of fire that flies at you. Any shot breaks it, and another comes.'],
-];
-
-export const FOE_ENTRIES: ReferenceEntry[] = FOES.map(([id, title, areas, summary]) => ({
-    id: `foe-${id}`,
-    title,
-    summary,
-    revealWhen: { any: areas.map(area => ({ flag: beenIn(area) })) },
-}));

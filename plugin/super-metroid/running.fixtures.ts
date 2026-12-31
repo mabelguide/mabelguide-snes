@@ -12,12 +12,26 @@ const WORK_RAM = 0x7e0000;
 const WORK_RAM_BYTES = 0x20000;
 const PLAY = 0x08;
 
+/** One of the 32 who can be in the room with her. */
+export interface FakeEnemy {
+    readonly slot?: number;
+    readonly kind: number;
+    readonly x?: number;
+    readonly y?: number;
+    readonly is?: number;
+    readonly health?: number;
+    readonly part?: number;
+}
+
 export interface FakeGameOptions {
     readonly doing?: number;
     readonly area?: number;
     readonly room?: number;
     /** the room's place on its area's map, in screens */
     readonly at?: readonly [number, number];
+    /** its size, in screens */
+    readonly size?: readonly [number, number];
+    readonly enemies?: readonly FakeEnemy[];
     readonly x?: number;
     readonly y?: number;
     readonly facing?: number;
@@ -41,6 +55,10 @@ export class FakeGame {
         this.word(0x79b, room);
         this.word(0x7a1, at[0]);
         this.word(0x7a3, at[1]);
+        const [width, height] = options.size ?? [1, 1];
+        this.word(0x7a9, width);
+        this.word(0x7ab, height);
+        for (const [i, enemy] of (options.enemies ?? []).entries()) this.enemy(enemy, i);
         this.word(0xaf6, options.x ?? 1);
         this.word(0xafa, options.y ?? 1);
         this.ram[0xa1e] = facing;
@@ -51,6 +69,16 @@ export class FakeGame {
         for (const [offset, value] of Object.entries(options.bytes ?? {}))
             this.ram[Number(offset)] = value;
         this.session = source.createSession(this.memory);
+    }
+
+    enemy({ kind, x = 100, y = 100, is = 0x2000, health = 20, part = 0, slot }: FakeEnemy, i = 0): void {
+        const at = 0xf78 + (slot ?? i) * 0x40;
+        this.word(at, kind);
+        this.word(at + 0x02, x);
+        this.word(at + 0x06, y);
+        this.word(at + 0x0e, is);
+        this.word(at + 0x14, health);
+        this.word(at + 0x3e, part);
     }
 
     word(offset: number, value: number): void {

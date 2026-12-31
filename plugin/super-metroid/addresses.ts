@@ -23,6 +23,9 @@ export const RAM = {
     /** the room's place on its area's map, in screens (words) */
     roomX: 0x7a1,
     roomY: 0x7a3,
+    /** its size, in screens (words) */
+    roomWidth: 0x7a9,
+    roomHeight: 0x7ab,
     /** the screens of this area she has been on: a bit each */
     explored: 0x7f7,
     /** what the game is doing: play, a door, the pause screen, the title (a word) */
@@ -45,6 +48,8 @@ export const RAM = {
     /** the middle of her, in the room's pixels (words) */
     x: 0xaf6,
     y: 0xafa,
+    /** who is in the room with her: 32 of them, as `ENEMY` has it */
+    enemies: 0xf78,
     /** the same screens for every area, 256 bytes each, as they were when she last left it */
     exploredBefore: 0xcd52,
     /** a bit for each thing that has happened */
@@ -56,6 +61,28 @@ export const RAM = {
     doorsOpened: 0xd8b0,
     /** a byte for each area whose map she was given */
     mapStations: 0xd908,
+} as const;
+
+/** One of those in the room: words, by offset, and what some of their bits and numbers say. */
+export const ENEMY = {
+    bytes: 0x40,
+    /** which kind it is, by the address of its record in the cartridge; 0 is nobody */
+    kind: 0x00,
+    /** the middle of it, in the room's pixels */
+    x: 0x02,
+    y: 0x06,
+    is: 0x0e,
+    health: 0x14,
+    /** which part of a thing of several parts it is, in some kinds */
+    part: 0x3e,
+    /** bits of `is` */
+    unseen: 0x0100,
+    gone: 0x0200,
+    untouched: 0x0400,
+    /** the kind that digs, of seven parts */
+    digger: 0xf07f,
+    /** the last of all, who stands up again */
+    brain: 0xec3f,
 } as const;
 
 export const AREAS = 7;
@@ -77,6 +104,9 @@ export const EVENT = { zebesAwake: 0x00, escape: 0x0e } as const;
 export const BOSS = { main: 1, second: 2, torizo: 4 } as const;
 
 export const ROM = {
+    /** the record of each kind of enemy, by its number (`ENEMY_RECORD`), and what hurts it */
+    enemies: 0xa00000,
+    enemyHurts: 0xb40000,
     /** the first room of the planet, and of the station before it: every other is a door away */
     landingSite: 0x8f91f8,
     ceres: 0x8fdf45,
@@ -101,6 +131,18 @@ export const ROM = {
     skyOverLand: 0x88ad9c,
     skyOverSea: 0x88ada6,
     skyBank: 0x8a0000,
+} as const;
+
+/** One kind of enemy's record in the cartridge. */
+export const ENEMY_RECORD = {
+    colours: 0x02,
+    health: 0x04,
+    /** what its touch costs her in her first suit */
+    touch: 0x06,
+    bank: 0x0c,
+    /** the list of what each weapon does to it; 0 is the list most share */
+    hurts: 0x3c,
+    hurtsOfMost: 0xec1c,
 } as const;
 
 /** The routines a room's state names, that say which sky it draws. */
@@ -145,17 +187,20 @@ export const DOOR_WAYS = 4;
 /** bytes from one item's id to the next one's */
 export const ITEM_ID_BYTES = 4;
 
-/** Who a room's list of beings can name that the save keeps as beaten, and the bit it does by. */
+/**
+ * Who a room's list of beings can name that the save keeps as beaten, the bit it does
+ * by, and its picture's page in the enemies' file, where it can be drawn.
+ */
 export const BOSSES = [
-    { being: 0xe2bf, name: 'Kraid', mask: BOSS.main },
-    { being: 0xe4bf, name: 'Phantoon', mask: BOSS.main },
-    { being: 0xde3f, name: 'Draygon', mask: BOSS.main },
-    { being: 0xe17f, name: 'Ridley', mask: BOSS.main },
-    { being: 0xe13f, name: 'Ridley', mask: BOSS.main },
-    { being: 0xdf3f, name: 'Spore Spawn', mask: BOSS.second },
-    { being: 0xddbf, name: 'Crocomire', mask: BOSS.second },
-    { being: 0xf293, name: 'Botwoon', mask: BOSS.second },
-    { being: 0xec3f, name: 'Mother Brain', mask: BOSS.second },
-    { being: 0xeeff, name: 'Bomb Torizo', mask: BOSS.torizo },
-    { being: 0xef7f, name: 'Golden Torizo', mask: BOSS.torizo },
+    { being: 0xe2bf, name: 'Kraid', mask: BOSS.main, notes: undefined },
+    { being: 0xe4bf, name: 'Phantoon', mask: BOSS.main, notes: undefined },
+    { being: 0xde3f, name: 'Draygon', mask: BOSS.main, notes: undefined },
+    { being: 0xe17f, name: 'Ridley', mask: BOSS.main, notes: 'ridley' },
+    { being: 0xe13f, name: 'Ridley', mask: BOSS.main, notes: 'ridley' },
+    { being: 0xdf3f, name: 'Spore Spawn', mask: BOSS.second, notes: 'spore-spawn' },
+    { being: 0xddbf, name: 'Crocomire', mask: BOSS.second, notes: undefined },
+    { being: 0xf293, name: 'Botwoon', mask: BOSS.second, notes: undefined },
+    { being: 0xec3f, name: 'Mother Brain', mask: BOSS.second, notes: undefined },
+    { being: 0xeeff, name: 'Bomb Torizo', mask: BOSS.torizo, notes: 'bomb-torizo' },
+    { being: 0xef7f, name: 'Golden Torizo', mask: BOSS.torizo, notes: 'golden-torizo' },
 ] as const;

@@ -136,7 +136,7 @@ function ownScreens(drawn: Drawn, all: readonly Drawn[]) {
 }
 
 /** An area's rooms, each with its pins and what says she has been in it. */
-function roomsIn(rom: Rom, area: number, everyRoom: readonly Room[]) {
+export function roomsIn(rom: Rom, area: number, everyRoom: readonly Room[]) {
     const rooms = everyRoom
         .filter(room => room.area === area)
         .map((room): Drawn => {

@@ -15,7 +15,7 @@
     "geometry": "vector_surfaces",
     "layers": "single",
     "actors": {
-      "enemies": "none",
+      "enemies": "dots",
       "npcs": "none",
       "rivalsOrPlayers": "none"
     }
@@ -91,16 +91,20 @@
       "state": "no"
     },
     "map.enemies": {
-      "state": "no"
+      "state": "partial",
+      "note": "Built, and read right over whole runs of the game with no window: not yet looked at beside the game's own screen"
     },
     "map.enemyPictures": {
-      "state": "no"
+      "state": "partial",
+      "note": "Built, and read right over whole runs of the game with no window: not yet looked at beside the game's own screen"
     },
     "map.enemyHealthBars": {
-      "state": "no"
+      "state": "partial",
+      "note": "Built, and read right over whole runs of the game with no window: not yet looked at beside the game's own screen"
     },
     "map.enemyTips": {
-      "state": "no"
+      "state": "partial",
+      "note": "Built, and read right over whole runs of the game with no window: not yet looked at beside the game's own screen"
     },
     "map.bosses": {
       "state": "yes",
@@ -229,17 +233,19 @@
     },
     "ref.enemies": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "In the app at a phone's and an iPad's size, 2026-12-31, from the game's own memory in a run with no window: not yet beside the running game"
     },
     "ref.enemyPictures": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, 2026-12-31, from the game's own memory in a run with no window: not yet beside the running game"
     },
     "ref.enemyWeaknesses": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with a made-up save: not yet beside the running game"
+      "seen": "In the app at a phone's and an iPad's size, 2026-12-31, from the game's own memory in a run with no window: not yet beside the running game"
     },
     "ref.enemyFilters": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, 2026-12-31, from the game's own memory in a run with no window: not yet beside the running game"
     },
     "ref.storySoFar": {
       "state": "yes",

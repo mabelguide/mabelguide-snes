@@ -1,6 +1,7 @@
 import type { Catalogue, Manual, ReferenceEntry } from '@mabelguide/sdk';
 import { beenIn } from './flags.js';
-import { BOSS_ENTRIES, FOE_ENTRIES } from './foes.js';
+import { ENEMIES_REFERENCE } from './enemy-reference.js';
+import { BOSS_ENTRIES } from './foes.js';
 import { BEAM_ENTRIES, WORN_ENTRIES } from './item-notes.js';
 import { PEOPLE_ENTRIES } from './people.js';
 import {
@@ -181,7 +182,6 @@ export const REFERENCE: Section[] = [
     { id: 'worn', title: 'Suits and abilities', entries: WORN_ENTRIES },
     { id: 'beams', title: 'Beams', entries: BEAM_ENTRIES },
     { id: 'bosses', title: 'Bosses', entries: BOSS_ENTRIES },
-    { id: 'enemies', title: 'Enemies', entries: FOE_ENTRIES },
 ];
 
 export const MANUAL: Manual = {
@@ -194,6 +194,6 @@ export const MANUAL: Manual = {
         { id: 'wear', title: 'Items', kind: 'items', ref: 'worn' },
         { id: 'shoot', title: 'Beams', kind: 'items', ref: 'beams' },
         { id: 'big', title: 'Bosses', kind: 'people', ref: 'bosses' },
-        { id: 'small', title: 'Enemies', kind: 'people', ref: 'enemies' },
+        { id: 'small', title: 'Enemies', kind: 'bestiary', ref: ENEMIES_REFERENCE.id },
     ],
 };

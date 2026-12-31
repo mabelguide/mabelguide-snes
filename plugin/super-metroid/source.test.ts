@@ -13,9 +13,9 @@ describe('a sample', () => {
     it('SMETROID-20: is nothing at all when any of it cannot be read', () => {
         const whole = new FakeGame();
         expect(whole.state()).not.toBeNull();
-        /* the count, the room, what she has, where she is, the other maps, the save, the count */
-        expect(whole.reads).toEqual([0x5b6, 0x79b, 0x998, 0xa1e, 0xcd52, 0xd820, 0x5b6]);
-        for (const failing of [0, 1, 2, 3, 4, 5]) {
+        /* the count, the room, what she has, where she is, who is there, the other maps, the save, the count */
+        expect(whole.reads).toEqual([0x5b6, 0x79b, 0x998, 0xa1e, 0xf78, 0xcd52, 0xd820, 0x5b6]);
+        for (const failing of [0, 1, 2, 3, 4, 5, 6]) {
             const game = new FakeGame();
             game.failing = failing;
             expect(game.state(), `read ${failing}`).toBeNull();

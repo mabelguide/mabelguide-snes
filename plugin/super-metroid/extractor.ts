@@ -3,6 +3,8 @@ import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { areaOutputs, listOutput } from './area-map.js';
 import { doorsNamed } from './blocks.js';
+import { enemyOutputs } from './enemy-notes.js';
+import { ENEMIES_ASSET } from './enemy-reference.js';
 import { itemPictures } from './item-pictures.js';
 import { LISTS_ASSET } from './kinds.js';
 import { PLACES } from './places.js';
@@ -16,6 +18,7 @@ const CHECKSUM = 0xf8df;
 /* first: what she holds is wanted before any map is */
 const ITEM_ASSET = { id: 'item-pictures', label: 'Pictures for Items' };
 const LIST_ASSET = { id: LISTS_ASSET, label: 'Lists for Items' };
+const ENEMY_ASSET = { id: ENEMIES_ASSET, label: 'Enemies for Ref' };
 /* named by number: the list is read before the game is played */
 const ASSETS = PLACES.map(({ id }, i) => ({
     id,
@@ -31,20 +34,21 @@ const isOurs = (file: InputFile): boolean => {
 
 export function superMetroidExtractor(): AssetExtractor {
     /* read once: a job may read its files only a few times over */
-    let cached: { file: InputFile; rom: Rom; rooms: Room[] } | undefined;
+    let cached: { file: InputFile; bytes: Uint8Array; rom: Rom; rooms: Room[] } | undefined;
     const cartridgeIn = (inputs: readonly InputFile[]) => {
         const file = inputs.find(isOurs);
         if (!file) throw new Error('no cartridge of Super Metroid in the chosen files');
         if (cached?.file !== file) {
-            const rom = new Rom(readCartridge(file));
-            cached = { file, rom, rooms: findRooms(rom, doorsNamed) };
+            const bytes = readCartridge(file);
+            const rom = new Rom(bytes);
+            cached = { file, bytes, rom, rooms: findRooms(rom, doorsNamed) };
         }
         return cached;
     };
     return {
         listAssets: (inputs): AssetList =>
             inputs.some(isOurs)
-                ? { assets: [ITEM_ASSET, LIST_ASSET, ...ASSETS], notes: [] }
+                ? { assets: [ITEM_ASSET, LIST_ASSET, ENEMY_ASSET, ...ASSETS], notes: [] }
                 : {
                       assets: [],
                       notes: ['No Japan or US cartridge file of Super Metroid (.sfc or .smc) here.'],
@@ -54,6 +58,10 @@ export function superMetroidExtractor(): AssetExtractor {
             if (id === LIST_ASSET.id) {
                 const { rom, rooms } = cartridgeIn(inputs);
                 return [listOutput(rom, rooms)];
+            }
+            if (id === ENEMY_ASSET.id) {
+                const { bytes, rom, rooms } = cartridgeIn(inputs);
+                return enemyOutputs(bytes, rom, rooms);
             }
             const area = PLACES.findIndex(p => p.id === id);
             const place = PLACES[area];

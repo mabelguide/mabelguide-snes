@@ -93,18 +93,6 @@ describe('the manual', () => {
         expect(howToBeat(0x91f8)).toBeUndefined();
     });
 
-    it('SMETROID-34: an enemy is told of once she has been where it lives', () => {
-        const crateria = named('enemies');
-        expect(crateria).toEqual([
-            'foe-skree',
-            'foe-geemer',
-            'foe-ripper',
-            'foe-pirates',
-            'foe-kihunter',
-        ]);
-        expect(named('enemies', { area: 5 })).toContain('foe-metroid');
-    });
-
     it('SMETROID-35: the story goes no further than she has', () => {
         const events = (...all: number[]) => {
             const bytes: Record<number, number> = {};
