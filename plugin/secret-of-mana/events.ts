@@ -109,9 +109,15 @@ const TRYING_OUT = 15;
 const DOORS_FROM = 0x800;
 const FLIGHTS_FROM = 0xc00;
 
+/** The doors something set off on a map may take one through. */
+export function doorsBy(rom: Cartridge, what: number): number[] {
+    if (what >= FLIGHTS_FROM) return [];
+    return what >= DOORS_FROM ? [what - DOORS_FROM] : doorsOf(rom, what);
+}
+
 /** The maps something set off on a map may lead to, each once. */
 export function leadsTo(rom: Cartridge, what: number): number[] {
-    if (what >= FLIGHTS_FROM) return [];
-    const doors = what >= DOORS_FROM ? [what - DOORS_FROM] : doorsOf(rom, what);
-    return [...new Set(doors.map(door => doorAt(rom, door).map))].filter(map => map !== TRYING_OUT);
+    return [...new Set(doorsBy(rom, what).map(door => doorAt(rom, door).map))].filter(
+        map => map !== TRYING_OUT,
+    );
 }

@@ -46,9 +46,11 @@ export interface Way {
     readonly fields: readonly number[];
 }
 
-interface Spot {
+export interface Spot {
     readonly x: number;
     readonly y: number;
+    /** what it sets off, or none for the way back */
+    readonly what: number | null;
     readonly to: readonly number[];
 }
 
@@ -63,14 +65,14 @@ export function walkedLayers(maps: Maps): ReadonlyMap<number, 0 | 1> {
 }
 
 /** What the fields of a map set off, in the game's order. */
-function listOf({ rom }: Maps, map: number): number[] {
+export function listOf({ rom }: Maps, map: number): number[] {
     const at = (i: number): number => rom.word(ROM.events + i * 2);
     const bank = ROM.events & 0xff0000;
     const count = Math.max(0, at(map + 1) - at(map)) >> 1;
     return Array.from({ length: count }, (_, i) => rom.word(bank | (at(map) + i * 2)) & 0xfff);
 }
 
-function spotsOf(maps: Maps, map: number, which: 0 | 1, layer: Layer): Spot[] {
+export function spotsOf(maps: Maps, map: number, which: 0 | 1, layer: Layer): Spot[] {
     const { eventBlocks, hasArrivalEvent } = maps.header(map);
     const list = listOf(maps, map).slice(hasArrivalEvent ? 1 : 0);
     const grounds = maps.grounds(map, which);
@@ -86,8 +88,8 @@ function spotsOf(maps: Maps, map: number, which: 0 | 1, layer: Layer): Spot[] {
             if ((marks & OWN_FIELD) !== 0) entry = eventBlocks + own++;
             const what = list[entry];
             const to = what === undefined ? [] : leadsTo(maps.rom, what);
-            if (to.length > 0) spots.push({ x, y, to });
-            else if ((marks & WAY_BACK) !== 0) spots.push({ x, y, to: [] });
+            if (what !== undefined && to.length > 0) spots.push({ x, y, what, to });
+            else if ((marks & WAY_BACK) !== 0) spots.push({ x, y, what: null, to: [] });
         }
     return spots;
 }

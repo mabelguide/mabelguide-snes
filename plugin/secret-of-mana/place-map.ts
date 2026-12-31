@@ -11,6 +11,7 @@ import { BLOCK_PX, inkOf, paint } from './paint.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { toWorld, WORLD_ROOM } from './places.js';
 import { thingPins } from './thing-pins.js';
+import { cameFrom, type Entry } from './way-back.js';
 import { waysOf, waysOverTime, type TimedWay, type Way } from './ways.js';
 import {
     canLand,
@@ -154,7 +155,14 @@ function wayPins(here: Part, ways: readonly TimedWay[]): MapLandmark[] {
     });
 }
 
-function drawPart(maps: Maps, walked: ReadonlyMap<number, 0 | 1>, part: Part): Drawn {
+export interface Read {
+    readonly maps: Maps;
+    /** the layer one walks on, by map */
+    readonly walked: ReadonlyMap<number, 0 | 1>;
+    readonly entries: readonly Entry[];
+}
+
+function drawPart({ maps, walked, entries }: Read, part: Part): Drawn {
     const { map, name } = part;
     const which = walked.get(map) ?? 0;
     const ground = need(maps.layers(map, UNTOUCHED)[which], `map ${map} has nothing to walk on`);
@@ -178,19 +186,27 @@ function drawPart(maps: Maps, walked: ReadonlyMap<number, 0 | 1>, part: Part): D
         top: frame.top * BLOCK_PX,
         picture: cutPicture(whole, frame, BLOCK_PX),
         outline: outlineOf(shown, frame.across),
-        pins: [...wayPins(part, waysOverTime(maps, map, which)), ...thingPins(maps, part)],
+        pins: [
+            ...wayPins(
+                part,
+                waysOverTime(maps, map, which).map(way => ({
+                    ...way,
+                    to:
+                        way.to.length > 0
+                            ? way.to
+                            : cameFrom(entries, map, { way, fields, across }),
+                })),
+            ),
+            ...thingPins(maps, part),
+        ],
     };
 }
 
-export const placeOutputs = (
-    maps: Maps,
-    walked: ReadonlyMap<number, 0 | 1>,
-    { id, name, parts }: Place,
-): AssetOutput[] =>
+export const placeOutputs = (read: Read, { id, name, parts }: Place): AssetOutput[] =>
     outputsOf(
         id,
         name,
-        parts.map(part => drawPart(maps, walked, part)),
+        parts.map(part => drawPart(read, part)),
     );
 
 /** A sign for each place over the middle of the squares one comes down on it in. */

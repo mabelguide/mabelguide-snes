@@ -22,6 +22,7 @@ import { mixed } from './paint.js';
 import { SHEET, type Layer } from './pieces.js';
 import { wayName } from './place-map.js';
 import { stateWith } from './story.fixtures.js';
+import { cameFrom } from './way-back.js';
 import { waysOverTime } from './ways.js';
 
 const bytes = madeUpCartridge();
@@ -279,6 +280,55 @@ describe('the ways out', () => {
         expect(wayName(here, { to: [8, WAY] })).toBe('To: The way home 1');
         expect(wayName(here, { to: [8] })).toBe('A way on');
         expect(wayName(here, { to: [STREAM] })).toBe('To another part of this floor');
+    });
+
+    describe('one that only leads back', () => {
+        /* two rooms side by side, a wall between them, each with its way back in the lower row */
+        const across = 5;
+        const fields = [...'GG#GGGG#GG'].map(f => ({
+            kind: f === '#' ? ('wall' as const) : ('ground' as const),
+            corner: null,
+        }));
+        const wayAt = (field: number) => ({ x: 0, y: 0, to: [], fields: [field] });
+        const left = { way: wayAt(5), fields, across };
+        const right = { way: wayAt(9), fields, across };
+        const entry = (from: number, x: number, y: number) => ({ from, map: STREAM, x, y });
+
+        it('MANA-10: has the name of the one map its room is entered from', () => {
+            const entries = [entry(WAY, 1, 0), entry(WAY, 0, 1), entry(LOG, 3, 0)];
+            expect(cameFrom(entries, STREAM, left)).toEqual([WAY]);
+            expect(cameFrom(entries, STREAM, right)).toEqual([LOG]);
+            expect(cameFrom(entries, LOG, left)).toEqual([]);
+        });
+
+        it('MANA-10: has none where the room is entered from several', () => {
+            const entries = [entry(WAY, 1, 0), entry(LOG, 0, 1)];
+            expect(cameFrom(entries, STREAM, left)).toEqual([]);
+        });
+
+        it('MANA-10: asks for the whole map where nothing leads into the room', () => {
+            const inside = entry(STREAM, 3, 0);
+            expect(cameFrom([inside, entry(WAY, 9, 9)], STREAM, left)).toEqual([WAY]);
+            expect(cameFrom([entry(LOG, 3, 1), entry(WAY, 9, 9)], STREAM, left)).toEqual([]);
+            /* and it is from elsewhere on its own map only where that leads into the room */
+            expect(cameFrom([inside], STREAM, left)).toEqual([]);
+            expect(cameFrom([inside], STREAM, right)).toEqual([STREAM]);
+        });
+
+        it('MANA-10: is named on the Map, by the door of somebody there', () => {
+            const labels = (rom: Uint8Array) =>
+                extractor
+                    .buildAsset(FIRST, [fileOf(rom)])
+                    .flatMap(o => (o.kind === 'location' ? (o.location.map?.layers ?? []) : []))
+                    .filter(l => l.rooms?.includes(STREAM))
+                    .flatMap(l => l.landmarks.map(pin => pin.label));
+            expect(labels(bytes)).toContain('Back the way you came');
+            const rom = bytes.slice();
+            /* what a thing on the way home sets off goes through the door to the stream */
+            rom.set([0x18, 2, 0], 0x0a1020);
+            expect(labels(rom)).not.toContain('Back the way you came');
+            expect(labels(rom).filter(label => label === 'To: The way home 1')).toHaveLength(2);
+        });
     });
 
     it('MANA-11: one floor has one pin that opens a place, however many lead there', () => {

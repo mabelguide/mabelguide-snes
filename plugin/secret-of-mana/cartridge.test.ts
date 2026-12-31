@@ -109,6 +109,16 @@ describe.runIf(ROM)('the real cartridge', () => {
             expect(pins.flatMap(p => p.opensPlace ?? []).filter(id => !floors.has(id))).toEqual([]);
             /* one goes on without a name only where the story picks between two places */
             expect(pins.filter(p => p.label === 'A way on').length).toBeLessThan(3);
+            /* and says only that it leads back where a room is entered from several */
+            const back = (id: string) =>
+                (floors.get(id) ?? []).flatMap(l =>
+                    l.landmarks.filter(p => p.label === 'Back the way you came'),
+                );
+            expect(back('potos')).toEqual([]);
+            expect(
+                all.flatMap(l => l.landmarks).filter(p => p.label === 'Back the way you came')
+                    .length,
+            ).toBeLessThan(30);
             const world = need(floors.get('world')?.[0], 'no world');
             expect(world.landmarks.filter(p => p.kind === 'exit').length).toBe(30);
 

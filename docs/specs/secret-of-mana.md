@@ -22,6 +22,7 @@ reader. A second part, asked for the same day: Missions and Next, and the chests
 
 - **MANA-10** Each way out is marked and says where it leads, from the game's own doors; another place's name waits until they have been
   there. A scene or a fight on the way there isn't named. Where the story picks between several places, it says only that it goes on.
+  One that only leads back has the name of the map its room is entered from; it says "Back the way you came" only where there are several.
 - **MANA-11** On one floor, one mark opens a place's map, however many lead there.
 - **MANA-12** The world seen from above is a place of its own, drawn from its own tiles, and its Outline has water and where one can land.
 - **MANA-13** The world has one sign for each place one comes down at, its name kept back until they have been there.

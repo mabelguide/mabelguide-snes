@@ -4,7 +4,8 @@ import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { need } from '../console/need.js';
 import { GAZETTEER, WORLD } from './gazetteer.js';
 import { Maps } from './maps.js';
-import { placeOutputs, worldOutputs } from './place-map.js';
+import { placeOutputs, worldOutputs, type Read } from './place-map.js';
+import { entriesOf } from './way-back.js';
 import { walkedLayers } from './ways.js';
 
 /* What the player's cartridge gives: every place of the game, each with its maps as floors. */
@@ -22,11 +23,12 @@ const isOurs = (file: InputFile): boolean => {
 
 export function secretOfManaExtractor(): AssetExtractor {
     /* read once: a job may read its files only a few times over */
-    let cached: { file: InputFile; maps: Maps; walked: ReadonlyMap<number, 0 | 1> } | undefined;
+    let cached: ({ file: InputFile } & Read) | undefined;
     const cartridgeIn = (file: InputFile) => {
         if (cached?.file !== file) {
             const maps = new Maps(readCartridge(file));
-            cached = { file, maps, walked: walkedLayers(maps) };
+            const walked = walkedLayers(maps);
+            cached = { file, maps, walked, entries: entriesOf(maps, walked) };
         }
         return cached;
     };
@@ -48,10 +50,10 @@ export function secretOfManaExtractor(): AssetExtractor {
         buildAsset: (id, inputs) => {
             const file = inputs.find(isOurs);
             guardNotNull(file, 'no cartridge of Secret of Mana in the chosen files');
-            const { maps, walked } = cartridgeIn(file);
-            if (id === WORLD) return worldOutputs(maps);
+            const read = cartridgeIn(file);
+            if (id === WORLD) return worldOutputs(read.maps);
             const place = GAZETTEER.find(p => p.id === id);
-            return placeOutputs(maps, walked, need(place, `no part called ${id}`));
+            return placeOutputs(read, need(place, `no part called ${id}`));
         },
     };
 }
