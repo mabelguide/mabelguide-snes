@@ -12,8 +12,9 @@ Map 11 of 32, Items 4 of 9, Missions 3 of 8, Manual 0 of 14, Chat 1 of 3
 
 <!-- mabel:game-support:end -->
 
-**The Map, Missions and the reader. Run once on a gaming PC, for five minutes on the first map, and never played with Mabel beside it.** What is read was set beside the
-game's own screen there, and in the emulator's core alone from a new game to the way out of the first village ("What the runs proved", below). Every step after the
+**The Map, Missions and the reader. Run once on a gaming PC, for five minutes on the first map, and never played with Mabel beside it.** On that map
+his place and heading were set beside the game's own screen; HP and money read as a new game has them, with neither on the screen. The rest was set beside the
+screen in the emulator's core alone, from a new game to the way out of the first village ("What the runs proved", below). Every step after the
 first four is from the cartridge's own events, and unseen in play. There is no manual yet.
 
 ## Builds & Asset Extraction
@@ -173,7 +174,8 @@ This reader was run over the console's memory, kept every fifteenth of a second 
   for having been put there; what it did next does.
 - `flight`: a flight asked for by us, then flown.
 - `pc`: on the gaming PC, in RetroArch, silent and without a screen: a new game, the opening, and the stream. The reader ran beside it for 2,727 looks, a
-  thousandth of a second at most each. Four of them told nothing.
+  thousandth of a second at most each. Four of them told nothing. The pictures show where
+  he stands and which way he faces; HP, level and money were on none of them, so they prove nothing of those.
 
 The presses and the pictures stay on the laptop they were made on, for they show the game. Each run began where the one named left off:
 
@@ -192,8 +194,8 @@ The presses and the pictures stay on the laptop they were made on, for they show
 |---|---|---|
 | `place` | all | The title, the list of names and the opening's scenes told as no play; the fallen log, the stream, the way home; the world in a flight |
 | `position` | `new`, `fight`, `flight`, `pc` | He stands where the picture has him, facing his way; the way out was where its mark is; in the flight three spots, over the river, at sea and by the desert's coast, are where our world has them, and the game's compass agreed on the heading at each |
-| `party` | `new`, `fight`, `three`, `pc` | HP 50, then 46 and 42 after two hits, as the meter and the status page said; level 1. With three, HP 50, 45 and 40, and MP 8 and 8. The Girl's Stone Saber took hers from 8 to 4, and the ring said so |
-| `money` | `new`, `fight`, `home`, `pc` | 0, then 2 GP once an enemy was beaten, then 152 after the pit and the chest, as the status page had it each time |
+| `party` | `new`, `fight`, `three` | HP 50, then 46 and 42 after two hits, as the meter and the status page said; level 1. With three, HP 50, 45 and 40, and MP 8 and 8. The Girl's Stone Saber took hers from 8 to 4, and the ring said so |
+| `money` | `new`, `fight`, `home` | 0, then 2 GP once an enemy was beaten, then 152 after the pit and the chest, as the status page had it each time |
 | `weapons` | `new`, `three` | No sword told of before it was pulled out, though the pack has it; then the sword. Six more, given by the game's orders, by their kinds on the ring |
 | `story` | `new`, `fight`, `home` | The first four steps, each next in its turn: the sword (mark 16 at 1), a bush cut (2), the first enemy (3), the pit (6), its fight won (7 to 10), sent away (11). The orb the boss left made the sword's count 1. The chest gave 50 GP and set its mark |
 | `spells` | `three` | Each spirit's spells on the ring, in the order and for whom they are listed here |
