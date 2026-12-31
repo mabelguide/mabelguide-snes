@@ -1,4 +1,5 @@
 import { guard } from '@mabelguide/sdk';
+import { need } from '../console/need.js';
 import type { Cartridge } from '../console/rom.js';
 import { ROM, ROOMS } from './addresses.js';
 
@@ -143,6 +144,26 @@ export function floorsOf(rom: Cartridge, room: number): Floor[] {
     }
     guard(at === end, () => `room ${room}: its floors don't end where the next ones begin`);
     return floors;
+}
+
+const chestsBefore = new WeakMap<Cartridge, readonly number[]>();
+
+/**
+ * How many chests the rooms before one have: the game numbers its chests so, from room to room, and
+ * keeps a bit for each by that number.
+ */
+export function firstChestOf(rom: Cartridge, room: number): number {
+    let counts = chestsBefore.get(rom);
+    if (!counts) {
+        let sum = 0;
+        counts = Array.from({ length: ROOMS - 1 }, (_, i) => {
+            const before = sum;
+            sum += thingsOf(rom, i).filter(({ kind }) => kind === 'chest').length;
+            return before;
+        });
+        chestsBefore.set(rom, counts);
+    }
+    return need(counts[room], `room ${room} among the chests`);
 }
 
 const KINDS: readonly ThingKind[] = ['thing', 'chest', 'monster'];

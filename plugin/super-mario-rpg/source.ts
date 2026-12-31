@@ -3,7 +3,7 @@ import type { GameMemory, GamePlugin } from '@mabelguide/sdk/plugin';
 import { need } from '../console/need.js';
 import type { Member } from './carried.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
-import { GAME_ID, US_BUILD } from './game-id.js';
+import { CHESTS_SET, GAME_ID, US_BUILD } from './game-id.js';
 import { momentOf, type Field, type Moment } from './moment.js';
 import { ELSEWHERE, floorWith, MENUS, toWorld, WORLD } from './places.js';
 
@@ -26,8 +26,6 @@ export const memberCounter = (who: number, key: (typeof MEMBER_KEYS)[number]): s
 /** Whether a member walks with him, by number: 1 is with him. */
 export const withHim = (who: number): string => `member${who}_with`;
 export const STORY_SET = 'story';
-/** A bit for each chest that still holds something. */
-export const CHESTS_SET = 'chestsFull';
 export const HIDDEN_FOUND = 'hiddenFound';
 export const FIGHTING = 'fighting';
 
@@ -43,11 +41,12 @@ const title = (asOf: number): GameState => ({
 /** What a member has left: in a fight its own count, or nothing known of one who isn't found there. */
 function hpOf(moment: InPlay, who: number, { hp }: Member): number | undefined {
     if (moment.kind !== 'fighting' || !moment.fight) return hp;
-    const place = moment.who.indexOf(who);
-    const fighter = moment.fight.fighters[place];
+    /* they needn't stand in the order they walk in */
+    const { fighters } = moment.fight;
+    const fighter = fighters.find(f => f.who === who);
+    if (fighter) return fighter.hp;
     /* the fourth and fifth stay out of it */
-    if (!fighter) return hp;
-    return fighter.who === who ? fighter.hp : undefined;
+    return moment.who.indexOf(who) < fighters.length ? undefined : hp;
 }
 
 function partyOf(moment: InPlay): Record<string, number> {

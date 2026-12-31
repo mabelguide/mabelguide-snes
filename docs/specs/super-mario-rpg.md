@@ -23,6 +23,9 @@ not offered in the app yet: `plugin/super-mario-rpg/README.md`, "What stands in 
   scene is no way out. A way to the map of the world says that, though a scene of the story takes its place once.
 - **SMRPG-06** Each treasure chest is marked. What is in it waits for a tap, and is said only where the game's own data says it plainly.
 - **SMRPG-07** A chest the game itself counts as hidden is of a kind of its own, off at first.
+- **SMRPG-18** A chest is ticked once its own mark says it was opened. One with several coins is ticked at the first: the rest are
+  gone once he leaves the room. The game numbers its chests from room to room and keeps a mark for each.
+  One that is there again in a later state of its room has several, and is never ticked.
 - **SMRPG-08** Save blocks are marked where they stand.
 - **SMRPG-10** Where a way's end depends on the ways he took before, as at a crossroads one can walk round in, the mark says just that and
   names no place. A spot that only starts the same room again, as a race’s end does, is no way out and has no mark; in a room where
@@ -39,8 +42,10 @@ Read, and shown only group by group as a run proves it (SMRPG-17).
   said. A room with no map yet is said to be elsewhere, never one of the places.
 - **SMRPG-13** His spot is on the picture where he stands on the screen, his height counted in, and he faces the way he faces there.
 - **SMRPG-14** In a fight he stays where he stood, also when Mabel starts in the middle of it. HP and FP are the fight's own once its
-  fighters are up; one who isn't found among them has no HP rather than an old one.
-- **SMRPG-15** Level, HP and what they wear are told of those who walk with him; the bag is what can be worn, used and kept, together.
+  fighters are up; each is found by number, for they needn't stand in the order they walk in, and one of the
+  first three who isn't among them has no HP rather than an old one.
+- **SMRPG-15** Level, HP and what they wear are told of those who walk with him; the bag is what can be worn, used and kept, together,
+  without the basket the game throws things away with, which none of its lists shows.
 - **SMRPG-16** A look holds only what was the same twice in a row. When any of it can't be read, or memory has what the game never puts there,
   nothing is said.
 - **SMRPG-17** Nothing is shown that README.md names no run for.

@@ -175,8 +175,8 @@ export const MADE_ROOMS: Readonly<Record<number, MadeUpRoom>> = {
         ],
     },
     /* a room with no way out of its own in either state, and the one that leads into it */
-    52: { ways: [] },
-    494: { ways: [] },
+    52: { ways: [], things: [0, ...chest(99, 0, spot(2, 10))] },
+    494: { ways: [], things: [0, ...chest(99, 0, spot(2, 10))] },
     /* its way is level with the ground around it, though the mound it goes into stands four high */
     203: { ways: [...word(16), ...spot(MOUND.column, MOUND.row), ...spot(2, 6)] },
     204: {

@@ -15,7 +15,7 @@ export const EVIDENCE_GROUPS = [
     'bag',
     /* the marks of the story, and how many hidden chests were found */
     'story',
-    /* which chests still hold something */
+    /* which chests were not opened yet */
     'chests',
 ] as const;
 

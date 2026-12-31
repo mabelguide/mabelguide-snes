@@ -1,10 +1,11 @@
-import type { MapLandmark } from '@mabelguide/sdk';
+import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import type { Cartridge } from '../console/rom.js';
 import { ROM } from './addresses.js';
 import { besideOf, pixelOf, type Cell } from './ground.js';
+import { CHESTS_SET } from './game-id.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { floorId, floorWith, RIDES, toWorld, type FloorPlan, type PlacePlan } from './places.js';
-import { floorsOf, thingsOf, waysOf, type Spot, type Thing } from './rooms.js';
+import { firstChestOf, floorsOf, thingsOf, waysOf, type Spot, type Thing } from './rooms.js';
 import { isHiddenChest, leadsOf, type Leads } from './scripts.js';
 
 /* What a floor's map marks: the ways out of it, its chests, and where the game is saved. */
@@ -155,10 +156,24 @@ function wayPins(
 
 const spotKey = ({ x, y, level }: Spot): string => `${x}:${y}:${level}`;
 
+/** What ticks a chest: its own bit goes out as it is opened, at the first of several coins. */
+function opened(rom: Cartridge, room: number, things: readonly Thing[], i: number): Condition {
+    const before = things.slice(0, i).filter(({ kind }) => kind === 'chest').length;
+    const number = firstChestOf(rom, room) + before;
+    return { not: { bit: { set: CHESTS_SET, index: number >> 3, mask: 1 << (number & 7) } } };
+}
+
 function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
     const seen = new Set<string>();
+    const chests = rooms
+        .flatMap(room => thingsOf(rom, room))
+        .filter(({ kind }) => kind === 'chest')
+        .map(({ at }) => spotKey(at));
+    /* one that is there again in a later state has a bit for each, and which one goes out isn't known */
+    const isOnce = (at: Spot): boolean =>
+        chests.filter(key => key === spotKey(at)).length === 1;
     return rooms.flatMap(room =>
-        thingsOf(rom, room).flatMap((thing, i): MapLandmark[] => {
+        thingsOf(rom, room).flatMap((thing, i, things): MapLandmark[] => {
             const isSave = thing.kind === 'thing' && thing.event === SAVES;
             /* a room in another state has the same chests again */
             if ((thing.kind !== 'chest' && !isSave) || seen.has(spotKey(thing.at))) return [];
@@ -187,6 +202,7 @@ function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
                         ? { category: PIN_CATEGORIES.hidden }
                         : { category: PIN_CATEGORIES.chests }),
                     ...(holds === undefined ? {} : { holds }),
+                    ...(isOnce(thing.at) ? { collectedBy: opened(rom, room, things, i) } : {}),
                 },
             ];
         }),

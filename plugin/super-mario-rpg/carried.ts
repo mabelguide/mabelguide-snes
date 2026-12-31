@@ -12,6 +12,8 @@ export const CARRIED_BYTES = 0xb5;
 
 /* a place in the bag, or on somebody, with nothing in it */
 const NOTHING = 0xff;
+/* what the menu throws things away with: it is among what can be used from the start, and no list shows it */
+const WASTE_BASKET = 160;
 
 export interface Member {
     readonly level: number;
@@ -50,7 +52,7 @@ export function readCarried(bytes: Bytes): Carried {
     const bag = Array.from({ length: BAG.places }, (_, i) => bytes.readUInt8(BAG.at + i));
     return {
         members,
-        bag: bag.filter(thing => thing !== NOTHING),
+        bag: bag.filter(thing => thing !== NOTHING && thing !== WASTE_BASKET),
         coins: bytes.readUInt16LE(COINS_AT),
         fp: bytes.readUInt8(COINS_AT + 2),
         maxFp: bytes.readUInt8(COINS_AT + 3),

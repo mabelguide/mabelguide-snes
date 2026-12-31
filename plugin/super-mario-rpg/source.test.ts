@@ -204,7 +204,17 @@ describe('a fight', () => {
         expect(counters(game)).toMatchObject({ member0_hp: 20, member4_hp: 30, fp: 10 });
     });
 
-    it('SMRPG-14: one who isn’t at his place among the fighters has no HP known', () => {
+    it('SMRPG-14: HP is found by who a fighter is, for the game may line them up in another order', () => {
+        const game = new FakeGame();
+        game.party(0, 4);
+        game.member(4, { level: 2, hp: 30, maxHp: 33 });
+        /* Mallow first and nobody third, as seen in a fight on the way out of town */
+        [[4, 11], [0, 28], [0xff, 0x5555]].forEach(([who = 0, hp = 0], i) => game.fighter(i, who, hp));
+        game.fight();
+        expect(counters(game)).toMatchObject({ member0_hp: 28, member4_hp: 11 });
+    });
+
+    it('SMRPG-14: one of the first three who isn’t among the fighters has no HP known', () => {
         const game = inFight();
         game.fighter(1, 2, 22);
         game.fight();
@@ -253,6 +263,12 @@ describe('what he has', () => {
         game.put(0x7ff864 + 30, 96, 96);
         game.put(0x7ff864 + 60 + 14, 0);
         expect(stateOf(game).inventory).toEqual(['thing_37', 'thing_96', 'thing_0']);
+    });
+
+    it('SMRPG-15: the basket the game throws things away with is no thing he carries', () => {
+        const game = new FakeGame();
+        game.put(0x7ff864 + 30, 96, 160);
+        expect(stateOf(game).inventory).toEqual(['thing_96']);
     });
 
     it('SMRPG-15: the marks of the story and the chests are the game’s own', () => {

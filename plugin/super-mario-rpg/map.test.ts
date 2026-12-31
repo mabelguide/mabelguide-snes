@@ -52,6 +52,12 @@ const pinCalled = (label: string): MapLandmark =>
         pinsOf('Outside').find(pin => pin.label === label),
         label,
     );
+/** every chest of a place, whichever floor it is on */
+const chestsOf = (place: string): MapLandmark[] =>
+    buildOf(place)
+        .flatMap(o => (o.kind === 'location' ? (o.location.map?.layers ?? []) : []))
+        .flatMap(({ landmarks }) => landmarks)
+        .filter(({ category }) => category === 'chests');
 /** where a spot of the sheet is in the app's world */
 const worldOf = (x: number, y: number): number[] => [x, 0, -y];
 
@@ -268,6 +274,27 @@ describe('what is marked', () => {
     it('SMRPG-04: a mark is as high as the cartridge says, 16 pixels to a step', () => {
         const [chest] = pinsOf('Outside').filter(({ category }) => category === 'chests');
         expect(chest?.world).toEqual(worldOf(2 * 32, 10 * 8 - 3 * 16));
+    });
+
+    it('SMRPG-18: a chest is ticked once its own mark says it was opened: they count on from room to room', () => {
+        const opened = (index: number, mask: number) => ({
+            not: { bit: { set: 'chestsFull', index, mask } },
+        });
+        expect(
+            pinsOf('Outside')
+                .filter(({ label }) => label.endsWith('chest'))
+                .map(({ collectedBy }) => collectedBy),
+        ).toEqual([1, 2, 4, 8].map(mask => opened(0, mask)));
+        /* the fifth is the inn's */
+        expect(chestsOf('bandits-way').map(({ collectedBy }) => collectedBy)).toEqual([
+            opened(0, 32),
+        ]);
+    });
+
+    it('SMRPG-18: a chest that is there again in a later state of its room is never ticked', () => {
+        expect(chestsOf('mushroom-kingdom').map(({ collectedBy }) => collectedBy)).toEqual([
+            undefined,
+        ]);
     });
 
     it('SMRPG-07: a hidden chest is of a kind of its own', () => {

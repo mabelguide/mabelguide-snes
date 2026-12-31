@@ -65,18 +65,34 @@ No player's guide was read.
 | `00:3032` | How many walk with him, then who | The disassembly |
 | `40:2000`, `40:2002`, `40:2004` | Where he stands: across, down, and how high, 16 to a pixel. `40:2008`, bits 0-2: which way he faces, from right and on clockwise | The disassembly; rehearsed, and the spot seen on the PC |
 | `40:3000` to `40:30FF` | The scripts' own numbers and the marks of the story | The disassembly, and the cartridge's scripts |
-| `40:3D80` | Which chests still hold something | The disassembly |
+| `40:3D80` | A bit for each chest, out once it is opened | The disassembly; two rehearsed, one of them seen on the PC |
 
 ### What the runs proved
 
 The run on the gaming PC on 2026-12-31 was the core's reader alone: the room, his spot and a mark of the story agreed with the screen in
-three pictures. This reader hasn't run beside a screen, so nothing is shown (`evidence.ts`).
+three pictures.
+
+This reader then ran there beside the screen, over 29 pictures from saved moments of our own play. Agreed with the screen:
+
+- the place, on Mario's Pad, Mushroom Way and in the Mushroom Kingdom, his spot as he walked, and four of the eight ways he can face;
+- level, HP and most HP of Mario alone, about and in a fight, and of Mario and Mallow in the menu;
+- coins at a chest and in a shop, and FP before and after a special move;
+- Mushrooms in the bag;
+- one chest's mark, as it was opened.
+
+Not so: in a fight with Mallow neither had HP, for the reader took the fighters to stand in the order they walk in. It finds each by
+number now, which has been seen on the laptop only. Not looked at: what each wears, Frog Coins, the story's marks and the hidden chests found.
+Nothing is shown yet (`evidence.ts`), so the table is empty.
 
 | Group | Run |
 |---|---|
 
 ## Limitations
 
+- **By design:** a door's mark is on the square he goes through, inside the doorway. The wall drawn before it can make it look up to a
+  door's width beside the door.
+- **By design:** a chest with several coins is ticked at the first. The rest are gone once he leaves the room.
+- **By design:** in the menu HP stays what it was until the menu closes, as the game keeps it.
 - **Not shown:** the river itself in Midas River, and Booster Hill: they are ridden and run down. The ways there say "Down Midas River" and
   "To Booster Hill" and open nothing.
 - **Not shown:** Booster Tower's balcony, where only a scene of the story takes him.
@@ -85,7 +101,8 @@ three pictures. This reader hasn't run beside a screen, so nothing is shown (`ev
 - **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
 - **By design:** the Crossroads in the Forest Maze doesn't say which way is right. Each way counts those taken before it.
 - **Not shown:** where he is, what he carries, HP, the story, and whether a chest is empty: all of it is read, and waits for its run.
-- **Not known:** how many of a thing are in the bag, and which chest on the Map is which of the game's own marks.
+- **Not shown:** how many of a thing are in the bag.
+- **Not ticked:** 16 of the 81 chests marked. Each is there again in a later state of its room, with a mark of its own in the game for each.
 - **By design:** a menu, the map of the world, the mine cart and the like have nothing of the field in memory: his spot stays what it was.
 - **Not shown:** what is in a chest whose own script decides it: the castle's vault and one in the sewers.
 - **Can be wrong:** in the keep's throne room the picture goes past the floor, for the chandeliers above it are part of the same sheet.
