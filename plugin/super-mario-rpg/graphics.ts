@@ -1,4 +1,5 @@
 /*! Derived from verdite-project/super-mario-rpg-disasm (MIT, Copyright (c) 2026 the tales-of-phantasia-disasm contributors) */
+import { guard } from '@mabelguide/sdk';
 import type { Cartridge } from '../console/rom.js';
 import { blankPicture, channelOf, tilePixels, TILE_PX, type Picture } from '../console/tiles.js';
 import { need } from '../console/need.js';
@@ -196,53 +197,88 @@ export interface Painted extends Picture {
     readonly drawn: Uint8Array;
 }
 
+/** One layer as a screen shows it, the part of it that is in front or the part that isn't. */
+interface Look {
+    readonly pixels: Uint8Array;
+    readonly front: boolean;
+    readonly bit: number;
+    readonly right: number;
+    readonly down: number;
+}
+
+const COLOUR = 0x7f;
+const BIT_AT = 8;
+/* what is seen is the layer's bit over the number of its colour, one number for both */
+const BACK = BACK_BIT << BIT_AT;
+
+/** The first that isn't see-through; the colour behind it all where none is. A picture asks this of
+ * a million pixels in a sandbox with no compiler, so nothing is made on the way. */
+function seenAt(looks: readonly Look[], x: number, y: number): number {
+    for (const { pixels, front, bit, right, down } of looks) {
+        const at = ((y + down) & (LAYER_PX - 1)) * LAYER_PX + ((x + right) & (LAYER_PX - 1));
+        const pixel = pixels[at] ?? 0;
+        if (pixel !== 0 && pixel >= IN_FRONT === front) return (bit << BIT_AT) | (pixel & COLOUR);
+    }
+    return BACK;
+}
+
 /** A room drawn within its own edges. */
 export function paintRoom(graphics: Graphics, room: Room): Painted {
     const { layers, colours, isThirdInFront } = graphics;
     const { left, top, right, bottom, shifts, screens } = room;
     const picture = blankPicture((right - left + 1) * SQUARE_PX, (bottom - top + 1) * SQUARE_PX);
     const drawn = new Uint8Array(picture.width * picture.height);
-    const order = isThirdInFront ? THIRD_FIRST : ORDER;
+    const looksOf = (shown: number): Look[] =>
+        (isThirdInFront ? THIRD_FIRST : ORDER)
+            .filter(([layer]) => shown & LAYER_BITS[layer])
+            .map(([layer, front]) => {
+                const [dx, dy] = shifts[layer] ?? [0, 0];
+                return {
+                    pixels: need(layers[layer], 'a layer'),
+                    front,
+                    bit: LAYER_BITS[layer],
+                    right: dx * SQUARE_PX,
+                    down: dy * SQUARE_PX,
+                };
+            });
+    const sky = LAYER_BITS[2];
+    const [main, sub, land] = [screens.main, screens.sub, screens.main & ~sky].map(looksOf);
+    guard(main && sub && land, 'a screen has no looks');
     /* a third layer with no gap at all is a sky, and holds no two rooms together */
-    const hasSky = layers[2]?.every(pixel => pixel !== 0) ?? false;
-    /* the first that isn't see-through; the colour behind it all where none is */
-    const seen = (shown: number, x: number, y: number): { colour: number; bit: number } => {
-        for (const [layer, front] of order) {
-            if (!(shown & LAYER_BITS[layer])) continue;
-            const [dx, dy] = shifts[layer] ?? [0, 0];
-            const px = (x + dx * SQUARE_PX) & (LAYER_PX - 1);
-            const py = (y + dy * SQUARE_PX) & (LAYER_PX - 1);
-            const pixel = layers[layer]?.[py * LAYER_PX + px] ?? 0;
-            if (pixel !== 0 && pixel >= IN_FRONT === front)
-                return { colour: colours[pixel & 0x7f] ?? 0, bit: LAYER_BITS[layer] };
-        }
-        return { colour: colours[0] ?? 0, bit: BACK_BIT };
+    const hasSky = !need(layers[2], 'a third layer').includes(0);
+    const known = new Map<number, Uint8Array>();
+    const mixed = (seen: number, under: number): Uint8Array => {
+        const key = seen * BACK * 2 + under;
+        const made = known.get(key) ?? mix(colours, { seen, under }, screens.math);
+        known.set(key, made);
+        return made;
     };
-    for (let i = 0; i < picture.width * picture.height; i++) {
-        const x = left * SQUARE_PX + (i % picture.width);
-        const y = top * SQUARE_PX + Math.floor(i / picture.width);
-        const main = seen(screens.main, x, y);
-        const inFrontOfSky = hasSky && main.bit === LAYER_BITS[2] ? seen(screens.main & ~main.bit, x, y) : main;
-        if (inFrontOfSky.bit !== BACK_BIT) drawn[i] = 1;
-        const isMixed = (screens.math & main.bit) !== 0;
-        const under = isMixed ? seen(screens.sub, x, y) : null;
-        picture.pixels.set(mix(main.colour, under, screens.math), i * RGBA);
-    }
+    let i = 0;
+    for (let y = top * SQUARE_PX; y < (bottom + 1) * SQUARE_PX; y++)
+        for (let x = left * SQUARE_PX; x < (right + 1) * SQUARE_PX; x++, i++) {
+            const seen = seenAt(main, x, y);
+            const bit = seen >> BIT_AT;
+            const inFrontOfSky = hasSky && bit === sky ? seenAt(land, x, y) : seen;
+            if (inFrontOfSky !== BACK) drawn[i] = 1;
+            const under = screens.math & bit ? seenAt(sub, x, y) : BACK;
+            picture.pixels.set(mixed(seen, under), i * RGBA);
+        }
     return { ...picture, drawn };
 }
 
+/** With nothing under it, the chip adds its fixed colour, which is black here. */
 function mix(
-    colour: number,
-    under: { readonly colour: number; readonly bit: number } | null,
+    colours: readonly number[],
+    { seen, under }: { readonly seen: number; readonly under: number },
     math: number,
-): number[] {
-    const channels = [0, 1, 2].map(c => {
-        const own = (colour >> (5 * c)) & 31;
-        /* with nothing under it, the chip adds its fixed colour, which is black here */
-        if (!under || under.bit === BACK_BIT) return own;
-        const other = (under.colour >> (5 * c)) & 31;
-        const sum = math & LESS ? Math.max(0, own - other) : own + other;
+): Uint8Array {
+    const [colour, other] = [seen, under].map(one => colours[one & COLOUR] ?? 0);
+    const channels = [0, 5, 10].map(at => {
+        const own = (need(colour, 'a colour') >> at) & 31;
+        if (under === BACK) return own;
+        const below = (need(other, 'a colour') >> at) & 31;
+        const sum = math & LESS ? Math.max(0, own - below) : own + below;
         return Math.min(31, math & HALF ? sum >> 1 : sum);
     });
-    return [...channels.map(c => channelOf(c, 0)), 255];
+    return Uint8Array.from([...channels.map(c => channelOf(c, 0)), 255]);
 }
