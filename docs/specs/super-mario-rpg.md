@@ -1,6 +1,6 @@
 # Super Mario RPG
 
-Asked for on 2026-12-31. The first piece: the Map drawn from the cartridge's own rooms, from the first fight to Marrymore. The game is
+Asked for on 2026-12-31. The first piece: the Map drawn from the cartridge's own rooms, from the first fight to Land’s End. The game is
 not offered in the app yet: `plugin/super-mario-rpg/README.md`, "What stands in the way", says why.
 
 ## The maps
@@ -9,8 +9,10 @@ not offered in the app yet: `plugin/super-mario-rpg/README.md`, "What stands in 
   the game is known by the id the core makes from the cartridge's own header, letter for letter.
 - **SMRPG-02** A room is drawn alone, from the game's own packed drawings, a pixel for a pixel, in the colours it has as it is entered.
   Packed data or a list that goes wrong stops the build.
-- **SMRPG-03** The Outline has the ground, water and what stands in the way, each in a colour of its own.
-- **SMRPG-04** A spot in the game falls on its own spot of the picture.
+- **SMRPG-03** The Outline has the ground, water and what stands in the way, each in a colour of its own. A room wholly under water has its
+  bed there, for the surface is above it.
+- **SMRPG-04** A spot in the game falls on its own spot of the picture, its height counted in, and the picture goes up as far as the chest
+  that hangs highest.
 - **SMRPG-09** A room that the story changes is one floor, whichever number the game has for it, and no two floors of a place read alike.
 
 ## What is marked

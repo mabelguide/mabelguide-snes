@@ -7,7 +7,7 @@ import { ROM, ROOMS } from './addresses.js';
 const ROOM_BYTES = 18;
 const SEVEN_BITS = 0x7f;
 
-/** A square of the ground: across, down (two rows of diamonds to a full step), and how high. */
+/** A square of the ground: across, down (two rows of diamonds to a full step), and how high, in half steps. */
 export interface Spot {
     readonly x: number;
     readonly y: number;
@@ -93,7 +93,8 @@ function partOf(rom: Cartridge, list: number, room: number): { at: number; end: 
 export const spotAt = (rom: Cartridge, at: number): Spot => ({
     x: rom.byte(at) & SEVEN_BITS,
     y: rom.byte(at + 1) & SEVEN_BITS,
-    level: rom.byte(at + 2) & 31,
+    /* the cartridge counts whole steps, and the ground has halves too */
+    level: (rom.byte(at + 2) & 31) * 2,
 });
 
 export function waysOf(rom: Cartridge, room: number): Way[] {

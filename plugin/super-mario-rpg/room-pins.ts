@@ -55,7 +55,7 @@ function exitsOf(rom: Cartridge, cells: readonly Cell[], room: number): Way[] {
     const cellAt = (at: Spot): Cell | undefined =>
         cells.find(({ column, row }) => column === at.x && row === at.y);
     /* a spot says from how low it can be set off, so the ground itself says how high it is: its
-     * first floor from there on. In water, or over every floor, it is where the spot says */
+     * first floor from there on, a water's bed too. Over every floor, it is where the spot says */
     const onGround = (at: Spot): Way['at'] => {
         const floors = cellAt(at)?.floors ?? [];
         const level = floors.find(floor => floor >= at.level) ?? at.level;

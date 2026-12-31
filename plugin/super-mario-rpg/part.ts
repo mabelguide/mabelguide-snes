@@ -37,7 +37,13 @@ function hangsTogether({ drawn, width, height }: Painted, from: readonly number[
     return mine;
 }
 
-export function partOf(painted: Painted, room: Room, cells: readonly Cell[]): Part {
+/** `hangs`: how far down the sheet each thing is that must be on the picture, drawn there or not. */
+export function partOf(
+    painted: Painted,
+    room: Room,
+    cells: readonly Cell[],
+    hangs: readonly number[],
+): Part {
     const { width, height, pixels } = painted;
     const [sheetLeft, sheetTop] = [room.left * SQUARE_PX, room.top * SQUARE_PX];
     const from = cells
@@ -57,7 +63,8 @@ export function partOf(painted: Painted, room: Room, cells: readonly Cell[]): Pa
             `room ${room.number}: no picture where its ground is`,
         );
     const [left, right] = [edge(lefts, Math.min), edge(lefts, Math.max)];
-    const [top, bottom] = [edge(tops, Math.min), edge(tops, Math.max)];
+    const top = Math.min(edge(tops, Math.min), ...hangs.map(y => y - sheetTop));
+    const bottom = edge(tops, Math.max);
     const [across, down] = [right - left + 1, bottom - top + 1];
     const out = new Uint8Array(across * down * RGBA);
     for (let i = 0; i < across * down; i++) {

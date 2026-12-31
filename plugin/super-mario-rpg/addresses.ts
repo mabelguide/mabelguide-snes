@@ -29,6 +29,8 @@ export const ROM = {
     colourRows: 0xf7a000,
     /** the events' three banks: a word for each at the start of its bank, numbered through */
     events: [0xde0000, 0xdf0000, 0xe00000],
+    /** the first and the last event that sets him down in a place chosen on the map of the world */
+    fromWorld: { first: 3841, last: 3870 },
     /** 15 letters for each thing one can carry */
     thingNames: 0xfa46ef,
     /** what a cell of the ground can be: two lists of 1,024, six bytes each */

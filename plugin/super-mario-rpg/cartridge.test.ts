@@ -8,6 +8,7 @@ import { fileOf } from './cartridge.fixtures.js';
 import { superMarioRpgExtractor } from './extractor.js';
 import { US_BUILD } from './game-id.js';
 import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
+import { groundOf } from './ground.js';
 import { PLACES } from './places.js';
 import { floorsOf, roomOf, thingsOf, waysOf } from './rooms.js';
 import { leadsOf } from './scripts.js';
@@ -64,6 +65,22 @@ describe.runIf(ROM)('the real cartridge', () => {
         },
         ALL_MS,
     );
+
+    it('SMRPG-04: a spot is as high as the ground there, by the cartridge itself', () => {
+        const rom = new Cartridge(read(), hirom);
+        const store = new GraphicsStore(rom);
+        /* where every way of the game sets him down, but for those on level 0, which tell nothing */
+        const heights = Array.from({ length: LISTED }, (_, n) => waysOf(rom, n))
+            .flat()
+            .flatMap(({ to, arrives }) => {
+                if (to.kind !== 'room' || !arrives || arrives.level === 0) return [];
+                const cells = groundOf(rom, store, store.of(roomOf(rom, to.number)), [arrives]);
+                const cell = cells.find(({ column, row }) => column === arrives.x && row === arrives.y);
+                return cell?.kind === 'ground' ? [cell.floors.includes(arrives.level)] : [];
+            });
+        expect(heights.length).toBeGreaterThan(50);
+        expect(heights.filter(isThere => isThere).length / heights.length).toBeGreaterThan(0.8);
+    }, ALL_MS);
 
     it(
         'SMRPG-04: every place builds, with every mark on or beside its picture',

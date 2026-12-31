@@ -2,12 +2,12 @@ import type { AssetOutput, MapLandmark, MapLayer } from '@mabelguide/sdk';
 import type { Cartridge } from '../console/rom.js';
 import { OUTLINE } from './colours.js';
 import { GraphicsStore, paintRoom } from './graphics.js';
-import { CELL_HIGH, CELL_WIDE, groundOf, type Cell } from './ground.js';
+import { CELL_HIGH, CELL_WIDE, groundOf, pixelOf, type Cell } from './ground.js';
 import { partOf, type Part } from './part.js';
 import { floorId, toWorld, type FloorPlan, type PlacePlan } from './places.js';
 import { pinsOf, type PlannedFloor } from './room-pins.js';
-import { floorsOf, roomOf, waysOf, type Spot } from './rooms.js';
-import { leadsOf } from './scripts.js';
+import { floorsOf, roomOf, thingsOf, waysOf, type Spot } from './rooms.js';
+import { leadsFromWorld, leadsOf } from './scripts.js';
 
 /* A place as the app's Map has it: a floor for each of its rooms, a pixel of the game to a unit. */
 
@@ -19,15 +19,18 @@ export interface DrawnFloor extends PlannedFloor {
     readonly part: Part;
 }
 
-/** Where the ways of a place's own rooms set him down in a room: some rooms are only come into. */
+/** Where the ways and things of a place's own rooms, or the map of the world, set him down in a
+ * room: some rooms are only come into. */
 const arrivalsIn = (rom: Cartridge, place: PlacePlan, { rooms }: FloorPlan): Spot[] =>
-    place.floors
-        .flatMap(floor => floor.rooms)
-        .flatMap(n => [
-            ...waysOf(rom, n),
-            ...floorsOf(rom, n).flatMap(({ event }) => leadsOf(rom, event)),
-        ])
-        .flatMap(({ to, arrives }) =>
+    [
+        ...leadsFromWorld(rom),
+        ...place.floors
+            .flatMap(floor => floor.rooms)
+            .flatMap(n => [
+                ...waysOf(rom, n),
+                ...[...floorsOf(rom, n), ...thingsOf(rom, n)].flatMap(({ event }) => leadsOf(rom, event)),
+            ]),
+    ].flatMap(({ to, arrives }) =>
             to.kind === 'room' && arrives && rooms.includes(to.number) ? [arrives] : [],
         );
 
@@ -38,7 +41,12 @@ export function drawFloor(rom: Cartridge, store: GraphicsStore, place: PlacePlan
     /* a way out of any state of the room is a spot he can stand on */
     const spots = plan.rooms.flatMap(n => [...waysOf(rom, n), ...floorsOf(rom, n)].map(({ at }) => at));
     const cells = groundOf(rom, store, graphics, [...spots, ...arrivalsIn(rom, place, plan)]);
-    return { plan, cells, part: partOf(paintRoom(graphics, room), room, cells) };
+    /* a chest hangs in the air, higher than anything drawn in some rooms */
+    const chests = plan.rooms
+        .flatMap(n => thingsOf(rom, n))
+        .filter(({ kind }) => kind === 'chest')
+        .map(({ at }) => pixelOf(at).y);
+    return { plan, cells, part: partOf(paintRoom(graphics, room), room, cells, chests) };
 }
 
 /** What is walked on is drawn over what stands in the way, and both a diamond at a time. */

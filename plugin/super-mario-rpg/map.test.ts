@@ -5,9 +5,11 @@ import { Cartridge, hirom } from '../console/rom.js';
 import { ROOMS } from './addresses.js';
 import {
     BRIDGE,
+    DEEP,
     DOOR,
     fileOf,
     FIELD_AT,
+    HUNG,
     LEDGE,
     madeUpCartridge,
     MOUND,
@@ -111,6 +113,61 @@ describe('a room with no way out of its own', () => {
     });
 });
 
+describe('a room wholly under water', () => {
+    it('SMRPG-03: has its bed on the Outline, for the surface is above the picture', () => {
+        const built = buildOf('bandits-way');
+        const picture = built.find(o => o.kind === 'image' && o.id === 'room-78');
+        if (picture?.kind !== 'image') throw new Error('no picture');
+        expect([picture.width, picture.height]).toEqual([DEEP.width, FIELD_AT.height]);
+        const plan = built.find(o => o.kind === 'floorplan' && o.id === 'room-78');
+        if (plan?.kind !== 'floorplan') throw new Error('no outline');
+        const water = plan.drawing.layers.find(({ fill }) => fill === OUTLINE.water);
+        const top = DEEP.row * 8 - DEEP.bed * 8 - 8 - FIELD_AT.top;
+        const map = built.find(o => o.kind === 'location');
+        if (map?.kind !== 'location') throw new Error('no place');
+        const pins = map.location.map?.layers.find(({ id }) => id === 'room-78')?.landmarks;
+        expect(pins?.find(({ kind }) => kind === 'exit')?.world).toEqual(
+            worldOf(DEEP.column * 32, DEEP.row * 8 - DEEP.bed * 8),
+        );
+        expect(water?.paths).toEqual([`M${DEEP.column * 32 - DEEP.left} ${top}l16 8l-16 8l-16 -8Z`]);
+    });
+});
+
+describe('a room that no way leads into', () => {
+    it.each([
+        ['the map of the world', 'room-206'],
+        ['somebody in another room', 'room-77'],
+    ])('SMRPG-02: is drawn from where %s sets him down', (_, id) => {
+        const built = buildOf('bandits-way').find(o => o.kind === 'image' && o.id === id);
+        if (built?.kind !== 'image') throw new Error('no picture');
+        expect(built.width).toBe(FIELD_AT.width);
+    });
+
+    it('SMRPG-04: a picture goes as high as the chest that hangs highest', () => {
+        const built = buildOf('bandits-way');
+        const picture = built.find(o => o.kind === 'image' && o.id === 'room-77');
+        const map = built.find(o => o.kind === 'location');
+        if (picture?.kind !== 'image' || map?.kind !== 'location') throw new Error('no picture');
+        const { affine, landmarks } = need(
+            map.location.map?.layers.find(({ id }) => id === 'room-77'),
+            'no floor',
+        );
+        const chestAt = HUNG.row * 8 - HUNG.steps * 16;
+        expect(picture.height).toBe(FIELD_AT.top - chestAt + FIELD_AT.height);
+        expect(affine[5]).toBe(-chestAt);
+        expect(landmarks.find(({ category }) => category === 'chests')?.world).toEqual(
+            worldOf(HUNG.column * 32, chestAt),
+        );
+        /* what is above the room is black, and the room is where it was */
+        const pixelAt = (y: number): number[] => {
+            const at = (y * picture.width + 8) * 4;
+            return [...picture.pixels.subarray(at, at + 4)];
+        };
+        expect(pixelAt(0)).toEqual(SEEN.black);
+        expect(pixelAt(FIELD_AT.top - chestAt)).toEqual(SEEN.green);
+    });
+});
+
 describe('what is marked', () => {
     it('SMRPG-04: a spot of the game falls on its own spot of the picture', () => {
         const { affine, viewBox } = layerOf('Outside');
@@ -206,6 +263,11 @@ describe('what is marked', () => {
             ['Treasure chest', 'Coins'],
             ['Treasure chest', undefined],
         ]);
+    });
+
+    it('SMRPG-04: a mark is as high as the cartridge says, 16 pixels to a step', () => {
+        const [chest] = pinsOf('Outside').filter(({ category }) => category === 'chests');
+        expect(chest?.world).toEqual(worldOf(2 * 32, 10 * 8 - 3 * 16));
     });
 
     it('SMRPG-07: a hidden chest is of a kind of its own', () => {

@@ -99,6 +99,12 @@ export function leadsOf(rom: Cartridge, event: number): Leads[] {
     return leads;
 }
 
+/** Where he may be set down from the map of the world. */
+export const leadsFromWorld = (rom: Cartridge): Leads[] =>
+    Array.from({ length: ROM.fromWorld.last - ROM.fromWorld.first + 1 }, (_, i) =>
+        leadsOf(rom, ROM.fromWorld.first + i),
+    ).flat();
+
 /** Whether a chest's event counts it among the hidden ones, as the game itself does. */
 export const isHiddenChest = (rom: Cartridge, event: number): boolean =>
     [...ordersOf(rom, event)].some(
