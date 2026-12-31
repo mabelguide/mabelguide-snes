@@ -1,0 +1,43 @@
+# EarthBound
+
+Asked for on 2026-12-31: the reader, the Map drawn from the cartridge's own towns, caves and rooms, what is in them, the story in our
+own words, and nothing told before he comes to it.
+
+## The maps
+
+- **EB-01** Every town, road, cave and room of the game is built on the player's PC from their cartridge, each room a floor of the place
+  it is in and named after its town. The list of what is built names no place.
+- **EB-02** A room is drawn alone, from the game's own packed drawings, a pixel for a pixel. Packed data that goes wrong stops the build.
+- **EB-03** The Outline has the ground, water, what stands in the way, and the doors, each in a colour of its own.
+- **EB-04** A spot in the game falls on its own spot of the picture.
+- **EB-05** Houses of a kind that several towns have ("Hospital") are one place called by that word, which is no secret.
+- **EB-06** Only the US cartridge is taken. Any other file builds nothing, and says why. The game is known by the id the core makes
+  from the cartridge's own header, letter for letter.
+
+## What is marked
+
+- **EB-10** Each way out says where it leads and opens that place's map. Within a town a house is named at once; another town's name
+  waits until he has been there. A house that is only ever locked has no mark.
+- **EB-11** Each present is marked, and ticks from its own mark in the save. What is in it waits for a tap.
+- **EB-12** Telephones, healers, cash machines and shops are marked where they stand; a shop with what it sells and for how much.
+- **EB-13** Each of the eight Sanctuaries is marked, and ticks once its melody is heard.
+- **EB-14** Where a step names a spot, that spot is on the map of the step's place.
+
+## What is read
+
+- **EB-20** When any part of a sample can't be read, or the game moved on under it, the whole sample is dropped.
+- **EB-21** Nothing is shown of a value no run on the game has proved.
+- **EB-22** The arrow is where he stands and points the way he faces, on the floor his square of the sheet is part of.
+- **EB-23** While the game goes from one place to another, what was last so stands.
+- **EB-24** A fight keeps the place, and HP and PP go on.
+- **EB-25** At the title nothing is said of a save.
+- **EB-30** Whoever of the four walks with him is shown with their level, HP and PP as the meters show them, and what they wear.
+- **EB-31** What each carries, and what is with Escargo Express, is by the game's own names. Somebody who isn't with him isn't shown.
+- **EB-32** The marks of the story are the save's own.
+- **EB-33** The top line has where he is, and HP of whoever is led.
+
+## The story
+
+- **EB-40** Each step is next once the one before it is done, and a step passed by is behind him once a later one is.
+- **EB-41** The steps are short and in our own words, and give nothing away before he comes to it: nobody who can join is named.
+- **EB-42** Each melody ticks by its own mark, and none is told of before the story has come near it.

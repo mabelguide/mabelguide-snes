@@ -1,0 +1,190 @@
+import type { MapLandmark } from '@mabelguide/sdk';
+import { ROM } from './addresses.js';
+import type { Floor, Gazetteer } from './gazetteer.js';
+import { happened, holdsWhen } from './marks.js';
+import type { Door, Held, Person } from './people.js';
+import { PIN_CATEGORIES } from './pin-categories.js';
+import { toWorld } from './places.js';
+import { GOALS } from './steps.js';
+import { THING_NAMES } from './things.js';
+
+/* What a floor's map marks: the ways out of it, its presents, and who and what helps him there. */
+
+const TILE_PX = 8;
+
+/* what somebody looks like, by the number of the game's drawing */
+const TRASH_CAN = 214;
+const CASKETS: readonly number[] = [262, 322];
+const HELPS: ReadonlyArray<{
+    readonly looks: readonly number[];
+    readonly label: string;
+    readonly category: string;
+    readonly context?: string;
+}> = [
+    {
+        looks: [215, 216, 385, 411, 427],
+        label: 'Telephone',
+        category: PIN_CATEGORIES.phones,
+        context: 'Call your father from here to save.',
+    },
+    { looks: [259, 428, 447], label: 'Cash machine', category: PIN_CATEGORIES.cash },
+    {
+        looks: [189],
+        label: 'Healer',
+        category: PIN_CATEGORIES.healers,
+        context: 'Cures what a night’s sleep doesn’t.',
+    },
+];
+
+const heldName = (holds: Held): string => {
+    switch (holds.kind) {
+        case 'thing':
+            return THING_NAMES[holds.thing] ?? `Thing ${holds.thing}`;
+        case 'money':
+            return `$${holds.amount}`;
+        case 'nothing':
+            return 'Nothing';
+    }
+};
+
+const presentLabel = (looks: number): string => {
+    if (looks === TRASH_CAN) return 'Trash can';
+    return CASKETS.includes(looks) ? 'Casket' : 'Present';
+};
+
+/** Somebody who comes or goes with the story isn't there the rest of the time. */
+const awayWhen = ({ thereWhen }: Person): Pick<MapLandmark, 'hiddenWhen'> =>
+    thereWhen === null
+        ? {}
+        : { hiddenWhen: holdsWhen({ ...thereWhen, isMade: !thereWhen.isMade }) };
+
+const THINGS_A_SHOP = 7;
+const THING_BYTES = 39;
+const PRICE = 26;
+
+function goodsOf({ world: { rom } }: Gazetteer, shop: number): string {
+    const goods = [...rom.part(ROM.shops + shop * THINGS_A_SHOP, THINGS_A_SHOP)].filter(
+        thing => thing !== 0,
+    );
+    return goods
+        .map(thing => {
+            const price = rom.word(ROM.things + thing * THING_BYTES + PRICE);
+            return `${heldName({ kind: 'thing', thing })} ($${price})`;
+        })
+        .join(', ');
+}
+
+function personPin(gazetteer: Gazetteer, person: Person): MapLandmark | null {
+    const { id, x, y, looks, present, script } = person;
+    const world = toWorld(x, y);
+    if (present)
+        return {
+            id: `present-${id}`,
+            label: presentLabel(looks),
+            world,
+            kind: 'poi',
+            category: PIN_CATEGORIES.presents,
+            collectedBy: happened(present.openedMark),
+            holds: heldName(present.holds),
+        };
+    const shop = gazetteer.shops.get(script);
+    if (shop !== undefined)
+        return {
+            id: `shop-${id}`,
+            label: 'Shop',
+            world,
+            kind: 'npc',
+            category: PIN_CATEGORIES.shops,
+            context: `Sells ${goodsOf(gazetteer, shop)}.`,
+            ...awayWhen(person),
+        };
+    const help = HELPS.find(h => h.looks.includes(looks));
+    if (!help) return null;
+    const { looks: _looks, ...pin } = help;
+    return { id: `help-${id}`, ...pin, world, kind: 'poi', ...awayWhen(person) };
+}
+
+/** Where a door leads, in words: within a town, only what is there. */
+function wayName(here: Floor, there: Floor | undefined): string {
+    if (there === undefined) return 'A way out';
+    const isSameTown = there.area === here.area && there.part !== null && there.part !== here.part;
+    return `To ${isSameTown ? there.name.slice(there.area.length + 2) : there.name}`;
+}
+
+/* doors side by side that lead to one floor are one door to him */
+const NEAR_PX = 3 * TILE_PX;
+const isBeside = (a: Door, b: Door): boolean =>
+    Math.abs(a.x - b.x) <= NEAR_PX && Math.abs(a.y - b.y) <= NEAR_PX;
+
+function exitPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
+    const groups: Array<{ readonly there: Floor | undefined; readonly doors: Door[] }> = [];
+    for (const door of here.doors) {
+        const there = gazetteer.at(door.toX, door.toY);
+        /* a house that is only ever locked: its door leads to its own doorstep */
+        if (there === here) continue;
+        const group = groups.find(g => g.there === there && g.doors.some(d => isBeside(d, door)));
+        if (group) group.doors.push(door);
+        else groups.push({ there, doors: [door] });
+    }
+    /* the app takes one pin of a floor as the way to a place; the others lead there all the same */
+    const opened = new Set<string>([here.place]);
+    return groups.map(({ there, doors }, i): MapLandmark => {
+        const along = (axis: 'x' | 'y'): number =>
+            doors.reduce((sum, door) => sum + door[axis], 0) / doors.length + TILE_PX / 2;
+        const isFirst = there !== undefined && !opened.has(there.place);
+        if (there) opened.add(there.place);
+        return {
+            id: `way-${here.room.paint}-${here.room.number}-${i + 1}`,
+            label: wayName(here, there),
+            world: toWorld(along('x'), along('y')),
+            kind: 'exit',
+            category: PIN_CATEGORIES.ways,
+            /* a house of the town he stands in is no secret: only another town's name waits */
+            ...(there && there.area !== here.area ? { area: there.place } : {}),
+            ...(isFirst ? { opensPlace: there.place } : {}),
+            ...(doors.every(d => d.opensWhen !== null)
+                ? { context: 'Shut at times: it opens with the story.' }
+                : {}),
+        };
+    });
+}
+
+const SANCTUARIES = 8;
+/* the save's mark for the first, and the others after it in the game's own order */
+const FIRST_HEARD = 182;
+
+function sanctuaryPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
+    const { rom } = gazetteer.world;
+    return Array.from({ length: SANCTUARIES }, (_, i) => {
+        const at = ROM.sanctuaries + i * 4;
+        return { i, x: rom.word(at) * TILE_PX, y: rom.word(at + 2) * TILE_PX };
+    })
+        .filter(({ x, y }) => gazetteer.at(x, y) === here)
+        .map(({ i, x, y }) => ({
+            id: `sanctuary-${i + 1}`,
+            label: 'Your Sanctuary',
+            world: toWorld(x, y),
+            kind: 'poi',
+            category: PIN_CATEGORIES.sanctuaries,
+            collectedBy: happened(FIRST_HEARD + i),
+        }));
+}
+
+/** Where a step of the story is done, if somebody or something stands there: drawn for Next alone. */
+const goalPins = ({ people, place }: Floor): MapLandmark[] =>
+    people
+        .filter(({ id }) => GOALS.get(id) === place)
+        .map(({ id, x, y }) => ({
+            id: `goal-${id}`,
+            label: 'Here',
+            world: toWorld(x, y),
+            kind: 'objective',
+            goal: { locationId: place, pinId: `goal-${id}` },
+        }));
+
+export const pinsOf = (gazetteer: Gazetteer, floor: Floor): MapLandmark[] => [
+    ...exitPins(gazetteer, floor),
+    ...sanctuaryPins(gazetteer, floor),
+    ...goalPins(floor),
+    ...floor.people.flatMap(person => personPin(gazetteer, person) ?? []),
+];

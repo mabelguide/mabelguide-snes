@@ -30,3 +30,4 @@ particular to these games is here.
 | [alttp.md](alttp.md) | ALTTP-01 to ALTTP-61: A Link to the Past |
 | [super-metroid.md](super-metroid.md) | SMETROID-01 to SMETROID-36: Super Metroid |
 | [final-fantasy-vi.md](final-fantasy-vi.md) | FFVI-01 to FFVI-60: Final Fantasy VI |
+| [earthbound.md](earthbound.md) | EB-01 to EB-42: EarthBound |

@@ -32,6 +32,31 @@
       "url": "https://github.com/ff6wc/WorldsCollide"
     },
     {
+      "name": "monofuel/decompbound (MIT licence)",
+      "for": "EarthBound: how the drawings are packed and a block is put together, rewritten from its code; and where the running game keeps things",
+      "url": "https://github.com/monofuel/decompbound"
+    },
+    {
+      "name": "clickysteve/Oh-Mother-Earthbound-Save-File-Editor (MIT licence)",
+      "for": "EarthBound: how a save is laid out, read a second time against it. No code",
+      "url": "https://github.com/clickysteve/Oh-Mother-Earthbound-Save-File-Editor"
+    },
+    {
+      "name": "Herringway/ebsrc (no licence)",
+      "for": "EarthBound: where the game keeps things and what the numbers mean. Facts only, no code or text",
+      "url": "https://github.com/Herringway/ebsrc"
+    },
+    {
+      "name": "pk-hack/CoilSnake (GPL-3.0)",
+      "for": "EarthBound: how the world is laid out. Facts only, no code or text",
+      "url": "https://github.com/pk-hack/CoilSnake"
+    },
+    {
+      "name": "iSynic/earthbound-decomp-codex (MPL-2.0)",
+      "for": "EarthBound: the same facts, read a second time. Facts only, no code or text",
+      "url": "https://github.com/iSynic/earthbound-decomp-codex"
+    },
+    {
       "name": "RetroArch and its Snes9x core",
       "for": "The emulator the reads were confirmed in",
       "url": "https://github.com/libretro/snes9x"
@@ -113,6 +138,32 @@
           "name": "FINAL FANTASY 3",
           "kind": "image",
           "sha1": "057ada1c641e3e0b3ca34e6e4f4eb1b05a87143a"
+        }
+      ]
+    },
+    {
+      "id": "earthbound",
+      "title": "EarthBound",
+      "aliases": ["eb", "mother2"],
+      "inputs": [
+        {
+          "label": "EarthBound (US) cartridge file: .sfc or .smc",
+          "folders": [
+            "~/ROMs/snes",
+            "~/roms/snes",
+            "~/Emulation/roms/snes",
+            "~/retrodeck/roms/snes",
+            "~/.local/share/chimera/content/snes"
+          ],
+          "extensions": [".sfc", ".smc"]
+        }
+      ],
+      "builds": [
+        {
+          "id": "SNES-EARTH-BOUND.4048.v0",
+          "name": "EARTH BOUND",
+          "kind": "image",
+          "sha1": "d67a8ef36ef616bc39306aa1b486e1bd3047815a"
         }
       ]
     }

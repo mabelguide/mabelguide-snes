@@ -1,6 +1,8 @@
 import type { PluginAssetsModule } from '@mabelguide/sdk/plugin';
 import { linkToThePastExtractor } from './a-link-to-the-past/extractor.js';
 import { GAME_ID as LINK_TO_THE_PAST } from './a-link-to-the-past/game-id.js';
+import { earthboundExtractor } from './earthbound/extractor.js';
+import { GAME_ID as EARTHBOUND } from './earthbound/game-id.js';
 import { finalFantasyViExtractor } from './final-fantasy-vi/extractor.js';
 import { GAME_ID as FINAL_FANTASY_VI } from './final-fantasy-vi/game-id.js';
 import { superMetroidExtractor } from './super-metroid/extractor.js';
@@ -12,6 +14,7 @@ const assets: PluginAssetsModule = {
         [LINK_TO_THE_PAST, linkToThePastExtractor],
         [SUPER_METROID, superMetroidExtractor],
         [FINAL_FANTASY_VI, finalFantasyViExtractor],
+        [EARTHBOUND, earthboundExtractor],
     ]),
 };
 export default assets;

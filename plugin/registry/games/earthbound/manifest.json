@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "gameId": "earthbound",
+  "requiresStateSchema": 2,
+  "title": "EarthBound",
+  "capabilities": [
+    "map_2d",
+    "location",
+    "stats",
+    "inventory"
+  ],
+  "items": {},
+  "locations": {
+    "menus": {
+      "name": "Menus"
+    }
+  }
+}

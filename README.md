@@ -14,6 +14,7 @@ You need your own cartridge file, and only the version named here is read.
 | [The Legend of Zelda: A Link to the Past](plugin/a-link-to-the-past/README.md) | US | The whole overworld and all fourteen dungeons, floor by floor, with chests, keys, locked doors, stairs and heart pieces | Hearts, magic and what you hold; the main story step by step; a short manual |
 | [Super Metroid](plugin/super-metroid/README.md) | Japan and US | Seven areas, each room shown once you have been in it, with all 100 items, coloured doors, save rooms and bosses | Energy, weapons and suits; the story step by step; a manual with the bosses you have met and the enemies of the areas you have been in |
 | [Final Fantasy VI](plugin/final-fantasy-vi/README.md) | US version 1.1, sold as Final Fantasy III | The World Map, and every town, cave and building a room at a time, with ways out, chests, shops and save points | The party, its gear and the bag; the story step by step, with side quests; what each person can do, and the enemies you have fought |
+| [EarthBound](plugin/earthbound/README.md) | US | Every town, road, cave and house, with doors, presents and what they hold, telephones, shops and their prices, and the Sanctuaries | The story step by step; a short manual. Nothing live is shown yet: no run has proved it |
 
 The maps and pictures are made on your own PC from your own file. None are in this repository.
 
@@ -30,6 +31,7 @@ Mabel read was set beside the game's own screen:
 - **Final Fantasy VI:** twelve short runs from two saves we made ourselves. Your place in towns, in a cave and on the World Map, the party, its
   gear, the bag, one chest and the numbers in a fight agreed. No story step or side quest was done in play, and their order comes from
   reading how the game is built.
+- **EarthBound:** nothing yet. It was never run beside Mabel, so only its maps, its story's steps and its manual are there.
 
 Each game's own page (its name above) says what was run, when, and what is known to be missing or wrong.
 
@@ -50,7 +52,7 @@ yarn check-and-commit -m "feat(game): what changed" <path>...   # the check, the
 yarn audit:deps  # known advisories and licences of every locked package (needs the network; CI runs it)
 ```
 
-Each game has a folder: `plugin/a-link-to-the-past/`, `plugin/super-metroid/` and `plugin/final-fantasy-vi/`. In it are its
+Each game has a folder: `plugin/a-link-to-the-past/`, `plugin/super-metroid/`, `plugin/final-fantasy-vi/` and `plugin/earthbound/`. In it are its
 live reader (`source.ts`, run by `plugin/live.ts`), what the app shows (`pack.ts`) and what is built from the player's cartridge (`extractor.ts`,
 run by `plugin/assets.ts`). `plugin/console/` is the console, and knows no game: its cartridges, tiles and colours, and its processor
 and memory, so that a cartridge's own loading routines can draw its maps. What each game promises is in `docs/specs/`.
@@ -72,6 +74,7 @@ run is under Verification in each game's README.
 | [The Legend of Zelda: A Link to the Past](plugin/a-link-to-the-past/README.md) | `SNES-THE-LEGEND-OF-ZELDA.AF0D.v0` (unit) | 2D surfaces · multi-floor | pan/zoom | player (heading+room) | exits, items, objectives, auto-hide, notes | items (full)+gear+game icons; no missions | ref (7) |
 | [Super Metroid](plugin/super-metroid/README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; no missions | ref (9) |
 | [Final Fantasy VI](plugin/final-fantasy-vi/README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (4) |
+| [EarthBound](plugin/earthbound/README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side) | ref (1) |
 
 <!-- mabel:support-table:end -->
 

@@ -9,6 +9,9 @@ import { fakeCartridge, fileOf, PALACE } from './a-link-to-the-past/cartridge.fi
 import { linkToThePastExtractor } from './a-link-to-the-past/extractor.js';
 import { GAME_ID } from './a-link-to-the-past/game-id.js';
 import { PALACES } from './a-link-to-the-past/palaces.js';
+import { madeUpCartridge as fakeEarthbound } from './earthbound/cartridge.fixtures.js';
+import { earthboundExtractor } from './earthbound/extractor.js';
+import { GAME_ID as EARTHBOUND } from './earthbound/game-id.js';
 import { madeUpCartridge as fakeFantasy, TOWN } from './final-fantasy-vi/cartridge.fixtures.js';
 import { finalFantasyViExtractor } from './final-fantasy-vi/extractor.js';
 import { GAME_ID as FINAL_FANTASY_VI } from './final-fantasy-vi/game-id.js';
@@ -24,7 +27,7 @@ const stillClock = (): number => 0;
 
 /* The extractor as the core runs it: bundled, in the asset sandbox, reading the file by range. */
 it(
-    'ALTTP-01, SMETROID-01, FFVI-01: lists each game’s maps and builds one in the sandbox from the file on disk',
+    'ALTTP-01, SMETROID-01, FFVI-01, EB-01: lists each game’s maps and builds one in the sandbox from the file on disk',
     async () => {
         const out = fs.mkdtempSync(path.join(os.tmpdir(), 'snes-assets-'));
         await buildPlugin({ srcDir: path.resolve(__dirname), outDir: out, testedWith: ['test'] });
@@ -55,7 +58,7 @@ it(
         };
         const { sandbox, close } = open(cartridge);
         try {
-            expect(sandbox.games()).toEqual([GAME_ID, SUPER_METROID, FINAL_FANTASY_VI]);
+            expect(sandbox.games()).toEqual([GAME_ID, SUPER_METROID, FINAL_FANTASY_VI, EARTHBOUND]);
             expect(sandbox.list(GAME_ID, 'folder').assets.map(a => a.id)).toEqual([
                 'item-pictures',
                 'light-world',
@@ -92,6 +95,18 @@ it(
         } finally {
             last.close();
         }
+
+        const eagle = path.join(gameDir, 'eagle.sfc');
+        fs.writeFileSync(eagle, fakeEarthbound());
+        const newest = open(eagle);
+        try {
+            const { assets } = newest.sandbox.list(EARTHBOUND, 'folder');
+            expect(assets.map(a => a.id)).toEqual(['place-8', 'place-81']);
+            const { outputs } = newest.sandbox.build(EARTHBOUND, 'place-8');
+            expect(outputs.map(o => o.kind).sort()).toEqual(['floorplan', 'image', 'location']);
+        } finally {
+            newest.close();
+        }
     },
     BUILD_AND_SANDBOX_TIMEOUT_MS,
 );
@@ -103,6 +118,7 @@ it('makes what the core takes', () => {
     );
     outputs.push(...superMetroidExtractor().buildAsset('crateria', [fileOf(fakeMetroid())]));
     outputs.push(...finalFantasyViExtractor().buildAsset(`map-${TOWN}`, [fileOf(fakeFantasy())]));
+    outputs.push(...earthboundExtractor().buildAsset('place-81', [fileOf(fakeEarthbound())]));
     expect(outputs.length).toBeGreaterThan(7);
     expect(outputs.every(isValidAssetOutput)).toBe(true);
 });

@@ -11,6 +11,8 @@ import { buildPlugin } from '@mabelguide/sdk/build';
 import { inspectPlugin, loadQuickJs, readPluginManifest } from '@mabelguide/sdk/host';
 import { expect, it } from 'vitest';
 import { FakeGame } from './a-link-to-the-past/running.fixtures.js';
+import { FakeGame as FakeEarthbound } from './earthbound/running.fixtures.js';
+import { TOLD_NAMES as EARTHBOUND_NAMES } from './earthbound/story.fixtures.js';
 import { FakeGame as FakeFantasy } from './final-fantasy-vi/running.fixtures.js';
 import { TOLD_NAMES as FANTASY_NAMES } from './final-fantasy-vi/story.fixtures.js';
 import { FakeGame as FakeMetroid } from './super-metroid/running.fixtures.js';
@@ -20,6 +22,7 @@ const TOLD_NAMES: Record<string, readonly string[]> = {
     /* the Power Bombs are a thing of their own: their count doesn't tell of the Bombs */
     'super-metroid': ['Bombs'],
     'final-fantasy-vi': FANTASY_NAMES,
+    earthbound: EARTHBOUND_NAMES,
 };
 
 /*
@@ -91,6 +94,17 @@ it(
         const asked = [...catalogueFlagRefs(fantasyPack.catalogue)];
         expect(asked.filter(f => !(f in there.flags))).toEqual([]);
         expect(fantasyPack.catalogue.flagSets.filter(s => !(s in (there.flagSets ?? {})))).toEqual([]);
+        /* nothing it reads is proved by a run yet, so it says nothing: evidence.ts. What it would say
+         * is asked of the reader with every group on */
+        const earthbound = plugin.live.sources.find(s => s.gameId === 'earthbound');
+        const earthboundPack = plugin.live.packs.find(p => p.id === 'earthbound');
+        const onett = new FakeEarthbound();
+        expect(earthbound?.createSession(onett.memory)?.poll()).toBeNull();
+        const all = onett.state();
+        if (!all || !earthboundPack) throw new Error('no state, or no pack, for EarthBound');
+        const told = [...catalogueFlagRefs(earthboundPack.catalogue)];
+        expect(told.filter(f => !(f in all.flags))).toEqual([]);
+        expect(earthboundPack.catalogue.flagSets.filter(s => !(s in (all.flagSets ?? {})))).toEqual([]);
         /* the pack contract: every condition, slot and counter names something the catalogue has */
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the
