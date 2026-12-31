@@ -1,0 +1,496 @@
+import { from, type Stretch } from './marks.js';
+
+/*
+ * The story in short steps, in our own words: the place, and the one trick worth knowing. Nothing here
+ * is the game's text, and no title says how a step turns out. A step is over once its mark of the
+ * save is in the stretch given, or once anything after it is.
+ */
+
+/** Somebody or something on a map that a step is done at, by the event it sets off. */
+export interface Goal {
+    readonly map: number;
+    readonly event: number;
+}
+
+export interface Step {
+    /** Never changes once released: a player's own ticks are kept by it. */
+    readonly id: `step-${string}`;
+    readonly title: string;
+    readonly text: string;
+    readonly place: string;
+    readonly goal?: Goal;
+    /** a seed or a chest, which has a pin of its own */
+    readonly pin?: string;
+    /** None for the last, which the game never saves. */
+    readonly over: Stretch | null;
+    /** done in any order with its neighbours: only its own mark ends it */
+    readonly isFree?: true;
+}
+
+export interface Chapter {
+    readonly id: `chapter-${string}`;
+    readonly title: string;
+    readonly steps: readonly Step[];
+}
+
+/** A Mana Seed under the seal: before that its mark may be of one stolen, or not yet touched. */
+export const sealed = (mark: number): Stretch => ({ mark, least: 1, most: 2 });
+
+const SWORD: Chapter = {
+    id: 'chapter-sword',
+    title: 'The Old Sword',
+    steps: [
+        {
+            id: 'step-sword',
+            title: 'Find a way out of the stream',
+            text: 'There is no climbing back up. Follow the water to the old sword that stands in it, and pull.',
+            place: 'below-the-falls',
+            goal: { map: 128, event: 0x103 },
+            over: from(0x10, 1),
+        },
+        {
+            id: 'step-home',
+            title: 'Go home to the village',
+            text: 'The sword cuts the bushes in the way. In a fight, wait for the gauge to fill again before each blow: one struck early is weak.',
+            place: 'potos',
+            over: from(0x10, 5),
+        },
+        {
+            id: 'step-pit',
+            title: 'Speak to your friends in the village',
+            text: 'You end up below, with something large. Keep away from it while your gauge fills, then strike once and step back.',
+            place: 'potos',
+            over: from(0x10, 7),
+        },
+        {
+            id: 'step-elder',
+            title: 'Hear what the elder decides',
+            text: 'Before you leave the village, open the chest downstairs in his house.',
+            place: 'potos',
+            over: from(0x10, 11),
+        },
+        {
+            id: 'step-palace',
+            title: 'Go to the Water Palace',
+            text: 'It lies past Potos Field and the crossroads. The first shot from the cannon in Potos Field is paid for, and takes you there. Speak to both of those inside until you have held up the sword.',
+            place: 'water-palace',
+            goal: { map: 139, event: 0x130 },
+            over: from(0x11, 11),
+        },
+    ],
+};
+
+const THREE: Chapter = {
+    id: 'chapter-three',
+    title: 'Two Who Come Along',
+    steps: [
+        {
+            id: 'step-castle',
+            title: 'Look in at Pandora Castle',
+            text: 'If you are caught on the road there, wait: help comes. Whoever storms out of the castle without you can be found again in the Haunted Forest.',
+            place: 'pandora-castle',
+            over: from(0x13, 2),
+        },
+        {
+            id: 'step-navel',
+            title: 'Go down into Gaia’s Navel',
+            text: 'The cave is past Pandora Field. It leads down to the Dwarf Village.',
+            place: 'gaias-navel',
+            over: from(0x11, 12),
+        },
+        {
+            id: 'step-smith',
+            title: 'Have the smith see to your sword',
+            text: 'The forge is in the Dwarf Village, and he wants 100 GP. From now on he can better any weapon you have an orb for.',
+            place: 'dwarf-village',
+            goal: { map: 294, event: 0x1b0 },
+            over: from(0x14, 2),
+        },
+        {
+            id: 'step-show',
+            title: 'See the dwarves’ show',
+            text: 'It costs 50 GP. Then go back to the elder’s room beside it.',
+            place: 'dwarf-village',
+            goal: { map: 296, event: 0x1ca },
+            over: from(0x15, 5),
+        },
+        {
+            id: 'step-quake',
+            title: 'Find out what shakes the ground',
+            text: 'Walk back into the village with your HP full. Nothing happens until the smith has seen to your sword.',
+            place: 'dwarf-village',
+            over: from(0x14, 4),
+        },
+        {
+            id: 'step-axe',
+            title: 'Buy the axe',
+            text: 'The smith has one for 100 GP. It breaks boulders, and cuts what grows across the Haunted Forest.',
+            place: 'dwarf-village',
+            goal: { map: 294, event: 0x1b0 },
+            over: from(0x14, 7),
+        },
+        {
+            id: 'step-forest',
+            title: 'Find the castle in the Haunted Forest',
+            text: 'Go north from Gaia’s Navel. If the girl isn’t with you, look for her in the forest first.',
+            place: 'haunted-forest',
+            over: from(0x17, 1),
+        },
+        {
+            id: 'step-witch',
+            title: 'Climb to the lady of the castle',
+            text: 'Afterwards open both chests in her chamber: one holds the whip, which takes you over gaps from here on.',
+            place: 'witchs-castle',
+            pin: 'chest-306-1673',
+            over: from(0xd9, 2),
+        },
+    ],
+};
+
+const SEEDS: Chapter = {
+    id: 'chapter-seeds',
+    title: 'Water and Earth',
+    steps: [
+        {
+            id: 'step-falls',
+            title: 'Look behind the waterfall',
+            text: 'The cave is beside the Water Palace. Have the whip in hand where a post stands across a gap. Whoever is freed there gives you magic.',
+            place: 'underground-cave',
+            over: from(0xa9, 1),
+        },
+        {
+            id: 'step-lava',
+            title: 'Cool the lava below the dwarves',
+            text: 'Cast the water spirit’s magic on the crystal orb there: any spell of the sprite’s will do.',
+            place: 'dwarf-village',
+            goal: { map: 291, event: 0x239 },
+            over: from(0x18, 2),
+        },
+        {
+            id: 'step-earth',
+            title: 'Reach the seed below the earth',
+            text: 'Other crystal orbs on the way each want one spirit’s magic. Bring MP to spare. At the end touch the seed.',
+            place: 'underground-palace',
+            pin: 'seed-276',
+            over: sealed(0x91),
+        },
+        {
+            id: 'step-ruins',
+            title: 'Look into the ruins south of Pandora',
+            text: 'Hear what they say at Pandora Castle first. The people inside the ruins aren’t themselves.',
+            place: 'pandora-ruins',
+            over: from(0x1a, 8),
+        },
+        {
+            id: 'step-rope',
+            title: 'Fetch a rope from Gaia’s Navel',
+            text: 'It is in a chest where the lava used to be. Without it nobody lets you down the new hole in the Dwarf Village. On your way: the treasury of Pandora Castle is open to you now, with six chests.',
+            place: 'gaias-navel',
+            pin: 'chest-289-1671',
+            over: from(0xd7, 1),
+        },
+        {
+            id: 'step-thieves',
+            title: 'Go after the thieves',
+            text: 'Climb down the hole in the Dwarf Village. A chest on their ship holds a weapon orb.',
+            place: 'iron-ship',
+            over: from(0x1b, 5),
+        },
+        {
+            id: 'step-return',
+            title: 'Bring the seed back where it belongs',
+            text: 'Heal and save before you go in: you are expected. Then hold the sword up to the seed once more.',
+            place: 'water-palace',
+            pin: 'seed-139',
+            over: from(0x1e, 7),
+        },
+    ],
+};
+
+const UPPER: Chapter = {
+    id: 'chapter-upper',
+    title: 'The Upper Land',
+    steps: [
+        {
+            id: 'step-upper',
+            title: 'Fly to the Upper Land',
+            text: 'The cannon in Potos Field reaches that far now, for 50 GP.',
+            place: 'potos-field',
+            goal: { map: 159, event: 0xce },
+            over: from(0x20, 1),
+        },
+        {
+            id: 'step-moogles',
+            title: 'Give the moogles their village back',
+            text: 'It is reached from the summer wood. Two chests with weapon orbs stand there: open them now, for each is gone once you have found a later orb of its kind.',
+            place: 'moogle-village',
+            over: from(0x20, 3),
+        },
+        {
+            id: 'step-seasons',
+            title: 'Walk once through the whole year',
+            text: 'Speak to a moogle in the village first. Then go from spring through summer, autumn and winter into spring again, and never turn back.',
+            place: 'upper-land',
+            over: from(0x21, 2),
+        },
+        {
+            id: 'step-wind',
+            title: 'Reach the seed of the wind',
+            text: 'Go through the village the wood hid. Something waits in the clearing behind it.',
+            place: 'wind-palace',
+            pin: 'seed-273',
+            over: sealed(0x92),
+        },
+        {
+            id: 'step-west',
+            title: 'Open the way out of the wood',
+            text: 'Cast the wind spirit’s magic on the crystal orb in the Upper Land.',
+            place: 'upper-land',
+            goal: { map: 41, event: 0x25a },
+            over: from(0x20, 4),
+        },
+        {
+            id: 'step-matango',
+            title: 'Call on the king of Matango',
+            text: 'He sends you to the cave behind the castle. A chest upstairs in his bedroom holds a weapon orb.',
+            place: 'matango',
+            over: from(0x24, 3),
+        },
+        {
+            id: 'step-cave',
+            title: 'Search the cave behind Matango',
+            text: 'Cast the earth spirit’s magic on the crystal orb in the side cave. Heal before you go into the hollow.',
+            place: 'matango-cave',
+            goal: { map: 307, event: 0x27e },
+            over: from(0x24, 7),
+        },
+    ],
+};
+
+const SAND: Chapter = {
+    id: 'chapter-sand',
+    title: 'Sand and Snow',
+    steps: [
+        {
+            id: 'step-desert',
+            title: 'Take the cannon to the desert',
+            text: 'The cannon in the north of the Upper Land flies there. Wherever you land, keep walking: you are picked up before long.',
+            place: 'desert',
+            over: from(0x28, 1),
+        },
+        {
+            id: 'step-ship',
+            title: 'Find the other two on the ship',
+            text: 'The sailor in Cabins 2 helps you past the guards. Look in the stores, then in the captain’s room.',
+            place: 'sandship',
+            over: from(0x28, 12),
+        },
+        {
+            id: 'step-stove',
+            title: 'Find out what keeps the snow warm',
+            text: 'The cannon in Kakkara flies to the Ice Country. In the resort, knock on the big stove.',
+            place: 'snow-town',
+            over: from(0xaa, 1),
+        },
+        {
+            id: 'step-ice',
+            title: 'Climb the castle of ice',
+            text: 'Save on the way up. In the pool all three have to be beaten before the way goes on.',
+            place: 'ice-castle',
+            over: from(0x26, 6),
+        },
+        {
+            id: 'step-fire',
+            title: 'Take the seed back to the Fire Palace',
+            text: 'It is in the Kakkara Desert. The water spirit’s magic helps with the crystal orb among the pillars.',
+            place: 'fire-palace',
+            pin: 'seed-349',
+            over: sealed(0x93),
+        },
+    ],
+};
+
+/* said twice, for both are the last calls before the way back shuts */
+const CASTLE_SHUTS = 'Nobody gets back into this castle once you have left it';
+
+const EMPIRE: Chapter = {
+    id: 'chapter-empire',
+    title: 'In the Empire',
+    steps: [
+        {
+            id: 'step-southtown',
+            title: 'Slip into Northtown',
+            text: 'The cannon in Kakkara flies to Southtown now. A woman in one of the houses knows a number: give it to the man by the sewers.',
+            place: 'southtown',
+            goal: { map: 124, event: 0x399 },
+            over: from(0x32, 1),
+        },
+        {
+            id: 'step-halls',
+            title: 'Search the ruins of Northtown',
+            text: 'Two chests with weapon orbs stand outside, and one is inside. Go in with your HP full: two fights follow close on each other.',
+            place: 'northtown-ruins',
+            over: from(0x32, 2),
+        },
+        {
+            id: 'step-news',
+            title: 'Go back to those who hide in Northtown',
+            text: 'Shop and have your weapons bettered before you follow them. The castle comes next, and you don’t choose when you leave it.',
+            place: 'northtown',
+            over: from(0x32, 3),
+        },
+        {
+            id: 'step-invited',
+            title: 'Go to the castle as a guest',
+            text: `${CASTLE_SHUTS}. What it holds can still be fetched until you go into the throne room.`,
+            place: 'empire-castle',
+            over: from(0x34, 2),
+        },
+        {
+            id: 'step-cellars',
+            title: 'Get out of the cellars',
+            text: 'Speak to everyone there, then to the guard. The chest in Cellars 1 holds 1000 GP.',
+            place: 'empire-castle',
+            over: from(0x34, 4),
+        },
+        {
+            id: 'step-throne',
+            title: 'Climb to the throne room',
+            text: `${CASTLE_SHUTS}, and from the throne room there is no turning round. First open the two chests with weapon orbs in Room 1 and the one with 1000 GP in Cellars 1, and save.`,
+            place: 'empire-castle',
+            pin: 'chest-383-1650',
+            over: from(0x35, 8),
+        },
+        {
+            id: 'step-thanks',
+            title: 'Take the king home to Matango',
+            text: 'He tells you how to fly. After that every place on the world is open, in any order.',
+            place: 'matango',
+            /* 15 from the rescue until he is home, and 10 from then on */
+            over: { mark: 0x24, least: 10, most: 10 },
+        },
+    ],
+};
+
+const SKIES: Chapter = {
+    id: 'chapter-skies',
+    title: 'Where the Wings Take You',
+    steps: [
+        {
+            id: 'step-dark',
+            title: 'Reach the seed in the mountains',
+            text: 'The palace opens from a cave on the ledges of the Mountain Road, near Mandala.',
+            place: 'dark-palace',
+            pin: 'seed-375',
+            over: sealed(0x95),
+            isFree: true,
+        },
+        {
+            id: 'step-gold',
+            title: 'Ask in Gold City about the tower',
+            text: 'The one who stands in the north of the town knows who had the key.',
+            place: 'gold-city',
+            goal: { map: 113, event: 0xb3 },
+            over: from(0x30, 3),
+            isFree: true,
+        },
+        {
+            id: 'step-key',
+            title: 'Look for the tower’s key in Southtown',
+            text: 'The woman who knew the number has found something among her husband’s things.',
+            place: 'southtown',
+            goal: { map: 124, event: 0x399 },
+            over: from(0x37, 1),
+            isFree: true,
+        },
+        {
+            id: 'step-light',
+            title: 'Climb the golden tower',
+            text: 'A fight waits in each of its two halls. Its two chests hold weapon orbs.',
+            place: 'gold-tower',
+            pin: 'seed-120',
+            over: sealed(0x94),
+            isFree: true,
+        },
+        {
+            id: 'step-moon',
+            title: 'Cross the sea of stars',
+            text: 'It begins at the end of the Kakkara Desert. In the darkness of the palace, cast the light spirit’s magic on the crystal orb: the golden tower comes first.',
+            place: 'moon-palace',
+            pin: 'seed-351',
+            over: sealed(0x96),
+            isFree: true,
+        },
+        {
+            id: 'step-tasnica',
+            title: 'See the king of Tasnica',
+            text: 'Go in healed. Afterwards speak to him and to the knight beside him: you are given a weapon orb.',
+            place: 'tasnica',
+            goal: { map: 51, event: 0x2d4 },
+            over: from(0x3c, 6),
+            isFree: true,
+        },
+        {
+            id: 'step-sage',
+            title: 'Take the sage’s test',
+            text: 'He is home only once you have been to three palaces and to Tasnica. Rest first: those at the far end of his cave are your match in everything.',
+            place: 'sages-cave',
+            goal: { map: 18, event: 0x3dc },
+            over: from(0x3f, 6),
+        },
+    ],
+};
+
+const SUNKEN: Chapter = {
+    id: 'chapter-sunken',
+    title: 'What Lay Below the Sea',
+    steps: [
+        {
+            id: 'step-tree',
+            title: 'Go into the palace on the coral',
+            text: 'It stands on the coral in the southern sea. A chest in Hall 3 holds a sword orb.',
+            place: 'tree-palace',
+            over: from(0x97, 2),
+        },
+        {
+            id: 'step-city',
+            title: 'Find a way through the city below',
+            text: 'Speak to the knight above first. Chests with weapon orbs stand in the tunnels and in the ruins.',
+            place: 'lost-continent',
+            over: from(0x40, 4),
+        },
+        {
+            id: 'step-round',
+            title: 'Reach the round room',
+            text: 'More than one fight waits there. Go in with full HP and MP.',
+            place: 'tree-palace',
+            over: from(0x41, 3),
+        },
+        {
+            id: 'step-clouds',
+            title: 'Fly to the land behind the clouds',
+            text: 'Hear what they tell you above the city, then fly to where the clouds have parted.',
+            place: 'pure-land',
+            over: from(0x46, 1),
+        },
+        {
+            id: 'step-gates',
+            title: 'Walk on to the great tree',
+            text: 'A guardian keeps each part of the way shut, and each leaves you a weapon orb. Offered to save on the way, say yes.',
+            place: 'pure-land',
+            over: from(0x46, 7),
+        },
+        {
+            id: 'step-fortress',
+            title: 'Go aboard the fortress',
+            text: 'The last way of all. Have every weapon bettered and your bags full before you land on it.',
+            place: 'mana-fortress',
+            over: null,
+        },
+    ],
+};
+
+export const CHAPTERS: readonly Chapter[] = [
+    ...[SWORD, THREE, SEEDS, UPPER, SAND, EMPIRE, SKIES, SUNKEN],
+];
+export const STEPS: readonly Step[] = CHAPTERS.flatMap(c => c.steps);

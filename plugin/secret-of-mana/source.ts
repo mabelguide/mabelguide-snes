@@ -4,6 +4,7 @@ import { HERO, MAPS, MOMENT_BYTES, RAM } from './addresses.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
 import { GAME_ID, US_BUILD } from './game-id.js';
 import { partOf, WORLD } from './gazetteer.js';
+import { MARKS, ORB_MARKS, STORY_SET, storyBytes } from './marks.js';
 import { GIRL, HEROES, SPELLS, SPIRITS, SPRITE, WEAPONS } from './names.js';
 import { flightHeading, headingOf, MENUS, toWorld, WORLD_ROOM } from './places.js';
 
@@ -20,6 +21,9 @@ const FORGED = 0x3f;
 const WEAPON_KIND = 0x07;
 const FLIES_ITSELF = 0x0f;
 const WORLD_PLACES = 4096;
+const A_MARK = 0x0f;
+/* the marks that say for each kind of weapon how many orbs it can take by now */
+const FOUND = 0xc0;
 
 export const HERO_KEYS = ['level', 'hp', 'maxHp', 'mp', 'maxMp', 'weapon'] as const;
 /** A hero's own counter, by number from one. */
@@ -27,6 +31,8 @@ export const heroCounter = (who: number, key: (typeof HERO_KEYS)[number]): strin
     `hero${who}_${key}`;
 /** How far a kind of weapon is forged, from one: left out before the first of its kind is found. */
 export const weaponCounter = (kind: number): string => `weapon${kind}`;
+/** How many orbs of a kind were found, left out before the first. */
+export const orbCounter = (kind: number): string => `orbs${kind}`;
 /** The spells of the girl (2) or the sprite (3): a byte for each spirit, as the game has them. */
 export const spellSet = (who: number): string => `spells${who}`;
 
@@ -59,6 +65,10 @@ interface Raw {
     readonly money: number;
     /** for each kind how often it was forged, null before it is found */
     readonly weapons: readonly (number | null)[];
+    /** for each kind how many orbs were found */
+    readonly orbs: readonly number[];
+    /** the story's marks, as the pack asks for them (marks.ts) */
+    readonly story: readonly number[];
 }
 
 function heroAt(heroes: Bytes, index: number): Hero | null {
@@ -92,15 +102,16 @@ function readRaw(memory: GameMemory): Raw | null {
     const moment = at(RAM.moment, MOMENT_BYTES);
     const heroes = at(RAM.heroes, HEROES.length * HERO.bytes);
     const weapons = at(RAM.weapons, WEAPONS.length);
-    const orbs = at(RAM.orbs, WEAPONS.length);
+    const marks = at(RAM.marks, MARKS);
     const money = at(RAM.money, 3);
-    if (!screen || !moment || !heroes || !weapons || !orbs || !money) return null;
+    if (!screen || !moment || !heroes || !weapons || !marks || !money) return null;
     const word = (offset: number): number => moment.readUInt16LE(offset - RAM.moment);
     const byte = (offset: number): number => moment.readUInt8(offset - RAM.moment);
     /* the led one's record, or the first's where the word is none of the three */
     const led = Math.floor(word(RAM.leader) / HERO.bytes) % HEROES.length;
     const record = led * HERO.bytes;
     const brightness = byte(RAM.brightness);
+    const mark = (number: number): number => marks.readUInt8(number) & A_MARK;
     return {
         isInFlight: screen.readUInt8(0) === 0,
         fliesItself: (byte(RAM.flight) & FLIES_ITSELF) !== 0,
@@ -117,9 +128,11 @@ function readRaw(memory: GameMemory): Raw | null {
         money: money.readUInt16LE(0) + (money.readUInt8(2) << 16),
         weapons: WEAPONS.map((_, kind) => {
             /* the sword is in the pack from the start: it is found once an orb may be had for it */
-            const [form, orb] = [weapons.readUInt8(kind), orbs.readUInt8(kind)];
-            return form === NO_WEAPON || orb === 0 ? null : form & FORGED;
+            const [form, found] = [weapons.readUInt8(kind), mark(FOUND + kind)];
+            return form === NO_WEAPON || found === 0 ? null : form & FORGED;
         }),
+        orbs: ORB_MARKS.map(mark),
+        story: storyBytes(mark),
     };
 }
 
@@ -133,7 +146,7 @@ const outOfPlay = (asOf: number): GameState => ({
 });
 
 function countersOf(
-    { money, weapons }: Raw,
+    { money, weapons, orbs }: Raw,
     party: readonly Hero[],
     tracked: Tracked,
 ): Record<string, number> {
@@ -150,6 +163,9 @@ function countersOf(
     if (tracked.has('weapons'))
         for (const [kind, forged] of weapons.entries())
             if (forged !== null) counters[weaponCounter(kind)] = forged + 1;
+    if (tracked.has('story'))
+        for (const [kind, found] of orbs.entries())
+            if (found > 0) counters[orbCounter(kind)] = found;
     return counters;
 }
 
@@ -171,7 +187,7 @@ function whereIn(raw: Raw): Pick<GameState, 'locationId' | 'position'> {
     };
 }
 
-function spellsIn(party: readonly Hero[]): Pick<GameState, 'flagSets' | 'inventory'> {
+function spellsIn(party: readonly Hero[]): Required<Pick<GameState, 'flagSets' | 'inventory'>> {
     const of = (who: number): number[] =>
         /* somebody who isn't there has none: a list left out reads as not known */
         [...(party.find(hero => hero.who === who)?.spells ?? SPIRITS.map(() => 0))];
@@ -186,6 +202,7 @@ function spellsIn(party: readonly Hero[]): Pick<GameState, 'flagSets' | 'invento
 
 function stateOf(raw: Raw, party: readonly Hero[], asOf: number, tracked: Tracked): GameState {
     const { locationId, position } = whereIn(raw);
+    const spells = tracked.has('spells') ? spellsIn(party) : { flagSets: {} };
     return {
         phase: 'in_stage',
         provenance: { source: 'ram', asOf },
@@ -193,7 +210,11 @@ function stateOf(raw: Raw, party: readonly Hero[], asOf: number, tracked: Tracke
         position: tracked.has('position') ? position : null,
         objectives: {},
         flags: {},
-        ...(tracked.has('spells') ? spellsIn(party) : { flagSets: {} }),
+        ...spells,
+        flagSets: {
+            ...spells.flagSets,
+            ...(tracked.has('story') ? { [STORY_SET]: [...raw.story] } : {}),
+        },
         counters: countersOf(raw, party, tracked),
     };
 }

@@ -1,6 +1,8 @@
+import type { Condition } from '@mabelguide/sdk';
 import { ROM } from './addresses.js';
 import { doorAt, DOORS, leadsTo } from './events.js';
 import type { Maps } from './maps.js';
+import { within, type Stretch } from './marks.js';
 import { SHEET, type FlagOf, type Layer } from './pieces.js';
 
 /* The ways out of a map: the fields that set something off, and where that takes one. */
@@ -9,6 +11,30 @@ const GROUND_BYTES = 4;
 const OWN_FIELD = 0x80;
 const WAY_BACK = 0x10;
 const BLOCKS = 0xc0;
+/* the highest a mark counts */
+const LAST = 15;
+
+/** The maps whose ways out the story moves, and the marks that do it (held by cartridge.test.ts). */
+export const MOVES_WAYS: ReadonlyMap<number, readonly number[]> = new Map<
+    number,
+    readonly number[]
+>([
+    ...[60].map(map => [map, [0x21]] as const),
+    ...[73, 284].map(map => [map, [0x14]] as const),
+    ...[111, 119].map(map => [map, [0x37]] as const),
+    ...[164, 167].map(map => [map, [0x1a]] as const),
+    ...[418, 431].map(map => [map, [0x44]] as const),
+    ...[357, 360].map(map => [map, [0x56]] as const),
+    [198, [0x46]],
+    [240, [0x2b]],
+    [277, [0xa9]],
+    [287, [0x14, 0x1b]],
+    [312, [0x1c]],
+    [370, [0x38]],
+    [377, [0x34]],
+    [386, [0x35]],
+    [403, [0x2d]],
+]);
 
 export interface Way {
     /** the middle of its fields, in fields */
@@ -68,6 +94,60 @@ function spotsOf(maps: Maps, map: number, which: 0 | 1, layer: Layer): Spot[] {
 
 const isBeside = (a: Spot, b: Spot): boolean =>
     Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1 && a.to.join() === b.to.join();
+
+/** A way out, and when it is there: null is always. */
+export interface TimedWay extends Way {
+    readonly when: Condition | null;
+}
+
+const keyOf = ({ x, y, to }: Way): string => `${to.join()} ${x} ${y}`;
+
+/** What a mark may be without the map changing under it, first to last. */
+export function stretchesOf(maps: Maps, map: number, mark: number): Stretch[] {
+    const starts = new Set([0]);
+    for (const { flag, least, most } of maps.list(map))
+        if (flag === mark) {
+            starts.add(least);
+            starts.add(most + 1);
+        }
+    const sorted = [...starts].filter(value => value <= LAST).sort((a, b) => a - b);
+    return sorted.map((least, i) => ({ mark, least, most: (sorted[i + 1] ?? LAST + 1) - 1 }));
+}
+
+/**
+ * The ways out of a map over the whole story: as it is at first, and with each mark that moves a way
+ * at each of its values, the others untouched.
+ */
+export function waysOverTime(
+    maps: Maps,
+    map: number,
+    which: 0 | 1,
+    marks = MOVES_WAYS.get(map) ?? [],
+): TimedWay[] {
+    const atFirst = new Set<string>();
+    const ways = new Map<string, { way: Way; there: Stretch[]; gone: Stretch[] }>();
+    const states = marks.flatMap(mark => stretchesOf(maps, map, mark));
+    const perState = states.map(state => ({
+        state,
+        now: waysOf(maps, map, which, flag => (flag === state.mark ? state.least : 0)),
+    }));
+    const first = waysOf(maps, map, which, () => 0);
+    for (const way of first) atFirst.add(keyOf(way));
+    for (const way of [...first, ...perState.flatMap(({ now }) => now)])
+        ways.set(keyOf(way), { way, there: [], gone: [] });
+    for (const { state, now } of perState) {
+        const keys = new Set(now.map(keyOf));
+        for (const [key, { there, gone }] of ways) (keys.has(key) ? there : gone).push(state);
+    }
+    return [...ways].map(([key, { way, there, gone }]) => {
+        if (gone.length === 0) return { ...way, when: null };
+        /* one there from the start goes with any mark that takes it; another comes with any that brings it */
+        const when: Condition = atFirst.has(key)
+            ? { not: { any: gone.map(within) } }
+            : { any: there.map(within) };
+        return { ...way, when };
+    });
+}
 
 /** The fields side by side that lead to one place are one way out. */
 export function waysOf(maps: Maps, map: number, which: 0 | 1, flagOf: FlagOf): Way[] {

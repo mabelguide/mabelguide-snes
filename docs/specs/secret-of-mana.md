@@ -1,7 +1,7 @@
 # Secret of Mana
 
 Asked for on 2026-12-31, as a first part: the Map drawn from the cartridge, the ways out by name, the world seen from above, and the
-reader. The story's steps, chests, orbs and a manual come later.
+reader. A second part, asked for the same day: Missions and Next, and the chests, orbs and Mana Seeds on the Map. A manual comes later.
 
 ## The maps
 
@@ -21,10 +21,12 @@ reader. The story's steps, chests, orbs and a manual come later.
 ## The ways out
 
 - **MANA-10** Each way out is marked and says where it leads, from the game's own doors; another place's name waits until they have been
-  there. Where the story decides between several places, it says only that it goes on.
+  there. A scene or a fight on the way there isn't named. Where the story picks between several places, it says only that it goes on.
 - **MANA-11** On one floor, one mark opens a place's map, however many lead there.
 - **MANA-12** The world seen from above is a place of its own, drawn from its own tiles, and its Outline has water and where one can land.
 - **MANA-13** The world has one sign for each place one comes down at, its name kept back until they have been there.
+
+- **MANA-14** A way out that the story moves, opens or shuts is marked only while the save says it is there. The drawing itself stays as MANA-04 has it.
 
 ## What is read
 
@@ -40,3 +42,28 @@ reader. The story's steps, chests, orbs and a manual come later.
 - **MANA-31** A weapon is told of once it is found, with how often it was forged.
 - **MANA-32** Each of the 42 spells is told of once its spirit has given it, under that spirit, and to whom.
 - **MANA-33** The top line has where they are, and everyone's HP.
+
+## The story
+
+Decided with milestone 2 (2026-12-31): the place and the one trick, never a guide's steps, and no names before the player has met them.
+
+- **MANA-40** What the save remembers of the story is read from the save's own marks, and a page asks for a mark's value or a stretch of them.
+- **MANA-41** Each step of the story is next once the one before it is done, and is done by a mark of the save or by any later step's. Where the marks
+  aren't read, nothing is said to be done.
+- **MANA-42** What can be done in any order may be told as soon as the first of it is, and ends by its own mark alone. A seed that was stolen isn't at rest, and a mark
+  that comes down again is read as what it then says.
+- **MANA-43** A step is told in a few words of ours: the place, the one trick. It is read out only once they come to it, and names nobody.
+- **MANA-44** What can be lost for good is said while it can still be had, without telling why.
+- **MANA-45** The seven Mana Seeds that can be sealed are a list of their own, each ticked by its own mark and told once the story has come near it. The eighth can't be
+  sealed, so it isn't asked for.
+- **MANA-46** Two favours that end in a gift are missions beside the story, told once they can be done.
+
+## What stands on the Map
+
+- **MANA-50** A chest the save has a mark for is on the Map, says what is in it, and is ticked once opened. One the story puts there later is marked
+  once it stands.
+- **MANA-51** A chest with a weapon orb has no mark of its own: it stands until so many orbs of its kind are found. It is marked while it stands, says until how many,
+  and is never ticked.
+- **MANA-52** Each Mana Seed is marked where it rests, once however many ways it looks.
+- **MANA-53** Where a step is done with somebody or something, that spot is marked while the step is next, and at no other time. Every spot a page speaks of is on the map it names.
+- **MANA-54** How many weapon orbs of a kind were found is shown as a count, from the first on. Which orbs they were isn't said.

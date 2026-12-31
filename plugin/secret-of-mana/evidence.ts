@@ -14,6 +14,8 @@ export const EVIDENCE_GROUPS = [
     'weapons',
     /* which spells the girl and the sprite have */
     'spells',
+    /* the marks of the story: steps, seeds, chests, and how many orbs of each kind were found */
+    'story',
 ] as const;
 
 export type EvidenceGroup = (typeof EVIDENCE_GROUPS)[number];

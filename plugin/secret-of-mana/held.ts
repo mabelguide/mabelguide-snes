@@ -1,6 +1,6 @@
 import type { Catalogue, CatalogueLayout, Condition } from '@mabelguide/sdk';
 import { GIRL, HEROES, SPELLS, SPRITE, WEAPONS, type Spell } from './names.js';
-import { heroCounter, spellSet, weaponCounter } from './source.js';
+import { heroCounter, orbCounter, spellSet, weaponCounter } from './source.js';
 
 /* What each of the three has: level, HP, MP, the weapon in hand and the spells, and how far each kind
  * of weapon is forged. A weapon or a spell is named once it is there. */
@@ -34,6 +34,11 @@ export const COUNTERS: Catalogue['counters'] = [
         ];
     }),
     ...WEAPONS.map((label, kind) => ({ id: weaponCounter(kind), label, amount: true as const })),
+    ...WEAPONS.map((label, kind) => ({
+        id: orbCounter(kind),
+        label: `${label} orbs`,
+        amount: true as const,
+    })),
 ];
 
 const spellList = (who: Spell['who']): CatalogueLayout => {
@@ -63,6 +68,13 @@ export const LAYOUTS: Catalogue['inventoryLayouts'] = [
         title: 'Weapon Levels',
         hideMissing: true,
         counters: WEAPONS.map((_, kind) => weaponCounter(kind)),
+    },
+    {
+        kind: 'counters',
+        id: 'orbs',
+        title: 'Weapon Orbs Found',
+        hideMissing: true,
+        counters: WEAPONS.map((_, kind) => orbCounter(kind)),
     },
     spellList(GIRL),
     spellList(SPRITE),

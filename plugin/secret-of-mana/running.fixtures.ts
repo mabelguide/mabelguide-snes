@@ -100,6 +100,10 @@ export class FakeGame {
     money(amount: number): void {
         this.ram.set([amount & 0xff, (amount >> 8) & 0xff, amount >> 16], 0xcc6a);
     }
+    /** what the save remembers: the high half of the byte is something else's */
+    mark(number: number, value: number): void {
+        this.ram[0xcf00 + number] = 0xa0 | value;
+    }
     /** a kind of weapon: how often it was forged, in whose hands (the high bits), and orbs so far */
     weapon(kind: number, forged: number, orbs: number, holder = 1): void {
         this.ram[0xcc54 + kind] = (holder << 6) | forged;

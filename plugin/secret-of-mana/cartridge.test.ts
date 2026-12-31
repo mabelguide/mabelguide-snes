@@ -9,7 +9,8 @@ import { US_BUILD } from './game-id.js';
 import { GAZETTEER, partOf } from './gazetteer.js';
 import { fieldsOf } from './ground.js';
 import { Maps } from './maps.js';
-import { walkedLayers } from './ways.js';
+import { pack } from './pack.js';
+import { MOVES_WAYS, stretchesOf, walkedLayers, waysOf } from './ways.js';
 
 /* Every map from your own cartridge, where it is at hand (.env.local.example). */
 
@@ -24,6 +25,7 @@ const VERSION_AT = 0xffdb;
 const CHECKSUM_AT = 0xffde;
 
 const read = (): Uint8Array => new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge')));
+const NO_LIST = 243;
 const UNTOUCHED = (): number => 0;
 
 describe.runIf(ROM)('the real cartridge', () => {
@@ -58,6 +60,36 @@ describe.runIf(ROM)('the real cartridge', () => {
     });
 
     it(
+        'MANA-14: the maps whose ways the story moves are the ones listed, by those marks',
+        () => {
+            const maps = new Maps(read());
+            const walked = walkedLayers(maps);
+            const found = new Map<number, number[]>();
+            for (const { map } of GAZETTEER.flatMap(p => p.parts)) {
+                /* its list is of another kind: no mark of the story's is in it */
+                if (map === NO_LIST) continue;
+                const seen = (mark: number, value: number): string =>
+                    waysOf(maps, map, walked.get(map) ?? 0, f => (f === mark ? value : 0))
+                        .map(way => [way.to.join(), way.x, way.y].join(' '))
+                        .sort()
+                        .join('; ');
+                const first = seen(-1, 0);
+                const marks = new Set(maps.list(map).map(l => l.flag));
+                const moving = [...marks].filter(mark =>
+                    stretchesOf(maps, map, mark).some(({ least }) => seen(mark, least) !== first),
+                );
+                if (moving.length > 0)
+                    found.set(
+                        map,
+                        moving.sort((a, b) => a - b),
+                    );
+            }
+            expect(found).toEqual(MOVES_WAYS);
+        },
+        ALL_MS,
+    );
+
+    it(
         'MANA-01, MANA-10, MANA-13: every place is built, and each way out leads to one that is',
         () => {
             const file = fileOf(read());
@@ -75,10 +107,32 @@ describe.runIf(ROM)('the real cartridge', () => {
             const pins = all.flatMap(l => l.landmarks.filter(p => p.kind === 'exit'));
             expect(pins.length).toBeGreaterThan(900);
             expect(pins.flatMap(p => p.opensPlace ?? []).filter(id => !floors.has(id))).toEqual([]);
-            /* one goes on without a name only where the story decides, or to a scene of its own */
-            expect(pins.filter(p => p.label === 'A way on').length).toBeLessThan(40);
+            /* one goes on without a name only where the story picks between two places */
+            expect(pins.filter(p => p.label === 'A way on').length).toBeLessThan(3);
             const world = need(floors.get('world')?.[0], 'no world');
             expect(world.landmarks.filter(p => p.kind === 'exit').length).toBe(30);
+
+            /* MANA-53: every mark a step or a mission speaks of is on the map it names */
+            const { walkthrough, missions } = pack.catalogue;
+            const spoken = [
+                ...(walkthrough?.chapters ?? [])
+                    .flatMap(c => c.steps)
+                    .map(s => [s.locationId, s.pinId] as const),
+                ...missions.flatMap(m => (m.pins ?? []).map(p => [p.locationId, p.pinId] as const)),
+            ];
+            const lost = spoken.filter(([place, pin]) => {
+                const there = need(floors.get(place ?? ''), `no place ${place}`);
+                return pin !== undefined && !there.some(l => l.landmarks.some(p => p.id === pin));
+            });
+            expect(lost).toEqual([]);
+            const of = (category: string) =>
+                all.flatMap(l => l.landmarks.filter(p => p.category === category));
+            expect([of('chests'), of('orbs'), of('people')].map(p => p.length)).toEqual([
+                12, 21, 3,
+            ]);
+            expect(new Set(of('seeds').map(p => p.id)).size).toBe(8);
+            /* nothing in a chest is without its name */
+            expect(of('chests').filter(p => !p.holds || p.holds.includes('Thing'))).toEqual([]);
         },
         ALL_MS,
     );

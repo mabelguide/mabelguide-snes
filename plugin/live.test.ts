@@ -134,6 +134,8 @@ it(
         const wants = [...catalogueFlagRefs(marioRpgPack.catalogue)];
         expect(wants.filter(f => !(f in standing.flags))).toEqual([]);
         expect(marioRpgPack.catalogue.flagSets.filter(s => !(s in (standing.flagSets ?? {})))).toEqual([]);
+        /* a pack that lists things but never sends what is held reads "isn't reporting its items" for good */
+        expect(stream.inventory).toBeDefined();
         /* the pack contract: every condition, slot and counter names something the catalogue has */
         for (const pack of plugin.live.packs) expect(checkCatalogue(pack.catalogue)).toEqual([]);
         /* always-drawn text (a chip, a title) names nothing the pack gates with revealWhen: the

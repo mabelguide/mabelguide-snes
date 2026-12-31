@@ -10,7 +10,8 @@ import type { Maps } from './maps.js';
 import { BLOCK_PX, inkOf, paint } from './paint.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { toWorld, WORLD_ROOM } from './places.js';
-import { waysOf, type Way } from './ways.js';
+import { thingPins } from './thing-pins.js';
+import { waysOf, waysOverTime, type TimedWay, type Way } from './ways.js';
 import {
     canLand,
     paintWorld,
@@ -112,34 +113,43 @@ function outputsOf(id: string, name: string, floors: readonly Drawn[]): AssetOut
     ];
 }
 
+/** The one other place a way leads to, whatever else it may do on the way there. */
+function placeBeyond(here: Part, { to }: Pick<Way, 'to'>): string | null {
+    const places = new Set(to.flatMap(map => partOf(map)?.place ?? []));
+    places.delete(here.place);
+    const [place] = places;
+    return places.size === 1 && place !== undefined ? place : null;
+}
+
 /** Where a way leads, in words: within a place only the part, and nothing where the story decides. */
 export function wayName(here: Part, { to }: Pick<Way, 'to'>): string {
     if (to.length === 0) return 'Back the way you came';
-    const parts = to.map(partOf);
+    const away = placeBeyond(here, { to });
+    if (away !== null) return `To ${placeName(away)}`;
+    /* where a fight or a scene comes first, on a map of its own, it is named by what comes after */
+    const parts = to.flatMap(map => partOf(map) ?? []);
     const [first] = parts;
-    if (!first || parts.some(part => part?.place !== first.place)) return 'A way on';
-    if (first.place !== here.place) return `To ${placeName(first.place)}`;
+    if (!first || parts.some(part => part.place !== here.place)) return 'A way on';
     if (first.map === here.map) return 'To another part of this floor';
     return `To: ${first.name}`;
 }
 
-function wayPins(here: Part, ways: readonly Way[]): MapLandmark[] {
+function wayPins(here: Part, ways: readonly TimedWay[]): MapLandmark[] {
     /* the app takes one pin of a floor as the way to a place; the others lead there all the same */
     const opened = new Set<string>([here.place]);
     return ways.map((way, i): MapLandmark => {
-        const places = new Set(way.to.map(map => partOf(map)?.place));
-        const [place] = places.size === 1 ? places : [];
-        const isAway = place !== undefined && place !== here.place;
-        const isFirst = place !== undefined && !opened.has(place);
-        if (place !== undefined) opened.add(place);
+        const place = placeBeyond(here, way);
+        const isFirst = place !== null && !opened.has(place);
+        if (place !== null) opened.add(place);
         return {
             id: `way-${here.map}-${i + 1}`,
             label: wayName(here, way),
             world: toWorld(way.x * BLOCK_PX, way.y * BLOCK_PX),
             kind: 'exit',
             category: PIN_CATEGORIES.ways,
-            ...(isAway ? { area: place } : {}),
+            ...(place === null ? {} : { area: place }),
             ...(isFirst ? { opensPlace: place } : {}),
+            ...(way.when === null ? {} : { hiddenWhen: { not: way.when } }),
         };
     });
 }
@@ -168,7 +178,7 @@ function drawPart(maps: Maps, walked: ReadonlyMap<number, 0 | 1>, part: Part): D
         top: frame.top * BLOCK_PX,
         picture: cutPicture(whole, frame, BLOCK_PX),
         outline: outlineOf(shown, frame.across),
-        pins: wayPins(part, ways),
+        pins: [...wayPins(part, waysOverTime(maps, map, which)), ...thingPins(maps, part)],
     };
 }
 

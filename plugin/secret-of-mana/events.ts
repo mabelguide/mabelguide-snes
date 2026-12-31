@@ -19,6 +19,8 @@ const JUMP = 0x10;
 const CALL = 0x20;
 const DOOR = 0x18;
 const FAMILY = 0xf8;
+const GIVE = 0x1e;
+const MONEY = 0x36;
 /* the bytes an order takes, where that isn't one */
 const LENGTHS = new Map([
     ...[0x30, 0x31, 0x32, 0x33, 0x34, 0x36, 0x37, 0x42, 0x43].map(o => [o, 3] as const),
@@ -32,30 +34,52 @@ const lengthOf = (order: number): number => {
     return order < LONGER_FROM ? 2 : (LENGTHS.get(order) ?? 1);
 };
 
+const numberAt = (rom: Cartridge, at: number): number =>
+    ((rom.byte(at) & 7) << 8) | rom.byte(at + 1);
+
 function startOf(rom: Cartridge, event: number): number {
     const table = ROM.eventStarts[event < EVENTS_A_BANK ? 0 : 1];
     return (table & 0xff0000) | rom.word(table + (event % EVENTS_A_BANK) * 2);
 }
 
-/** Every door an event may take one through, in the order it has them, with what it calls. */
-export function doorsOf(rom: Cartridge, event: number, seen = new Set<number>()): number[] {
-    if (seen.has(event) || event >= EVENTS) return [];
+/** Goes through an event's orders, and at once through those of any it calls or goes on to. */
+function walk(
+    rom: Cartridge,
+    event: number,
+    seen: Set<number>,
+    visit: (order: number, at: number) => void,
+): void {
+    if (seen.has(event) || event >= EVENTS) return;
     seen.add(event);
-    const doors: number[] = [];
     let at = startOf(rom, event);
     for (let i = 0; ; i++) {
         guard(i < MOST_ORDERS, () => `event ${event} has no end`);
         const order = rom.byte(at);
-        if (order === END) return doors;
-        if (order < LONGER_FROM && order >= TWO_BYTES_FROM) {
-            const number = ((order & 7) << 8) | rom.byte(at + 1);
-            const family = order & FAMILY;
-            if (family === JUMP || family === CALL)
-                for (const door of doorsOf(rom, number, seen)) doors.push(door);
-            else if (family === DOOR && (order & 4) === 0) doors.push(number);
-        }
+        if (order === END) return;
+        visit(order, at);
+        if ((order & FAMILY) === JUMP || (order & FAMILY) === CALL)
+            walk(rom, numberAt(rom, at), seen, visit);
         at += lengthOf(order);
     }
+}
+
+/** Every door an event may take one through, in the order it has them, with what it calls. */
+export function doorsOf(rom: Cartridge, event: number): number[] {
+    const doors: number[] = [];
+    walk(rom, event, new Set(), (order, at) => {
+        if ((order & FAMILY) === DOOR && (order & 4) === 0) doors.push(numberAt(rom, at));
+    });
+    return doors;
+}
+
+/** What an event gives, with what it calls: things by the game's number, and money. */
+export function givenBy(rom: Cartridge, event: number): { things: number[]; money: number } {
+    const given = { things: new Array<number>(), money: 0 };
+    walk(rom, event, new Set(), (order, at) => {
+        if (order === GIVE) given.things.push(rom.byte(at + 1));
+        if (order === MONEY) given.money += rom.word(at + 1);
+    });
+    return given;
 }
 
 export interface Door {
@@ -78,6 +102,8 @@ export function doorAt(rom: Cartridge, number: number): Door {
 }
 
 export const DOORS = 1024;
+/* a map the makers tried things out on: a door to it was left behind where nobody can walk */
+const TRYING_OUT = 15;
 
 /* what a field of a map sets off: an event, or at once a door */
 const DOORS_FROM = 0x800;
@@ -87,5 +113,5 @@ const FLIGHTS_FROM = 0xc00;
 export function leadsTo(rom: Cartridge, what: number): number[] {
     if (what >= FLIGHTS_FROM) return [];
     const doors = what >= DOORS_FROM ? [what - DOORS_FROM] : doorsOf(rom, what);
-    return [...new Set(doors.map(door => doorAt(rom, door).map))];
+    return [...new Set(doors.map(door => doorAt(rom, door).map))].filter(map => map !== TRYING_OUT);
 }

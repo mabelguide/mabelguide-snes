@@ -68,8 +68,8 @@ export const RAM = {
     /** what each of the eight kinds of weapon is: how often it was forged, and who has it in hand */
     weapons: 0xcc54,
     money: 0xcc6a,
-    /** how many orbs may be had for each kind by now: none before the first of the kind is found */
-    orbs: 0xcfc0,
+    /** 256 numbers in the low halves of as many bytes: what the save remembers of the story */
+    marks: 0xcf00,
     /** three records, one behind the other */
     heroes: 0xe000,
 } as const;

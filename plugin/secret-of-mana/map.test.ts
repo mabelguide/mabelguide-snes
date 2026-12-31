@@ -1,4 +1,4 @@
-import { isValidAssetOutput, type AssetOutput } from '@mabelguide/sdk';
+import { evaluate, isValidAssetOutput, type AssetOutput, type Condition } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
@@ -21,6 +21,8 @@ import { Maps } from './maps.js';
 import { mixed } from './paint.js';
 import { SHEET, type Layer } from './pieces.js';
 import { wayName } from './place-map.js';
+import { stateWith } from './story.fixtures.js';
+import { waysOverTime } from './ways.js';
 
 const bytes = madeUpCartridge();
 const file = fileOf(bytes);
@@ -240,14 +242,42 @@ describe('the ways out', () => {
                 area: undefined,
                 opensPlace: undefined,
             },
+            /* where the first step is done */
+            { label: 'Here', at: [504, -952], area: undefined, opensPlace: undefined },
         ]);
+    });
+
+    it('MANA-14: are there only while the story has them there', () => {
+        const rom = bytes.slice();
+        /* the piece laid while the mark is 2 or 3 has a way back, and the mark is one that is sent */
+        expect([rom[0x08581a], rom[0x0d1502]]).toEqual([OPENED, 10]);
+        rom.set([0x21], 0x08581a);
+        rom.set([8], 0x0d1502);
+        const [way, ...others] = waysOverTime(new Maps(rom), LOG, 0, [0x21]);
+        expect([way?.x, way?.y, others]).toEqual([1.5, 0.5, []]);
+        const shown = Array.from({ length: 16 }, (_, value) => value).filter(value => {
+            const state = stateWith(new Map([[0x21, value]]));
+            return evaluate(need(way?.when, 'always there'), state) === 'met';
+        });
+        expect(shown).toEqual([2, 3]);
+        /* one that goes when the piece is laid over it */
+        rom.set([8], 0x0d1102 + 1);
+        rom.set([1], 0x0d1502);
+        const [gone] = waysOverTime(new Maps(rom), LOG, 0, [0x21]);
+        const status = (value: number) =>
+            evaluate(need(gone?.when, 'always there'), stateWith(new Map([[0x21, value]])));
+        expect([0, 1, 2, 3, 4].map(status)).toEqual(['met', 'met', 'unmet', 'unmet', 'met']);
     });
 
     it('MANA-10: say what they can where the story decides', () => {
         const here = need(partOf(STREAM), 'no part');
         expect(wayName(here, { to: [131, 258] })).toBe('To Potos Village');
         expect(wayName(here, { to: [131, 16] })).toBe('A way on');
-        expect(wayName(here, { to: [131, 8] })).toBe('A way on');
+        /* a scene nobody walks about in, or this place itself, on the way to another */
+        expect(wayName(here, { to: [131, 8] })).toBe('To Potos Village');
+        expect(wayName(here, { to: [WAY, 131] })).toBe('To Potos Village');
+        expect(wayName(here, { to: [8, WAY] })).toBe('To: The way home 1');
+        expect(wayName(here, { to: [8] })).toBe('A way on');
         expect(wayName(here, { to: [STREAM] })).toBe('To another part of this floor');
     });
 
@@ -261,6 +291,61 @@ describe('the ways out', () => {
             found?.kind === 'location' ? found.location.map?.layers.flatMap(l => l.landmarks) : [];
         expect(pins?.filter(p => p.area === 'potos')).toHaveLength(2);
         expect(pins?.filter(p => p.opensPlace === 'potos')).toHaveLength(1);
+    });
+});
+
+describe('what stands on a map', () => {
+    const pinOf = (id: string) =>
+        need(
+            pinsOf(WAY).find(p => p.id === id),
+            `no ${id}`,
+        );
+    const at = (condition: Condition | undefined, mark: number) =>
+        [0, 1, 2, 3].map(value =>
+            evaluate(need(condition, 'no condition'), stateWith(new Map([[mark, value]]))),
+        );
+
+    it('MANA-50: a chest with a mark of its own is ticked by it, and says what is in it', () => {
+        const first = pinOf(`chest-${WAY}-${0x680}`);
+        expect(first).toMatchObject({ holds: '300 GP', world: [24, 0, -8], category: 'chests' });
+        expect(at(first.collectedBy, 0xd0)).toEqual(['unmet', 'met', 'met', 'met']);
+        expect(first.hiddenWhen).toBeUndefined();
+        /* one the story puts there later is marked once it stands */
+        const later = pinOf(`chest-${WAY}-${0x681}`);
+        expect(later.holds).toBe('Whip');
+        expect(at(later.hiddenWhen, 0xd9)).toEqual(['met', 'unmet', 'unmet', 'unmet']);
+        expect(at(later.collectedBy, 0xd9)).toEqual(['unmet', 'unmet', 'met', 'met']);
+    });
+
+    it('MANA-51: one with an orb goes by the count, never ticked, and says until when it stands', () => {
+        const orb = pinOf(`chest-${WAY}-${0x670}`);
+        expect(orb.collectedBy).toBeUndefined();
+        expect(at(orb.hiddenWhen, 0xb8)).toEqual(['unmet', 'unmet', 'met', 'met']);
+        expect(orb.holds).toBe('An orb for the Glove');
+        expect(orb.context).toMatch(/until you have found 2 orbs of its kind/);
+        const rom = bytes.slice();
+        const mark = rom.indexOf(0xb8, 0x087800);
+        rom.set([0xb9], mark);
+        expect(() => secretOfManaExtractor().buildAsset(FIRST, [fileOf(rom)])).toThrow(
+            /goes by mark 185/,
+        );
+    });
+
+    it('MANA-52: a Mana Seed is one mark, however many ways it looks', () => {
+        const seeds = pinsOf(WAY).filter(p => p.category === 'seeds');
+        expect(seeds.map(p => [p.id, p.holds])).toEqual([[`seed-${WAY}`, undefined]]);
+        expect(at(seeds[0]?.collectedBy, 0x90)).toEqual(['unmet', 'met', 'met', 'unmet']);
+    });
+
+    it('MANA-53: where a step is done is marked for Next alone', () => {
+        const goal = pinsOf(STREAM).find(p => p.kind === 'objective');
+        const id = `goal-${STREAM}-${0x103}`;
+        expect(goal).toMatchObject({ id, goal: { locationId: FIRST, pinId: id } });
+        const rom = bytes.slice();
+        rom.set([4], rom.indexOf(3, rom.indexOf(59, 0x087800)));
+        expect(() => secretOfManaExtractor().buildAsset(FIRST, [fileOf(rom)])).toThrow(
+            /nothing on map 128/,
+        );
     });
 });
 

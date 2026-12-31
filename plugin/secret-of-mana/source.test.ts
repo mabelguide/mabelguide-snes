@@ -9,6 +9,7 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { need } from '../console/need.js';
 import { ALL_GROUPS, TRACKED } from './evidence.js';
+import { atLeast } from './marks.js';
 import { SPIRITS } from './names.js';
 import { pack } from './pack.js';
 import { FakeGame } from './running.fixtures.js';
@@ -24,8 +25,8 @@ describe('a sample', () => {
     it('MANA-20: is nothing at all when any of it cannot be read', () => {
         const whole = new FakeGame();
         stateOf(whole);
-        /* the clock; the screen, the moment, the heroes, weapons, orbs, money; the clock again */
-        expect(whole.reads).toEqual([0xf4, 0x29, 0xd4, 0xe000, 0xcc54, 0xcfc0, 0xcc6a, 0xf4]);
+        /* the clock; the screen, the moment, the heroes, weapons, marks, money; the clock again */
+        expect(whole.reads).toEqual([0xf4, 0x29, 0xd4, 0xe000, 0xcc54, 0xcf00, 0xcc6a, 0xf4]);
         for (const failing of whole.reads.slice(1).keys()) {
             const game = new FakeGame();
             game.failing = failing;
@@ -48,9 +49,12 @@ describe('a sample', () => {
 
     it('MANA-21: says nothing of what no run has proved', () => {
         expect(new FakeGame(new Set()).look()).toBeNull();
-        const only = (...groups: ('position' | 'party' | 'money' | 'weapons' | 'spells')[]) => {
+        const only = (
+            ...groups: ('position' | 'party' | 'money' | 'weapons' | 'spells' | 'story')[]
+        ) => {
             const game = new FakeGame(new Set(['place', ...groups]));
             game.weapon(1, 0, 1);
+            game.mark(0xb9, 2);
             return stateOf(game);
         };
         const { locationId, position, counters, flagSets } = only();
@@ -65,6 +69,11 @@ describe('a sample', () => {
         expect(only('weapons').counters).toEqual({ hero1_weapon: 1, weapon1: 1 });
         expect(Object.keys(only('party').counters ?? {})).toHaveLength(5);
         expect(Object.keys(only('spells').flagSets ?? {})).toEqual(['spells2', 'spells3']);
+        const story = only('story');
+        expect([story.counters, Object.keys(story.flagSets ?? {})]).toEqual([
+            { orbs1: 2 },
+            ['story'],
+        ]);
     });
 
     it('MANA-21: what ships is what README names a run for', () => {
@@ -229,6 +238,35 @@ describe('what they have', () => {
         /* the most there is: forged eight times */
         game.weapon(1, 8, 8);
         expect(stateOf(game).counters).toMatchObject({ weapon1: 9 });
+    });
+
+    it('MANA-54: how many orbs of a kind were found is told from the first on', () => {
+        const game = new FakeGame();
+        const orbs = () =>
+            Object.entries(stateOf(game).counters ?? {}).filter(([key]) => key.startsWith('orbs'));
+        game.mark(0xb8, 0);
+        expect(orbs()).toEqual([]);
+        game.mark(0xb9, 1);
+        game.mark(0xbf, 8);
+        expect(orbs()).toEqual([
+            ['orbs1', 1],
+            ['orbs7', 8],
+        ]);
+        expect(pack.catalogue.counters?.find(c => c.id === 'orbs7')?.label).toBe('Javelin orbs');
+    });
+
+    it('MANA-40: the save’s marks are read, each from its own place', () => {
+        const game = new FakeGame();
+        game.mark(0x10, 5);
+        game.mark(0xd0, 1);
+        const state = stateOf(game);
+        const met = (mark: number, value: number) => evaluate(atLeast(mark, value), state);
+        expect([met(0x10, 5), met(0x10, 6), met(0xd0, 1), met(0xd3, 1)]).toEqual([
+            'met',
+            'unmet',
+            'met',
+            'unmet',
+        ]);
     });
 
     it('MANA-32: each spell is told once its spirit gives it, and to whom', () => {

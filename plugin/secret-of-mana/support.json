@@ -105,7 +105,8 @@
       "state": "no"
     },
     "map.items": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the chest downstairs in the first village gave 50 GP where its mark is"
     },
     "map.exits": {
       "state": "yes",
@@ -118,10 +119,12 @@
       "state": "no"
     },
     "map.clearsFound": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the same chest, ticked by the save once opened"
     },
     "map.nextMarked": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the old sword was pulled out where its mark is"
     },
     "map.routes": {
       "state": "no"
@@ -164,10 +167,12 @@
       "state": "no"
     },
     "missions.walkthrough": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the first four steps, each next once the one before it was done"
     },
     "missions.side": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In tests only: the marks come from the cartridge. No Mana Seed was sealed and no favour done in a run yet"
     },
     "missions.optionalBosses": {
       "state": "no"
@@ -179,7 +184,8 @@
       "state": "no"
     },
     "missions.showOnMap": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the first step’s spot; the others are held to be on their maps by a test over the cartridge"
     },
     "missions.timeline": {
       "state": "no"

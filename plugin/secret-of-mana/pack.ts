@@ -8,7 +8,9 @@ import {
     type StatusStripView,
 } from '@mabelguide/sdk';
 import { GAME_ID } from './game-id.js';
+import { GUIDE } from './guide.js';
 import { COUNTERS, ITEMS, LAYOUTS } from './held.js';
+import { STORY_SET } from './marks.js';
 import { HEROES } from './names.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS } from './places.js';
@@ -19,12 +21,11 @@ const LOW = 0.25;
 const catalogue: Catalogue = {
     items: ITEMS,
     counters: COUNTERS,
-    flagSets: [spellSet(2), spellSet(3)],
+    flagSets: [spellSet(2), spellSet(3), STORY_SET],
     counterRow: [{ kind: 'count', counter: 'money' }],
     inventoryLayouts: LAYOUTS,
-    conditions: {},
+    ...GUIDE,
     reference: [],
-    missions: [],
     collectibles: [],
     chips: [],
     pinRules: [],

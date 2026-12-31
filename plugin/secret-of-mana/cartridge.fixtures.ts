@@ -113,7 +113,21 @@ function putMaps(put: Put): void {
         lists: new Map([
             /* somebody stands there too, eight bytes behind the header */
             [STREAM, [...header(1), 16, 0x25, 31, 59, 6, 1, ...word(0x6103)]],
-            [WAY, header(0)],
+            /*
+             * a chest with a mark of its own, one that is there later, one with an orb that stands
+             * while no more than one is found, and a seed, once for each way it looks
+             */
+            [
+                WAY,
+                [
+                    ...header(0),
+                    ...[0xd0, 0x00, 1, 0, 0, 235, ...word(0x4680)],
+                    ...[0xd9, 0x11, 2, 0, 0, 235, ...word(0x4681)],
+                    ...[0xb8, 0x01, 0, 0, 0, 235, ...word(0x4670)],
+                    ...[0x90, 0x00, 0, 0, 0, 223, ...word(0x412e)],
+                    ...[0x90, 0x1f, 0, 0, 0, 223, ...word(0x412e)],
+                ],
+            ],
             /* the second layer is mixed into the first */
             [SMALL, header(0, 1)],
             [LOG, header(0)],
@@ -164,6 +178,13 @@ function putWays(put: Put): void {
     put(0xc91000, [0x60, 0x28, 0x18, 0x20, 6, 0]);
     put(0xc90000 + 6 * 2, word(0x1010));
     put(0xc91010, [0x30, 1, 2, 0x18, 4, 0]);
+    /* the first chest calls what gives 300 GP; the other has a thing in it */
+    put(0xca0000 + 0x280 * 2, word(0x1000));
+    put(0xca1000, [0x26, 0x82, 0]);
+    put(0xca0000 + 0x282 * 2, word(0x1010));
+    put(0xca1010, [0x36, ...word(300), 0]);
+    put(0xca0000 + 0x281 * 2, word(0x1020));
+    put(0xca1020, [0x1e, 0xa4, 0]);
 }
 
 const SEA = 1;
