@@ -76,6 +76,10 @@ and how to beat the bosses you have met, and the enemies of the areas you have b
 
 - The pages as they are now, in the app at a phone's and an iPad's size (2026-12-31), fed three files players shared, from the
   middle to the end: Missions, the lists and the way from a list's row to the Map, an item's place, who is who.
+- A new game from power-on (2026-12-31), its buttons found and pressed by a program in Snes9x with no window, off the gaming
+  PC: the station and its fight, the way back in time, the landing, the lift, the Morph Ball, the first missiles. The pack read
+  its memory along the way: each of the four first steps ticked as its thing happened and not before, the counts were
+  those on the screen, and the app drew the ship's room and Brinstar with Next at the right place.
 - Unit tests on a made-up cartridge and a made-up running game, and both halves in the core's own sandboxes.
 - Built from the real cartridge (2026-12-30): all seven areas in 22 seconds in the core's sandbox, 100 items pinned
   (the game's own total), and every area's picture looked at whole.
@@ -104,5 +108,5 @@ and how to beat the bosses you have met, and the enemies of the areas you have b
     40 of 40, the item's bit was set, and it ticked on the Map.
   - The first save put, by us, at two other save rooms of the game's: Brinstar, where the game's map crosses out Kraid,
     beaten in what was read; and Norfair, whose map station she hadn't used, where the game showed only rooms she had been in.
-- **Built, not seen in play:** a boss or a map station's mark being made, what has happened in the story, a step of
-  Missions ticking, a lift taken, the reserve being used, and the Items, Missions and Ref pages beside the running game.
+- **Built, not seen in play:** a boss or a map station's mark being made, what has happened in the story, a step
+  of Missions past the first four ticking, the reserve being used, and the Items, Missions and Ref pages beside the running game.
