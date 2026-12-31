@@ -9,10 +9,10 @@ import {
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { OUTLINE } from './colours.js';
-import { BOMB, CAVE, fakeCartridge, fileOf, FIRST, SOLID } from './cartridge.fixtures.js';
+import { BOMB, CAVE, fakeCartridge, FAR_END, fileOf, FIRST, SOLID, STATION } from './cartridge.fixtures.js';
 import { superMetroidExtractor } from './extractor.js';
 import { PLACES } from './places.js';
-import { FakeGame } from './running.fixtures.js';
+import { FakeGame, type FakeGameOptions } from './running.fixtures.js';
 
 const build = (id: string, file: InputFile = fileOf(fakeCartridge())): AssetOutput[] =>
     superMetroidExtractor().buildAsset(id, [file]);
@@ -258,6 +258,16 @@ describe('the pins', () => {
             collectedBy: ticked(FIRST, bit('bosses', 0, 4)),
         });
         expect(pin('Ridley').world).toEqual([9 * 256 + 128, 0, -(4 * 256 + 128)]);
+    });
+
+    it('SMETROID-12: how a boss is beaten is told once she has been in its room', () => {
+        const [station] = built(build('ceres'), 'location').location.map?.layers ?? [];
+        const boss = need(station?.landmarks.find(p => p.category === 'bosses'), 'no boss');
+        expect(typeof boss.context).toBe('string');
+        const isTold = (options: FakeGameOptions) =>
+            evaluate(need(boss.contextRevealWhen, 'told at once'), need(new FakeGame(options).state(), 'no state'));
+        expect(isTold({ area: 6, room: STATION, at: [2, 2] })).not.toBe('met');
+        expect(isTold({ area: 6, room: FAR_END, at: [3, 2] })).toBe('met');
     });
 
     it('SMETROID-05: every room and pin waits until she has been in the room', () => {

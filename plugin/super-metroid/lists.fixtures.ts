@@ -6,3 +6,7 @@ export function rowsIn(outputs: readonly AssetOutput[]): Record<string, Collecti
     const [file] = outputs.filter(o => o.kind === 'notes');
     return z.record(z.array(CollectibleEntrySchema)).parse(JSON.parse(file?.json ?? 'null'));
 }
+
+/** Whether words name a thing she can find, by its own name. Power Bombs aren't the Bombs. */
+export const namesItem = (words: string, label: string): boolean =>
+    label === 'Bombs' ? /(?<!Power )\bBombs\b/.test(words) : words.includes(label);

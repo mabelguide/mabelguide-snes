@@ -188,21 +188,6 @@ const HOT: Chapter = {
             spot: { pin: 'item66-rad1b' },
         },
         {
-            id: 'wave',
-            title: 'Get the Wave Beam',
-            text: 'From the cave of bubbles go right into a shaft, then right again and swing over the lava to a red door.',
-            over: [
-                has('wave_beam'),
-                has('gravity_suit'),
-                PHANTOON,
-                DRAYGON,
-                RIDLEY,
-                WAY_DOWN_OPEN,
-            ],
-            place: 'norfair',
-            spot: { pin: 'item68-radde' },
-        },
-        {
             id: 'ice',
             title: 'Get the Ice Beam',
             text: 'A green door on the left of the lift’s shaft opens on a hall of closing gates. Run it at full speed. Beyond, a way is hidden under a floor that breaks when shot.',
@@ -266,6 +251,21 @@ const WRECK: Chapter = {
             ],
             place: 'norfair',
             spot: { pin: 'item60-rac2b' },
+        },
+        {
+            id: 'wave',
+            title: 'Get the Wave Beam',
+            text: 'From the cave of bubbles go right into a shaft, then right again and swing over the spikes to a red door.',
+            over: [
+                has('wave_beam'),
+                has('gravity_suit'),
+                PHANTOON,
+                DRAYGON,
+                RIDLEY,
+                WAY_DOWN_OPEN,
+            ],
+            place: 'norfair',
+            spot: { pin: 'item68-radde' },
         },
         {
             id: 'ghost',

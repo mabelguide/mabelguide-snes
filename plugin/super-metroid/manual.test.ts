@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { exploredBit } from './addresses.js';
 import { howToBeat } from './foes.js';
-import { ITEMS } from './items.js';
+import { ABILITIES, BEAMS, ITEMS, SUITS } from './items.js';
+import { namesItem } from './lists.fixtures.js';
 import { MANUAL, REFERENCE } from './manual.js';
 import { pack } from './pack.js';
 import { FakeGame, type FakeGameOptions } from './running.fixtures.js';
@@ -154,6 +155,30 @@ describe('the manual', () => {
         expect(named('who', { bytes: { [0xd821]: 0x40 } })).toEqual(
             section('who').entries.map(e => e.id).filter(id => id !== 'who-guards'),
         );
+    });
+
+    it('SMETROID-35, SMETROID-42: no entry names a thing she hasn’t got', () => {
+        const everything = Object.fromEntries([
+            ...Array.from({ length: 0x100 }, (_, i) => [0xd820 + i, 0xff] as const),
+            ...Array.from({ length: 0x100 }, (_, i) => [0x7f7 + i, 0xff] as const),
+        ]);
+        const isBeam = (id: string) => BEAMS.some(b => b.id === id);
+        const all = [...SUITS, ...ABILITIES, ...BEAMS];
+        const named = all.flatMap(({ id, label, bit }) => {
+            const words = {
+                0x9a4: 0xf32f & (isBeam(id) ? 0xffff : ~bit),
+                0x9a8: 0x100f & (isBeam(id) ? ~bit : 0xffff),
+                0x9d0: 10,
+            };
+            const state = need(new FakeGame({ bytes: everything, words }).state(), 'no state');
+            /* all but that one */
+            expect(all.filter(i => !isMet({ has: i.id }, state)).map(i => i.id)).toEqual([id]);
+            return REFERENCE.flatMap(r => r.entries)
+                .filter(e => isMet(e.done ?? e.revealWhen, state))
+                .filter(e => namesItem(JSON.stringify(e), label))
+                .map(e => `${e.id}: ${label}`);
+        });
+        expect(named).toEqual([]);
     });
 
     it('SMETROID-35: a move is told of once she can make it', () => {

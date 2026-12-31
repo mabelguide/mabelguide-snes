@@ -83,7 +83,7 @@ describe('the step that is next', () => {
         [
             'the speed booster',
             { ...WITH_SUPERS, gear: 0x3105, beaten: [[0, 4], KRAID] },
-            'wave',
+            'ice',
         ],
         [
             'the ice beam',
@@ -99,6 +99,11 @@ describe('the step that is next', () => {
                 beaten: [[0, 4], KRAID],
             },
             'big-red',
+        ],
+        [
+            'the Grappling Beam',
+            { ...WITH_POWER_BOMBS, gear: 0x7105, beams: 2, beaten: [[0, 4], KRAID] },
+            'wave',
         ],
         ['everything there is, and no fight won', RICH, 'giant'],
         ['the last statue left', { ...RICH, beaten: FOUR }, 'statues'],
@@ -151,6 +156,8 @@ describe('the step that is next', () => {
         /* out of the statue's room with it still standing, and on */
         expect(next({ ...past, beams: 0x1000 })).toBe('plant');
         expect(next({ ...past, items: [...past.items, 14] })).toBe('boots');
+        /* power bombs, which nobody has so early but by another way */
+        expect(next({ ...past, items: [...past.items, 40] })).toBe('charge');
         /* super missiles from another place than the step's own, or none at all and the giant dead */
         expect(next({ ...EARLY, items: [...EARLY.items, 31] })).toBe('boots');
         expect(next({ ...EARLY, beaten: [[0, 4], KRAID] })).toBe('varia');
@@ -178,11 +185,11 @@ describe('the step that is next', () => {
             () => has.beaten.push([1, 1]),
             () => (has.gear |= 0x0001),
             () => (has.gear |= 0x2000),
-            () => (has.beams |= 0x0001),
             () => (has.beams |= 0x0002),
             () => has.items.push(40),
             () => has.beaten.push([2, 2]),
             () => (has.gear |= 0x4000),
+            () => (has.beams |= 0x0001),
             () => has.beaten.push([3, 1]),
             () => (has.gear |= 0x0020),
             () => has.events.push(0x0b),
@@ -206,6 +213,13 @@ describe('the step that is next', () => {
         }
         /* she has had the beam the end asks for since long before */
         expect(seen).toEqual(STEPS.map(s => s.id).filter(id => id !== 'cold'));
+    });
+
+    it('SMETROID-30: a step that gives her something is drawn with it, though a fight ends it', () => {
+        const shown = new Map(WALKTHROUGH.chapters.flatMap(c => c.steps).map(s => [s.id, s.shows]));
+        expect(shown.get('bombs')).toEqual([{ item: 'bombs' }]);
+        expect(shown.get('ice')).toEqual([{ item: 'ice_beam' }]);
+        expect(shown.get('giant')).toBeUndefined();
     });
 
     it('SMETROID-30: only the run home is never done', () => {

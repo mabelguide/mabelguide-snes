@@ -78,7 +78,7 @@ const PEOPLE: ReadonlyArray<
     [
         'runner',
         'The bird that runs',
-        'A friend too. It runs until it glows, then flies up like a rocket. With the Speed Booster so can you.',
+        'A friend too. It runs until it glows, then flies up like a rocket.',
         { any: [seenAt(MET.runner), ESCAPING] },
     ],
     [
@@ -96,7 +96,7 @@ const PEOPLE: ReadonlyArray<
     [
         'saved',
         'They need a way out too',
-        'The three green ones and the bird are in the room where you got the Bombs, not far off your way up. Shoot the wall behind them, low on the right, and they get away.',
+        'The three green ones and the bird are in the room of the first statue that got up, not far off your way. Shoot the wall behind them, low on the right, and they get away.',
         ESCAPING,
     ],
 ];

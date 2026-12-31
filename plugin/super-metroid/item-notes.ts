@@ -90,7 +90,7 @@ const BEAMS: Readonly<Record<string, Note>> = {
         at: ['norfair', 'item68-radde'],
     },
     spazer: {
-        use: 'Three shots side by side. It and the Plasma Beam can’t be on together.',
+        use: 'Three shots side by side. It can’t be on together with the strongest beam.',
         where: 'Brinstar’s red caves, low down, above a flooded room.',
         at: ['brinstar', 'item42-ra447'],
     },

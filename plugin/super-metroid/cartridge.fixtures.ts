@@ -22,6 +22,8 @@ export const FIRST = 0x91f8;
 /** One screen, its door back to FIRST. */
 export const CAVE = 0x9879;
 export const STATION = 0xdf45;
+/** The station's last room, with who waits in it. */
+export const FAR_END = 0xe0b5;
 
 export class FakeCartridge {
     readonly bytes = new Uint8Array(FILE_BYTES);
@@ -220,7 +222,18 @@ export function fakeCartridge(): Uint8Array {
             if (x === 0 && y >= 6 && y < 10) return [DOOR, 0];
             return [inside(x, y, 16, 16) ? AIR : SOLID];
         },
-        doors: [[STATION]],
+        doors: [[FAR_END]],
+        /* a reserve tank, in an orb */
+        placed: [[0xef2b + 20 * 4, 5, 5, 22]],
+    });
+    cart.room({
+        id: FAR_END,
+        area: 6,
+        at: [3, 2],
+        size: [1, 1],
+        block: (x, y) => [inside(x, y, 16, 16) ? AIR : SOLID],
+        doors: [],
+        beings: [[0xe13f, 128, 100]],
     });
     return cart.bytes;
 }

@@ -63,7 +63,8 @@ what there is to find in them. The same day: Items with the game's own pictures,
   the Super Missiles until she has some, not once the fight before them is won. Whoever gets round one isn't kept at it:
   what comes after ends it too.
 - **SMETROID-39** A step says what she'll want for it, as help and not as a wall: many get there another way. What opens a
-  door is as the cartridge has it on that step's way. Nothing is said where nothing she may lack is asked for.
+  door is as the cartridge has it on that step's way. Nothing is said where nothing she may lack is asked for,
+  and no step names a thing that a later one is for.
 - **SMETROID-36** While a step is next, the Map marks where it is, also in a room she hasn't seen.
 
 ## Ref
@@ -74,3 +75,4 @@ what there is to find in them. The same day: Items with the game's own pictures,
 - **SMETROID-34** A boss is named once she has stood in its room or beaten it, an enemy once she has been in an area
   where it lives, each with how to beat it.
 - **SMETROID-35** The story so far goes no further than she has, and a move is told of once she can make it.
+  No entry names a thing she hasn't got.

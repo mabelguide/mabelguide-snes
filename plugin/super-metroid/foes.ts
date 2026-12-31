@@ -149,7 +149,7 @@ const FOES: ReadonlyArray<
         'ripper',
         'Ripper',
         [CRATERIA, BRINSTAR, MARIDIA, NORFAIR],
-        'Flies to and fro and ignores your beam. The Ice Beam makes a step of most; a super missile kills it.',
+        'Flies to and fro and ignores your beam. Frozen, most are a step to stand on; a super missile kills it.',
     ],
     [
         'pirates',
@@ -180,7 +180,7 @@ const FOES: ReadonlyArray<
         'multiviola',
         'Multiviola',
         [NORFAIR],
-        'A ball of fire that bounces off the walls. Any shot; the Ice Beam hurts it twice as much.',
+        'A ball of fire that bounces off the walls. Any shot; a freezing one hurts it twice as much.',
     ],
     [
         'robot',
@@ -194,7 +194,7 @@ const FOES: ReadonlyArray<
         [MARIDIA],
         'The pirates’ first try at making their own hatchlings. It takes hold of you too, but any shot hurts it.',
     ],
-    ['evir', 'Evir', [MARIDIA], 'Shoots thorns from its tail. Any shot; the Ice Beam stops it.'],
+    ['evir', 'Evir', [MARIDIA], 'Shoots thorns from its tail. Any shot; a freezing one stops it.'],
     [
         'metroid',
         'Metroid',
