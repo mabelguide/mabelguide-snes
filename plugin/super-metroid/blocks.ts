@@ -65,13 +65,23 @@ export function doorsAt({ blocks, more }: Level, across: number) {
         const number = (more[i] ?? 0) & DOOR_NUMBER;
         found.set(number, [...(found.get(number) ?? []), i]);
     });
+    const down = blocks.length / across;
+    const isEdge = (i: number): boolean => {
+        const [x, y] = [i % across, Math.floor(i / across)];
+        return x === 0 || x === across - 1 || y === 0 || y === down - 1;
+    };
     const middle = (all: readonly number[]) =>
         (all.reduce((sum, n) => sum + n, 0) / all.length + 0.5) * BLOCK_PX;
-    return [...found].map(([number, all]) => ({
-        number,
-        x: middle(all.map(i => i % across)),
-        y: middle(all.map(i => Math.floor(i / across))),
-    }));
+    return [...found].map(([number, named]) => {
+        /* some rooms name a door again in their midst, where no way out is: the one at the edge is it */
+        const atEdge = named.filter(isEdge);
+        const all = atEdge.length > 0 ? atEdge : named;
+        return {
+            number,
+            x: middle(all.map(i => i % across)),
+            y: middle(all.map(i => Math.floor(i / across))),
+        };
+    });
 }
 
 /* fewer blocks of a screen than this, got into from the next one, are its edge and not a place */
