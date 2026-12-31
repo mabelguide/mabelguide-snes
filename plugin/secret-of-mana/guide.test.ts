@@ -201,13 +201,23 @@ describe('the story', () => {
         const textOf = (id: string) => drawnStep(id).text ?? '';
         const [guest, throne] = [textOf('step-invited'), textOf('step-throne')];
         for (const text of [guest, throne]) expect(text).toMatch(/^Nobody gets back into this/);
-        expect(throne).toMatch(/two chests with weapon orbs in Room 1.*1000 GP in Cellars 1/);
+        expect(guest).toMatch(/but for one chest in the cellars/);
+        expect(throne).toMatch(/1000 GP in Cellars 1.*front hall.*two with weapon orbs in Room 1/);
         /* its step ends only once they have left */
         expect(STEPS.find(s => s.id === 'step-throne')?.over).toMatchObject({ mark: 0x35 });
         expect(textOf('step-moogles')).toMatch(/Two chests.*open them now/);
         expect(textOf('step-rope')).toMatch(/open the six chests in the treasury.*now\./);
         expect(textOf('step-matango')).toMatch(/chest.*open it now/);
         expect(textOf('step-elder')).toMatch(/Before you leave the village, open the chest/);
+    });
+
+    it('MANA-47: coming to Northtown before the invitation ends no step at the castle', () => {
+        const EARLY = 14;
+        for (const id of ['step-invited', 'step-cellars']) {
+            const { done } = drawnStep(id);
+            const at = (value: number) => holds(done, stateWith(new Map([[0x34, value]])));
+            expect([at(0), at(EARLY), at(4)], id).toEqual(['unmet', 'unmet', 'met']);
+        }
     });
 
     it('MANA-41: says nothing where the marks aren’t read', () => {

@@ -316,6 +316,9 @@ const SAND: Chapter = {
 /* said twice, for both are the last calls before the way back shuts */
 const CASTLE_SHUTS = 'Nobody gets back into this castle once you have left it';
 
+/* the mark stands at 14 from the first look at Northtown until the invitation sets it back */
+const INVITED_MOST = 13;
+
 const EMPIRE: Chapter = {
     id: 'chapter-empire',
     title: 'In the Empire',
@@ -345,21 +348,21 @@ const EMPIRE: Chapter = {
         {
             id: 'step-invited',
             title: 'Go to the castle as a guest',
-            text: `${CASTLE_SHUTS}. What it holds can still be fetched until you go into the throne room.`,
+            text: `${CASTLE_SHUTS}. Until you go into the throne room you can still fetch what it holds, but for one chest in the cellars.`,
             place: 'empire-castle',
-            over: from(0x34, 2),
+            over: { ...from(0x34, 2), most: INVITED_MOST },
         },
         {
             id: 'step-cellars',
             title: 'Get out of the cellars',
             text: 'Speak to everyone there, then to the guard. The chest in Cellars 1 holds 1000 GP.',
             place: 'empire-castle',
-            over: from(0x34, 4),
+            over: { ...from(0x34, 4), most: INVITED_MOST },
         },
         {
             id: 'step-throne',
             title: 'Climb to the throne room',
-            text: `${CASTLE_SHUTS}, and from the throne room there is no turning round. First open the two chests with weapon orbs in Room 1 and the one with 1000 GP in Cellars 1, and save.`,
+            text: `${CASTLE_SHUTS}, and from the throne room there is no turning round. On your way out of the cellars open the chest with 1000 GP in Cellars 1: it is gone once you walk into the front hall. Then open the two with weapon orbs in Room 1, and save.`,
             place: 'empire-castle',
             pin: 'chest-383-1650',
             over: from(0x35, 8),

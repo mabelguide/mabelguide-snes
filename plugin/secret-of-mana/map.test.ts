@@ -367,6 +367,13 @@ describe('what stands on a map', () => {
         expect(at(later.collectedBy, 0xd9)).toEqual(['unmet', 'unmet', 'met', 'met']);
     });
 
+    it('MANA-50: one the game shuts is ticked only when opened, and not marked once shut', () => {
+        const pin = pinOf(`chest-${WAY}-${0x682}`);
+        expect(at(pin.collectedBy, 0xdd)).toEqual(['unmet', 'met', 'unmet', 'unmet']);
+        expect(at(pin.hiddenWhen, 0xdd)).toEqual(['unmet', 'unmet', 'met', 'met']);
+        expect(pin.context).toMatch(/front hall/);
+    });
+
     it('MANA-51: one with an orb goes by the count, never ticked, and says until when it stands', () => {
         const orb = pinOf(`chest-${WAY}-${0x670}`);
         expect(orb.collectedBy).toBeUndefined();

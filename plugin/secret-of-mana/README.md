@@ -82,7 +82,7 @@ There is no Ref yet.
 From the cartridge: under the marks of nine moments of the story, every way on foot was followed from every spot one can land at.
 
 - **Two places shut for good with something in them.** Potos Village does once the elder has sent the hero away, with 50 GP in the chest in his house. The Empire's castle
-  does once one goes into the throne room, with an axe orb and a whip orb (Room 1) and 1000 GP (Cellars 1). The steps before each say so. The other places that shut (the ship in the desert, rooms of scenes and bosses) hold no chest.
+  does once one goes into the throne room, with an axe orb and a whip orb (Room 1) and 1000 GP (Cellars 1). That last chest goes sooner: walking into the front hall shuts it, opened or not. The steps before each say so. The other places that shut (the ship in the desert, rooms of scenes and bosses) hold no chest.
 - **An orb chest can be lost to another one.** Such a chest stands while fewer than so many orbs of its kind were found, and every orb counts. So an orb had
   from a later place first can shut an earlier chest. Each says until how many it stands. The whip's on the
   iron ship goes first, after one orb of its kind. Five go after two of theirs: both in Moogle Village, the sword's and the spear's in the treasury of Pandora Castle, and the

@@ -10,6 +10,7 @@ import { GAZETTEER, partOf } from './gazetteer.js';
 import { fieldsOf } from './ground.js';
 import { Maps } from './maps.js';
 import { pack } from './pack.js';
+import { allThatTick, Events } from './ticked-by.fixtures.js';
 import { MOVES_WAYS, stretchesOf, walkedLayers, waysOf } from './ways.js';
 
 /* Every map from your own cartridge, where it is at hand (.env.local.example). */
@@ -27,6 +28,129 @@ const CHECKSUM_AT = 0xffde;
 const read = (): Uint8Array => new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge')));
 const NO_LIST = 243;
 const UNTOUCHED = (): number => 0;
+
+/*
+ * Every event of the cartridge that can tick each thing, judged one by one: it gives the thing, wins
+ * the fight or is the step itself, or it comes later in the story. By the game's own numbers.
+ */
+const TICKED_BY: Readonly<Record<string, string>> = {
+    'step-sword': '103, 105 arrival, 10c, 112, 4e6 arrival',
+    'step-home': '10c, 112, 4e6 arrival',
+    'step-pit': '112, 4e6 arrival',
+    'step-elder': '11b',
+    'step-palace': '204, 20c, 36a, 4b3 arrival',
+    'step-castle': '173, 180, 180 arrival, 186 floor, 187 floor, 193, 3f',
+    'step-navel': '1b9, 1ba arrival, 20c, 36a, 4b3 arrival',
+    'step-smith': '1b2, 1b9, 23c, 23d',
+    'step-show': '173, 1ca, 1ce arrival, 1cf arrival, 1d0 arrival, 41, 42',
+    'step-quake': '1b9, 1be arrival, 23c, 23d',
+    'step-axe': '1b6, 1be arrival, 23c, 23d',
+    'step-forest': '1db floor, 1dc, 1e7 arrival',
+    'step-witch': '1ed, 689',
+    'step-falls': '233, 581',
+    'step-lava': '1d4, 22e, 236 arrival, 38',
+    'step-earth': '4b3 arrival, 58b, 592, 5f9 floor',
+    'step-ruins': '167, 16d, 173',
+    'step-rope': '687',
+    'step-thieves': '173, 36a',
+    'step-return': '13e, ce, cf, d0',
+    'step-upper': '24b, 24c floor, 259, 259 arrival, 259 floor, 25b',
+    'step-moogles': '24c floor, 25b',
+    'step-seasons': '219 floor, 251',
+    'step-wind': '4b3 arrival, 58a, 5f9 floor',
+    'step-west': '25b',
+    'step-matango': '27c, 282, 287 arrival, 4e3, 532',
+    'step-cave': '4e4, 532',
+    'step-desert': '28b arrival, 291, 295 arrival, 296, 29c arrival, 2a1, 2a7, 2a8',
+    'step-ship': '296, 2a1, 2a7, 2a8',
+    'step-stove': '582',
+    'step-ice': '66d',
+    'step-fire': '4b3 arrival, 589, 5f9 floor',
+    'step-southtown': '3aa arrival, 4b6, 526, 532, 559',
+    'step-halls': '4b6, 526, 532, 559',
+    'step-news': '4b6, 511 arrival, 526, 532',
+    'step-invited': '4b6, 51d, 526, 527, 532',
+    'step-cellars': '4b6, 526, 527, 532',
+    'step-throne': '4b6, 526, 532',
+    'step-thanks': '278',
+    'step-dark': '4b3 arrival, 58d, 5f9 floor',
+    'step-gold': 'b3',
+    'step-key': '397, 5a2, 5a5',
+    'step-light': '4b3 arrival, 58c, 5f9 floor',
+    'step-moon': '4b3 arrival, 58e, 5f9 floor',
+    'step-tasnica': '2d6',
+    'step-sage': '3da, 4e5 floor',
+    'step-tree': '4b4',
+    'step-city': '59b',
+    'step-round': '4a4, 4b6',
+    'step-clouds': '5ed, 5ef, 5f1, 5f3, 5f5, 5f7',
+    'step-gates': '5f8 floor',
+    'seed-1': '204, 4b3 arrival, 588, 5f9 floor, 84 floor',
+    'seed-2': '4b3 arrival, 58b, 592, 5f9 floor',
+    'seed-3': '4b3 arrival, 58a, 5f9 floor',
+    'seed-4': '4b3 arrival, 589, 5f9 floor',
+    'seed-5': '4b3 arrival, 58d, 5f9 floor',
+    'seed-6': '4b3 arrival, 58c, 5f9 floor',
+    'seed-7': '4b3 arrival, 58e, 5f9 floor',
+    'favour-tail': '2b2',
+    'favour-mallet': '4d0',
+    'favour-tail-got': '2f9',
+    'favour-tail-given': '2b2',
+    'chest-258-1664': '680',
+    'seed-139': '204, 4b3 arrival, 588, 5f9 floor, 84 floor',
+    'seed-142': '204, 4b3 arrival, 588, 5f9 floor, 84 floor',
+    'chest-268-1667': '683',
+    'chest-268-1668': '684',
+    'chest-268-1669': '685',
+    'chest-268-1670': '686',
+    'chest-289-1671': '687',
+    'gift-287-870': '4d0',
+    'seed-276': '4b3 arrival, 58b, 592, 5f9 floor',
+    'chest-306-1672': '1ed, 688',
+    'chest-306-1673': '1ed, 689',
+    'seed-273': '4b3 arrival, 58a, 5f9 floor',
+    'gift-89-688': '2b2',
+    'chest-328-1674': '68a',
+    'chest-345-1675': '68b',
+    'seed-349': '4b3 arrival, 589, 5f9 floor',
+    'seed-351': '4b3 arrival, 58e, 5f9 floor',
+    'chest-378-1677': '68d',
+    'seed-120': '4b3 arrival, 58c, 5f9 floor',
+    'chest-368-1678': '68e',
+    'seed-375': '4b3 arrival, 58d, 5f9 floor',
+    'gift-449-761': '2f9',
+};
+/* what a map sets off by itself, on coming to it or on a spot of its floor, and why it may tick */
+const BY_ITSELF: Readonly<Record<string, string>> = {
+    '105 arrival': 'lies past the sword',
+    '4e6 arrival': 'the village sends him away, once the pit is behind him',
+    '180 arrival': 'the castle, and looking in is the step',
+    '186 floor': 'the girl at the castle, and looking in is the step',
+    '187 floor': 'the same, where he turned her down before',
+    '1ba arrival': 'the cave, and going down is the step',
+    '1ce arrival': 'the show, paid for at its door',
+    '1cf arrival': 'the show, its other end',
+    '1d0 arrival': 'the show, its other end',
+    '1be arrival': 'the quake: it brings on the fight that ends the step, and stops before the axe',
+    '1db floor': 'the castle in the wood, and finding it is the step',
+    '1e7 arrival': 'the lady’s hall, past finding her castle',
+    '236 arrival': 'the palace, past the lava',
+    '4b3 arrival': 'the Tree Palace: the story is past every seed, and none can be sealed any more',
+    '5f9 floor': 'the last temple, later still',
+    '84 floor': 'the seed is set down at home, and the fight that follows can’t be left',
+    '259 arrival': 'the Upper Land, and flying there is the step',
+    '259 floor': 'the same',
+    '24c floor': 'asks that the three who hold the village are beaten',
+    '219 floor': 'the last side of the year walked round',
+    '287 arrival': 'the cave the king sends them to',
+    '28b arrival': 'the ship that picks them up',
+    '295 arrival': 'on that ship, later',
+    '29c arrival': 'on that ship, later',
+    '3aa arrival': 'the house in Northtown, and slipping in is the step',
+    '511 arrival': 'the house again, and going back is the step',
+    '4e5 floor': 'asks that the three at the cave’s end are beaten',
+    '5f8 floor': 'the great tree, and walking on to it is the step',
+};
 
 describe.runIf(ROM)('the real cartridge', () => {
     it('MANA-05: is called what the core calls it, by its own header', () => {
@@ -85,6 +209,24 @@ describe.runIf(ROM)('the real cartridge', () => {
                     );
             }
             expect(found).toEqual(MOVES_WAYS);
+        },
+        ALL_MS,
+    );
+
+    it(
+        'MANA-47: whatever ticks is ticked by what gives it, and by coming to a place only where that is the step',
+        () => {
+            const maps = new Maps(read());
+            const events = new Events(maps);
+            const by = [...allThatTick(maps)].map(([id, done]) => [
+                id,
+                events.thatTick(done).join(', '),
+            ]);
+            expect(Object.fromEntries(by)).toEqual(TICKED_BY);
+            const alone = Object.values(TICKED_BY)
+                .flatMap(all => all.split(', '))
+                .filter(e => e.includes(' '));
+            expect([...new Set(alone)].sort()).toEqual(Object.keys(BY_ITSELF).sort());
         },
         ALL_MS,
     );

@@ -60,11 +60,13 @@ Decided with milestone 2 (2026-12-31): the place and the one trick, never a guid
 - **MANA-45** The seven Mana Seeds that can be sealed are a list of their own, each ticked by its own mark and told once the story has come near it. The eighth can't be
   sealed, so it isn't asked for.
 - **MANA-46** Two favours that end in a gift are missions beside the story, told once they can be done.
+- **MANA-47** Whatever ticks (a step, a seed, a favour, a chest) is ticked by the event that gives it or wins its fight. Coming to a place, or walking over a spot, ticks a
+  thing only where that is the step, or once the story is past it. Every event in the cartridge that can move such a mark is held against a judged list.
 
 ## What stands on the Map
 
 - **MANA-50** A chest the save has a mark for is on the Map, says what is in it, and is ticked once opened. One the story puts there later is marked
-  once it stands.
+  once it stands. One the game shuts whether or not it was opened is no longer marked, and never ticked for being shut.
 - **MANA-51** A chest with a weapon orb has no mark of its own: it stands until so many orbs of its kind are found. It is marked while it stands, says until how many,
   and is never ticked.
 - **MANA-52** Each Mana Seed is marked where it rests, once however many ways it looks.

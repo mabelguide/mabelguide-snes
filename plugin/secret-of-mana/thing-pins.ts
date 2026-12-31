@@ -29,6 +29,8 @@ const SEALING = new Map([
     [0x58d, SEED_MARKS[5]],
     [0x58e, SEED_MARKS[6]],
 ]);
+/* a chest the game shuts, opened or not, by its mark: from which value on */
+const SHUT = new Map([[0xdd, 2]]);
 /* the two things a chest gives, by the game's number */
 const THINGS = new Map([
     [0x46, 'Magic Rope'],
@@ -67,14 +69,25 @@ function chest(maps: Maps, { map }: Part, thing: Thing): MapLandmark {
         ...things.map(number => THINGS.get(number) ?? `Thing ${number}`),
         ...(money > 0 ? [`${money} GP`] : []),
     ].join(', ');
+    const opened = thing.most + 1;
+    const shut = SHUT.get(thing.flag);
+    const collectedBy = shut
+        ? within({ mark: thing.flag, least: opened, most: shut - 1 })
+        : atLeast(thing.flag, opened);
+    /* once it is shut nothing tells whether it was opened, so it is no longer marked */
+    const hiddenWhen =
+        thing.least > 0
+            ? { not: atLeast(thing.flag, thing.least) }
+            : shut && atLeast(thing.flag, shut);
     return {
         id: `chest-${map}-${eventOf(thing)}`,
         label: 'Chest',
         world: spotOf(thing),
         kind: 'poi',
         category: PIN_CATEGORIES.chests,
-        collectedBy: atLeast(thing.flag, thing.most + 1),
-        ...(thing.least > 0 ? { hiddenWhen: { not: atLeast(thing.flag, thing.least) } } : {}),
+        collectedBy,
+        ...(hiddenWhen ? { hiddenWhen } : {}),
+        ...(shut ? { context: 'It is gone once you walk into the front hall.' } : {}),
         holds,
     };
 }
