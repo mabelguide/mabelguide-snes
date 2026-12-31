@@ -19,6 +19,8 @@ export type Kept =
 
 export interface HeartPieceFound {
     readonly id: string;
+    /** the place it lies in, by which the list knows it */
+    readonly name: string;
     /** the piece's mark on the Map, or the way in to it */
     readonly pin: string;
     readonly world: 'light' | 'dark';
@@ -29,6 +31,7 @@ export interface HeartPieceFound {
 export const HEART_PIECES: readonly HeartPieceFound[] = [
     {
         id: 'den',
+        name: 'A den under the Lost Woods',
         pin: 'indoors_122',
         world: 'light',
         kept: { room: 0xe1, onRight: true },
@@ -36,6 +39,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'well',
+        name: 'The well in Kakariko',
         pin: 'indoors_128',
         world: 'light',
         kept: { room: 0x2f, chest: 0 },
@@ -43,6 +47,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'hideout',
+        name: 'Below the thieves’ house in Kakariko',
         pin: 'indoors_97',
         world: 'light',
         kept: { room: 0x11d, chest: 0 },
@@ -50,6 +55,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'race',
+        name: 'The end of the race south of Kakariko',
         pin: 'heart_piece_40',
         world: 'light',
         kept: { area: 0x28 },
@@ -57,6 +63,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'dam',
+        name: 'Outside the dam’s house',
         pin: 'heart_piece_59',
         world: 'light',
         kept: { area: 0x3b },
@@ -64,6 +71,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'rocks',
+        name: 'Under the rocks west of the Sanctuary',
         pin: 'indoors_110',
         world: 'light',
         kept: { room: 0x124, chest: 0 },
@@ -71,6 +79,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'desert-cave',
+        name: 'The old man’s cave in the desert',
         pin: 'indoors_77',
         world: 'light',
         kept: { room: 0x10a, chest: 0 },
@@ -78,13 +87,15 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'desert-ledge',
+        name: 'The ledge south-west of the Desert Palace',
         pin: 'heart_piece_48',
         world: 'light',
         kept: { area: 0x30 },
-        where: 'The ledge west of the Desert Palace. Leave the palace by its west door and go south.',
+        where: 'The ledge south-west of the Desert Palace. Leave the palace by its west door and go south.',
     },
     {
         id: 'waterfall',
+        name: 'By the Zoras’ waterfalls',
         pin: 'heart_piece_129',
         world: 'light',
         kept: { area: 0x81 },
@@ -92,6 +103,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'twin-rock-cave',
+        name: 'Inside the twin-topped rock',
         pin: 'indoors_35',
         world: 'light',
         kept: { room: 0xea, onRight: false },
@@ -99,6 +111,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'twin-rock',
+        name: 'On top of the twin-topped rock',
         pin: 'heart_piece_3',
         world: 'light',
         kept: { area: 0x03 },
@@ -106,6 +119,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'tree',
+        name: 'Under the lumberjacks’ tree',
         pin: 'indoors_18',
         world: 'light',
         kept: { room: 0xe2, onRight: true },
@@ -113,6 +127,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'lake',
+        name: 'The small island in the lake',
         pin: 'heart_piece_53',
         world: 'light',
         kept: { area: 0x35 },
@@ -120,6 +135,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'cliff-cave',
+        name: 'The cliff cave south of the grove',
         pin: 'indoors_81',
         world: 'light',
         kept: { room: 0x11b, onRight: false },
@@ -127,6 +143,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'graveyard',
+        name: 'The cave above the graveyard',
         pin: 'indoors_82',
         world: 'light',
         kept: { room: 0x11b, onRight: true },
@@ -134,6 +151,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'ridge',
+        name: 'Under a rock north-east in the desert',
         pin: 'indoors_114',
         world: 'light',
         kept: { room: 0x126, onRight: true },
@@ -141,6 +159,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'peak',
+        name: 'A lone peak east on Death Mountain',
         pin: 'heart_piece_5',
         world: 'light',
         kept: { area: 0x05 },
@@ -148,6 +167,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'balcony',
+        name: 'A balcony east on Death Mountain',
         pin: 'indoors_79',
         world: 'light',
         kept: { room: 0x10c, chest: 0 },
@@ -155,6 +175,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'pyramid',
+        name: 'Off to the right on the pyramid',
         pin: 'heart_piece_91',
         world: 'dark',
         kept: { area: 0x5b },
@@ -162,13 +183,15 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'bumper',
+        name: 'The ledge south-west of Death Mountain',
         pin: 'heart_piece_74',
         world: 'dark',
         kept: { area: 0x4a },
-        where: 'The ledge above the cave south of Death Mountain, which a stone shuts off. Pull yourself over the gap inside; the bumper past it knocks back whoever it can see.',
+        where: 'Above the cave there, which a stone shuts off. Pull yourself over the gap inside; the bumper past it knocks back whoever it can see.',
     },
     {
         id: 'stakes',
+        name: 'Under the field of stakes',
         pin: 'indoors_131',
         world: 'dark',
         kept: { room: 0x127, onRight: false },
@@ -176,6 +199,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'swamp',
+        name: 'The left cave of Misery Mire',
         pin: 'indoors_95',
         world: 'dark',
         kept: { room: 0x10d, chest: 0 },
@@ -183,6 +207,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'digging',
+        name: 'The digging game',
         pin: 'spot_digging',
         world: 'dark',
         kept: { area: 0x68 },
@@ -190,6 +215,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
     },
     {
         id: 'chests',
+        name: 'The chest game in the dark village',
         pin: 'spot_dark-chests',
         world: 'dark',
         kept: { room: 0x106, onRight: false },
@@ -213,11 +239,11 @@ export const piecesFound = (state: GameState): number =>
     HEART_PIECES.filter(({ kept }) => evaluate(takenWhen(kept), state) === 'met').length;
 
 export const HEART_PIECE_ROWS: readonly CollectibleEntry[] = HEART_PIECES.map(
-    ({ id, pin, world, kept, where }, i) => {
+    ({ id, name, pin, world, kept, where }) => {
         const taken = takenWhen(kept);
         return {
             id,
-            name: `Heart piece ${i + 1}`,
+            name,
             icon: 'heart_piece',
             locationId: world === 'light' ? LIGHT_WORLD.id : DARK_WORLD.id,
             pinId: pin,

@@ -63,11 +63,17 @@ describe('the list of heart pieces', () => {
         expect(rowsAt({ save: { 0x3c5: 3 } })).toHaveLength(24);
     });
 
+    it('ALTTP-78: each row is named by its place, not by a number, and each apart from the others', () => {
+        const names = HEART_PIECE_ROWS.map(row => row.name);
+        expect(new Set(names).size).toBe(HEART_PIECES.length);
+        expect(names.filter(name => /\d|heart piece/i.test(name))).toEqual([]);
+    });
+
     it('ALTTP-71: no row names a thing he may not have met', () => {
         const names = ITEMS.map(item => item.label.toLowerCase());
-        for (const { id, where, needItems } of HEART_PIECE_ROWS) {
+        for (const { id, name, where, needItems } of HEART_PIECE_ROWS) {
             expect(needItems, id).toBeUndefined();
-            expect(names.filter(name => where?.toLowerCase().includes(name)), id).toEqual([]);
+            expect(names.filter(thing => `${name} ${where}`.toLowerCase().includes(thing)), id).toEqual([]);
         }
     });
 });

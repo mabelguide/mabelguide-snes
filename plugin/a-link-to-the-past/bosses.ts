@@ -142,6 +142,11 @@ export const LAST_BOSS = 'Ganon';
 export const LAST_BOSS_DOOR = 0x7b;
 export const metBoss = ({ room, beatenWhen }: Boss): Condition =>
     beatenWhen ? { any: [roomSeen(room), beatenWhen] } : roomSeen(room);
+/** How a fight is won, on the mark of the step that is over it: that mark hides the boss's own while it is next. */
+export const winning = (boss: Boss, met = metBoss(boss)) => ({
+    context: boss.how,
+    contextRevealWhen: met,
+});
 /** By the word of the room the cartridge has it in. Nothing in the save says the last of all is beaten. */
 export const isBeaten = (
     { name, beatenWhen, ...boss }: Boss,

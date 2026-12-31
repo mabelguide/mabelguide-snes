@@ -144,6 +144,73 @@ describe.runIf(ROM)('the real cartridge', () => {
         WORLDS_MS,
     );
 
+    it(
+        'ALTTP-84: a step’s mark over a boss says how that boss is beaten, for every one of them',
+        () => {
+            const pins = [...everyPin()];
+            const isBoss = (key: string) => / boss-/.test(key);
+            const silent: string[] = [];
+            let covered = 0;
+            for (const [key, { label, world }] of pins.filter(([k]) => isBoss(k))) {
+                const [place = ''] = key.split(' ');
+                const over = pins.filter(
+                    ([k, p]) => k.startsWith(`${place} step-`) && String(p.world) === String(world),
+                );
+                covered += over.length;
+                const how = BOSSES.find(b => b.name === label)?.how;
+                silent.push(...over.filter(([, p]) => p.context !== how).map(([k]) => k));
+            }
+            expect(silent).toEqual([]);
+            /* the twelve masters, the wizard among them, and the last fight */
+            expect(covered).toBe(STEPS.filter(s => s.spot && 'boss' in s.spot).length + 1);
+        },
+        WORLDS_MS,
+    );
+
+    it(
+        'ALTTP-78: each heart piece lies in the part of the world its name says',
+        () => {
+            const pins = everyPin();
+            /* the corners of each part, west, north, east and south, in screens of the world's 8 by 8 */
+            const PARTS = {
+                den: [0, 0, 2, 2],
+                well: [0, 3, 1, 4],
+                hideout: [0, 3, 2, 5],
+                race: [0, 5, 1, 6],
+                dam: [3, 7, 4, 8],
+                rocks: [3, 2, 3.5, 3],
+                'desert-cave': [0, 6, 2, 8],
+                'desert-ledge': [0, 7, 0.25, 7.5],
+                waterfall: [7, 1, 8, 2],
+                'twin-rock-cave': [3, 0, 5, 1],
+                'twin-rock': [3, 0, 5, 1],
+                tree: [2, 0, 3, 1],
+                lake: [5, 6, 7, 8],
+                'cliff-cave': [2, 6, 3, 7],
+                graveyard: [4, 2, 5, 2.5],
+                ridge: [1, 6, 2, 6.5],
+                peak: [5, 0, 7, 2],
+                balcony: [5, 0, 7, 2],
+                pyramid: [3.75, 3, 5, 5],
+                bumper: [2, 1, 3, 2],
+                stakes: [2, 4, 3, 5],
+                swamp: [0, 6, 0.5, 7],
+                digging: [0, 5, 1, 6],
+                chests: [0, 3, 2, 5],
+            } as const;
+            const parts = new Map<string, readonly number[]>(Object.entries(PARTS));
+            const astray = HEART_PIECE_ROWS.flatMap(({ id, locationId, pinId }) => {
+                const [x, , z] = need(pins.get(`${locationId} ${pinId}`), id).world;
+                const [column, row] = [x / 512, -z / 512];
+                const [west = 0, north = 0, east = 0, south = 0] = need(parts.get(id), id);
+                const isThere = column >= west && column < east && row >= north && row < south;
+                return isThere ? [] : [`${id} at ${column}, ${row}`];
+            });
+            expect(astray).toEqual([]);
+        },
+        WORLDS_MS,
+    );
+
     it('ALTTP-04: the piece by the Zoras’ waterfall, which is on neither map, is marked where the way there leaves', () => {
         const input = file();
         const rom = input.read(input.size % 1024, input.size);

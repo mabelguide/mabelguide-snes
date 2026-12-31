@@ -70,6 +70,7 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
   own bit of the save. In a recorded game the count agrees with the game's own at every chapter's end.
 - **ALTTP-71** A heart piece's row says where it is only once he has been there or has it, and names nothing he
   may not have met.
+- **ALTTP-78** A heart piece's row is named by the place it lies in, which is where the cartridge has it.
 - **ALTTP-75** Missions lists what the game has beside the story, each ticked by the save. What the save has no word of
   (the good bee, once let out) is left out.
 - **ALTTP-76** One is named once he has met who or what it is about. At the start only the count of heart pieces is there.
@@ -78,6 +79,8 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
 ## The fights
 
 - **ALTTP-80** Each boss has one mark, those met again on the way up and the last of all too, and its card says how it is beaten.
+- **ALTTP-84** While a boss is the next step, the step's mark lies over the boss's: it says how he is beaten, once he has
+  been in the room.
 - **ALTTP-81** In a boss's room Chat offers to ask how it is beaten, until it is, and is told who is there.
 - **ALTTP-82** Chat's other questions are there only while they fit.
 - **ALTTP-83** Chat is told his hearts, rupees, bombs and arrows, and nothing on the title.

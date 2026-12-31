@@ -1,6 +1,7 @@
 import type { MapLandmark } from '@mabelguide/sdk';
 import type { Machine } from '../console/machine.js';
-import { MASTERS } from './bosses.js';
+import { need } from '../console/need.js';
+import { BOSSES, LAST_BOSS, LAST_BOSS_DOOR, MASTERS, winning } from './bosses.js';
 import { chestItem } from './chest-items.js';
 import { thingsIn } from './overworld.js';
 import { toWorld } from './overworld-size.js';
@@ -24,6 +25,8 @@ const goal = ({ id, title, place }: Step) => ({
     goal: { locationId: place, pinId: stepPin(id) },
 });
 
+const bossNamed = (name: string) => need(BOSSES.find(b => b.name === name), `no boss ${name}`);
+
 interface Open extends Ways {
     readonly place: string;
 }
@@ -42,7 +45,10 @@ function spotInOpen({ rom, machine, areas, doors }: Open, spot: Step['spot']): S
 export function stepPinsInOpen(open: Open): MapLandmark[] {
     return STEPS.filter(step => step.place === open.place).flatMap(step => {
         const at = spotInOpen(open, step.spot);
-        return at ? [{ ...goal(step), world: toWorld(at.x, at.y) }] : [];
+        if (!at) return [];
+        const isLast = step.spot !== undefined && 'door' in step.spot && step.spot.door === LAST_BOSS_DOOR;
+        const words = isLast ? winning(bossNamed(LAST_BOSS)) : {};
+        return [{ ...goal(step), ...words, world: toWorld(at.x, at.y) }];
     });
 }
 
@@ -65,6 +71,9 @@ export function stepPinsInRoom(
 ): PlacedPin[] {
     return STEPS.filter(step => step.place === place).flatMap(step => {
         const at = spotInRoom(machine, room, pins, step);
-        return at ? [{ room, x: at.x, y: at.y, pin: goal(step) }] : [];
+        if (!at) return [];
+        const isFight = step.spot !== undefined && 'boss' in step.spot && 'pin' in at;
+        const words = isFight ? winning(bossNamed(at.pin.label), at.pin.revealWhen) : {};
+        return [{ room, x: at.x, y: at.y, pin: { ...goal(step), ...words } }];
     });
 }

@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { fakeCartridge, fileOf, HOUSE, PALACE } from './cartridge.fixtures.js';
 import { linkToThePastExtractor } from './extractor.js';
+import { BOSSES } from './bosses.js';
 import { pack } from './pack.js';
 import { FakeGame, type FakeGameOptions } from './running.fixtures.js';
 
@@ -181,6 +182,14 @@ describe('where the story’s next step is', () => {
             expect(pin.goal).toEqual({ locationId: PALACE.id, pinId: pin.id });
             expect(pin.world).toEqual(pinOf(on).world);
         }
+    });
+
+    it('ALTTP-84: says how its boss is beaten, once he has been in the room', () => {
+        const pin = pinOf('step-eastern-master');
+        expect(pin.context).toBe(BOSSES.find(b => b.name === pinOf(`boss-${ROOM}`).label)?.how);
+        expect(holds(pin.contextRevealWhen, { rooms: { [BESIDE]: 0xf } })).toBe('unmet');
+        expect(holds(pin.contextRevealWhen, { rooms: { [ROOM]: 1 } })).toBe('met');
+        expect(pinOf('step-bow').context).toBeUndefined();
     });
 });
 
