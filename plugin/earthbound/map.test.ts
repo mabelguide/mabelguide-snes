@@ -2,7 +2,7 @@ import { evaluate, isValidAssetOutput, type AssetOutput } from '@mabelguide/sdk'
 import { describe, expect, it, vi } from 'vitest';
 import { Cartridge, hirom } from '../console/rom.js';
 import { need } from '../console/need.js';
-import { fileOf, KEEPER, madeUpCartridge, MONEY, PHONE, PRESENT } from './cartridge.fixtures.js';
+import { fileOf, KEEPER, madeUpCartridge, MONEY, PHONE, PRESENT, withFoes, withPictures } from './cartridge.fixtures.js';
 import { OUTLINE } from './colours.js';
 import { Gazetteer, type Floor } from './gazetteer.js';
 import { CATEGORY_LIST } from './pin-categories.js';
@@ -12,7 +12,7 @@ import { isOrdinaryHouse, pinsOf as pinsOn, wayName } from './room-pins.js';
 import { stateWith } from './story.fixtures.js';
 import { unpack } from './unpack.js';
 
-const bytes = madeUpCartridge();
+const bytes = withPictures(withFoes(madeUpCartridge()));
 const file = fileOf(bytes);
 const extractor = earthboundExtractor();
 const built = (id: string): AssetOutput[] => extractor.buildAsset(id, [file]);
@@ -80,6 +80,7 @@ describe('the parts to build', () => {
             { id: 'place-8', label: 'Rooms 1', locations: ['place-8'] },
             { id: 'place-81', label: 'Rooms 2', locations: ['place-81'] },
             { id: 'enemies', label: 'Enemies' },
+            { id: 'manual', label: 'Pictures for the Manual' },
         ]);
         for (const { id } of assets)
             for (const output of built(id)) expect(isValidAssetOutput(output)).toBe(true);

@@ -7,6 +7,7 @@ import { FIGHTS } from './fights.js';
 import { FOES, foeName, isFoe, isMet } from './foes.js';
 import { pack } from './pack.js';
 import { FakeGame } from './running.fixtures.js';
+import { moments, stateWith } from './story.fixtures.js';
 
 /* Who is about him, from a game made up: what the real one has is held in cartridge.test.ts and recorded.test.ts. */
 
@@ -185,6 +186,18 @@ describe('whom he has met', () => {
         expect(knows(stateOf(game), ant)).toBe(false);
         game.mark(190);
         expect(knows(stateOf(game), ant)).toBe(true);
+    });
+
+    it('EB-55: and stays met when the game takes back the mark that said so', () => {
+        const { marks } = need(moments().at(-1), 'no steps');
+        const inStory = BOSSES.filter(({ beaten }) => beaten !== undefined && marks.includes(beaten));
+        expect(inStory.length).toBeGreaterThan(10);
+        for (const boss of inStory) {
+            const without = stateWith(marks.filter(mark => mark !== boss.beaten));
+            expect(knows(without, metBoss(boss)), boss.how).toBe(true);
+            const alone = stateWith([need(boss.beaten, 'no mark')]);
+            expect(knows(alone, metBoss(boss)), boss.how).toBe(true);
+        }
     });
 });
 

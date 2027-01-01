@@ -4,6 +4,7 @@ import { findBoss, metBoss } from './bosses.js';
 import { findFight } from './fights.js';
 import { foeName, FOES, isMet } from './foes.js';
 import type { Floor, Gazetteer } from './gazetteer.js';
+import { everHappened } from './guide.js';
 import { happened, holdsWhen } from './marks.js';
 import { isHeard, isTold, MELODIES } from './melodies.js';
 import type { Door, Held, Person } from './people.js';
@@ -197,7 +198,7 @@ function fightPins({ people }: Floor): MapLandmark[] {
     return people.flatMap((person): MapLandmark[] => {
         const fight = findFight(person.id);
         if (!fight) return [];
-        const won = happened(fight.won);
+        const won = everHappened(fight.won);
         const boss = findBoss(fight.foe);
         const foe = FOES.find(({ numbers }) => numbers.includes(fight.foe));
         const known = boss ? metBoss(boss) : foe ? isMet(foe) : won;

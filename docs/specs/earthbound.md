@@ -68,9 +68,23 @@ own words, and nothing told before he comes to it.
   once the fight is over nobody of it is left.
 - **EB-54** While the game goes from one place to another nobody is marked, though the place stands.
 - **EB-55** Ref names an enemy once he has met it since the title, or been through a place where it lives; one that comes only after something has
-  happened in the story, once that has too. A boss beaten in the save counts as met.
+  happened in the story, once that has too. A boss beaten in the save counts as met, and still does when the game
+  takes back the mark that said so: any later step of the story tells it too.
 - **EB-56** Ref lists them by kind and place. Each has one card: two with a name and different strength are two, and the weaker says so.
 - **EB-57** A card has HP, experience, money, what works on it and what doesn't, and what it leaves and how often, from the cartridge.
   Its advice says in our own words the worst of what it may do; a boss's says how the fight is won.
 - **EB-58** The card of one that walks about says how much Offense wins at a touch, and how strong the whole party has to be before it runs away.
 - **EB-59** Each card has the picture the game draws in a fight, from the player's cartridge.
+
+## The Manual
+
+- **EB-60** The Manual has the story, how to play, the moves, what is on the screen, the people and the enemies. How to play, what each
+  button does and how things stood before the game are told from the start.
+- **EB-61** The story so far has nothing before anything has happened, and grows as the save gets there. Nothing of it is told ahead: the last third
+  of the game least of all.
+- **EB-62** Who is who has those at home from the start, and everybody else once the save says he has met them: who joins him too. They stay told when the game takes
+  back the mark that said so. Each who walks
+  about in the game has the picture the game draws, from the player's cartridge.
+- **EB-63** The moves say what each can do and with which buttons. A PSI is told once its learner's level has it, with the levels its
+  strengths come at, which are the cartridge's. What only one of them can do waits until they are with him.
+- **EB-64** What is on the screen is a fight drawn from the player's cartridge with the game's own tiles, numbered, with a line for each part.

@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side) | ref (2) |
+| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side) | ref (6), wayfind UI |
 
-**2.5 stars: 55%**
+**3 stars: 62%**
 
-Map 18 of 29, Items 5 of 8, Missions 3 of 7, Manual 5 of 14, Chat 1 of 3
+Map 18 of 29, Items 3 of 8, Missions 2 of 7, Manual 13 of 14, Chat 0 of 3
 
 Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); The game's own pictures (The game lists what you carry by name, and has no picture of any of it); Timeline or best results (The game has no timetable, and no table of best results)
 
@@ -68,12 +68,14 @@ carry, by the game's names; then the bank and what is with Escargo Express.
 **HP in a fight.** The meter rolls. The game keeps two numbers for each person: the one the meter shows, and the one it rolls to. The
 one shown is the one read here, so Mabel's number rolls with the screen's: 260 down to 227 in two seconds, after a bite in a run.
 
-Missions is the story in 8 chapters of short steps, with the eight melodies under Side Quests. Ref has How to Play.
+Missions is the story in 8 chapters of short steps, with the eight melodies under Side Quests. Ref is a manual in our own words: how
+things stood, the story as far as he is, how to play, each move and PSI with its buttons and levels, a fight's screen with its parts
+numbered, who is who with the game's own figures, and every enemy.
 
 ## Limitations
 
 - **Not shown:** two things alike in one person's bag show as one.
-- **Not shown:** people, a list of PSI, ills, the names the player gave, and pictures of things: the game has none.
+- **Not shown:** people on the Map, ills, the names the player gave, and pictures of things: the game has none.
 - **Not shown:** at the very end the game doesn't save, so the last step never ticks.
 - **Can be wrong:** 28 of the 2,560 squares the sheet is divided into hold pieces of more than one room of the same place. There the
   Map can show the room beside the one he is in.

@@ -5,7 +5,6 @@ import {
     type Condition,
     type Walkthrough,
 } from '@mabelguide/sdk';
-import { HOW_TO_PLAY } from './how-to.js';
 import { happened } from './marks.js';
 import { isHeard, isTold, MELODIES } from './melodies.js';
 import { CHAPTERS, STEPS, type Step } from './steps.js';
@@ -56,6 +55,17 @@ const stepBy = (id: string): Step => {
     guardNotNull(step, `no step ${id}`);
     return step;
 };
+/** Holds once a step is behind him: for what is told only afterwards. */
+export const isPast = (id: Step['id']): Condition => ({ ref: overName(stepBy(id)) });
+/**
+ * A mark was made once, whether or not the save still has it: the game takes some back later. Where
+ * the mark ends a step, any step after it tells as much.
+ */
+export function everHappened(mark: number): Condition {
+    const at = STEPS.findIndex(({ over }) => over.includes(mark));
+    if (at < 0) return happened(mark);
+    return { any: [happened(mark), ...laterMarks(STEPS.slice(at + 1))] };
+}
 /** All of its own marks, or anything past its chapter. */
 const neededDone = (step: Step): Condition => {
     const chapter = CHAPTERS.findIndex(c => c.steps.includes(step));
@@ -118,7 +128,7 @@ const missions: CatalogueMission[] = MELODIES.map((melody, i) => ({
 
 export const GUIDE: Pick<
     Catalogue,
-    'conditions' | 'missions' | 'missionSections' | 'walkthrough' | 'reference'
+    'conditions' | 'missions' | 'missionSections' | 'walkthrough'
 > = {
     conditions: CONDITIONS,
     missions,
@@ -126,5 +136,4 @@ export const GUIDE: Pick<
         { section: SANCTUARIES, note: 'The story needs all of these, in any order.' },
     ],
     walkthrough,
-    reference: [HOW_TO_PLAY],
 };

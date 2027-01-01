@@ -108,7 +108,7 @@ export function madeUpCartridge(): Uint8Array {
     put(0xd7a800 + 2 * 32 + 6, [HOTEL]);
 
     /* one set of drawings for all: a block is one tile sixteen times over */
-    put(0xef105b, pointer(0xe00000));
+    put(0xef105b, pointer(0xe08000));
     put(0xef10ab, pointer(0xe10000));
     const tiles = new Array<number>(0x400 * TILE_BYTES).fill(0);
     for (const tile of [GRASS, WALL, DOORWAY, POND])
@@ -118,7 +118,7 @@ export function madeUpCartridge(): Uint8Array {
         tiles.splice(tile * TILE_BYTES, TILE_BYTES, ...sheetTile(1));
         tiles.splice((tile + 0x200) * TILE_BYTES, TILE_BYTES, ...sheetTile(3));
     }
-    put(0xe00000, pack(tiles));
+    put(0xe08000, pack(tiles));
     const block = (n: number): number[] =>
         Array.from({ length: BLOCK_WORDS }, () => word(n | (2 << 10) | (n === UNDER ? 0x2000 : 0))).flat();
     put(0xe10000, pack([0, GRASS, WALL, DOORWAY, POND, ARCH, UNDER, OVER].flatMap(block)));
@@ -183,6 +183,8 @@ export function madeUpCartridge(): Uint8Array {
     return rom;
 }
 
+const FIGURES = 463;
+
 /** Who walks about in the town, who comes there only once a mark is made, and who stands and fights. */
 export const SNAKE = 55;
 export const GHOST = 69;
@@ -225,9 +227,36 @@ export function withFoes(rom: Uint8Array): Uint8Array {
     put(0xe20000, pack(tiles));
     put(0xce6514 + 3 * 32 + 2, [...word(0x001f), ...word(0x7c00)]);
 
-    put(0xcf7000, [...word(1), ...word(PUNK), 40, 60]);
+    put(0xcf7000, [...word(3), ...word(PRESENT), 40, 60, ...word(MONEY), 50, 90, ...word(PUNK), 70, 60]);
     put(0xcf8985 + PUNK * 17, [1, ...word(284)]);
     put(0xcf8985 + PUNK * 17 + 6, [...word(363), 1]);
+    return rom;
+}
+
+/** What the Manual's pictures take: somebody who walks about, and a window with its letters. */
+export function withPictures(rom: Uint8Array): Uint8Array {
+    const put = (address: number, bytes: readonly number[]): void => {
+        rom.set(bytes, address - BANKS);
+    };
+    /* every figure is one tile high and two wide, and turned round as it faces us */
+    for (let i = 0; i < FIGURES; i++) put(0xef133f + i * 4, pointer(0xef4000));
+    const drawn = 0xe5a000;
+    put(0xef4000, [1, 2 << 4, 0, 1 << 1, 0, 0, 0, 0, drawn >> 16]);
+    put(0xef4000 + 9 + 4 * 2, word((drawn & 0xffff) | 1));
+    put(drawn, [...sheetTile(1), ...sheetTile(2)]);
+    put(0xc30000 + 32 + 2, [...word(0x001f), ...word(0x7c00)]);
+
+    /* each of the windows' tiles is of one colour: the first part the second, the digits the third */
+    const half = 0x1000;
+    const ofTwo = (row: readonly [number, number]): number[] =>
+        Array.from({ length: half / 2 }, () => [...row]).flat();
+    put(0xe00000, pack([...ofTwo([0, 0xff]), ...ofTwo([0xff, 0xff])]));
+    for (let group = 0; group < 8; group++)
+        put(0xe01fc8 + group * 8, [0, 0x7fff, 0x03e0, 0x7c00].flatMap(word));
+    /* each letter is four wide, with ink in its first column */
+    put(0xc3f054, [...pointer(0xe10c7a), ...pointer(0xe10cda)]);
+    put(0xe10c7a, new Array<number>(96).fill(4));
+    put(0xe10cda, new Array<number>(96 * 32).fill(0x7f));
     return rom;
 }
 

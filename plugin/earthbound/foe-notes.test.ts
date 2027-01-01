@@ -125,6 +125,6 @@ describe('who stands and fights', () => {
             collectedBy: happened(363),
             hiddenWhen: { not: pin.revealWhen },
         });
-        expect(pin.world).toEqual([572, 0, -296]);
+        expect(pin.world).toEqual([572, 0, -326]);
     });
 });

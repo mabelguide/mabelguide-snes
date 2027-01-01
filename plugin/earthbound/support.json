@@ -24,9 +24,13 @@
     "hp",
     "mp"
   ],
-  "icons": "none",
+  "icons": "rom",
   "reference": [
+    "backstory",
+    "so-far",
     "how-to-play",
+    "moves",
+    "who-is-who",
     "enemies"
   ],
   "features": {
@@ -36,7 +40,7 @@
     },
     "map.outline": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by tests, run 2027-01-01: “the Outline has the ground, water, walls and doors apart” and “every place is built, each door leads on, and each step has its pin”"
     },
     "map.hybrid": {
       "state": "no"
@@ -57,7 +61,9 @@
       "seen": "Saves players shared, on the gaming PC, 2026-12-31: a house's floors and a shop, as he went from one to the next"
     },
     "map.floorNames": {
-      "state": "no"
+      "state": "partial",
+      "note": "By the town and what a room is; the game names few rooms, so the rest are told by where they lie",
+      "seen": "Held by a test, run 2027-01-01: “houses of a kind in several towns are called by it, and that is no secret”"
     },
     "map.floorsBelow": {
       "state": "no"
@@ -81,7 +87,9 @@
       "state": "yes"
     },
     "map.fogOfWar": {
-      "state": "no"
+      "state": "partial",
+      "note": "A town waits until he has been there; inside one that he knows every room is listed",
+      "seen": "Held by a test, run 2027-01-01: “a floor of another town isn’t listed before he has been to that town”"
     },
     "map.secretAreasHidden": {
       "state": "no"
@@ -123,14 +131,14 @@
     },
     "map.exits": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by tests, run 2027-01-01: “a way out says where it leads, and opens it” and “every place is built, each door leads on, and each step has its pin”"
     },
     "map.stairLinks": {
       "state": "no"
     },
     "map.pointsOfInterest": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by a test, run 2027-01-01: “a telephone and a shop with its prices are where they stand”"
     },
     "map.clearsFound": {
       "state": "yes",
@@ -138,10 +146,12 @@
     },
     "map.nextMarked": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by tests, run 2027-01-01: “where a step is done is drawn for Next alone, in the step’s own place” and “every place is built, each door leads on, and each step has its pin”"
     },
     "map.routes": {
-      "state": "no"
+      "state": "partial",
+      "note": "A straight line to the pin, not a way he can walk",
+      "seen": "Held by a test, run 2027-01-01: “a floor without the field is as before: from the spot the game gives”"
     },
     "map.notes": {
       "state": "yes"
@@ -155,16 +165,18 @@
       "seen": "Saves players shared, on the gaming PC, 2026-12-31: all that is worn, as on the Equip pages"
     },
     "items.counts": {
-      "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-31: money on hand and in the bank, before and after $100 was taken out"
+      "state": "partial",
+      "note": "Money is counted. Two things alike in one bag are drawn once, with no number",
+      "seen": "Held by a test, run 2027-01-01: “things are told by who carries them, and none of who isn’t with him”"
     },
     "items.vitals": {
       "state": "yes",
       "seen": "Saves players shared, on the gaming PC, 2026-12-31: HP and PP, in a fight too, rolling as the game's meter did"
     },
     "items.level": {
-      "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-31: every level, as on the Status pages"
+      "state": "partial",
+      "note": "The level of each. Not how much experience is still missing for the next",
+      "seen": "Held by a test, run 2027-01-01: “is of whoever walks with him, HP and PP as the meters show them”"
     },
     "items.gamePictures": {
       "state": "na"
@@ -183,11 +195,12 @@
     },
     "missions.walkthrough": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by tests, run 2027-01-01: “each step is next once the one before it is done” and “any one of a step’s marks ends it, and nothing does the last”"
     },
     "missions.side": {
-      "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "state": "partial",
+      "note": "The eight melodies. Errands beside the story aren’t listed yet",
+      "seen": "Held by a test, run 2027-01-01: “each ticks by its own mark, and has its own pin”"
     },
     "missions.optionalBosses": {
       "state": "no"
@@ -200,29 +213,33 @@
     },
     "missions.showOnMap": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by a test, run 2027-01-01: “every place is built, each door leads on, and each step has its pin”"
     },
     "missions.timeline": {
       "state": "na"
     },
     "ref.controls": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “how to play and how things stood are told from the start, each button with what it does”"
     },
     "ref.controllerPicture": {
       "state": "no"
     },
     "ref.onScreen": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “a fight is the size of the screen, its enemy in the middle, and a box with the numbers” and “the box of HP and PP is laid out as the Manual draws it”"
     },
     "ref.howToPlay": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by a test, run 2027-01-01: “how to play and how things stood are told from the start, each button with what it does”"
     },
     "ref.moves": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “a PSI is told once its learner’s level has it, and no one’s who isn’t with him” and “who learns which PSI, and at which level, is the cartridge’s”"
     },
     "ref.moveButtons": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “says which buttons each takes, and from which level each strength is had”"
     },
     "ref.enemies": {
       "state": "yes",
@@ -241,20 +258,23 @@
       "seen": "Held by a test, run 2027-01-01: “is listed by kind and place, as the page’s filters have them”"
     },
     "ref.storySoFar": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “says nothing before anything has happened, and one thing more at a time”"
     },
     "ref.backstory": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “how to play and how things stood are told from the start, each button with what it does”"
     },
     "ref.people": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “has those at home from the start, and everybody else once he has met them” and “everybody who has a picture stands somewhere in the game with it, by the game’s name”"
     },
     "ref.fillsInAsYouPlay": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “says nothing before anything has happened, and one thing more at a time” and “is told once he has been through where it lives, or once it has come there too”"
     },
     "chat.knowsYourGame": {
-      "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "state": "no"
     },
     "chat.suggestions": {
       "state": "no"

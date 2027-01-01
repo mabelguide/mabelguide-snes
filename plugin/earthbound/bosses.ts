@@ -1,6 +1,6 @@
 import type { Condition } from '@mabelguide/sdk';
 import { isMet } from './foes.js';
-import { happened } from './marks.js';
+import { everHappened } from './guide.js';
 
 /*
  * The fights the story has, and those who stand in one's way: who starts each, which mark of the save
@@ -159,7 +159,7 @@ export const BOSSES: readonly Boss[] = [
 
 /** Met before, or beaten in this save: that tells it too. */
 export const metBoss = ({ numbers, beaten }: Boss): Condition => ({
-    any: [isMet({ numbers }), ...(beaten === undefined ? [] : [happened(beaten)])],
+    any: [isMet({ numbers }), ...(beaten === undefined ? [] : [everHappened(beaten)])],
 });
 
 const BOSS_NUMBERS: ReadonlyMap<number, Boss> = new Map(

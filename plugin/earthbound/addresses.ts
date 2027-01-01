@@ -43,6 +43,16 @@ export const ROM = {
     /** five bytes for each of the drawings of a fight: a pointer, a byte of no use, and its shape */
     foePictures: 0xce62ee,
     foeColours: 0xce6514,
+    /** a pointer for each of the figures people walk about as: 16 drawings each, its shape before them */
+    figures: 0xef133f,
+    figureColours: 0xc30000,
+    /** the windows' tiles, and the first of their five sets of colours */
+    windowTiles: 0xe00000,
+    windowColours: 0xe01fc8,
+    /** two pointers for the letters a window is written in: how wide each is, and their shapes */
+    letters: 0xc3f054,
+    /** 15 bytes for each strength of each PSI */
+    psi: 0xd58a50,
 } as const;
 
 /** In an enemy's record, from its start. */

@@ -9,8 +9,10 @@ import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
 import { BOSSES } from './bosses.js';
+import { ROM as WHERE } from './addresses.js';
 import { fileOf } from './cartridge.fixtures.js';
 import { earthboundExtractor } from './extractor.js';
+import { CAST_FIGURES } from './cast.js';
 import { FIGHTS } from './fights.js';
 import { FOE_AREAS } from './foe-areas.js';
 import { FOE_NAMES } from './foe-names.js';
@@ -23,6 +25,7 @@ import { Gazetteer } from './gazetteer.js';
 import { WEARABLE } from './held.js';
 import { WORN_PLACES } from './save.js';
 import { ordersOf } from './scripts.js';
+import { PSI, STRENGTHS } from './psi.js';
 import { STEPS } from './steps.js';
 import { THING_NAMES } from './things.js';
 
@@ -165,6 +168,42 @@ describe.runIf(ROM)('the real cartridge', () => {
             if (/^Half of each blow/.test(how)) expect(startsWith, how).toBe(4);
         }
         expect(held.size).toBeGreaterThan(9);
+    });
+
+    it('EB-63: who learns which PSI, and at which level, is the cartridge’s', () => {
+        const rom = new Cartridge(read(), hirom);
+        const PSI_KINDS = 52;
+        const levels = (who: 1 | 2 | 4): string[] =>
+            Array.from({ length: PSI_KINDS }, (_, i) => {
+                const at = WHERE.psi + (i + 1) * 15;
+                const level = rom.byte(at + { 1: 6, 2: 7, 4: 8 }[who]);
+                return level === 0 ? '' : `${rom.byte(at)} ${STRENGTHS[rom.byte(at + 1) - 1]} ${level}`;
+            })
+                /* the one Poo learns by level to go about with is Ness's too: how is told apart */
+                .filter(line => line !== '' && !line.startsWith('17 '));
+        for (const who of [1, 2, 4] as const) {
+            const ours = PSI.flatMap(({ number, learnt }) =>
+                (learnt[who] ?? []).map(([strength, level]) => `${number} ${strength} ${level}`),
+            );
+            expect(ours.sort(), `${who}`).toEqual(levels(who).sort());
+        }
+    });
+
+    it('EB-62: everybody who has a picture stands somewhere in the game with it, by the game’s name', () => {
+        const { rom } = new Gazetteer(read()).world;
+        /* some are with him, in a scene, or the prince himself: nobody stands for them */
+        const PEOPLE_COUNT = 1584;
+        const figures = Array.from({ length: PEOPLE_COUNT }, (_, i) =>
+            rom.word(WHERE.people + i * 17 + 1),
+        );
+        expect(CAST_FIGURES.filter(figure => !figures.includes(figure))).toEqual([]);
+        /* whom a step is done with wears the figure this page gives them */
+        const AT: ReadonlyArray<readonly [person: number, figure: number]> = [
+            [86, 154],
+            [221, 176],
+            [376, 159],
+        ];
+        for (const [person, figure] of AT) expect(figures[person], `${person}`).toBe(figure);
     });
 
     it('EB-57, EB-59: every enemy has a card the app takes, with its picture but for who is never drawn', () => {

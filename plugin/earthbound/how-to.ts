@@ -30,7 +30,7 @@ export const HOW_TO_PLAY: ReferenceSection = {
             id: 'how-fights',
             title: 'Fights',
             notes: [
-                'Enemies walk about where you see them. Touch one from behind and you go first; let one touch your back and it does.',
+                'Enemies walk about where you see them. Touch one from behind and you go first; let one touch your back and it does. The swirl says which: green for you, red for them.',
                 'Once you are far stronger than an enemy, the fight is won as you touch it.',
                 'Auto Fight does the choosing for you, and will use up PP to heal.',
             ],

@@ -72,3 +72,5 @@ export const isHeard = (i: number): Condition => happened(FIRST_HEARD + i);
 export const isTold = ({ from }: Melody, i: number): Condition => ({
     any: [happened(from), isHeard(i)],
 });
+
+export const ALL_HEARD: Condition = { all: MELODIES.map((_, i) => isHeard(i)) };

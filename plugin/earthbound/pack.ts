@@ -12,6 +12,7 @@ import { MET_SET } from './foes.js';
 import { GAME_ID } from './game-id.js';
 import { GUIDE } from './guide.js';
 import { HELD_CONDITIONS, HELD_COUNTERS, HELD_LAYOUTS, ITEMS } from './held.js';
+import { MANUAL, REFERENCE } from './manual.js';
 import { STORY_SET } from './marks.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS } from './places.js';
@@ -27,6 +28,8 @@ const catalogue: Catalogue = {
     counterRow: [{ kind: 'count', counter: 'money' }],
     inventoryLayouts: HELD_LAYOUTS,
     ...GUIDE,
+    reference: REFERENCE,
+    manual: MANUAL,
     conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS },
     collectibles: [],
     actorNotes: { file: FOE_NOTES_FILE, reference: FOES_REFERENCE },

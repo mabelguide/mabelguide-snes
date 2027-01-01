@@ -2,8 +2,11 @@ import { guardNotNull, isCoreInput, type AssetList, type InputFile } from '@mabe
 import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { need } from '../console/need.js';
+import { CAST_FIGURES } from './cast.js';
+import { figurePicture } from './figures.js';
 import { foeOutputs } from './foe-notes.js';
 import { Gazetteer, type Floor } from './gazetteer.js';
+import { onScreenPicture } from './on-screen-picture.js';
 import { placeOutputs } from './room-map.js';
 
 /* What the player's cartridge gives: every place of the game, each with its rooms as floors. */
@@ -21,6 +24,8 @@ const isOurs = (file: InputFile): boolean => {
 
 /* every enemy's card and picture, beside the places */
 const FOES_ASSET = 'enemies';
+/* and the Manual's: how everybody looks, and a fight as it is drawn */
+const MANUAL_ASSET = 'manual';
 
 type Places = ReadonlyMap<string, readonly Floor[]>;
 
@@ -54,13 +59,21 @@ export function earthboundExtractor(): AssetExtractor {
                 label: `Rooms ${i + 1}`,
                 locations: [id],
             }));
-            return { assets: [...assets, { id: FOES_ASSET, label: 'Enemies' }], notes: [] };
+            const more = [
+                { id: FOES_ASSET, label: 'Enemies' },
+                { id: MANUAL_ASSET, label: 'Pictures for the Manual' },
+            ];
+            return { assets: [...assets, ...more], notes: [] };
         },
         buildAsset: (id, inputs) => {
             const file = inputs.find(isOurs);
             guardNotNull(file, 'no cartridge of EarthBound in the chosen files');
             const { gazetteer, places } = cartridgeIn(file);
             if (id === FOES_ASSET) return foeOutputs(gazetteer);
+            if (id === MANUAL_ASSET) {
+                const { rom } = gazetteer.world;
+                return [onScreenPicture(rom), ...CAST_FIGURES.map(figure => figurePicture(rom, figure))];
+            }
             return placeOutputs(gazetteer, need(places.get(id), `no part called ${id}`));
         },
     };

@@ -123,7 +123,7 @@ it(
         const newest = open(eagle);
         try {
             const { assets } = newest.sandbox.list(EARTHBOUND, 'folder');
-            expect(assets.map(a => a.id)).toEqual(['place-8', 'place-81', 'enemies']);
+            expect(assets.map(a => a.id)).toEqual(['place-8', 'place-81', 'enemies', 'manual']);
             const { outputs } = newest.sandbox.build(EARTHBOUND, 'place-8');
             expect(outputs.map(o => o.kind).sort()).toEqual(['floorplan', 'image', 'location']);
         } finally {

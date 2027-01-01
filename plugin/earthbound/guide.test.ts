@@ -198,9 +198,9 @@ describe('the story', () => {
     it('EB-41: nothing always drawn tells of what is kept back, nor who can join', () => {
         expect(spoilerProblems(catalogue, { allowedNames: TOLD_NAMES })).toEqual([]);
         const names = new RegExp(`\\b(${PEOPLE.slice(1).join('|')})\\b`);
-        const told = [walkthrough, catalogue.missions, catalogue.reference].map(p =>
-            JSON.stringify(p),
-        );
+        /* what waits for the save in the Manual is asked moment by moment in manual.test.ts */
+        const always = catalogue.reference.map(s => s.entries.filter(e => !e.revealWhen));
+        const told = [walkthrough, catalogue.missions, always].map(p => JSON.stringify(p));
         expect(told.flatMap(text => names.exec(text)?.[0] ?? [])).toEqual([]);
     });
 });
