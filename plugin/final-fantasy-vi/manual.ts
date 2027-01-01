@@ -73,7 +73,8 @@ const SO_FAR: ReferenceSection = {
             'so-far-castle',
             'The castle under the sand',
             'The Empire came to Figaro for her and set the castle on fire. The king sent it down into the sand and rode off with you. On the way he saw her use magic.',
-            after('castle-talk'),
+            /* the game keeps no mark for the night itself: this is the next one it sets */
+            after('harbour'),
         ),
         entry(
             'so-far-hideout',

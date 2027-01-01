@@ -27,7 +27,7 @@ const isOurs = (file: InputFile): boolean => {
 };
 
 /* one of each fight stands for it */
-const BOSS_PICTURES = [...new Set([...BOSSES.flatMap(({ foes }) => foes.slice(-1)), ...DRAWN_FOES])];
+const BOSS_PICTURES = [...new Set([...BOSSES.flatMap(({ drawnAs }) => drawnAs ?? []), ...DRAWN_FOES])];
 
 const MAP_PART = /^map-(\d+)$/;
 /* a few at a time, so that no one job takes long */

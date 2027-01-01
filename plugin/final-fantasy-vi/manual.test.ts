@@ -65,6 +65,17 @@ describe('the manual', () => {
         expect(grown.at(-1)).toBe(entriesOf('so-far').length);
     });
 
+    it('FFVI-65: nothing is told at the mark before it happens: the castle’s night, the flight back', () => {
+        const upToMarks = (step: string, more: number) => {
+            const all = moments();
+            return stateWith({ marks: [...need(all.find(m => m.step.id === step), step).marks, more] });
+        };
+        expect(told('so-far', upToMarks('step-castle-talk', 0x006))).not.toContain('so-far-castle');
+        expect(told('so-far', upToMarks('step-harbour', 0x00a))).toContain('so-far-castle');
+        expect(told('so-far', upToMarks('step-gate', 0x079))).not.toContain('so-far-gate');
+        expect(told('so-far', upToMarks('step-gate', 0x07b))).toContain('so-far-gate');
+    });
+
     /* whoever a page names has been met by then: the step each is met in, by the walkthrough */
     it.each([
         ['Kefka', 'step-castle-talk'],

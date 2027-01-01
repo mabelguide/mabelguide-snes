@@ -2,7 +2,7 @@ import type { Catalogue, Condition, ReferenceSection, Walkthrough } from '@mabel
 import { happened, isLed } from './flags.js';
 import { manualWith, MANUAL_PAGES } from './manual.js';
 import { SIDE_QUESTS } from './side-quests.js';
-import { APART, CHAPTERS, type Chapter, type Step } from './steps.js';
+import { APART, CHAPTERS, type Chapter, type Fight, type Step } from './steps.js';
 import { waysOver } from './step-marks.js';
 
 /*
@@ -81,6 +81,17 @@ export function reached(chapter: Chapter, step: Step): Condition | undefined {
     if (chapter.id === 'chapter-together') return happened(APART);
     const last = MAIN[MAIN.indexOf(chapter) - 1];
     return last && past(last)[0];
+}
+
+/** When one of its fights is won: by the game's own mark for it, or once the step is over. */
+export function wonOf(chapter: Chapter, step: Step, { won, gone }: Fight): Condition | undefined {
+    const over = doneOf(step);
+    const from = reached(chapter, step);
+    const own: Condition[] = [];
+    if (won !== undefined) own.push(happened(won));
+    /* it is there from the start, so says nothing until he has come so far */
+    if (gone !== undefined && from) own.push({ all: [from, { not: happened(gone) }] });
+    return own.length === 0 ? over : { any: [...own, ...(over ? [over] : [])] };
 }
 
 /** The mark of the step's fight with this place among them. */

@@ -73,6 +73,40 @@ describe('what the story marks in a room', () => {
         expect(look(after)).toEqual([false, true]);
     });
 
+    it.each([
+        ['boss-three-ways-1', 'step-three-ways', { won: 0x0bd }],
+        ['boss-three-ways-3', 'step-three-ways', { won: 0x072 }],
+        ['boss-three-ways-4', 'step-three-ways', { won: 0x073 }],
+        ['boss-three-ways-5', 'step-three-ways', { won: 0x074 }],
+        ['boss-statues-1', 'step-statues', { won: 0x095 }],
+        ['boss-tomb-1', 'step-tomb', { won: 0x2b2 }],
+        ['boss-tower-1', 'step-tower', { gone: 0x34a }],
+        ['boss-lab-1', 'step-lab', { gone: 0x649 }],
+        ['boss-sky-1', 'step-sky', { gone: 0x35f }],
+        ['boss-edge-1', 'step-edge', { gone: 0x361 }],
+    ])('FFVI-62: %s is ticked as it is won, while %s goes on', (id, step, { won = -1, gone = -1 }: { won?: number; gone?: number }) => {
+        const { marks } = momentOf(step);
+        const boss = pinOf(id);
+        const isTicked = (now: readonly number[]) =>
+            isPinCollected(boss, rules, stateWith({ marks: now }));
+        expect(isPinHidden(boss, rules, stateWith({ marks }))).toBe(false);
+        expect(isTicked(marks)).toBe(false);
+        expect(isTicked([...marks.filter(m => m !== gone), ...(won < 0 ? [] : [won])])).toBe(true);
+        /* nor before he has come to it */
+        expect(isTicked([])).toBe(false);
+    });
+
+    it('FFVI-62: no spot ever shows two fights', () => {
+        for (const { step, marks } of moments())
+            for (const errands of [[], [0x0cd]]) {
+                const state = stateWith({ marks: [...marks, ...errands] });
+                const shown = BOSSES.filter(b => !isPinHidden(pinOf(b.id), rules, state)).map(
+                    b => `${b.place} ${b.spot.join()}`,
+                );
+                expect(new Set(shown).size, step.id).toBe(shown.length);
+            }
+    });
+
     it('FFVI-62: every fight is held back at the start but the first ones', () => {
         const state = stateWith({ marks: moments()[0]?.marks ?? [] });
         const told = BOSSES.filter(b => !isPinHidden(pinOf(b.id), rules, state));
@@ -95,15 +129,19 @@ describe('what the story marks in a room', () => {
     it('FFVI-62: each says how it is beaten, and is drawn as the cartridge draws it', () => {
         const told = CHAPTERS.flatMap(c => c.steps.flatMap(s => s.fights ?? []));
         const marked = told.filter(f => f.spot !== undefined);
-        /* one has no spot of its own, and one is met on a ride */
-        expect(told.length - marked.length).toBe(2);
+        /* one has no spot of its own, one is met on a ride, one follows another at once */
+        expect(told.length - marked.length).toBe(3);
+        /* by the cartridge’s own names in cartridge.test.ts: the one it is named for, not a helper */
+        expect(BOSSES.find(b => b.id === 'boss-ridge-1')?.drawnAs).toBe(259);
+        expect(BOSSES.find(b => b.id === 'boss-three-ways-1')?.drawnAs).toBe(268);
         expect(BOSSES.length).toBeGreaterThan(marked.length);
-        for (const { id, foes, tip } of BOSSES) {
+        for (const { id, foes, drawnAs, tip } of BOSSES) {
             expect(pinOf(id), id).toMatchObject({ context: tip });
             expect(tip.length, id).toBeGreaterThan(10);
-            const last = foes.at(-1);
-            if (last === undefined || id === 'boss-east-train-1') continue;
-            expect(findPinIcon(pinOf(id), rules, stateWith())).toBe(`boss-${last}`);
+            expect(findPinIcon(pinOf(id), rules, stateWith()), id).toBe(
+                drawnAs === undefined ? undefined : `boss-${drawnAs}`,
+            );
+            if (drawnAs !== undefined) expect(foes, id).toContain(drawnAs);
         }
         /* the last of all stands for three before it, so has no one picture */
         expect(BOSSES.filter(b => b.foes.length === 0).map(b => b.id)).toEqual(['boss-top-1']);

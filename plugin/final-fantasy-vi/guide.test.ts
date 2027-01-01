@@ -42,8 +42,10 @@ describe('the story', () => {
                 expect(done, step.id).toBeUndefined();
                 continue;
             }
+            /* who stands there until he is beaten is gone by then */
+            const won = marks.filter(m => m !== step.stillThere);
             for (const mark of step.over) {
-                const state = stateWith({ marks: [...marks, mark], inventory });
+                const state = stateWith({ marks: [...won, mark], inventory });
                 const whole = step.takesAll && step.over.length > 1 ? 'unmet' : 'met';
                 expect(holds(done, state), `${step.id} ${mark}`).toBe(whole);
             }
@@ -53,11 +55,13 @@ describe('the story', () => {
     it.each([
         ['step-stand', [0x003, 0x12e, 0x12f], [0x631], 'step-castle'],
         ['step-rafters', [0x111], [0x34b], 'step-gambler'],
+        ['step-sky', [0x0a0], [0x35f], 'step-edge'],
     ])('FFVI-40: %s lasts until its fight is won', (id, begun, foe, after) => {
-        const { marks } = need(
+        const all = need(
             moments().find(m => m.step.id === id),
             id,
-        );
+        ).marks;
+        const marks = all.filter(m => !foe.includes(m));
         expect(nextOf(stateWith({ marks: [...marks, ...begun, ...foe] }))).toBe(id);
         expect(nextOf(stateWith({ marks: [...marks, ...begun] }))).toBe(after);
     });

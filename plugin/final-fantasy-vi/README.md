@@ -69,8 +69,9 @@ story's fights by the step they are in; and the enemies already fought.
 - **Not shown:** where somebody has walked to since, how far a spell is learned, who knows which, the names the player gave.
 - **Not shown:** about 30 enemies the save keeps no mark for and no step tells of, those of the last fights among them: they
   aren't listed.
-- **Not shown:** a mark for six steps with no one spot (the three roads, the last tower with three parties), two of the story's fights, and two
+- **Not shown:** a mark for six steps with no one spot (the three roads, the last tower with three parties), three of the story's fights, and two
   errands that are met by chance.
+- **Not shown:** among the people to talk to, eight who stand where a step, a fight or an errand has its own mark.
 - **Can be wrong:** an enemy met only on the way to an ending the save doesn't keep (the last fights) stays unnamed.
 - **Can be wrong:** at the very end the game doesn't save, so its last step never ticks.
 - **Can be wrong:** two of the story's fights, both up in the air, come seconds after the only

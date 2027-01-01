@@ -1,5 +1,5 @@
 import type { Condition, MapLandmark, PinRule } from '@mabelguide/sdk';
-import { doneOf, fightAt, fightPin, reached } from './guide.js';
+import { fightAt, fightPin, reached, wonOf } from './guide.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { bossPictureId } from './pictures.js';
 import { sidePin, SIDES } from './side-quests.js';
@@ -23,16 +23,24 @@ interface Boss {
     readonly label: string;
     readonly tip: string;
     readonly foes: readonly number[];
+    /** whose picture stands for the fight; none where the game draws it as scenery */
+    readonly drawnAs: number | undefined;
     /** he has come to it: nothing is marked before */
     readonly from: Condition | undefined;
     readonly done: Condition | undefined;
 }
 
+/** the one the game draws as scenery, not as an enemy */
+const IS_SCENERY = 262;
+const lastOf = (foes: readonly number[]): number | undefined =>
+    foes.at(-1) === IS_SCENERY ? undefined : foes.at(-1);
+
 /* the same one is fought more than once: each fight is marked by its step */
 const storyBosses: readonly Boss[] = CHAPTERS.flatMap(chapter =>
     chapter.steps.flatMap(step =>
-        (step.fights ?? []).flatMap(({ name, place, spot, tip, foes = [] }, i) =>
-            place === undefined || spot === undefined
+        (step.fights ?? []).flatMap((fight, i) => {
+            const { name, place, spot, tip, foes = [] } = fight;
+            return place === undefined || spot === undefined
                 ? []
                 : [
                       {
@@ -42,11 +50,12 @@ const storyBosses: readonly Boss[] = CHAPTERS.flatMap(chapter =>
                           label: name,
                           tip,
                           foes,
+                          drawnAs: fight.drawnAs ?? lastOf(foes),
                           from: reached(chapter, step),
-                          done: doneOf(step),
+                          done: wonOf(chapter, step, fight),
                       },
-                  ],
-        ),
+                  ];
+        }),
     ),
 );
 
@@ -55,7 +64,19 @@ const sideBosses: readonly Boss[] = SIDES.flatMap(side => {
     const { place, spot, foes, title, detail, from, done } = side;
     return place === undefined || spot === undefined || foes === undefined || side.fightIsElsewhere
         ? []
-        : [{ id: sidePin(side), place, spot, label: title, tip: detail, foes, from, done }];
+        : [
+              {
+                  id: sidePin(side),
+                  place,
+                  spot,
+                  label: title,
+                  tip: detail,
+                  foes,
+                  drawnAs: lastOf(foes),
+                  from,
+                  done,
+              },
+          ];
 });
 export const BOSSES: readonly Boss[] = [...storyBosses, ...sideBosses];
 
@@ -117,27 +138,30 @@ export const STEP_WAYS: ReadonlyMap<string, string> = new Map(
     STEPS.flatMap(({ pin, place }) => (pin === undefined ? [] : [[pin, place] as const])),
 );
 
-/** the one the game draws as scenery, not as an enemy */
-const IS_SCENERY = 262;
+/* who is fought again at the same spot, as an errand: from then on that is the mark */
+const laterAt = ({ id, place, spot }: Boss): Condition[] =>
+    sideBosses
+        .filter(b => b.id !== id && b.place === place && b.spot.join() === spot.join())
+        .flatMap(b => b.from ?? []);
 
 const rule = (
     id: string,
     from: Condition | undefined,
     done: Condition | undefined,
-    foes: readonly number[],
+    drawnAs?: number,
+    later: readonly Condition[] = [],
 ): PinRule => {
-    const last = foes.at(-1);
     return {
         id: `rule-${id}`,
         match: { ids: [id] },
-        ...(from ? { hiddenWhen: { not: from }, revealWhen: from, contextRevealWhen: from } : {}),
+        ...(from ? { hiddenWhen: { any: [{ not: from }, ...later] }, revealWhen: from, contextRevealWhen: from } : {}),
         ...(done ? { collectedBy: done } : {}),
-        ...(last === undefined || last === IS_SCENERY ? {} : { icon: bossPictureId(last) }),
+        ...(drawnAs === undefined ? {} : { icon: bossPictureId(drawnAs) }),
     };
 };
 
 /** When each is there and when it is behind him. Written here, where a condition can be named. */
 export const STORY_PIN_RULES: PinRule[] = [
-    ...BOSSES.map(({ id, from, done, foes }) => rule(id, from, done, foes)),
-    ...ERRANDS.map(side => rule(sidePin(side), side.from, side.done, [])),
+    ...BOSSES.map(b => rule(b.id, b.from, b.done, b.drawnAs, laterAt(b))),
+    ...ERRANDS.map(side => rule(sidePin(side), side.from, side.done)),
 ];

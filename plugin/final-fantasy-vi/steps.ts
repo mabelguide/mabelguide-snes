@@ -17,6 +17,12 @@ export interface Fight {
     readonly tip: string;
     /** Their numbers in the cartridge, for the list of enemies. */
     readonly foes?: readonly number[];
+    /** Which of them it is drawn as, where that isn't the last. */
+    readonly drawnAs?: number;
+    /** The mark the game sets as this one is won, where the step goes on after it. */
+    readonly won?: number;
+    /** Or the one it clears then: there since the game began, for him to stand there. */
+    readonly gone?: number;
 }
 
 export interface Step {
@@ -84,6 +90,7 @@ const BEFORE: readonly Chapter[] = [
                         spot: [42, 5],
                         tip: 'Hit the head only. While it is drawn in, hold back: the shell pays every blow back with lightning.',
                         foes: [256, 308],
+                        drawnAs: 256,
                     },
                 ],
             },
@@ -149,7 +156,7 @@ const BEFORE: readonly Chapter[] = [
                 place: ONE,
                 pin: 'place-0-72-75-102',
                 over: [0x00a, 0x00b],
-                text: 'The cave is south-east of the castle. The spring inside it heals everybody, for nothing and as often as you like. The king can buy tools at his own castle that hit every enemy at once.',
+                text: 'If you are still at the castle, speak to the treasure hunter outside: there is more to come first. The cave is south-east of it. The spring inside it heals everybody, for nothing and as often as you like. The king can buy tools at his own castle that hit every enemy at once.',
             },
             {
                 id: 'step-mountain',
@@ -173,6 +180,7 @@ const BEFORE: readonly Chapter[] = [
                         spot: [23, 32],
                         tip: 'Beat his two bears first. When he is left alone with one of you, only a Blitz ends it: choose Blitz, then press left, right, left and A.',
                         foes: [259, 333],
+                        drawnAs: 259,
                     },
                 ],
             },
@@ -435,6 +443,7 @@ const BEFORE: readonly Chapter[] = [
                         spot: [30, 14],
                         tip: 'Weak to poison. He heals himself and calls helpers late in the fight. He has a Jewel Ring or a Sneak Ring to steal.',
                         foes: [263],
+                        gone: 0x34a,
                     },
                 ],
             },
@@ -531,6 +540,7 @@ const BEFORE: readonly Chapter[] = [
                         spot: [25, 51],
                         tip: 'What it is weak to keeps changing. Strike with what has no element. It has a Rune Edge or a Drainer to steal.',
                         foes: [266],
+                        gone: 0x649,
                     },
                     {
                         name: 'Number 128',
@@ -583,8 +593,9 @@ const BEFORE: readonly Chapter[] = [
                 title: 'Go down to the gate under the mountain',
                 place: ONE,
                 pin: 'place-0-382-169-194',
-                over: [0x079],
-                text: 'The girl who flew off has to be in the party. The way is through the empty base in the east, and down a cave of fire. Its bridges come and go: wait for the step to be there. Look for switches in the walls.',
+                /* set on the way back, once he has walked out of the base: at the gate itself it is 0x079 */
+                over: [0x07b],
+                text: 'The girl who flew off has to be in the party. The way is through the empty base in the east, and down a cave of fire. Its bridges come and go: wait for the step to be there. Look for switches in the walls. Once all is said at the gate, walk back out the way you came.',
             },
             {
                 id: 'step-capital-again',
@@ -655,6 +666,7 @@ const BEFORE: readonly Chapter[] = [
                         spot: [15, 22],
                         tip: 'Fire and lightning, as before, but he has far more HP by now.',
                         foes: [302],
+                        won: 0x095,
                     },
                 ],
             },
@@ -683,13 +695,12 @@ const BEFORE: readonly Chapter[] = [
                         name: 'Ultros and Chupon',
                         place: 'map-10-0-0',
                         spot: [22, 6],
-                        tip: 'Ultros is weak to fire, which Chupon takes in. Chupon ends the fight by himself.',
+                        tip: 'Ultros is weak to fire, which Chupon takes in. Chupon ends the fight by himself, and the next one begins at once.',
                         foes: [303, 360],
                     },
                     {
+                        /* straight after the one before, at the same spot: one mark is enough */
                         name: 'Air Force',
-                        place: 'map-10-0-0',
-                        spot: [22, 6],
                         tip: 'All of it is weak to lightning and water. Break the two guns first. While the small Speck floats there it swallows spells, so use none.',
                         foes: [275, 325, 326, 327],
                     },
@@ -697,11 +708,13 @@ const BEFORE: readonly Chapter[] = [
             },
             {
                 id: 'step-sky',
-                title: 'Reach the middle, and get back in time',
+                title: 'Find the way to the middle',
                 place: 'map-394-0-0',
                 spot: [60, 15],
-                over: [TURNED],
-                text: 'The ground shifts as you step, and there are ways back to the ship until near the end. When the clock runs, get to the edge by the ship and wait there until it shows five seconds: somebody is still on the way.',
+                /* set as he lands; the other is who waits in the middle */
+                over: [0x0a0],
+                stillThere: 0x35f,
+                text: 'The ground shifts as you step, and there are ways back to the ship until near the end. Save and heal before you come near the middle: something guards it.',
                 fights: [
                     {
                         name: 'AtmaWeapon',
@@ -710,12 +723,23 @@ const BEFORE: readonly Chapter[] = [
                         tip: 'It lives by its MP too: Rasp and Osmose can end it. It has a Ribbon or an Elixir to steal.',
                         foes: [279],
                     },
+                ],
+            },
+            {
+                id: 'step-edge',
+                title: 'See what is in the middle, and get back in time',
+                place: 'map-393-0-0',
+                spot: [115, 17],
+                over: [TURNED],
+                text: 'When the clock runs, get to the edge by the ship and wait there until it shows five seconds: somebody is still on the way.',
+                fights: [
                     {
                         name: 'Nerapa',
                         place: 'map-393-0-0',
                         spot: [108, 15],
                         tip: 'It starts by counting your party down. Weak to ice, lightning and pearl.',
                         foes: [280],
+                        gone: 0x361,
                     },
                 ],
             },
@@ -797,7 +821,7 @@ const AFTER: readonly Chapter[] = [
                         name: 'Tentacles',
                         place: 'map-64-22-1',
                         spot: [29, 16],
-                        tip: 'Four of them, and no two take the same spells: one takes in fire, one ice, one lightning and one earth. They grab whoever is slow, so haste helps.',
+                        tip: 'Four of them. One takes in fire, one ice, one lightning and one earth, and three of them take in water. They grab whoever is slow, so haste helps.',
                         foes: [283, 316, 317, 318],
                     },
                 ],
@@ -824,6 +848,7 @@ const AFTER: readonly Chapter[] = [
                         spot: [100, 14],
                         tip: 'Weak to fire, and he takes in ice. He has a Genji Glove to steal.',
                         foes: [284],
+                        won: 0x2b2,
                     },
                 ],
             },
@@ -860,6 +885,8 @@ const AFTER: readonly Chapter[] = [
                         spot: [31, 18],
                         tip: 'Weak to lightning, and it takes in fire. The arms come back, so strike the body.',
                         foes: [268, 321, 322],
+                        drawnAs: 268,
+                        won: 0x0bd,
                     },
                     {
                         name: 'Guardian',
@@ -872,6 +899,7 @@ const AFTER: readonly Chapter[] = [
                         spot: [64, 12],
                         tip: 'Weak to pearl. It takes in ice and poison.',
                         foes: [295],
+                        won: 0x072,
                     },
                     {
                         name: 'Goddess',
@@ -879,6 +907,7 @@ const AFTER: readonly Chapter[] = [
                         spot: [12, 32],
                         tip: 'She takes in lightning and pearl, and can turn your own people on each other.',
                         foes: [296],
+                        won: 0x073,
                     },
                     {
                         name: 'Poltrgeist',
@@ -886,6 +915,7 @@ const AFTER: readonly Chapter[] = [
                         spot: [30, 16],
                         tip: 'Weak to poison. It takes in fire and wind.',
                         foes: [297],
+                        won: 0x074,
                     },
                 ],
             },

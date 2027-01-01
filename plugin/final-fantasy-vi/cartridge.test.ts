@@ -18,12 +18,13 @@ import { Gazetteer } from './gazetteer.js';
 import { Rom } from './rom.js';
 import { roomId } from './places.js';
 import { paintRoom } from './room-map.js';
-import { Scripts, type Cause } from './scripts.fixtures.js';
+import { Scripts, standsAtFirst, type Cause } from './scripts.fixtures.js';
 import { BOSSES } from './story-pins.js';
 import { STEPS, type Spot } from './steps.js';
 import { SIDES } from './side-quests.js';
 import { moments, stateWith } from './story.fixtures.js';
 import { pageLetters } from './text.js';
+import { readFoe } from './foes.js';
 import { chestsOf, doorsOf, peopleOf, triggersOf } from './things.js';
 
 /* Every map from your own cartridge, where it is at hand (.env.local.example). */
@@ -37,6 +38,8 @@ const HEADER_AT = 0xffc0;
 const TITLE_BYTES = 21;
 const VERSION_AT = 0xffdb;
 const CHECKSUM_AT = 0xffde;
+/* in the air the mark comes first, and the last fight of all has none (README, Limitations) */
+const LATE: readonly string[] = ['step-fly-up Ultros and Chupon', 'step-top Kefka'];
 /* six letters for each who can be in the party */
 const PEOPLE_NAMES = 0xc478c0;
 /* 22 bytes for each: from the 16th, what they come in */
@@ -169,6 +172,46 @@ describe.runIf(ROM)('the real cartridge', () => {
             expect(scripts.strayed).toHaveLength(2);
         });
 
+        it('FFVI-62: each fight’s spot sets what ticks it, or clears who stood there from the start', () => {
+            const { rom, scripts } = open();
+            const fights = STEPS.flatMap(step => (step.fights ?? []).map(f => ({ step, ...f })));
+            const late = fights.flatMap(({ step, name, place, spot, won, gone }) => {
+                if (place === undefined || spot === undefined) return [];
+                const isHere = isAt(place, spot);
+                const cleared = gone ?? step.stillThere;
+                if (cleared !== undefined)
+                    expect(standsAtFirst(rom, cleared), name).toBe(step.id !== 'step-stand');
+                const ticks =
+                    cleared === undefined
+                        ? (won === undefined ? step.over : [won]).some(mark =>
+                              scripts.marking(mark).some(isHere),
+                          )
+                        : scripts.clearing(cleared).some(isHere);
+                return ticks ? [] : [`${step.id} ${name}`];
+            });
+            expect(late).toEqual(LATE);
+        });
+
+        it('FFVI-62: a fight is drawn as somebody it is named for', () => {
+            const { rom } = open();
+            const named = STEPS.flatMap(s => s.fights ?? []).flatMap(({ name }) => name);
+            const drawn = BOSSES.filter(b => b.drawnAs !== undefined && named.includes(b.label));
+            expect(drawn.length).toBeGreaterThan(20);
+            for (const { label, drawnAs = -1, foes } of drawn) {
+                expect(foes).toContain(drawnAs);
+                expect(label).toContain(readFoe(rom, drawnAs).name);
+            }
+        });
+
+        it('FFVI-65: a page tells of a night or a flight once its script has shown it', () => {
+            const { scripts } = open();
+            /* his first words at the gate set one mark, and the night comes after it */
+            expect(scripts.marking(0x006)).toEqual([{ by: 'person', map: 55, x: 28, y: 57 }]);
+            /* the gate’s own mark is set in the cave, the flight’s outside the base */
+            expect(new Set(scripts.marking(0x079).map(c => c.map))).toEqual(new Set([391]));
+            expect(new Set(scripts.marking(0x07b).map(c => c.map))).toEqual(new Set([377]));
+        });
+
         it('FFVI-61, FFVI-63: every spot has somebody at it, or does something', () => {
             const { rom } = open();
             const nothing = [...STEPS, ...SIDES].filter(({ place, spot }) => {
@@ -236,7 +279,10 @@ describe.runIf(ROM)('the real cartridge', () => {
             expect(icons.length).toBeGreaterThan(PEOPLE.length + GUESTS.size);
             expect(icons.filter(id => !pictures.has(id))).toEqual([]);
             const drawnBosses = pack.catalogue.pinRules.flatMap(r => r.icon ?? []);
-            expect(drawnBosses.length).toBeGreaterThan(40);
+            expect(drawnBosses).toHaveLength(
+                BOSSES.filter(b => b.drawnAs !== undefined).length,
+            );
+            expect(drawnBosses.length).toBeGreaterThan(35);
             expect(drawnBosses.filter(id => !pictures.has(id))).toEqual([]);
 
             /* FFVI-66, FFVI-68: and so is whoever the manual shows, and the screen it explains */

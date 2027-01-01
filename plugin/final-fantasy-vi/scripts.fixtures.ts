@@ -46,6 +46,7 @@ const GOES_IN = 3;
 interface Turn {
     readonly next: readonly At[];
     readonly marks?: number;
+    readonly clears?: number;
     readonly fight?: number;
 }
 
@@ -109,8 +110,10 @@ function fieldTurn(rom: Rom, [pc, map, mode]: At): Turn {
     /* what one of the people does, all its orders after its length */
     if (order < 0x35) return { next: [on(2 + (rom.byte(pc + 1) & 0x7f))] };
     if (order >= 0xc0 && order <= 0xcf) return ifSo(rom, [pc, map, mode]);
-    if (order >= 0xd0 && order <= 0xdd && order % 2 === 0)
-        return { next: [on(2)], marks: ((order - 0xd0) >> 1) * 0x100 + rom.byte(pc + 1) };
+    if (order >= 0xd0 && order <= 0xdd) {
+        const mark = ((order - 0xd0) >> 1) * 0x100 + rom.byte(pc + 1);
+        return { next: [on(2)], ...(order % 2 === 0 ? { marks: mark } : { clears: mark }) };
+    }
     switch (order) {
         case 0xfe:
         case 0xff:
@@ -166,6 +169,7 @@ const MOST_MARKS = 100;
 
 export class Scripts {
     private readonly marks = new Map<number, Cause[]>();
+    private readonly cleared = new Map<number, Cause[]>();
     /** Causes whose walk came to what is no script, and then to scripts all over: they tell nothing. */
     readonly strayed: Cause[] = [];
     private readonly fights = new Map<number, Cause[]>();
@@ -200,6 +204,7 @@ export class Scripts {
         const seen = new Set<string>();
         const ahead: At[] = [from];
         const marks = new Set<number>();
+        const cleared = new Set<number>();
         const foes = new Set<number>();
         for (let at = ahead.pop(); at; at = ahead.pop()) {
             const key = at.join();
@@ -207,18 +212,25 @@ export class Scripts {
             seen.add(key);
             const turn = at[2] === 'field' ? fieldTurn(this.rom, at) : worldTurn(this.rom, at);
             if (turn.marks !== undefined) marks.add(turn.marks);
+            if (turn.clears !== undefined) cleared.add(turn.clears);
             if (turn.fight !== undefined)
                 for (const foe of foesOfFight(this.rom, turn.fight)) foes.add(foe);
             ahead.push(...turn.next);
         }
         if (marks.size > MOST_MARKS) return void this.strayed.push(cause);
         for (const mark of marks) note(this.marks, mark, cause);
+        for (const mark of cleared) note(this.cleared, mark, cause);
         for (const foe of foes) note(this.fights, foe, cause);
     }
 
     /** What sets this mark of the story. */
     marking(mark: number): readonly Cause[] {
         return this.marks.get(mark) ?? [];
+    }
+
+    /** What clears it. */
+    clearing(mark: number): readonly Cause[] {
+        return this.cleared.get(mark) ?? [];
     }
 
     /** What begins a fight with this enemy. */
@@ -232,3 +244,9 @@ function note(into: Map<number, Cause[]>, key: number, cause: Cause): void {
     if (!causes) into.set(key, [cause]);
     else causes.push(cause);
 }
+
+/* who stands somewhere as a new game begins: a bit for each of the marks from 0x300 on */
+const STANDS_FIRST = 0xc0e0a0;
+const FIRST_OF_THEM = 0x300;
+export const standsAtFirst = (rom: Rom, mark: number): boolean =>
+    ((rom.byte(STANDS_FIRST + ((mark - FIRST_OF_THEM) >> 3)) >> (mark & 7)) & 1) !== 0;

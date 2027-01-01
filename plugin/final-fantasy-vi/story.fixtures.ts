@@ -64,17 +64,26 @@ export interface Moment {
 
 /* the castle's first place, which the cartridge's own new game sets */
 const FROM_THE_START = 0x10b;
+/* set at the gate itself, before the flight back that ends its step */
+const ON_THE_WAY = new Map([['step-gate', 0x079]]);
+/* and whoever stands somewhere until he is beaten */
+const standing = (step: Step): number[] => [
+    ...(step.stillThere === undefined ? [] : [step.stillThere]),
+    ...(step.fights ?? []).flatMap(({ gone }) => gone ?? []),
+];
 
 /** Each step as he comes to it, with the one before it just done. */
 export function moments(): Moment[] {
-    const marks: number[] = [FROM_THE_START];
+    let marks: number[] = [FROM_THE_START, ...STEPS.flatMap(standing)];
     return CHAPTERS.flatMap(({ steps, road }) =>
         steps.map(step => {
             /* while they are apart it is the party that says which road he is on */
             const inventory = (road?.people ?? []).map(person => `person_${person}`);
-            const moment = { step, marks: [...marks], inventory };
+            const moment: Moment = { step, marks: [...marks], inventory };
             /* one is enough: another can be a later step’s too */
             for (const mark of step.takesAll ? step.over : step.over.slice(0, 1)) marks.push(mark);
+            marks = marks.filter(mark => !standing(step).includes(mark));
+            marks.push(...[ON_THE_WAY.get(step.id) ?? []].flat());
             return moment;
         }),
     );
