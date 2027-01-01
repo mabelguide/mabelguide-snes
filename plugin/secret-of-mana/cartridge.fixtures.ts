@@ -219,6 +219,53 @@ function putWorld(put: Put): void {
     put(0xc67780 + 15 * 16 * 3, word(VILLAGE));
 }
 
+/** What one enemy here has, by the offsets the game has them at. */
+export const SOMEBODY = { kind: 0, hp: 300, elements: 0x08, dropRule: 0xb8 } as const;
+const LETTER_A = 0x9b;
+
+/** Everybody looks the same: a square of the first colour, and half of one behind it, turned over. */
+function putPeople(put: Put): void {
+    const halfTile = Array.from({ length: TILE_BYTES }, (_, i) => (i < 16 && i & 1 ? 0xf0 : 0));
+    put(0xd50000, [0, 1].flatMap(tileOf));
+    put(0xd50000 + 2 * TILE_BYTES, halfTile);
+    for (let kind = 0; kind < 256; kind++) {
+        put(0xd00000 + kind * 16, [0, 0, ...word(0x10), 0, ...word(0x20), 0, 0, 0, 0, 0, 2]);
+        put(0xc81000 + kind * 30, Object.values(COLOURS).flatMap(word));
+    }
+    put(0xd0fff0, word(0x300));
+    /* every movement is one: an order to skip, a call, and in what it calls the frame */
+    for (let movement = 0; movement < 32; movement++) put(0xd10020 + movement * 2, word(0x100));
+    put(0xd10100, [0xd3, 0x80, 0xf1, ...word(0x120)]);
+    put(0xd10120, [0xab, 0xd3, 0x80, 4, 2, 0xaa]);
+    put(0xd10204, word(0x0100));
+    /* the people's frame is the same one, the whole of it turned over */
+    put(0xd10304, word(0x0140));
+    const four = (tile: number): number[] => word(0x8003 | (tile << 4));
+    for (const bank of [0xd20000, 0xd30000]) {
+        put(bank + 0x12, word(0x80));
+        put(bank + 0x80, [2, ...four(1), ...four(2), 0x70, 0x78, 0x70, 0x80]);
+    }
+    /* names: an enemy's and a thing's are all "A", but for the first two things behind the weapons */
+    const name = (at: number, letters: number[]): void => put(0xca0000 | at, [...letters, 0]);
+    name(0x2000, [LETTER_A]);
+    name(0x2010, [LETTER_A + 1, 0xc2]);
+    for (let i = 0; i < 150; i++) put(0xca0864 + i * 2, word(i === 73 ? 0x2010 : 0x2000));
+    for (let i = 0; i < 128; i++) put(0xca099e + i * 2, word(0x2000));
+    const { kind, hp, elements, dropRule } = SOMEBODY;
+    const record = new Array<number>(29).fill(0);
+    record.splice(0, 5, 4, ...word(hp), 7, 9);
+    record.splice(9, 2, ...word(12));
+    record[15] = elements;
+    record.splice(16, 2, ...word(500));
+    record.splice(23, 2, 2, 2);
+    record.splice(27, 2, ...word(600));
+    put(0xd01c00 + kind * 29, record);
+    /* a weapon that poisons one time in four */
+    put(0xd01000 + 2 * 12 + 9, [...word(0x2000), 25]);
+    /* a chest in 8 of 64: 14 GP, or 7 times in 64 the second thing */
+    put(0xd03a50 + kind * 5, [8, 0, dropRule, 14, 1]);
+}
+
 export function madeUpCartridge(): Uint8Array {
     const rom = new Uint8Array(SIZE);
     const put: Put = (address, bytes) => {
@@ -233,6 +280,7 @@ export function madeUpCartridge(): Uint8Array {
     putSet(put);
     putWays(put);
     putWorld(put);
+    putPeople(put);
     return rom;
 }
 

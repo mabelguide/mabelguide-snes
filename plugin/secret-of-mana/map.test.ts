@@ -107,10 +107,16 @@ describe('the parts to build', () => {
     it('MANA-01: are the places of the game and the world, told by number only', () => {
         const { assets, notes } = extractor.listAssets([fileOf(bytes, 'x.bin'), file], 'folder');
         expect(notes).toEqual([]);
-        expect(assets).toHaveLength(GAZETTEER.length + 1);
+        /* the world, and three that belong to no place: the list of enemies and two of pictures */
+        expect(assets).toHaveLength(GAZETTEER.length + 4);
         expect(assets[0]).toEqual({ id: FIRST, label: 'Maps 1', locations: [FIRST] });
-        expect(assets.at(-1)).toEqual({ id: 'world', label: 'The world', locations: ['world'] });
-        for (const id of [FIRST, 'world'])
+        expect(assets.at(-4)).toEqual({ id: 'world', label: 'The world', locations: ['world'] });
+        expect(assets.slice(-3).map(({ id }) => id)).toEqual([
+            'enemies',
+            'enemy-pictures',
+            'people-pictures',
+        ]);
+        for (const id of [FIRST, ...assets.slice(-4).map(one => one.id)])
             for (const output of built(id)) expect(isValidAssetOutput(output)).toBe(true);
         expect(() => built('nowhere')).toThrow(/no part called nowhere/);
     });

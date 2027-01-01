@@ -1,11 +1,29 @@
 import fs from 'node:fs';
-import { isValidAssetOutput, type MapLayer } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, isValidAssetOutput, type MapLayer } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
+import { foeKey, pictureId } from './actor-keys.js';
+import { ROM as AT } from './addresses.js';
 import { fileOf } from './cartridge.fixtures.js';
 import { doorAt, DOORS } from './events.js';
 import { secretOfManaExtractor } from './extractor.js';
 import { US_BUILD } from './game-id.js';
+import { FOE_NAMES } from './foe-names.js';
+import {
+    COMES_BY,
+    DOUBLES,
+    FIRST_BOSS,
+    FIRST_HERO,
+    HOMES,
+    NO_FOES,
+    TOLD_FOES,
+} from './foe-places.js';
+import { FOE_BYTES, wayToBeat } from './foe-tips.js';
+import { foeNotes } from './foes.js';
+import { foePictures, peoplePictures } from './pictures.js';
+import { PEOPLE_KINDS, THINGS, TOLD_BY_EVENT } from './people.js';
+
+import { nameIn } from './text.js';
 import { GAZETTEER, partOf } from './gazetteer.js';
 import { fieldsOf } from './ground.js';
 import { Maps } from './maps.js';
@@ -27,6 +45,15 @@ const CHECKSUM_AT = 0xffde;
 
 const read = (): Uint8Array => new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge')));
 const NO_LIST = 243;
+/* by the cartridge, no chest of theirs ever comes */
+const LEAVE_NOTHING = [
+    'Iffish',
+    'Dinofish',
+    'Shadow X3',
+    'Shadow X1',
+    'Shadow X2',
+    'Shape Shifter',
+];
 const UNTOUCHED = (): number => 0;
 
 /*
@@ -288,4 +315,85 @@ describe.runIf(ROM)('the real cartridge', () => {
         },
         ALL_MS,
     );
+
+    /* whoever and whatever stands on a map we draw, by the place */
+    const standing = (maps: Maps) =>
+        GAZETTEER.flatMap(({ id, parts }) =>
+            parts
+                .filter(({ map }) => map !== NO_LIST)
+                .flatMap(({ map }) => maps.things(map).map(thing => ({ ...thing, place: id }))),
+        );
+    const sorted = (numbers: Iterable<number>): number[] =>
+        [...new Set(numbers)].sort((a, b) => a - b);
+
+    it('MANA-64: each enemy and boss is called what the cartridge calls them', () => {
+        const { rom } = new Maps(read());
+        /* one is never met, and its name is no word */
+        expect(FOE_NAMES.flatMap((name, kind) => (name === '' ? [kind] : []))).toEqual([84]);
+        for (const [kind, name] of FOE_NAMES.entries())
+            if (name !== '') expect(nameIn(rom, AT.foeNames, kind)).toBe(name);
+    });
+
+    it('MANA-64: whom one meets in a place is who stands on its maps, from there and back', () => {
+        const maps = new Maps(read());
+        const all = standing(maps);
+        const isFoe = (kind: number): boolean => kind < FIRST_BOSS && !NO_FOES.includes(kind);
+        const met = GAZETTEER.map(({ id }) => ({
+            place: id,
+            foes: sorted(all.filter(t => t.place === id && isFoe(t.kind)).map(t => t.kind)),
+        })).filter(({ foes }) => foes.length > 0);
+        const byPlace = (homes: typeof met | typeof HOMES) =>
+            Object.fromEntries(homes.map(({ place, foes }) => [place, foes]));
+        expect(byPlace(HOMES)).toEqual(byPlace(met));
+        /* and every other enemy of the cartridge is called by one of them, or stands nowhere */
+        const onMaps = sorted(met.flatMap(({ foes }) => foes));
+        const others = Array.from({ length: FIRST_BOSS }, (_, kind) => kind).filter(
+            kind => isFoe(kind) && !onMaps.includes(kind),
+        );
+        expect(others).toEqual(sorted(COMES_BY.map(({ foe }) => foe)));
+        /* "call one more, of this kind" and "turn into this kind" in what each of the two does */
+        expect([...maps.rom.part(0xd0580f, 2), ...maps.rom.part(0xd09cf1, 3)]).toEqual([
+            0xed, 14, 0xef, 5, 45,
+        ]);
+    });
+
+    it('MANA-64: every enemy has numbers, what it leaves, and but for two a way to beat it', () => {
+        const { rom } = new Maps(read());
+        const { actors } = ActorNotesFileSchema.parse(JSON.parse(JSON.stringify(foeNotes(rom))));
+        const told = [...TOLD_FOES.keys()];
+        expect(told).toHaveLength(FIRST_BOSS - NO_FOES.length);
+        for (const kind of told) {
+            const facts = need(actors[foeKey(kind)], `enemy ${kind}`);
+            expect(facts.hp, facts.name).toBeGreaterThan(0);
+            expect(facts.tip, facts.name).toBeTruthy();
+            expect(facts.seenWhen, facts.name).toBeDefined();
+        }
+        const withoutDrop = told.filter(kind => !actors[foeKey(kind)]?.drops);
+        expect(withoutDrop.map(kind => FOE_NAMES[kind])).toEqual(LEAVE_NOTHING);
+        const plain = told.filter(kind => !wayToBeat(rom, AT.foes + kind * FOE_BYTES));
+        expect(plain.map(kind => FOE_NAMES[kind])).toEqual(['Doom Sword', 'Master Ninja']);
+    });
+
+    it('MANA-62: everybody on a map is told of or is a thing, and nobody is told of who is on none', () => {
+        const all = standing(new Maps(read()));
+        const kinds = sorted(all.map(({ kind }) => kind).filter(kind => kind >= FIRST_HERO));
+        const heroes = [FIRST_HERO, FIRST_HERO + 1, FIRST_HERO + 2];
+        expect(sorted([...PEOPLE_KINDS, ...THINGS])).toEqual(sorted([...heroes, ...kinds]));
+        for (const [looks, kind, ...events] of TOLD_BY_EVENT)
+            for (const event of events)
+                expect(
+                    all.some(t => t.kind === kind && (t.event & 0x7ff) === event),
+                    `${looks} ${kind} ${event}`,
+                ).toBe(true);
+    });
+
+    it('MANA-65: every enemy and everybody has a picture but the heroes’ doubles', () => {
+        const { rom } = new Maps(read());
+        const foes = new Set(foePictures(rom).map(p => p.kind === 'image' && p.id));
+        const without = [...TOLD_FOES.keys()].filter(kind => !foes.has(pictureId(foeKey(kind))));
+        expect(sorted(without)).toEqual(sorted(DOUBLES));
+        const people = peoplePictures(rom);
+        expect(people).toHaveLength(PEOPLE_KINDS.length);
+        for (const output of people) expect(isValidAssetOutput(output)).toBe(true);
+    });
 });

@@ -72,3 +72,20 @@ Decided with milestone 2 (2026-12-31): the place and the one trick, never a guid
 - **MANA-52** Each Mana Seed is marked where it rests, once however many ways it looks.
 - **MANA-53** Where a step is done with somebody or something, that spot is marked while the step is next, and at no other time. Every spot a page speaks of is on the map it names.
 - **MANA-54** How many weapon orbs of a kind were found is shown as a count, from the first on. Which orbs they were isn't said.
+
+## Who is about
+
+Asked for on 2027-01-01, as the first of the blocks that bring this game to four stars.
+
+- **MANA-60** The Map marks each enemy near them where it stands, the way it faces, with the HP it has left. One that is beaten, not drawn or not in play isn't marked; nor is
+  a chest it left, a crystal orb, or anybody at all during a flight.
+- **MANA-61** No boss, and none of the heroes' doubles, is told of before the fight with them is on: not by being in their room, for they stand there as it loads. The sign of it is that
+  they were hurt. What only comes with a boss isn't called one.
+- **MANA-62** Everybody who stands about is marked and called by what one sees of them. Their name takes its place once the story has told it, at every spoiler level. Things
+  that stand about are not marked.
+- **MANA-63** The two heroes the player doesn't lead are marked as people are, whichever two those are, by the names the player gave them. Whoever is led is the arrow alone. One who has fallen, or isn't along, has
+  no mark.
+- **MANA-64** Ref lists every enemy but bosses, with HP, the other numbers, the element that hurts it twice as much, what it leaves and how often, a place it is met in and how to beat it, all
+  from the player's own cartridge. One is named once they have been where it is met, and can be listed by place and by weakness. The list and the cartridge's maps agree, both ways.
+- **MANA-65** Each enemy and each person has the game's own drawing on the card, put together from the cartridge.
+- **MANA-66** No drawing is a mark on the Map itself yet: one switch holds that, and it is off.

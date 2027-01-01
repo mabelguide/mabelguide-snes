@@ -15,8 +15,8 @@
     "geometry": "vector_surfaces",
     "layers": "per_room",
     "actors": {
-      "enemies": "none",
-      "npcs": "none",
+      "enemies": "dots",
+      "npcs": "dots",
       "rivalsOrPlayers": "none"
     }
   },
@@ -25,7 +25,9 @@
     "mp"
   ],
   "icons": "none",
-  "reference": [],
+  "reference": [
+    "enemies"
+  ],
   "features": {
     "map.render": {
       "state": "yes",
@@ -39,10 +41,11 @@
       "state": "no"
     },
     "map.tilt3d": {
-      "state": "no"
+      "state": "na"
     },
     "map.rotate": {
-      "state": "no"
+      "state": "partial",
+      "note": "Two fingers turn it"
     },
     "map.heightShading": {
       "state": "no"
@@ -52,16 +55,18 @@
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: the fallen log, the stream and the way home, as he went from one to the next"
     },
     "map.floorNames": {
-      "state": "no"
+      "state": "partial",
+      "note": "151 of the 365 maps have a name; the rest are numbered"
     },
     "map.floorsBelow": {
-      "state": "no"
+      "state": "na"
     },
     "map.wholeMap": {
       "state": "no"
     },
     "map.everyArea": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test on the player's own cartridge: the 53 places with 365 maps, all but scenes, test rooms and the maps of fights"
     },
     "map.playerPosition": {
       "state": "yes",
@@ -81,16 +86,19 @@
       "state": "no"
     },
     "map.enemies": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own recorded moments in the emulator's core alone on a laptop, laid over the game's own screen on 2027-01-01: each mark is at the feet of the one it names, on the 27 screens that show two kinds or more"
     },
     "map.enemyPictures": {
       "state": "no"
     },
     "map.enemyHealthBars": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: 20 of 20 on a Rabite nobody had struck, 2 of 20 on one that was, and a beaten one told of no more; no boss was seen hurt"
     },
     "map.enemyTips": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by the MANA-64 tests, on the player's own cartridge too: 84 of 84 have a tip, and for 82 it says what works best"
     },
     "map.bosses": {
       "state": "no"
@@ -99,10 +107,11 @@
       "state": "no"
     },
     "map.people": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own recorded moments in the emulator's core alone on a laptop, laid over the game's own screen on 2027-01-01: villagers, soldiers and the knight at the king's. A test on the player's own cartridge holds that everybody on a map has a name or is a thing"
     },
     "map.rivals": {
-      "state": "no"
+      "state": "na"
     },
     "map.items": {
       "state": "yes",
@@ -119,28 +128,33 @@
       "state": "no"
     },
     "map.clearsFound": {
-      "state": "yes",
+      "state": "partial",
+      "note": "12 chests and the seven seeds. A chest with a weapon orb has no mark of its own in the save",
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: the same chest, ticked by the save once opened"
     },
     "map.nextMarked": {
-      "state": "yes",
+      "state": "partial",
+      "note": "24 of the 52 steps have a spot; the others say the place only",
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: the old sword was pulled out where its mark is"
     },
     "map.routes": {
-      "state": "no"
+      "state": "partial",
+      "note": "A straight line to where you go"
     },
     "map.notes": {
       "state": "yes"
     },
     "items.carried": {
-      "state": "yes",
+      "state": "partial",
+      "note": "Weapons and spells. What is in the bag and what is worn are not read",
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: the sword, once pulled out"
     },
     "items.equipment": {
       "state": "no"
     },
     "items.counts": {
-      "state": "yes",
+      "state": "partial",
+      "note": "Money and weapon orbs, not how many of each thing",
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: money before and after a won fight"
     },
     "items.vitals": {
@@ -148,7 +162,8 @@
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: HP down with a hit and MP with a spell, as the meters and the status page had them"
     },
     "items.level": {
-      "state": "yes",
+      "state": "partial",
+      "note": "The level, not how far the next one is",
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: level 1 on the status page; no level was gained"
     },
     "items.gamePictures": {
@@ -164,7 +179,8 @@
       "state": "no"
     },
     "missions.main": {
-      "state": "no"
+      "state": "partial",
+      "note": "The chapters of the walkthrough stand in for them"
     },
     "missions.walkthrough": {
       "state": "yes",
@@ -188,7 +204,7 @@
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: the first step’s spot; the others are held to be on their maps by a test over the cartridge"
     },
     "missions.timeline": {
-      "state": "no"
+      "state": "na"
     },
     "ref.controls": {
       "state": "no"
@@ -209,16 +225,20 @@
       "state": "no"
     },
     "ref.enemies": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game"
     },
     "ref.enemyPictures": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game"
     },
     "ref.enemyWeaknesses": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game"
     },
     "ref.enemyFilters": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game"
     },
     "ref.storySoFar": {
       "state": "no"
@@ -233,7 +253,8 @@
       "state": "no"
     },
     "chat.knowsYourGame": {
-      "state": "yes",
+      "state": "partial",
+      "note": "What is carried is not among it",
       "seen": "In tests only: what is read is handed to the chat in words. Not asked in the app yet"
     },
     "chat.suggestions": {
@@ -242,5 +263,11 @@
     "chat.hints": {
       "state": "no"
     }
+  },
+  "notInGameReasons": {
+    "map.tilt3d": "Each place is one painting",
+    "map.floorsBelow": "No floor lies over another",
+    "map.rivals": "No races and no rivals",
+    "missions.timeline": "The game keeps no timetable"
   }
 }
