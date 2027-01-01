@@ -1,8 +1,11 @@
 import { evaluate } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
+import { madeUpCartridge, TOWN } from './cartridge.fixtures.js';
+import { Gazetteer } from './gazetteer.js';
+import { Rom } from './rom.js';
 import { STEPS } from './steps.js';
 import { moments, stateWith } from './story.fixtures.js';
-import { SET_IN, visitedWhen } from './visited.js';
+import { chestsByRoom, SET_IN, visitedWhen } from './visited.js';
 
 const visitedAt = (marks: readonly number[]): string[] =>
     Object.keys(SET_IN).filter(room => {
@@ -74,5 +77,22 @@ describe('where he has been, by the save alone', () => {
         expect(byChest && evaluate(byChest, stateWith({ opened: [9] }))).toBe('met');
         expect(byChest && evaluate(byChest, stateWith({ opened: [8] }))).toBe('unmet');
         expect(visitedWhen('map-59-42-8')).toBeUndefined();
+    });
+
+    it('FFVI-83: a chest that stands in two rooms tells of neither', () => {
+        const bytes = madeUpCartridge();
+        /* the town's own list of them, and where each later map's begins */
+        const [pointers, base] = [0x2d82f4, 0x2d8634];
+        const from = base + ((bytes[pointers + TOWN * 2] ?? 0) | ((bytes[pointers + TOWN * 2 + 1] ?? 0) << 8));
+        const chest = (x: number, y: number, bit: number) => [x, y, bit, 0x80, 3];
+        const chests = [...chest(3, 2, 9), ...chest(9, 3, 9), ...chest(10, 3, 12)];
+        bytes.set(chests, from);
+        const next = from - base + chests.length;
+        for (let map = TOWN + 1; map <= 415; map++) bytes.set([next & 0xff, next >> 8], pointers + map * 2);
+        const rom = new Rom(bytes);
+        const gazetteer = new Gazetteer(rom);
+        const second = gazetteer.placeAt(TOWN, 10, 3)?.id;
+        expect(gazetteer.placeAt(TOWN, 3, 2)?.id).not.toBe(second);
+        expect([...chestsByRoom(rom, gazetteer)]).toEqual([[second, [12]]]);
     });
 });
