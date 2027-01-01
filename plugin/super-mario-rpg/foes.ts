@@ -6,7 +6,7 @@ import {
 } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
 import type { Cartridge } from '../console/rom.js';
-import { foeKey, personKey, pictureId } from './actor-keys.js';
+import { foeKey, personKey } from './actor-keys.js';
 import { ROM } from './addresses.js';
 import { FOE_SPRITES } from './around.js';
 import { BOSSES, MET_IN, leadOf, type Boss, type Meeting } from './foe-places.js';
@@ -107,9 +107,10 @@ const bossSeen = (boss: Boss): Condition => ({
         isFought(boss),
     ],
 });
-const meetingSeen = ({ place, since, seenBy, isLater }: Meeting): Condition => ({
+const meetingSeen = ({ place, alsoAt, since, seenBy, isLater }: Meeting): Condition => ({
     any: [
         ...(isLater ? [] : [{ at: place }]),
+        ...(alsoAt ? [{ at: alsoAt }] : []),
         ...(since ? [anyOf(marksSince(stepWith(since)))] : []),
         ...(seenBy ? [happened(seenBy)] : []),
     ],
@@ -240,7 +241,7 @@ function factsOf(rom: Cartridge, told: Told, name: string, homes: readonly strin
 
 /** Nothing for one the cartridge has no drawing of. */
 const pictureFor = (rom: Cartridge, key: string, sprite: number): Pick<ActorFacts, 'picture'> =>
-    spritePicture(rom, sprite) === null ? {} : { picture: pictureId(key) };
+    spritePicture(rom, sprite) === null ? {} : { picture: key };
 
 export function foeNotes(rom: Cartridge): ActorNotesFile {
     const all = TOLD.map(told => ({

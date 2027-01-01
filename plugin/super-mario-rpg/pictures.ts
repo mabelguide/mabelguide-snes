@@ -1,12 +1,12 @@
 import type { AssetOutput } from '@mabelguide/sdk';
 import type { Cartridge } from '../console/rom.js';
-import { foeKey, personKey, pictureId } from './actor-keys.js';
+import { foeKey, personKey } from './actor-keys.js';
 import { FOE_SPRITES } from './around.js';
 import { TOLD_FOES } from './foe-places.js';
 import { PEOPLE_SPRITES } from './people.js';
 import { spritePicture } from './sprites.js';
 
-/* The game's own drawings of the enemies and the people, from the player's cartridge, for their cards. */
+/* The game's own drawings of the enemies and the people, from the player's cartridge, for the Map and their cards. */
 
 const pictureOf = (rom: Cartridge, key: string, sprite: number): AssetOutput[] => {
     const picture = spritePicture(rom, sprite);
@@ -15,7 +15,7 @@ const pictureOf = (rom: Cartridge, key: string, sprite: number): AssetOutput[] =
         : [
               {
                   kind: 'image',
-                  id: pictureId(key),
+                  id: key,
                   purpose: 'actor',
                   encoding: { format: 'webp', lossless: true },
                   ...picture,

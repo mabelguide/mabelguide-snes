@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { ActorNotesFileSchema } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, createEvaluationContext, evaluate } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { Machine } from '../console/machine.js';
 import { need } from '../console/need.js';
@@ -9,11 +9,11 @@ import { BOSSES } from './bosses.js';
 import { CARTRIDGE, realCartridge } from './cartridge.fixtures.js';
 import { ENEMIES, type Enemy } from './enemy-list.js';
 import { enemyOutputs } from './enemy-notes.js';
-import { pictureId } from './enemy-pictures.js';
 import { homesOf, type Home } from './enemy-places.js';
 import { isThere } from './enemy-signs.js';
 import { DARK } from './overworld-size.js';
 import { areasOf, loadArea } from './overworld.js';
+import { pack } from './pack.js';
 import { PALACES } from './palaces.js';
 import { FakeGame } from './running.fixtures.js';
 import { worldDoorsOf } from './world-doors.js';
@@ -87,13 +87,13 @@ describe.runIf(CARTRIDGE)('the enemies of the real cartridge', () => {
             const rom = realCartridge();
             const outputs = enemyOutputs(rom);
             const pictures = outputs.flatMap(o => (o.kind === 'image' ? [o.id] : []));
-            expect(pictures.sort()).toEqual(ENEMIES.map(e => pictureId(e.key)).sort());
+            expect(pictures.sort()).toEqual(ENEMIES.map(e => e.key).sort());
             const homes = homesOf(rom, new Machine(rom));
             const homeless = ENEMIES.filter(e => !homes.some(h => h.enemy === e));
             expect(homeless.map(e => e.key)).toEqual([]);
             const notes = outputs.flatMap(o => (o.kind === 'notes' ? [o.json] : []));
             const { actors } = ActorNotesFileSchema.parse(JSON.parse(notes.join('')));
-            expect(ENEMIES.filter(e => !actors[e.key]?.picture).map(e => e.key)).toEqual([]);
+            expect(ENEMIES.filter(e => actors[e.key]?.picture !== e.key).map(e => e.key)).toEqual([]);
         },
         LONG_MS,
     );
@@ -129,6 +129,53 @@ describe.runIf(CARTRIDGE)('the enemies of the real cartridge', () => {
             expect([...touches]).toEqual([]);
             for (const { name, kind, health } of BOSSES)
                 if (health !== undefined) expect(machine.read(TABLES.healths + kind), name).toBe(health);
+        },
+        LONG_MS,
+    );
+
+    it(
+        'ALTTP-99: whoever is drawn on the Map of a room is one Ref tells of by then',
+        () => {
+            const rom = realCartridge();
+            const notes = enemyOutputs(rom).flatMap(o => (o.kind === 'notes' ? [o.json] : []));
+            const { actors } = ActorNotesFileSchema.parse(JSON.parse(notes.join('')));
+            const early = new Set<string>();
+            let marked = 0;
+            for (const { at, kind, x, y, enemy } of homesOf(rom, new Machine(rom))) {
+                /* a house is no place of the Map */
+                if ('area' in at || !at.room.palace) continue;
+                const { id, palace } = at.room;
+                const seen = 0x08 >> at.quarter;
+                const game = new FakeGame({
+                    module: 0x07,
+                    indoors: true,
+                    room: id,
+                    quarters: seen,
+                    rooms: { [id]: seen },
+                    palace: palace.number,
+                    x: x - 24,
+                    y,
+                });
+                game.ram[BEING.kind] = kind;
+                game.ram[BEING.state] = 9;
+                game.ram[BEING.xLow] = (x - 8) & 0xff;
+                game.ram[BEING.xHigh] = (x - 8) >> 8;
+                game.ram[BEING.yLow] = (y - 8) & 0xff;
+                game.ram[BEING.yHigh] = (y - 8) >> 8;
+                /* off his screen, where only the save's word for the room tells; what hides wakes near him, on it */
+                game.word(RAM.screenX, enemy.isDisguised ? Math.max(0, x - 128) : x + 64);
+                game.word(RAM.screenY, Math.max(0, y - 112));
+                const state = need(game.state(), 'no state');
+                for (const { notes: key } of state.enemies ?? []) {
+                    if (key === undefined) continue;
+                    marked++;
+                    const seenWhen = need(actors[key]?.seenWhen, key);
+                    if (evaluate(seenWhen, state, createEvaluationContext(pack.catalogue, state)) !== 'met')
+                        early.add(`${key} in ${id}`);
+                }
+            }
+            expect([...early]).toEqual([]);
+            expect(marked).toBeGreaterThan(500);
         },
         LONG_MS,
     );

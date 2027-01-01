@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { ActorNotesFileSchema, Bytes, CollectibleEntrySchema, evaluate, isValidAssetOutput } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, Bytes, CollectibleEntrySchema, createEvaluationContext, evaluate, isValidAssetOutput } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { need } from '../console/need.js';
@@ -9,13 +9,14 @@ import { fileOf } from './cartridge.fixtures.js';
 import { superMarioRpgExtractor } from './extractor.js';
 import { FIGHTS_AT_A_TOUCH, foeAt, FOE_SPRITES } from './around.js';
 import { FOE_NAMES } from './foe-names.js';
-import { BOSS_FOES, BOSSES, TOLD_FOES, VAULT_PASSED } from './foe-places.js';
-import { foeName } from './foes.js';
+import { BOSS_FOES, BOSSES, MET_IN, TOLD_FOES, VAULT_PASSED } from './foe-places.js';
+import { foeName, TOLD } from './foes.js';
 import { US_BUILD } from './game-id.js';
 import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
 import { groundOf } from './ground.js';
 import { placeOf, type Mark } from './marks.js';
 import { MOVES_OF } from './moves.js';
+import { pack } from './pack.js';
 import { foesOfPack } from './packs.js';
 import { NAMED_PEOPLE, PEOPLE_SPRITES, personName } from './people.js';
 import { BOSS_LOOKS } from './boss-pins.js';
@@ -477,6 +478,40 @@ describe.runIf(ROM)('the real cartridge', () => {
         });
         /* three look like another than comes; the big bird is a boss */
         expect([...new Set(other)]).toEqual(['106: 0', '116: 13', '291: 26', '437: undefined']);
+    });
+
+    it('SMRPG-49: whoever stands about, drawn on the Map, is one Ref tells of by then', () => {
+        const rom = new Cartridge(read(), hirom);
+        const spot = { place: 0, x: 0, y: 0, height: 0, way: 0, isShown: true };
+        const unmet = new Set<string>();
+        let looked = 0;
+        for (const { kind, starts, event, pack: brings, room, sprite } of allThings(rom)) {
+            const place = floorWith(room)?.place.id;
+            const foe = foeAt({ ...spot, kind: kind === 'monster' ? 2 : 0, starts, event, pack: brings & 0xff, sprite });
+            if (place === undefined || foe === undefined) continue;
+            looked++;
+            const since = MET_IN.find(m => m.place === place)?.since;
+            const first = moments().find(({ step }) =>
+                since === undefined ? floorWith(step.room)?.place.id === place : step.id === since,
+            );
+            const state = { ...stateWith(first?.marks), locationId: place };
+            const isMet = TOLD.some(
+                t => t.foe === foe && evaluate(t.seenWhen, state, createEvaluationContext(pack.catalogue, state)) === 'met',
+            );
+            if (!isMet) unmet.add(`${place}: ${foe}`);
+        }
+        expect(looked).toBeGreaterThan(400);
+        /* these stand there only later than the story first leads to the place, or in one it never leads to */
+        expect([...unmet].sort()).toEqual([
+            'belome-temple: 143',
+            'belome-temple: 80',
+            'bowsers-keep: 64',
+            'bowsers-keep: 66',
+            'bowsers-keep: 70',
+            'casino: 0',
+            'mushroom-kingdom: 158',
+            'pipe-vault: 6',
+        ]);
     });
 
     it('SMRPG-29: each that is touched is in a room, and its event does start a fight', () => {

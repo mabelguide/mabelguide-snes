@@ -4,7 +4,7 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [A Link to the Past](README.md) | `SNES-THE-LEGEND-OF-ZELDA.AF0D.v0` (unit) | 2D surfaces · multi-floor | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), chips, wayfind UI |
+| [A Link to the Past](README.md) | `SNES-THE-LEGEND-OF-ZELDA.AF0D.v0` (unit) | 2D surfaces · multi-floor | pan/zoom, 2D rotate | player (heading+room), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), chips, wayfind UI |
 
 **4 stars: 84%**
 
@@ -44,8 +44,8 @@ read for facts only (addresses, meanings, formats); no code was taken.
   waterfall is marked where the way there leaves the map.
 - **People, shops, fairies, games and finds**, at every door that leads to them, each with what it is for. One is named
   once you have been there, or while you are near it in the open.
-- **Enemies** near you, where they stand, with the health they have left. Tap one for its picture, what hurts it and how
-  to fight it. In a dungeon only those in the parts of the room you have been in, and one on the room's other level says so.
+- **Enemies** near you, where they stand, each drawn as itself, with the health they have left. Tap one for what hurts it
+  and how to fight it. A boss has no picture, so his mark is the plain one. In a dungeon only those in the parts of the room you have been in, and one on the room's other level says so.
   In the open, one you haven't met is marked once it has been on your screen. What they throw has no mark, nor has one
   that is still under the sand, the water or the floor, or that passes for a statue, a skull or a bush until it moves.
 - **Every fight**, those met again in the last tower and the last of all too: tap one for how it is beaten.

@@ -1,9 +1,10 @@
-import { ActorNotesFileSchema, type GameState } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, findPinPicture, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
-import { foeKey, personKey, pictureId } from './actor-keys.js';
-import { fileOf, madeUpCartridge, SOMEBODY, SPIKEY } from './cartridge.fixtures.js';
+import { foeKey, personKey } from './actor-keys.js';
+import { fileOf, MACK, madeUpCartridge, SOMEBODY, SPIKEY } from './cartridge.fixtures.js';
 import { superMarioRpgExtractor } from './extractor.js';
+import { pack } from './pack.js';
 import { FakeGame } from './running.fixtures.js';
 
 const stateOf = (game: FakeGame): GameState => need(game.look(), 'no state');
@@ -175,7 +176,7 @@ describe('their cards', () => {
             expect(output).toMatchObject({ kind: 'image', purpose: 'actor' });
             return output.kind === 'image' ? output.id : '';
         });
-        expect(ids).toEqual([`foe-${SPIKEY}-card`, `person-${SOMEBODY}-card`]);
+        expect(ids).toEqual([foeKey(SPIKEY), personKey(SOMEBODY)]);
         const shown = Object.entries(actors).flatMap(([key, { picture }]) =>
             picture === undefined ? [] : [[key, picture]],
         );
@@ -187,10 +188,44 @@ describe('their cards', () => {
         expect(actors[`person-${SOMEBODY}`]).not.toHaveProperty('name');
     });
 
-    it('SMRPG-33: aren’t marks on the Map, and one switch makes them so', () => {
-        for (const key of [foeKey(6), personKey(64)]) {
-            expect(pictureId(key)).not.toBe(key);
-            expect(pictureId(key, true)).toBe(key);
-        }
+    describe('SMRPG-49: a mark on the Map', () => {
+        const ids = ['enemy-pictures', 'people-pictures']
+            .flatMap(build)
+            .flatMap(output => (output.kind === 'image' ? [output.id] : []));
+        const art = { actors: new Set(ids), icons: new Set<string>(), actorNotes: actors };
+        const drawnIn = (state: GameState, kind: 'enemy' | 'npc'): Array<string | undefined> =>
+            ((kind === 'enemy' ? state.enemies : state.npcs) ?? []).map(
+                ({ label, notes }) =>
+                    findPinPicture({ id: 'about', kind, label, notes }, art, {
+                        pinRules: pack.catalogue.pinRules,
+                        locationId: state.locationId,
+                    })?.id,
+            );
+
+        it('of an enemy, in the field and in a fight, and of somebody to talk to, is their own picture', () => {
+            const game = new FakeGame();
+            game.thing(0, { kind: 2, sprite: 0x100 + SPIKEY });
+            game.thing(1, { ...TOAD, sprite: SOMEBODY });
+            expect(drawnIn(stateOf(game), 'enemy')).toEqual([foeKey(SPIKEY)]);
+            expect(drawnIn(stateOf(game), 'npc')).toEqual([personKey(SOMEBODY)]);
+            game.foe(0, SPIKEY, 7, 20);
+            game.fight();
+            expect(drawnIn(stateOf(game), 'enemy')).toEqual([foeKey(SPIKEY)]);
+        });
+
+        it('stays plain for one with no picture, and for one of a lesson, who has no card', () => {
+            const game = new FakeGame();
+            game.foe(0, 147, 5, 9);
+            game.foe(1, 171, 5, 16);
+            game.fight();
+            expect(drawnIn(stateOf(game), 'enemy')).toEqual([undefined, undefined]);
+        });
+
+        /* who stands about is in Ref by then: cartridge.test.ts asks every room of it */
+        it('is of no boss who waits in his room', () => {
+            const game = new FakeGame();
+            game.thing(0, { kind: 2, sprite: 0x100 + MACK });
+            expect(drawnIn(stateOf(game), 'enemy')).toEqual([]);
+        });
     });
 });

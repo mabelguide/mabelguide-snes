@@ -17,6 +17,8 @@ export interface Meeting {
     readonly seenBy?: Mark;
     /** they only come at a second visit, so being there isn't enough */
     readonly isLater?: true;
+    /** another place it stands about in, which tells of it as well */
+    readonly alsoAt?: string;
 }
 
 export interface Boss {
@@ -60,10 +62,14 @@ export const MET_IN: readonly Meeting[] = [
     { place: 'kero-sewers', since: 'step-sewers', foes: [9, 15, 18, 40, 45] },
     { place: 'rose-way', since: 'step-rose-town', foes: [5, 54, 59, 90, 176] },
     { place: 'forest-maze', since: 'step-maze', foes: [8, 28, 31, 38, 48] },
-    { place: 'pipe-vault', seenBy: VAULT_PASSED, foes: [7, 21, 24] },
+    { place: 'pipe-vault', seenBy: VAULT_PASSED, foes: [7, 24] },
+    /* whoever passes the vault by meets it in the mines */
+    { place: 'pipe-vault', seenBy: VAULT_PASSED, alsoAt: 'moleville-mines', since: 'step-mines', foes: [21] },
     { place: 'moleville-mines', since: 'step-mines', foes: [17, 25, 36, 46] },
     { place: 'booster-pass', since: 'step-door', foes: [12, 58, 60, 65, 128] },
-    { place: 'booster-tower', since: 'step-tower', foes: [22, 26, 37, 43, 53, 57, 72, 89, 248] },
+    { place: 'booster-tower', since: 'step-tower', foes: [22, 37, 43, 53, 57, 72, 89, 248] },
+    /* one of them stands on the pass before it */
+    { place: 'booster-tower', alsoAt: 'booster-pass', since: 'step-tower', foes: [26] },
     { place: 'star-hill', since: 'step-star-hill', foes: [30, 62, 69, 110, 177] },
     { place: 'sea', since: 'step-dive', foes: [10, 32, 34, 73, 178] },
     { place: 'sunken-ship', since: 'step-password', foes: [19, 20, 41, 79, 100, 104] },

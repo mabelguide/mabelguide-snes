@@ -9,7 +9,7 @@ import { RAM, ROM, ROUTINE } from './addresses.js';
 import { ACTOR_NOTES, BOSSES, metBoss, type Boss } from './bosses.js';
 import { ENEMIES, type Enemy } from './enemy-list.js';
 import { homesOf, type Home } from './enemy-places.js';
-import { drawEnemies, pictureId, pictureOutput } from './enemy-pictures.js';
+import { drawEnemies, pictureOutput } from './enemy-pictures.js';
 import {
     AREA_FILTER,
     BOSS_KIND,
@@ -125,7 +125,7 @@ function factsOf(machine: Machine, enemy: Enemy, homes: readonly Home[], isDrawn
     return {
         name: enemy.name,
         seenWhen: { any: [seenOne(ENEMIES.indexOf(enemy)), ...(enemy.isDisguised ? [] : seenAt(homes))] },
-        ...(isDrawn ? { picture: pictureId(enemy.key) } : {}),
+        ...(isDrawn ? { picture: enemy.key } : {}),
         filters: {
             [KIND_FILTER]: [ENEMY_KIND],
             [AREA_FILTER]: [...new Set(homes.map(placeOf))],

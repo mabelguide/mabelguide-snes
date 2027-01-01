@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (7), chips, hints, wayfind UI |
+| [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (7), chips, hints, wayfind UI |
 
-**4 stars: 79%**
+**4 stars: 80%**
 
-Map 20 of 30, Items 7 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
+Map 21 of 30, Items 7 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
 
 Not in this game: 3D tilt (Each room is one painting); Other floors shown faintly (No room lies over another); Timeline or best results (The game keeps no timetable)
 
@@ -67,12 +67,12 @@ reads both is needed, which sdk 0.61.0 stands for, so that is the plugin's `minS
 - **Heights:** the cartridge gives a spot's height in steps of 16 pixels, as it does the ground's. Where a way sets him down agrees with the
   ground there nearly everywhere, and each chest hangs three steps or more over the shadow drawn for it. A picture goes up as far as
   its highest chest.
-- **Enemies** stand where the game has them, as marks with their names; the picture is on the card. In a fight the Map has whom he fights, in a row
+- **Enemies** stand where the game has them, each drawn as itself, with its name. Seven have no drawing on the cartridge and keep the plain mark. In a fight the Map has whom he fights, in a row
   before him, with HP. A boss waiting in his room is not named, so as not to give him away.
 - **Big fights:** 36 marks for the 37 fights, for the last two on the Keep's roof are one scene. A "?" stands where one waits once the story is that far, or
   Next's own mark does where the step ends there; the name, the picture and how to win come as the fight begins. Nine begin as he comes in
   or by a scene, so their mark is in the middle of the room.
-- **People** he can talk to are marked too, by name where the game names them and else by what they are: Toad, Mole, Villager. They are there only while the game draws them.
+- **People** he can talk to are marked too, each drawn as themselves, by name where the game names them and else by what they are: Toad, Mole, Villager. They are there only while the game draws them.
 - **Names** of the rooms are ours, by what is there or where it lies.
 
 By design:

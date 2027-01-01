@@ -13,9 +13,6 @@ import { dress, loadRoom } from './palace-rooms.js';
  * put there alone, and the cartridge's own routine for it is run until there is something to see.
  */
 
-/** The picture of one it could be drawn of, by the enemy's key. */
-export const pictureId = (key: string): string => `enemy-${key}`;
-
 const SLOTS = 16;
 const ABOUT_TO_BE = 8;
 const PLAYING = { open: 0x09, indoors: 0x07 } as const;
@@ -202,9 +199,10 @@ export function drawEnemies(rom: Uint8Array, homes: readonly Home[]): Map<string
     return found;
 }
 
+/** Under the very key a live enemy names: the app draws its mark as the picture of that name. */
 export const pictureOutput = (key: string, picture: Picture): AssetOutput => ({
     kind: 'image',
-    id: pictureId(key),
+    id: key,
     purpose: 'actor',
     encoding: { format: 'webp', lossless: true },
     ...picture,

@@ -15,8 +15,8 @@
     "geometry": "vector_surfaces",
     "layers": "per_room",
     "actors": {
-      "enemies": "dots",
-      "npcs": "dots",
+      "enemies": "tokens",
+      "npcs": "tokens",
       "rivalsOrPlayers": "none"
     }
   },
@@ -96,8 +96,21 @@
       "seen": "Our own saved moments in the emulator's core alone on a laptop, 2027-01-01: marks laid over 16 pictures of eight rooms, each at the feet of the one it names. Not seen: anybody past Bandit's Way"
     },
     "map.enemyPictures": {
-      "state": "partial",
-      "note": "On the card of each, not as the mark itself"
+      "state": "yes",
+      "count": {
+        "have": 140,
+        "of": 146,
+        "missing": [
+          "Formless",
+          "Mokura",
+          "Fire Crystal",
+          "Water Crystal",
+          "Earth Crystal",
+          "Wind Crystal"
+        ]
+      },
+      "note": "The cartridge has no drawing of six, which keep the plain mark",
+      "seen": "Held by tests, run 2027-01-01: “of an enemy, in the field and in a fight, and of somebody to talk to, is their own picture” and “everybody with a card has a picture but for a few the cartridge has none of”. Looked at in the app at a phone's and an iPad's size with made-up states, 2027-01-01, not beside the running game"
     },
     "map.enemyHealthBars": {
       "state": "yes",

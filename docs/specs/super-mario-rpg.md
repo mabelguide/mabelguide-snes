@@ -92,7 +92,10 @@ Read, and shown group by group (SMRPG-17).
 - **SMRPG-32** An enemy with no advice written for its own fight has what its numbers say: what hurts it twice as much, whether blows or
   special moves do more, and what does nothing. One whose numbers say nothing of the kind has none.
 - **SMRPG-33** An enemy's card, in Ref and on the Map, has the game's own drawing of it, and a person's card on the Map has theirs, all built
-  from the player's cartridge. One the cartridge has no drawing of goes without. On the Map itself they are marks, not drawings.
+  from the player's cartridge. One the cartridge has no drawing of goes without.
+- **SMRPG-49** That drawing is also the mark on the Map, of an enemy in the field and in a fight, and of a person, as in every game that has them
+  _(the maintainer, 2027-01-01)_. One without a drawing keeps the plain mark. A boss not fought yet is a "?" with no picture, and whoever stands
+  about is told of in Ref by then.
 
 - **SMRPG-36** The list of enemies can be kept to a place, and opens on the one he is in, or to the bosses. An enemy is under every place whose
   rooms send it into a fight. A place is a choice once he is there or somebody of it is told of.
