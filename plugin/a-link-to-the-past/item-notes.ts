@@ -121,14 +121,14 @@ const TOOLS: Readonly<Record<string, Note>> = {
     },
     cane_of_byrna: {
         use: 'Nothing can hurt you while its light circles you, and the light hurts what it touches. It drinks magic.',
-        where: 'A cave full of spikes on the Dark World’s Death Mountain, with a dark stone at the far end.',
-        needs: ['magic_hammer', 'titans_mitt'],
+        where: 'A cave full of spikes on the Dark World’s Death Mountain, with a stone at the far end that the glove lifts.',
+        needs: ['magic_hammer'],
         at: [DARK_WORLD.id, 'indoors_65'],
     },
     magic_cape: {
         use: 'Makes you unseen and safe, even from spikes, until the magic runs out.',
-        where: 'Under a grave behind dark stones, in the graveyard by the Sanctuary.',
-        needs: ['titans_mitt', 'pegasus_boots'],
+        where: 'Under a grave behind dark stones, in the graveyard by the Sanctuary. Lift them, or cross over from the same spot in the other world.',
+        needs: ['pegasus_boots'],
         at: [LIGHT_WORLD.id, 'indoors_91'],
     },
     magic_mirror: {

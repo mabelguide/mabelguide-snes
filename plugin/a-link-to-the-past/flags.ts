@@ -7,7 +7,8 @@ export const AREAS_SET = 'areas';
 /** two bytes for each room under a roof (room-flags.ts) */
 export const ROOMS_SET = 'rooms';
 /** the number of the room he is in, low byte first, one there is none of outside; then the area he is
- * in, one there is none of under a roof */
+ * in, one there is none of under a roof. In the corners off the maps both: two of them are one area, and the
+ * game keeps which he came to where a room's number goes */
 export const HERE_SET = 'here';
 export const AREA_NOW = 2;
 /** two bytes each for the compasses, the big keys and the maps he has found, a bit a dungeon */

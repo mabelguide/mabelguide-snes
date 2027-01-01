@@ -60,6 +60,12 @@ describe('people, shops and finds', () => {
         expect(near('zora-king', 0x81)).toBe(true);
         /* the edge of the map is not yet where he is */
         expect(near('zora-king', 0x0f)).toBe(false);
+        /* two corners are one area: the game's number for the way there says which */
+        const came = (id: string, room: number) => isMet(metWhen(spotOf(id)), { area: 0x80, room });
+        expect([came('sword-grove', 0x180), came('camper', 0x180)]).toEqual([true, false]);
+        expect([came('sword-grove', 0x181), came('camper', 0x181)]).toEqual([false, true]);
+        /* on the maps that place keeps the room he left */
+        expect(isMet(metWhen(spotOf('camper')), { area: 0x2d, room: 0x181 })).toBe(false);
         expect(isMet(metWhen(spotOf('merchant')), { save: { 0x3c9: 2 } })).toBe(true);
         expect(isMet(metWhen(spotOf('merchant')), { save: { 0x3c9: 1 } })).toBe(false);
         expect(isMet(metWhen(spotOf('mushroom')), { save: { 0x344: 2 } })).toBe(true);
@@ -76,6 +82,18 @@ describe('people, shops and finds', () => {
         expect(isMet(spotOf('locked-chest').over, { save: { 0x3c9: 0x10 } })).toBe(true);
         expect(isMet(spotOf('sword-grove').over, { save: { 0x359: 1 } })).toBe(false);
         expect(isMet(spotOf('sword-grove').over, { save: { 0x359: 2 } })).toBe(true);
+    });
+
+    it('ALTTP-74: someone with a gift is ticked by the gift, and not by a door of the same room', () => {
+        for (const [id, room] of [['giver-light', 0x123], ['giver-dark', 0x11e]] as const) {
+            expect(isMet(spotOf(id).over, { rooms: { [room]: 0x4000 | 0xff } }), id).toBe(false);
+            expect(isMet(spotOf(id).over, { rooms: { [room]: 0x0400 } }), id).toBe(true);
+        }
+    });
+
+    it('ALTTP-74: the mushroom stays found once the witch has it', () => {
+        expect(isMet(spotOf('mushroom').over, { rooms: { 0x109: 0x80 } })).toBe(true);
+        expect(isMet(spotOf('mushroom').over, { rooms: { 0x109: 0x0f } })).toBe(false);
     });
 
     it('ALTTP-73: what one says names nothing he may still have to find', () => {

@@ -77,6 +77,8 @@ Chat offers a boss's room its question, and others that fit where you are.
 - **Not shown:** on the Map, where to wake the flute's bird: that step says it in words.
 - **Can be wrong:** someone in the open is named only while you are near, unless the save has something they gave: the
   game keeps no word of having met them.
+- **Can be wrong:** the library and the dark village's chest game are named too once you have been in the house beside
+  them: the save has one word for both. Three heart pieces in such caves are named only once you have them.
 - **Can be wrong:** Missions gives the crystals in one order. Win them in another and it goes back to the first
   one you skipped.
 - **Not supported:** other versions of the cartridge, randomizers and other changed games, and the PC port.

@@ -141,7 +141,7 @@
     },
     "map.clearsFound": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “keys taken less doors opened is the game’s own count” and “a find is ticked by what it gave”"
+      "seen": "Held by tests, run 2026-12-31: “keys taken less doors opened is the game’s own count” “a find is ticked by what it gave” and “someone with a gift is ticked by the gift, and not by a door of the same room”"
     },
     "map.nextMarked": {
       "state": "yes",

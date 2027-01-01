@@ -3,7 +3,7 @@ import { AREA_ITEM_TAKEN } from './addresses.js';
 import { AREAS_SET, DARK_WORLD_SEEN } from './flags.js';
 import { inArea } from './place-seen.js';
 import { DARK_WORLD, LIGHT_WORLD } from './places.js';
-import { chestOpened, heartTaken, roomSeen } from './room-flags.js';
+import { chestOpened, doorOpened, heartTaken, quarterSeen, roomSeen } from './room-flags.js';
 
 /*
  * Every heart piece there is: 9 lie in the open, 7 in caves, 6 in chests, and 2 are won in games of the
@@ -25,6 +25,9 @@ export interface HeartPieceFound {
     readonly pin: string;
     readonly world: 'light' | 'dark';
     readonly kept: Kept;
+    /** what the save has once he has been in its own cave: a room may be two caves, and only some of its bits say
+     * which. Never: none do. One out in the open needs none */
+    readonly seenWhen?: Condition | 'never';
     readonly where: string;
 }
 
@@ -35,6 +38,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_122',
         world: 'light',
         kept: { room: 0xe1, onRight: true },
+        seenWhen: quarterSeen(0xe1, 1),
         where: 'The Lost Woods. Lift the middle bush of nine and drop in.',
     },
     {
@@ -43,6 +47,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_128',
         world: 'light',
         kept: { room: 0x2f, chest: 0 },
+        seenWhen: roomSeen(0x2f),
         where: 'Kakariko’s well, top left of the village. Jump in and bomb the north wall.',
     },
     {
@@ -51,6 +56,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_97',
         world: 'light',
         kept: { room: 0x11d, chest: 0 },
+        seenWhen: roomSeen(0x11d),
         where: 'The thieves’ house in Kakariko. Go downstairs: the north wall there has a crack to bomb.',
     },
     {
@@ -75,6 +81,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_110',
         world: 'light',
         kept: { room: 0x124, chest: 0 },
+        seenWhen: quarterSeen(0x124, 3),
         where: 'Under a pile of rocks left of the Sanctuary. Run into it.',
     },
     {
@@ -83,6 +90,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_77',
         world: 'light',
         kept: { room: 0x10a, chest: 0 },
+        seenWhen: roomSeen(0x10a),
         where: 'The cave of an old man in the desert. The wall at its south end gives way to a bomb.',
     },
     {
@@ -107,6 +115,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_35',
         world: 'light',
         kept: { room: 0xea, onRight: false },
+        seenWhen: roomSeen(0xea),
         where: 'Inside the twin-topped rock on Death Mountain. Jump down just left of its middle, to the cave there.',
     },
     {
@@ -123,6 +132,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_18',
         world: 'light',
         kept: { room: 0xe2, onRight: true },
+        seenWhen: quarterSeen(0xe2, 3),
         where: 'Under the tree the lumberjacks were sawing. Run into it once the wizard in the castle is beaten.',
     },
     {
@@ -139,6 +149,8 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_81',
         world: 'light',
         kept: { room: 0x11b, onRight: false },
+        /* the cave beside it has the same bits */
+        seenWhen: 'never',
         where: 'A cave on a cliff south of the grove. In the other world stand inside the oval of plants and use the mirror.',
     },
     {
@@ -147,6 +159,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_82',
         world: 'light',
         kept: { room: 0x11b, onRight: true },
+        seenWhen: doorOpened(0x11b, 0),
         where: 'A cave above the graveyard. In the other world climb the ladder north of the graves and use the mirror; bomb the wall inside.',
     },
     {
@@ -155,6 +168,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_114',
         world: 'light',
         kept: { room: 0x126, onRight: true },
+        seenWhen: quarterSeen(0x126, 3),
         where: 'Under a rock on a ridge of the desert. Use the mirror in the other world’s swamp, up in its north-east corner, which a dark stone in the desert leads to.',
     },
     {
@@ -171,6 +185,8 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_79',
         world: 'light',
         kept: { room: 0x10c, chest: 0 },
+        /* the cave beside it has the same bits */
+        seenWhen: 'never',
         where: 'A balcony on Death Mountain. Midway through Turtle Rock you cross a ledge outside: use the mirror at its right end, and beat the four in the cave.',
     },
     {
@@ -195,6 +211,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_131',
         world: 'dark',
         kept: { room: 0x127, onRight: false },
+        seenWhen: roomSeen(0x127),
         where: 'South-east of the dark village. Past the dark stone, hammer down every stake in the field, and stairs appear.',
     },
     {
@@ -203,6 +220,7 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'indoors_95',
         world: 'dark',
         kept: { room: 0x10d, chest: 0 },
+        seenWhen: roomSeen(0x10d),
         where: 'The left cave in the swamp of Misery Mire.',
     },
     {
@@ -219,6 +237,8 @@ export const HEART_PIECES: readonly HeartPieceFound[] = [
         pin: 'spot_dark-chests',
         world: 'dark',
         kept: { room: 0x106, onRight: false },
+        /* the house beside it has the same bit */
+        seenWhen: 'never',
         where: 'The chest game in the dark village: 30 rupees to open two. What is in them is chance, so go again.',
     },
 ];
@@ -231,16 +251,19 @@ const takenWhen = (kept: Kept): Condition => {
         : heartTaken(kept.room, kept.onRight);
 };
 
-const seenWhen = (kept: Kept): Condition =>
-    'area' in kept ? inArea(kept.area) : roomSeen(kept.room);
+const revealed = ({ kept, seenWhen }: HeartPieceFound): Condition => {
+    const taken = takenWhen(kept);
+    const seen = 'area' in kept ? inArea(kept.area) : seenWhen;
+    return seen === undefined || seen === 'never' ? taken : { any: [taken, seen] };
+};
 
 export const FOUND_PIECES = 'heartPiecesFound';
 export const piecesFound = (state: GameState): number =>
     HEART_PIECES.filter(({ kept }) => evaluate(takenWhen(kept), state) === 'met').length;
 
 export const HEART_PIECE_ROWS: readonly CollectibleEntry[] = HEART_PIECES.map(
-    ({ id, name, pin, world, kept, where }) => {
-        const taken = takenWhen(kept);
+    (piece): CollectibleEntry => {
+        const { id, name, pin, world, kept, where } = piece;
         return {
             id,
             name,
@@ -250,8 +273,8 @@ export const HEART_PIECE_ROWS: readonly CollectibleEntry[] = HEART_PIECES.map(
             where,
             /* the list heads its rows with their world: that one isn't named before it is reached */
             ...(world === 'dark' ? { when: { flag: DARK_WORLD_SEEN } } : {}),
-            collectedBy: taken,
-            revealWhen: { any: [taken, seenWhen(kept)] },
+            collectedBy: takenWhen(kept),
+            revealWhen: revealed(piece),
         };
     },
 );

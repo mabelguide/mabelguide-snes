@@ -11,13 +11,15 @@ import {
     PRINCESS_SAFE,
     PYRAMID_OPEN,
     SMITH_HOME,
+    SWORD_DRAWN,
     TOWER_OPEN,
     WIZARD_BEATEN,
 } from './story.js';
 
 /*
  * The main story, in an order each step of which can be done with what the ones before it give. A
- * step is over by what it gives, or by anything that can only come later.
+ * step is over by what it gives, or by anything that can only come later. One that gives what a later step
+ * needs is over by that alone: a dungeon can be won with its big chest left shut.
  */
 
 /** Where a step sends him: found in the cartridge when the maps are built (step-pins.ts). */
@@ -39,7 +41,8 @@ export interface Step {
     readonly id: string;
     readonly title: string;
     readonly text: string;
-    /** any of these: its own first, then what makes it needless. None: the game never says it is done */
+    /** any of these: its own first, then what makes it needless, which is never a win that can be had without
+     * what the step gives. None: the game never says it is done */
     readonly over: readonly Condition[];
     /** things a step before it gives, that it can't be done without */
     readonly needs?: readonly string[];
@@ -107,7 +110,7 @@ const PENDANTS: Chapter = {
             id: 'bow',
             title: 'Find the bow in the Eastern Palace',
             text: 'It is in the big chest of the great hall. The big key is in a chest one row of rooms further south, to the west.',
-            over: [has('bow'), has('silver_bow'), pendant(4)],
+            over: [has('bow'), has('silver_bow')],
             place: palace(3),
             spot: { holds: 0x0b },
         },
@@ -150,7 +153,7 @@ const PENDANTS: Chapter = {
             id: 'glove',
             title: 'Find the power glove in the Desert Palace',
             text: 'The big chest in the west part holds it. For the big key go all the way east.',
-            over: [has('power_glove'), has('titans_mitt'), pendant(2)],
+            over: [has('power_glove'), has('titans_mitt')],
             place: palace(4),
             spot: { holds: 0x1b },
         },
@@ -210,7 +213,8 @@ const PENDANTS: Chapter = {
             title: 'Draw the Master Sword',
             text: 'It stands in a grove beyond the Lost Woods, reached from their north-west corner. The other swords in the fog are fakes, and the real one moves only for all three pendants.',
             needs: ['pendant_of_courage', 'pendant_of_power', 'pendant_of_wisdom'],
-            over: [has('master_sword'), has('tempered_sword'), has('golden_sword')],
+            /* the smiths may have it */
+            over: [has('master_sword'), has('tempered_sword'), has('golden_sword'), SWORD_DRAWN],
             place: LIGHT_WORLD.id,
             spot: { area: 0x00, tile: 0x105 },
         },
@@ -252,7 +256,7 @@ const CRYSTALS: Chapter = {
             id: 'hammer',
             title: 'Find the hammer in the Palace of Darkness',
             text: 'It is in the big chest, past the dark room and behind the weak wall on its east side.',
-            over: [has('magic_hammer'), crystal(0x02)],
+            over: [has('magic_hammer')],
             place: palace(7),
             spot: { holds: 0x09 },
         },
@@ -269,7 +273,7 @@ const CRYSTALS: Chapter = {
             id: 'flippers',
             title: 'Buy the flippers from the king of the Zoras',
             text: 'Follow the river to its source in the north-east, past the waterfalls. He wants 500 rupees.',
-            over: [has('flippers'), crystal(0x10)],
+            over: [has('flippers')],
             place: LIGHT_WORLD.id,
             spot: { area: 0x0f, tile: 0xad },
         },
@@ -287,7 +291,7 @@ const CRYSTALS: Chapter = {
             title: 'Find the hookshot in the Swamp Palace',
             text: 'It is in the big chest at the heart of the palace. The big key lies to the west: levers raise the water so you can swim over what you couldn’t climb.',
             needs: ['flippers', 'magic_hammer'],
-            over: [has('hookshot'), crystal(0x10)],
+            over: [has('hookshot')],
             place: palace(6),
             spot: { holds: 0x0a },
         },
@@ -313,7 +317,7 @@ const CRYSTALS: Chapter = {
             id: 'fire-rod',
             title: 'Find the fire rod in Skull Woods',
             text: 'The big chest stands where no door leads: drop in on it through a hole in the woods above.',
-            over: [has('fire_rod'), crystal(0x40)],
+            over: [has('fire_rod')],
             place: palace(9),
             spot: { holds: 0x07 },
         },
@@ -346,7 +350,7 @@ const CRYSTALS: Chapter = {
             id: 'mitt',
             title: 'Find the Titan’s mitt in Thieves’ Town',
             text: 'It is in the big chest on the lowest floor. With it you lift the darkest stones.',
-            over: [has('titans_mitt'), crystal(0x20)],
+            over: [has('titans_mitt')],
             place: palace(12),
             spot: { holds: 0x1c },
         },
@@ -380,7 +384,7 @@ const CRYSTALS: Chapter = {
             id: 'shovel',
             title: 'Talk to the lost flute player',
             text: 'He sits in a ring of trees in the dark woods south-west of the pyramid, and lends you his shovel.',
-            over: [has('shovel'), has('flute'), crystal(0x01)],
+            over: [has('shovel'), has('flute')],
             place: DARK_WORLD.id,
             spot: { area: 0x6a, thing: 0x2e },
         },
@@ -389,7 +393,7 @@ const CRYSTALS: Chapter = {
             title: 'Dig up the flute',
             text: 'He played in the same grove in the Light World. Dig among the flowers there.',
             needs: ['shovel'],
-            over: [has('flute'), crystal(0x01)],
+            over: [has('flute')],
             place: LIGHT_WORLD.id,
             spot: { area: 0x2a, thing: 0x2e },
         },
@@ -407,7 +411,7 @@ const CRYSTALS: Chapter = {
             title: 'Read the tablet on Death Mountain',
             text: 'It is on a ledge west of the Tower of Hera. With the Book of Mudora in hand and the Master Sword at your side, read it for a medallion.',
             needs: ['book_of_mudora'],
-            over: [has('ether'), crystal(0x01)],
+            over: [has('ether')],
             place: LIGHT_WORLD.id,
             spot: { area: 0x03, thing: 0xf2 },
         },
@@ -424,7 +428,7 @@ const CRYSTALS: Chapter = {
             id: 'somaria',
             title: 'Find the cane of Somaria in Misery Mire',
             text: 'It is in the big chest. The block it makes holds a switch down while you walk away.',
-            over: [has('cane_of_somaria'), crystal(0x01)],
+            over: [has('cane_of_somaria')],
             place: palace(8),
             spot: { holds: 0x15 },
         },
@@ -441,7 +445,7 @@ const CRYSTALS: Chapter = {
             id: 'quake',
             title: 'Wake what sleeps in the ring of stones',
             text: 'By the water in the north-east. Throw something into the ring and it hands over a medallion to be left in peace.',
-            over: [has('quake'), crystal(0x08)],
+            over: [has('quake')],
             place: DARK_WORLD.id,
             spot: { area: 0x4f, thing: 0xc0 },
         },
@@ -449,7 +453,7 @@ const CRYSTALS: Chapter = {
             id: 'ice-rod',
             title: 'Find the ice rod',
             text: 'It is in a cave east of the lake, behind a wall you can bomb. You need it for the next master.',
-            over: [has('ice_rod'), crystal(0x08)],
+            over: [has('ice_rod')],
             place: LIGHT_WORLD.id,
             spot: { door: 0x84 },
         },
@@ -493,6 +497,7 @@ const END: Chapter = {
             id: 'silver',
             title: 'Turn your arrows to silver',
             text: 'The bomb shop, where your house would be, now sells a huge bomb. Walk it to the crack in the pyramid’s wall. Throw your bow into the pool behind it, and answer honestly.',
+            needs: ['bow'],
             over: [has('silver_bow')],
             place: DARK_WORLD.id,
             spot: { door: 0x53 },
@@ -517,6 +522,7 @@ const END: Chapter = {
             id: 'ganon',
             title: 'Drop into the pyramid',
             text: 'Bring the lamp or the fire rod, magic and silver arrows. When the room goes dark light the torches again; strike him, and when he stands stunned let a silver arrow go.',
+            needs: ['silver_bow'],
             /* the save never hears of the end */
             over: [],
             place: DARK_WORLD.id,
@@ -527,17 +533,38 @@ const END: Chapter = {
 
 const CHAPTERS: readonly Chapter[] = [NIGHT, PENDANTS, CRYSTALS, END];
 
-/* A chapter's steps are all behind him once it is, or a later one. */
+export const STEPS: readonly Step[] = CHAPTERS.flatMap(c => c.steps);
+export const stepPin = (id: string): string => `step-${id}`;
+
+/** The thing a step gives, where it gives one. */
+export const givenBy = ({ over: [first] }: Step): string | undefined =>
+    first && 'has' in first ? first.has : undefined;
+const isNeededAfter = (step: Step, last: Step): boolean => {
+    const given = givenBy(step);
+    return (
+        given !== undefined &&
+        STEPS.slice(STEPS.indexOf(last) + 1).some(s => s.needs?.includes(given))
+    );
+};
+
+/* A chapter's steps are all behind him once it is, or a later one: but not one whose thing is needed yet. */
 const isOver = (step: Step, chapter: Chapter): Condition | undefined => {
     if (step.over.length === 0) return undefined;
+    if (isNeededAfter(step, step)) return { any: [...step.over] };
     const later = CHAPTERS.slice(CHAPTERS.indexOf(chapter)).flatMap(c =>
         c.behind ? [c.behind] : [],
     );
     return { any: [...step.over, ...later, ...(chapter === END ? [] : [PYRAMID_OPEN])] };
 };
 
-export const STEPS: readonly Step[] = CHAPTERS.flatMap(c => c.steps);
-export const stepPin = (id: string): string => `step-${id}`;
+/* The app puts a chapter behind him with its last step, whatever is open before it. So that one waits for the
+ * things of its chapter that later ones need: it would pass the moon pearl by. */
+const isDone = (step: Step, chapter: Chapter): Condition | undefined => {
+    const over = isOver(step, chapter);
+    if (!over || chapter.steps.filter(s => s.over.length > 0).at(-1) !== step) return over;
+    const kept = chapter.steps.filter(s => s !== step && isNeededAfter(s, step));
+    return kept.length === 0 ? over : { all: [over, ...kept.map(s => ({ any: [...s.over] }))] };
+};
 
 /* a chapter ahead is counted, never named */
 const isBegun = (chapter: Chapter): Condition | undefined =>
@@ -547,8 +574,10 @@ const ifKnown = <Key extends string>(key: Key, condition: Condition | undefined)
     condition ? { [key]: condition } : {};
 
 /* a step that gives him something is drawn with it */
-const showing = ({ over: [first] }: Step) =>
-    first && 'has' in first ? { shows: [{ item: first.has }] } : {};
+const showing = (step: Step) => {
+    const item = givenBy(step);
+    return item === undefined ? {} : { shows: [{ item }] };
+};
 
 export const WALKTHROUGH: Walkthrough = {
     chapters: CHAPTERS.map(chapter => ({
@@ -559,7 +588,7 @@ export const WALKTHROUGH: Walkthrough = {
             id: step.id,
             title: step.title,
             text: step.text,
-            ...ifKnown('done', isOver(step, chapter)),
+            ...ifKnown('done', isDone(step, chapter)),
             ...ifKnown('revealWhen', isOver(step, chapter)),
             ...showing(step),
             ...(step.needs ? { needs: [...step.needs] } : {}),

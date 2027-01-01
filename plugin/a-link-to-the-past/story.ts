@@ -1,7 +1,7 @@
 import type { Condition } from '@mabelguide/sdk';
 import { SAVE } from './addresses.js';
 import { AREAS_SET, STORY_SET } from './flags.js';
-import { roomSeen } from './room-flags.js';
+import { chestOpened, roomSeen } from './room-flags.js';
 
 /*
  * How far the story is, from the save's own bytes: the pendants, the crystals, the story's step and
@@ -63,4 +63,8 @@ export const ALL_CRYSTALS: Condition = {
 /** the way into the pyramid: the last thing before the end that the save hears of */
 export const PYRAMID_OPEN = areaDone(0x5b);
 export const TOWER_OPEN = areaDone(0x43);
+/** the Master Sword is out of its stone, wherever it is now */
+export const SWORD_DRAWN: Condition = { bit: { set: AREAS_SET, index: 0x80, mask: 0x40 } };
+/** the witch has the mushroom: a bit her shop's room has for it, where others have a fourth chest */
+export const WITCH_HAS_MUSHROOM = chestOpened(0x109, 3);
 export const anyRoom = (rooms: readonly number[]): Condition => ({ any: rooms.map(roomSeen) });

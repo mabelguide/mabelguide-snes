@@ -12,6 +12,9 @@ import { need } from '../console/need.js';
 import { fileOf } from './cartridge.fixtures.js';
 import { linkToThePastExtractor } from './extractor.js';
 import { PALACES } from './palaces.js';
+import { BOSSES, metBoss } from './bosses.js';
+import { spotOf } from './spots.js';
+import { SWORD_DRAWN, WITCH_HAS_MUSHROOM, WIZARD_BEATEN } from './story.js';
 import { pack } from './pack.js';
 import { FakeGame } from './running.fixtures.js';
 
@@ -87,5 +90,26 @@ describe.runIf(ROM && SNAPSHOTS)('a recorded game', () => {
         /* it only grows, and the game was played to its last piece */
         expect([...found].sort((a, b) => a - b)).toEqual(found);
         expect(found.at(-1)).toBe(24);
+    });
+
+    /* the chapter's end from which the recorded save has each, by what else it has: the rupees given, the powder
+     * made, the thief beaten, the swords and the wizard */
+    it('ALTTP-39, ALTTP-50, ALTTP-74, ALTTP-75: the save’s words for gifts, the witch, the sword and the fights are the game’s own', () => {
+        const from = (condition: Condition | undefined) =>
+            games.filter(({ state }) => isMet(condition, state)).map(({ name }) => name)[0];
+        const first = (offset: number, least: number) =>
+            games.find(({ game }) => (game.ram[0xf000 + offset] ?? 0) >= least)?.name;
+        const thief = BOSSES.find(b => b.room === 0xac);
+        const isWon = (bit: number) => games.find(({ game }) => ((game.ram[0xf37a] ?? 0) & bit) !== 0)?.name;
+        expect(from(WITCH_HAS_MUSHROOM)).toBe(first(0x344, 2));
+        expect(from(SWORD_DRAWN)).toBe(first(0x359, 2));
+        expect(from(thief && metBoss(thief))).toBe(isWon(0x20));
+        expect(from(thief?.shownWhen)).toBe(isWon(0x20));
+        expect(from(WIZARD_BEATEN)).toBe(first(0x3c5, 3));
+        expect(from(spotOf('giver-light').over)).toBe('03.ram');
+        expect(from(spotOf('giver-dark').over)).toBe('07.ram');
+        /* the cane past the spikes was fetched with the first glove */
+        const glove = games.find(({ game }) => game.ram[0xf351] === 1)?.game.ram[0xf354];
+        expect(glove).toBe(1);
     });
 });

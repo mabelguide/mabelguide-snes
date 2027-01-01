@@ -1,11 +1,12 @@
 import { actorLabelToSlug, type ActorNotesFile, type AssetOutput, type Condition } from '@mabelguide/sdk';
-import { AREAS_SET, DARK_WORLD_SEEN } from './flags.js';
-import { bossBeaten, holdsInDungeon, roomSeen } from './room-flags.js';
-import { PYRAMID_OPEN } from './story.js';
+import { AREAS_SET } from './flags.js';
+import { bossBeaten, holdsInDungeon, keyTaken, roomSeen } from './room-flags.js';
+import { PYRAMID_OPEN, WIZARD_BEATEN } from './story.js';
 
 /*
  * Who has to be fought, where, and how each is beaten, in our own words. What hurts whom is as two
- * written guides that don't draw on each other have it. One is named once he has been in its room.
+ * written guides that don't draw on each other have it. One is named once he has been in its room, but for the
+ * one whose room looks empty until he brings someone there.
  */
 
 export interface Boss {
@@ -19,6 +20,8 @@ export interface Boss {
     readonly how: string;
     /** fought again on the way to a dungeon's own master */
     readonly isOnTheWay?: true;
+    /** what says it has shown itself, where his being in the room doesn't */
+    readonly shownWhen?: Condition;
     /** what says it is beaten, where the room's own bit doesn't */
     readonly beatenWhen?: Condition;
 }
@@ -38,7 +41,7 @@ export const BOSSES: readonly Boss[] = [
         room: 0x20,
         kind: 0x7a,
         how: 'No weapon hurts him. Swing at the big ball of light and it flies back at him. Don’t hit the ring of small ones. When he goes to the top and faces down, lightning comes: step to the side.',
-        beatenWhen: { flag: DARK_WORLD_SEEN },
+        beatenWhen: WIZARD_BEATEN,
     },
     {
         name: 'Helmasaur King',
@@ -66,6 +69,8 @@ export const BOSSES: readonly Boss[] = [
         palace: 22,
         room: 0xac,
         kind: 0xce,
+        /* the room keeps that the fight has begun where others have a second key */
+        shownWhen: keyTaken(0xac, 1),
         how: 'Hit the head with the sword. It comes off, twice, and flies about on its own while a new one grows: leave those, and go on with the one on the body.',
     },
     {
@@ -140,8 +145,10 @@ export const MASTERS: ReadonlySet<string> = new Set(
 export const LAST_BOSS = 'Ganon';
 /** the hole in the pyramid */
 export const LAST_BOSS_DOOR = 0x7b;
-export const metBoss = ({ room, beatenWhen }: Boss): Condition =>
-    beatenWhen ? { any: [roomSeen(room), beatenWhen] } : roomSeen(room);
+export function metBoss({ shownWhen, beatenWhen, ...boss }: Boss, room = boss.room): Condition {
+    const shown = shownWhen ? [shownWhen, bossBeaten(room)] : [roomSeen(room)];
+    return { any: [...shown, ...(beatenWhen ? [beatenWhen] : [])] };
+}
 /** How a fight is won, on the mark of the step that is over it: that mark hides the boss's own while it is next. */
 export const winning = (boss: Boss, met = metBoss(boss)) => ({
     context: boss.how,

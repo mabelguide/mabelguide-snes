@@ -19,6 +19,11 @@ const taken = (kept: Kept): FakeGameOptions => {
     return { rooms: { [kept.room]: kept.onRight ? 0x200 : 0x400 } };
 };
 
+/* what the save has of its own cave, where the room is two: the part it lies in, or the wall he bombed */
+const SEEN: Readonly<Record<string, number>> = { den: 4, tree: 1, rocks: 1, ridge: 1, graveyard: 0x8000 };
+/* and where nothing of it is told from the cave beside it */
+const UNTOLD = ['cliff-cave', 'balcony', 'chests'];
+
 describe('the list of heart pieces', () => {
     it('ALTTP-70: has all 24, each ticked by its own bit of the save and no other', () => {
         expect(HEART_PIECES).toHaveLength(24);
@@ -48,8 +53,27 @@ describe('the list of heart pieces', () => {
             const { revealWhen } = need(HEART_PIECE_ROWS[i], 'no row');
             expect(isMet(revealWhen, {}), id).toBe(false);
             expect(isMet(revealWhen, taken(kept)), id).toBe(true);
-            const there = 'area' in kept ? { area: kept.area } : { rooms: { [kept.room]: 1 } };
-            expect(isMet(revealWhen, there), id).toBe(true);
+            const there = 'area' in kept ? { area: kept.area } : { rooms: { [kept.room]: SEEN[id] ?? 0xf } };
+            expect(isMet(revealWhen, there), id).toBe(!UNTOLD.includes(id));
+        }
+    });
+
+    it('ALTTP-71: the cave beside it, which is the other half of the same room, doesn’t name one', () => {
+        for (const [id, ownBits] of Object.entries(SEEN)) {
+            const { kept, row } = need(
+                HEART_PIECES.map((piece, i) => ({ id: piece.id, kept: piece.kept, row: HEART_PIECE_ROWS[i] })).find(
+                    p => p.id === id,
+                ),
+                id,
+            );
+            const room = 'room' in kept ? kept.room : -1;
+            expect(isMet(row?.revealWhen, { rooms: { [room]: 0xf & ~ownBits } }), id).toBe(false);
+        }
+        for (const id of UNTOLD) {
+            const i = HEART_PIECES.findIndex(p => p.id === id);
+            const kept = need(HEART_PIECES[i], id).kept;
+            const rooms = { ['room' in kept ? kept.room : -1]: 0xf };
+            expect(isMet(HEART_PIECE_ROWS[i]?.revealWhen, { rooms }), id).toBe(false);
         }
     });
 

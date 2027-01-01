@@ -7,16 +7,18 @@ import { kindOf } from './map.js';
 import { PALACES } from './palaces.js';
 import { WORLDS } from './places.js';
 import { BOSSES, LAST_BOSS } from './bosses.js';
-import { HEART_PIECE_ROWS } from './heart-pieces.js';
+import { HEART_PIECE_ROWS, HEART_PIECES } from './heart-pieces.js';
 import { Machine } from '../console/machine.js';
 import { MISSIONS } from './missions.js';
 import { thingsIn, thingsOf } from './overworld.js';
+import { loadRoom } from './palace-rooms.js';
+import { FakeGame } from './running.fixtures.js';
 import { beingsOf } from './palace-things.js';
 import { REFERENCE } from './manual.js';
 import { ROM as TABLES } from './addresses.js';
 import { SPOTS, spotPin, spotPlace } from './spots.js';
 import { worldDoorsOf } from './world-doors.js';
-import type { MapLandmark } from '@mabelguide/sdk';
+import { evaluate, type MapLandmark } from '@mabelguide/sdk';
 import { stepPin, STEPS } from './walkthrough.js';
 import { areasOf, blankWorld, drawArea, loadArea } from './overworld.js';
 import { DARK, WORLD_PX } from './overworld-size.js';
@@ -248,6 +250,73 @@ describe.runIf(ROM)('the real cartridge', () => {
             );
             expect(quarters, id).toContain(at.quarter);
         }
+    });
+
+    /* what the save has of a room as he comes in by a way from the open: the game's own sum over its view */
+    const PARTS_SEEN = [8, 4, 2, 1, 12, 12, 3, 3, 10, 5, 10, 5, 15, 15, 15, 15];
+    const VIEW = { wideX: 0xa6, wideY: 0xa7, right: 0xa9, low: 0xaa };
+    const seenFrom = (rom: Uint8Array, room: number, entrance: number): number => {
+        const { wram } = loadRoom(rom, room, entrance);
+        const at = (offset: number) => wram[offset] ?? 0;
+        const view = (at(VIEW.wideY) << 2) + (at(VIEW.wideX) << 1) + at(VIEW.low) + at(VIEW.right);
+        return need(PARTS_SEEN[view], 'no such view');
+    };
+    const everyDoor = (rom: Uint8Array) =>
+        WORLDS.flatMap(({ id, world }) =>
+            worldDoorsOf(new Machine(rom), areasOf(rom, world)).map(door => ({ id, door })),
+        );
+    const isRight = (x: number) => x % 512 >= 256;
+    /* the well in Kakariko: a hole into it and a way out of it, both of one cave */
+    const ONE_CAVE = new Set([0x2f]);
+
+    it('ALTTP-73: a door leads to the half of its room whose being it is marked with', () => {
+        const input = file();
+        const rom = input.read(input.size % 1024, input.size);
+        const doors = everyDoor(rom);
+        const astray = SPOTS.flatMap(({ id, at }) => {
+            if (!('door' in at)) return [];
+            const ways = doors.filter(d => d.door.into.room === at.room).map(d => d.door);
+            const own = ways.filter(d => d.entrance === at.door).map(d => isRight(d.into.x));
+            /* a room that is two houses has a way into each half */
+            const isTwo = new Set(ways.map(d => isRight(d.into.x))).size > 1;
+            return isTwo && !own.includes(at.quarter % 2 === 1) ? [id] : [];
+        });
+        expect(astray).toEqual([]);
+    });
+
+    it('ALTTP-71: coming into the cave beside it doesn’t name a heart piece', () => {
+        const input = file();
+        const rom = input.read(input.size % 1024, input.size);
+        const doors = everyDoor(rom);
+        let looked = 0;
+        for (const [i, { id, kept, pin, world }] of HEART_PIECES.entries()) {
+            if (!('room' in kept) || ONE_CAVE.has(kept.room)) continue;
+            const ways = doors.filter(d => d.door.into.room === kept.room);
+            const ownPlace = world === 'light' ? 'light-world' : 'dark-world';
+            const own = ways.find(d => d.id === ownPlace && pin === `indoors_${d.door.entrance}`);
+            if (!own) continue;
+            const beside = ways.filter(d => isRight(d.door.into.x) !== isRight(own.door.into.x));
+            for (const { door } of beside) {
+                const rooms = { [kept.room]: seenFrom(rom, kept.room, door.entrance) };
+                const state = need(new FakeGame({ rooms }).state(), 'no state');
+                expect(evaluate(need(HEART_PIECE_ROWS[i]?.revealWhen, id), state), `${id} by ${door.entrance}`).toBe(
+                    'unmet',
+                );
+                looked++;
+            }
+        }
+        expect(looked).toBeGreaterThan(6);
+    });
+
+    it('ALTTP-73: the ways to the corners off the maps have the numbers that tell two of them apart', () => {
+        const input = file();
+        const rom = input.read(input.size % 1024, input.size);
+        /* the game's list: the tile each path is made of, and then its area, its heading and its number */
+        const words = (...list: number[]) => list.flatMap(word => [word & 0xff, word >> 8]);
+        const tiles = words(0x105, 0x1e4, 0xad, 0xb9);
+        const at = rom.findIndex((_, i) => tiles.every((byte, n) => rom[i + n] === byte));
+        const list = [...rom.subarray(at, at + 40)].join();
+        expect(list).toContain(words(0x180, 0x181, 0x182, 0x189).join());
     });
 
     it(

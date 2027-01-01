@@ -1,6 +1,6 @@
 import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import type { Machine } from '../console/machine.js';
-import { BOSSES, isBeaten, type Boss } from './bosses.js';
+import { BOSSES, isBeaten, metBoss, type Boss } from './bosses.js';
 import { chestItem } from './chest-items.js';
 import { toWorld } from './overworld-size.js';
 import { cornerOf, floorName, type FloorRoom } from './palace-floors.js';
@@ -21,7 +21,6 @@ import {
     doorOpened,
     keyTaken,
     quarterSeen,
-    roomSeen,
 } from './room-flags.js';
 
 /* The pins of a dungeon's room: what there is to find, to open and to fight in it. */
@@ -126,6 +125,7 @@ function bossPin(boss: Boss, room: number, fighters: readonly Spot[]): PlacedPin
         fighters.reduce((sum, spot) => sum + of(spot), 0) / fighters.length;
     const spot = { x: middle(s => s.x), y: middle(s => s.y) };
     const beaten = isBeaten(boss, room);
+    const met = metBoss(boss, room);
     return {
         room,
         x: left + spot.x,
@@ -137,8 +137,8 @@ function bossPin(boss: Boss, room: number, fighters: readonly Spot[]): PlacedPin
             category: PIN_CATEGORIES.bosses,
             cell: cellOf(room, quarterAt(spot)),
             /* a mark with no name would still say which room is his */
-            hiddenWhen: { not: roomSeen(room) },
-            revealWhen: roomSeen(room),
+            hiddenWhen: { not: met },
+            revealWhen: met,
             ...(beaten ? { collectedBy: beaten } : {}),
         },
     };

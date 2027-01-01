@@ -20,11 +20,13 @@ const isMet = (condition: Condition | undefined, options: FakeGameOptions) => {
     const context = createEvaluationContext(pack.catalogue, state);
     return evaluate(need(condition, 'no condition'), state, context) === 'met';
 };
+const BLIND = 0xac;
+/* in its room, with the fight begun where that isn't the same */
 const inside = ({ room }: Boss): FakeGameOptions => ({
     indoors: true,
     room,
     palace: 4,
-    rooms: { [room]: 1 },
+    rooms: { [room]: room === BLIND ? 0x201 : 1 },
 });
 const fight = (name: string) =>
     need(
@@ -67,13 +69,37 @@ describe('the fights', () => {
                 boss.name,
             );
             expect(isMet(chip.when, inside(boss)), boss.name).toBe(true);
-            expect(isMet(chip.when, { rooms: { [boss.room]: 1 } }), boss.name).toBe(false);
+            expect(isMet(chip.when, { rooms: inside(boss).rooms ?? {} }), boss.name).toBe(false);
             expect(isMet(chip.revealWhen, {}), boss.name).toBe(false);
             expect(chip.revealWhen).toEqual(metBoss(boss));
         }
         const [first] = BOSSES;
         const won = { ...inside(need(first, 'none')), rooms: { 0xc8: 0x801 } };
         expect(isMet(CHIPS[0]?.when, won)).toBe(false);
+    });
+
+    it('ALTTP-39: the room that looks empty names nobody until the fight there has begun', () => {
+        const thief = need(
+            BOSSES.find(b => b.room === BLIND),
+            'nobody there',
+        );
+        const empty = { ...inside(thief), rooms: { [BLIND]: 0xf } };
+        const chip = CHIPS.find(c => c.id === `beat-${BLIND}`);
+        const told = (options: FakeGameOptions) => pack.describeState?.(stateOf(options)).join('\n');
+        expect(isMet(metBoss(thief), empty)).toBe(false);
+        expect(isMet(chip?.revealWhen, empty)).toBe(false);
+        expect(told(empty)).not.toMatch(/In this room|Blind/);
+        expect(isMet(metBoss(thief), inside(thief))).toBe(true);
+        expect(told(inside(thief))).toContain(`In this room is ${thief.name}`);
+        /* and for good once it is beaten */
+        expect(isMet(metBoss(thief), { rooms: { [BLIND]: 0x800 } })).toBe(true);
+    });
+
+    it('ALTTP-39: a first step into the other world doesn’t say the wizard is beaten', () => {
+        const wizard = fight('Agahnim');
+        expect(isMet(isBeaten(wizard), { area: 0x45, save: { 0x3ca: 0x40, 0x3c5: 2 } })).toBe(false);
+        expect(isMet(metBoss(wizard), { area: 0x45, save: { 0x3ca: 0x40, 0x3c5: 2 } })).toBe(false);
+        expect(isMet(isBeaten(wizard), { save: { 0x3c5: 3 } })).toBe(true);
     });
 
     it('ALTTP-81: and Chat is told who is in the room, and what beats it', () => {

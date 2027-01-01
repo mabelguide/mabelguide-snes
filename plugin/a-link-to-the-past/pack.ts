@@ -1,5 +1,5 @@
 import { evaluate, themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
-import { ACTOR_NOTES_FILE, BOSSES, isBeaten } from './bosses.js';
+import { ACTOR_NOTES_FILE, BOSSES, isBeaten, metBoss } from './bosses.js';
 import { CHIPS } from './chips.js';
 import { AREAS_SET, DUNGEON_ITEMS_SET, HERE_SET, ROOMS_SET, STORY_SET } from './flags.js';
 import { GAME_ID } from './game-id.js';
@@ -88,7 +88,8 @@ function describe(state: GameState): string[] {
     const boss = BOSSES.find(fight => {
         const beaten = isBeaten(fight);
         const isOver = beaten !== undefined && evaluate(beaten, state) === 'met';
-        return !isOver && evaluate(isIn([fight.room]), state) === 'met';
+        const isHere = evaluate({ all: [isIn([fight.room]), metBoss(fight)] }, state) === 'met';
+        return isHere && !isOver;
     });
     return [
         `${hearts} of ${heartsMax} hearts`,

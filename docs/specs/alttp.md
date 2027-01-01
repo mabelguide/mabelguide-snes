@@ -36,7 +36,8 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
 - **ALTTP-37** Each key that is in no chest is pinned, says who or what has it, and ticks taken.
 - **ALTTP-38** Each locked door and each weak wall is pinned once, though two rooms have it, and ticks
   open. In a recorded game, keys taken less doors opened is the game's own count of keys left.
-- **ALTTP-39** A dungeon's boss is marked and named only once he has been in its room, and ticks beaten.
+- **ALTTP-39** A dungeon's boss is marked and named only once he has been in its room, and ticks beaten. The one whose
+  room looks empty is named only once the fight there has begun.
 - **ALTTP-40** The stairs say which floor they lead to, and the ways out lead to their world.
 - **ALTTP-41** Each way into a dungeon is pinned in its world and opens the dungeon's map. It is named
   once he has been inside by one of them.
@@ -63,6 +64,8 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
 - **ALTTP-53** The palaces of the dark world can be won in another order. What is next stays among them until
   all seven crystals are his: Turtle Rock's own step ends only with the last of them. _(the lead session,
   2026-12-30: with Turtle Rock won before the Ice Palace, what was next passed the Ice Palace by for good)_
+- **ALTTP-54** A thing that a later step needs is next until he has it: no win closes its step, for a dungeon can be
+  won with its big chest left shut, and no chapter is behind him without what the next ones need.
 
 ## Beside the story
 

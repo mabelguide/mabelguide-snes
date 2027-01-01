@@ -2,13 +2,14 @@ import type { Condition } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
 import { inArea } from './place-seen.js';
 import { DARK_WORLD, LIGHT_WORLD } from './places.js';
-import { doorOpened, quarterSeen } from './room-flags.js';
+import { isIn, keyTaken, quarterSeen } from './room-flags.js';
 import {
     BOTTLE_GIVEN,
     BOTTLE_SOLD,
     HALF_MAGIC,
     PURPLE_CHEST_OPEN,
     SMITH_HOME,
+    WITCH_HAS_MUSHROOM,
 } from './story.js';
 
 /*
@@ -30,8 +31,9 @@ export interface Indoors {
 export type Whereabouts =
     | Indoors
     | { readonly area: number; readonly kind: number }
-    /** where a path leaves an area for a corner that has no map */
-    | { readonly area: number; readonly tile: number; readonly beyond: number };
+    /** where a path leaves an area for one that has no map; two such places are one area, and the game's own
+     * number for the way there tells them apart */
+    | { readonly area: number; readonly tile: number; readonly beyond: number; readonly way?: number };
 
 export interface Spot {
     readonly id: string;
@@ -78,6 +80,14 @@ const PEOPLE: readonly Spot[] = [
         group: 'people',
         world: 'light',
         at: { door: 0x0f, room: 0xf4, quarter: 3, kind: 0x32 },
+    },
+    {
+        id: 'brother-right',
+        label: 'The other brother',
+        text: 'The way to his brother and the race is shut up. A bomb opens it.',
+        group: 'people',
+        world: 'light',
+        at: { door: 0x10, room: 0xf5, quarter: 2, kind: 0x32 },
     },
     {
         id: 'sick-boy',
@@ -155,7 +165,7 @@ const PEOPLE: readonly Spot[] = [
         text: 'Swim in under it. He sleeps by his fire there.',
         group: 'people',
         world: 'light',
-        at: { area: 0x2d, tile: 0x1e4, beyond: 0x80 },
+        at: { area: 0x2d, tile: 0x1e4, beyond: 0x80, way: 0x181 },
         since: BOTTLE_GIVEN,
     },
     {
@@ -203,16 +213,14 @@ const HIDDEN: readonly Spot[] = [
             group: 'people',
             world,
             at: { door, room, quarter, kind: 0xbb },
-            /* the room keeps it where others have their second door */
-            over: doorOpened(room, 1),
+            /* the room keeps it where others have a key */
+            over: keyTaken(room, 0),
         }),
     ),
     ...(
         [
             ['desert', 'light', 0x6d, 0x124],
-            ['rocks', 'light', 0x6e, 0x124],
             ['lake', 'light', 0x6f, 0x125],
-            ['dark-lake', 'dark', 0x70, 0x125],
         ] as const
     ).map(
         ([id, world, door, room]): Spot => ({
@@ -233,7 +241,7 @@ const PLACES_TO_GO: readonly Spot[] = [
         text: 'A back door leads to a chest.',
         group: 'places',
         world: 'light',
-        at: { door: 0x44, room: 0x103, quarter: 3, kind: 0x35 },
+        at: { door: 0x42, room: 0x103, quarter: 2, kind: 0xbc },
     },
     {
         id: 'witch',
@@ -242,7 +250,7 @@ const PLACES_TO_GO: readonly Spot[] = [
         group: 'places',
         world: 'light',
         at: { door: 0x4c, room: 0x109, quarter: 2, kind: 0xe9 },
-        since: has('magic_powder'),
+        since: { any: [has('magic_powder'), WITCH_HAS_MUSHROOM] },
     },
     {
         id: 'library',
@@ -517,7 +525,7 @@ const IN_THE_OPEN: readonly Spot[] = [
         group: 'finds',
         world: 'light',
         at: { area: 0x00, kind: 0xe7 },
-        over: has('mushroom', 'magic_powder'),
+        over: { any: [has('mushroom', 'magic_powder'), WITCH_HAS_MUSHROOM] },
     },
     {
         id: 'grove',
@@ -534,7 +542,7 @@ const IN_THE_OPEN: readonly Spot[] = [
         text: 'Off the edge of the map. It moves only for all three pendants.',
         group: 'finds',
         world: 'light',
-        at: { area: 0x00, tile: 0x105, beyond: 0x80 },
+        at: { area: 0x00, tile: 0x105, beyond: 0x80, way: 0x180 },
         over: has('master_sword', 'tempered_sword', 'golden_sword'),
     },
     {
@@ -587,7 +595,8 @@ export const spotPlace = ({ world }: Pick<Spot, 'world'>): string =>
 
 const thereNow = (at: Whereabouts): Condition => {
     if ('door' in at) return quarterSeen(at.room, at.quarter);
-    return inArea('beyond' in at ? at.beyond : at.area);
+    if (!('beyond' in at)) return inArea(at.area);
+    return at.way === undefined ? inArea(at.beyond) : isIn([at.way]);
 };
 /** He has met it: seen its room, is near it now, or holds what only it gives. */
 export const metWhen = ({ at, since, over }: Spot): Condition => ({

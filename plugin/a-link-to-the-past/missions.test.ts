@@ -75,6 +75,11 @@ describe('side goals', () => {
         expect(named({ area: 0x18 })).toContain('bottle-merchant');
         expect(named({ rooms: { 0x102: 2 } })).toContain('net');
         expect(named(save(0x344, 1))).toContain('powder');
+        /* handed over, and the powder not made yet: when he has to be told to come back */
+        const brewing = { rooms: { 0x109: 0x80 } };
+        expect(named(brewing)).toContain('powder');
+        expect(isMet(mission('powder').done, brewing)).toBe(false);
+        expect(named({ rooms: { 0x109: 0x70 } })).not.toContain('powder');
         expect(named({ rooms: { 0x114: 2 } })).toEqual(expect.arrayContaining(['boomerang', 'shield']));
         /* its part of Missions with it */
         const [trades] = MISSION_SECTIONS;

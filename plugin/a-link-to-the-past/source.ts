@@ -198,6 +198,13 @@ function countsOf(raw: Raw): Record<string, number> {
         ...(found > 0 ? { crystals: found } : {}),
     };
 }
+/* out on the maps the game keeps the room he left, which he isn't in */
+function hereOf(raw: Raw): number[] {
+    const room = [raw.byte(RAM.room), raw.byte(RAM.room + 1)];
+    if (raw.byte(RAM.indoors) !== 0) return [...room, NOWHERE];
+    const area = raw.byte(RAM.area);
+    return [...(area >= FIRST_FAR_AREA ? room : [NOWHERE, NOWHERE]), area];
+}
 const isDarkWorldSeen = ({ saved }: Raw): boolean =>
     saved(SAVE.dark) !== 0 ||
     saved(SAVE.progress) >= WIZARD_BEATEN ||
@@ -227,11 +234,7 @@ export function stateOf(raw: Raw, asOf: number): GameState {
             [ROOMS_SET]: roomsOf(raw),
             [DUNGEON_ITEMS_SET]: raw.savedPart(SAVE.compasses, DUNGEON_ITEMS_BYTES),
             [STORY_SET]: storyBytes(raw.saved),
-            /* outside, the game keeps the room he left */
-            [HERE_SET]:
-                raw.byte(RAM.indoors) === 0
-                    ? [NOWHERE, NOWHERE, raw.byte(RAM.area)]
-                    : [raw.byte(RAM.room), raw.byte(RAM.room + 1), NOWHERE],
+            [HERE_SET]: hereOf(raw),
         },
         counters: { ...countsOf(raw), ...bottles },
     };
