@@ -28,7 +28,8 @@ own words, and nothing told before he comes to it.
 - **EB-14** Where a step names a spot, that spot is on the map of the step's place, drawn for Next alone.
 - **EB-87** That spot is called in Next by who or what is there, in our own words ("The man upstairs", "The ship"). It names no place, no enemy and nobody
   he hasn't met.
-- **EB-90** The desks of the hotels and the hospitals are marked where they stand, of one kind that the filter can hide. So are the keepers of the Hint Shops.
+- **EB-90** The desks of the hotels and the hospitals are marked where they stand, of one kind that the filter can hide. So is everybody else who makes them well for money, and so are the keepers of the Hint Shops.
+- **EB-98** Whoever or whatever gives all of them their HP and PP back for nothing is marked as a place to rest, only while the game's own script gives it. It is under a name only once he knows who it is. One who does it in a single moment of the story isn't marked.
 - **EB-91** A present is drawn on the Map as it stands there: a box, a basket, a bin or a casket. So are a telephone and a cash machine.
 - **EB-92** The sign of a door that is shut says what opens it, for as long as it is shut: a key, a fight, what the monkey beside it asks for.
   Late in the story, when the whole first town is shut, it says that instead. Where what opens it isn't known it says only that the story does, for as long as it

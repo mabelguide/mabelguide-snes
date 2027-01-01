@@ -440,6 +440,8 @@ Read before you write the plugin's tests.
   another led inside before it could be read (EarthBound, 2027-01-01).
 - **A list of things to find is looked for in the save before it is called untracked.** Thirty-two photographs stood as "not listed"; the order that
   takes one sits beside the order that makes its mark, and the cartridge's own list has the spots (EarthBound, 2027-01-01).
+- **Who does a thing is searched in every script, never by the name of a room or a face.** A list of who makes you well, held to the
+  rooms called hotel or hospital, passed while 30 others did the same elsewhere, 26 of them for nothing (EarthBound, 2027-01-01).
 - **The place Next marks is where its text sends the player first.** Sweep it at every story number: a step that began "call on Tata in Porre"
   marked the woods after it, where the chest can't be opened yet (Chrono Trigger, 2026-12-30). Castlevania's second Clock Room was marked on
   the save room named three sentences later.

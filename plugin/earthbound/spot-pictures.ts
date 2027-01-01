@@ -63,9 +63,13 @@ function drawOver(ground: Picture, figure: Picture): void {
     }
 }
 
+/* the step's own title says who waits there, and the picture gives no name */
+const SAID_BY_ITS_TITLE: readonly Step['id'][] = ['step-maid'];
+
 /** Whether somebody may be in a step's picture: no enemy, and nobody whose name still waits by then. */
 export function mayBeShown(step: Step, { id, looks }: Pick<Person, 'id' | 'looks'>): boolean {
     if (findFight(id)) return false;
+    if (SAID_BY_ITS_TITLE.includes(step.id)) return true;
     const known = CAST_BY_FIGURE.get(looks);
     if (!known || known.from.length === 0) return true;
     const before = new Set(STEPS.slice(0, STEPS.indexOf(step)).flatMap(({ over }) => over));

@@ -36,9 +36,10 @@ const TOLD_NAMES: Record<string, readonly string[]> = {
 /*
  * Building the bundle and loading it in QuickJS took 4.1-4.4 s for mabelguide-n64 at a load average
  * of 30-50, and ran past vitest's 5 s default twice at about 27 (2026-12-06): this test gets room
- * for its own work, not a raised global default.
+ * for its own work, not a raised global default. With six games here it took 29 s at a load of 17 (2027-01-01). It is
+ * no budget: how long a plugin may take to open is held by the core.
  */
-const BUILD_AND_SANDBOX_TIMEOUT_MS = 30_000;
+const BUILD_AND_SANDBOX_TIMEOUT_MS = 120_000;
 /*
  * A clock that never moves: this test isn't about the sandbox's time budgets, and on the real
  * clock a first poll slow on a loaded machine was cut off as over its 250 ms budget (2026-12-18).

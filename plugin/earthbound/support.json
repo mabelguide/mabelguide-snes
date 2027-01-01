@@ -897,8 +897,8 @@
         "name": "EB-85: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 7,
-        "of": 8,
+        "have": 8,
+        "of": 9,
         "from": "Who or what in the towns sells, saves, pays out, heals, gives hints or takes one along",
         "missing": ["Bus stops"]
       }
@@ -907,8 +907,8 @@
       "state": "yes",
       "seen": "Held by tests: each kind of mark has its name and its switch",
       "count": {
-        "have": 301,
-        "of": 301
+        "have": 328,
+        "of": 328
       }
     },
     "map.clearsFound": {

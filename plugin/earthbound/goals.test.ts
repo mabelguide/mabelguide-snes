@@ -66,6 +66,17 @@ describe('the spot of a step', () => {
         expect(mayBeShown(first, { id: nobody, looks: 9999 })).toBe(true);
         const { person } = need(FIGHTS[0], 'no fight');
         expect(mayBeShown(first, { id: person, looks: 9999 })).toBe(false);
+        /* whom the step's own title calls by what she does */
+        const maid = need(
+            STEPS.find(({ id }) => id === 'step-maid'),
+            'no maid',
+        );
+        const [electra] = need(
+            [...CAST_BY_FIGURE].find(([, who]) => who.name === 'Electra'),
+            'nobody',
+        );
+        expect(mayBeShown(maid, { id: nobody, looks: electra })).toBe(true);
+        expect(mayBeShown(maid, { id: person, looks: electra })).toBe(false);
     });
 });
 

@@ -440,10 +440,18 @@ describe.runIf(ROM)('the real cartridge', () => {
         expect([...new Set(astray)]).toEqual([]);
     });
 
+    const ROOMS_OF: ReadonlyMap<string, RegExp> = new Map([
+        ['Hotel desk', /hotel/i],
+        ['Hospital desk', /hospital/i],
+    ]);
     it('EB-90: who stands at a desk is in a hotel or a hospital, and each of them has one', () => {
         const { floors } = new Gazetteer(read());
-        for (const { label, people } of DESKS) {
-            const kind = label === 'Hotel desk' ? /hotel/i : /hospital/i;
+        /* the others stand elsewhere: rests.test.ts holds every one of them to what they do */
+        for (const [name, kind] of ROOMS_OF) {
+            const { people } = need(
+                DESKS.find(({ label }) => label === name),
+                `no ${name}`,
+            );
             const rooms = people.map(person =>
                 need(
                     floors.find(f => f.people.some(({ id }) => id === person)),

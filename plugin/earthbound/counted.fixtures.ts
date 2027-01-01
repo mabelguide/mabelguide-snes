@@ -123,6 +123,7 @@ export const ofPack = (): Record<string, RecordedCount> => ({
             'The desks of the hotels',
             'The desks of the hospitals',
             'Hint Shops',
+            'Places to rest',
         ],
         ['Bus stops'],
         'Who or what in the towns sells, saves, pays out, heals, gives hints or takes one along',

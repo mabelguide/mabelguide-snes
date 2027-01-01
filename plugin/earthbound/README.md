@@ -53,7 +53,7 @@ No player's guide was read: the steps are written from which script on the cartr
   Where that is kept is from ebsrc and decompbound, which agree.
 - **Pins:** ways out, presents (what is in one waits for a tap), telephones, shops with what they sell and for how much, healers, cash
   machines, the desks of hotels and hospitals, the eight Sanctuaries, and where Next is done, called by who or what is there. A present,
-  a telephone and a cash machine are drawn as they stand in the game. A shut door says what opens it, as far as the scripts tell, or that the whole town is shut. The Hint Shops are marked. The 32 spots
+  a telephone and a cash machine are drawn as they stand in the game. A shut door says what opens it, as far as the scripts tell, or that the whole town is shut. The Hint Shops are marked. So is every place to rest: whoever or whatever gives all of them their HP and PP back for nothing, only while the game's script does, and whoever does it for money outside a hotel or hospital. The 32 spots
   where his picture is taken are marked too. Ordinary houses are a kind of their own, off at first.
 - **People:** somebody he has met, by name, where they are at that point of the story, by the game's own marks for who is there. Who has something
   for him has a mark of its own, without saying who, until it is given.

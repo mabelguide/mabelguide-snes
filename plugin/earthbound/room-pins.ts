@@ -21,6 +21,7 @@ import { isHeard, isTold } from './melodies.js';
 import type { Door, Held, Person } from './people.js';
 import { photographPins } from './photographs.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
+import { REST_LABEL, REST_WORDS, RESTS } from './rests.js';
 import { sanctuariesOf, sanctuaryPin } from './sanctuaries.js';
 import { toWorld } from './places.js';
 import { GOALS, spotOf } from './goals.js';
@@ -117,6 +118,7 @@ function personPin(gazetteer: Gazetteer, person: Person): MapLandmark | null {
             holds: heldName(present.holds),
         };
     const shop = gazetteer.shops.get(script);
+    const desk = findDesk(id);
     if (shop !== undefined)
         return {
             id: `shop-${id}`,
@@ -124,10 +126,9 @@ function personPin(gazetteer: Gazetteer, person: Person): MapLandmark | null {
             world,
             kind: 'npc',
             category: PIN_CATEGORIES.shops,
-            context: `Sells ${goodsOf(gazetteer, shop)}.`,
+            context: `Sells ${goodsOf(gazetteer, shop)}.${desk ? ' Gets you all a doctor, for money.' : ''}`,
             ...awayWhen(person),
         };
-    const desk = findDesk(id);
     if (desk)
         return {
             id: `desk-${id}`,
@@ -158,7 +159,10 @@ export const isOrdinaryHouse = (here: Floor, there: Floor | undefined, helps: bo
     here.part === null && there?.part === 'House' && !helps;
 
 const isOfHelp = (gazetteer: Gazetteer, floor: Floor | undefined): boolean =>
-    floor?.people.some(person => !person.present && personPin(gazetteer, person) !== null) ?? false;
+    floor?.people.some(
+        person =>
+            !person.present && (RESTS.has(person.id) || personPin(gazetteer, person) !== null),
+    ) ?? false;
 
 /* doors side by side that lead to one floor are one door to him */
 const NEAR_PX = 3 * TILE_PX;
@@ -320,16 +324,62 @@ function givesPins({ people }: Floor): MapLandmark[] {
     });
 }
 
+/* while somebody gives something to him, or a rest, that is what their mark says */
+const restsWhen = (person: number): Condition[] => {
+    const rest = RESTS.get(person);
+    return rest === undefined ? [] : [rest ?? { all: [] }];
+};
+const waitsWithAGift = (person: number): Condition[] =>
+    GIVERS.filter(({ id }) => id === person).map(gift => givesByMarks(gift).waits);
+
+/** Where they get well for nothing, while it is given: under the name of who gives it, once he knows it. */
+function restPins({ people }: Floor): MapLandmark[] {
+    return people.flatMap((person): MapLandmark[] => {
+        const [rests] = restsWhen(person.id);
+        if (!rests) return [];
+        const met = CAST_BY_FIGURE.get(person.looks);
+        const closed = [
+            ...(RESTS.get(person.id) ? [not(rests)] : []),
+            ...goneWhen(person),
+            ...waitsWithAGift(person.id),
+        ];
+        const pin = {
+            world: toWorld(person.x, person.y),
+            category: PIN_CATEGORIES.rests,
+            context: REST_WORDS,
+        };
+        const hides = (also: readonly Condition[]): Pick<MapLandmark, 'hiddenWhen'> =>
+            closed.length + also.length > 0 ? { hiddenWhen: { any: [...closed, ...also] } } : {};
+        const plain = {
+            id: `rest-${person.id}`,
+            label: REST_LABEL,
+            kind: 'poi' as const,
+            ...pin,
+        };
+        if (!met) return [{ ...plain, ...hides([]) }];
+        const named = {
+            id: `rest-with-${person.id}`,
+            label: met.name,
+            kind: 'npc' as const,
+            ...pin,
+        };
+        if (!met.met) return [{ ...named, ...hides([]) }];
+        return [
+            { ...plain, ...hides([met.met]) },
+            { ...named, ...hides([not(met.met)]), revealWhen: met.met },
+        ];
+    });
+}
+
 /** Those he knows by name, where they are at this point of the story. */
 function knownPins({ people }: Floor): MapLandmark[] {
     return people.flatMap(person => {
         const known = CAST_BY_FIGURE.get(person.looks);
         if (!known || person.present || findFightAt(person.id)) return [];
-        /* who has something for him is marked for that, for as long as it waits */
-        const gifts = GIVERS.filter(({ id }) => id === person.id);
-        const waits = gifts.map(gift => givesByMarks(gift).waits);
+        if (RESTS.get(person.id) === null) return [];
+        const marked = [...waitsWithAGift(person.id), ...restsWhen(person.id)];
         const unmet: Condition[] = known.met ? [{ not: known.met }] : [];
-        const hidden = [...unmet, ...goneWhen(person), ...waits];
+        const hidden = [...unmet, ...goneWhen(person), ...marked];
         return [
             {
                 id: `who-${person.id}`,
@@ -352,5 +402,6 @@ export const pinsOf = (gazetteer: Gazetteer, floor: Floor): MapLandmark[] => [
     ...fightPins(floor),
     ...givesPins(floor),
     ...knownPins(floor),
+    ...restPins(floor),
     ...floor.people.flatMap(person => personPin(gazetteer, person) ?? []),
 ];

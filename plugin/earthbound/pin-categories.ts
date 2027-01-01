@@ -10,6 +10,7 @@ export const PIN_CATEGORIES = {
     cash: 'cash',
     desks: 'desks',
     hints: 'hints',
+    rests: 'rests',
     sanctuaries: 'sanctuaries',
     photographs: 'photographs',
     bosses: 'bosses',
@@ -35,6 +36,7 @@ export const CATEGORY_LIST: PinCategory[] = [
     { id: PIN_CATEGORIES.cash, label: 'Cash machines', shownByDefault: true, icon: 'item' },
     { id: PIN_CATEGORIES.desks, label: 'Hotels and hospitals', shownByDefault: true, icon: 'npc' },
     { id: PIN_CATEGORIES.hints, label: 'Hint Shops', shownByDefault: true, icon: 'npc' },
+    { id: PIN_CATEGORIES.rests, label: 'Places to rest', shownByDefault: true, icon: 'health' },
     {
         id: PIN_CATEGORIES.sanctuaries,
         label: 'Your Sanctuary',
