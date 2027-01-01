@@ -9,6 +9,7 @@ import { CHESTS_SET, GAME_ID, STORY_SET, US_BUILD, WORN_SET } from './game-id.js
 import { memberCounter, STRENGTHS, withHim, WORN } from './members.js';
 import { MOVES_OF } from './moves.js';
 import { nextLevel } from './levels.js';
+import { nextFlags } from './next.js';
 import { momentOf, type Field, type Moment } from './moment.js';
 import { ELSEWHERE, floorWith, MENUS, toWorld, WORLD } from './places.js';
 import { THING_NAMES, wornPlace } from './things.js';
@@ -176,6 +177,8 @@ class Session {
     private last: { readonly state: GameState; readonly room: number } | null = null;
     /** whom the fight that goes on is about: one who leaps out of reach is still fought */
     private held = 0;
+    /** the step that is next, worked out anew only as the story goes on */
+    private next: { readonly marks: string; readonly flags: Record<string, boolean> } | null = null;
 
     constructor(
         private readonly memory: GameMemory,
@@ -194,9 +197,18 @@ class Session {
             this.last = null;
             return title(asOf);
         }
-        const state = this.stillAgainst(this.keepingPlace(moment, stateOf(moment, asOf, this.tracked)));
+        const state = this.withNext(
+            this.stillAgainst(this.keepingPlace(moment, stateOf(moment, asOf, this.tracked))),
+        );
         this.last = { state, room: moment.room };
         return state;
+    }
+
+    private withNext(state: GameState): GameState {
+        const marks = state.flagSets?.[STORY_SET]?.join();
+        if (marks === undefined) return state;
+        if (this.next?.marks !== marks) this.next = { marks, flags: nextFlags(state) };
+        return { ...state, flags: { ...state.flags, ...this.next.flags } };
     }
 
     private stillAgainst(state: GameState): GameState {

@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (3), wayfind UI |
+| [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (7), chips, hints, wayfind UI |
 
-**3.5 stars: 70%**
+**4 stars: 79%**
 
-Map 20 of 30, Items 7 of 9, Missions 4 of 7, Manual 8 of 14, Chat 1 of 3
+Map 20 of 30, Items 7 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
 
 Not in this game: 3D tilt (Each room is one painting); Other floors shown faintly (No room lies over another); Timeline or best results (The game keeps no timetable)
 
@@ -101,7 +101,7 @@ card there opens what each thing does, and one the special moves learned.
   others. Items draws only what he holds, so this tells where *another* is to be had. What there is only one of, 25 things, can't be looked up
   before he has it: its chest or quest is told by the Map and Missions alone. The lists of the shops, the things in the chests and what enemies leave are the
   cartridge's, and a test holds each to it. A row goes by the step that leads there and by the same marks as the shop on the Map.
-- **Hidden chests:** a list of 34 by room, in Missions, each told once he is through its place. Journey in Items has the game's own count.
+- **Hidden chests:** a list of 34 by room, each told once he is through its place. It opens from the game's own count, under Journey in Items.
 - **The next level:** what Mario still needs is from the cartridge's table and the experience he was given in all. The game's own status page said 29 and 19 to go,
   as this does, in the emulator's core alone on a laptop (2027-01-01).
 - **Missed for good:** five side quests. The scripts take away the way to them, or whoever gives the reward, once the story goes on. Nothing else was
@@ -114,6 +114,15 @@ card there opens what each thing does, and one the special moves learned.
 - **Pictures:** 194 of the 201 have the game's own drawing. Seven have none there: the Formless, the Mokura, the four crystals and
   the boss of Seaside Town.
 - **Things and moves:** the numbers and the game's own line for each. When a move is learned is the cartridge's.
+- **Where he has been** is known from the save too, so what names a place is told on a device that never saw him there. Yo'ster Isle, Vista Hill and the
+  Casino, which no step ends in, count only once he is seen there.
+- **The story, and who is who,** are in our own words. What tells of the story waits until the save is past it, and a person until he has met them; the
+  fifteen have the cartridge's drawings.
+- **The buttons** of walking, the menu and a fight were each pressed in the emulator's core alone on a laptop (2027-01-01). L, R, Select and Start do nothing by
+  themselves. The mine cart's are from the cartridge's own code, and nobody pressed them.
+- **The picture of a fight** under On screen is put together from the cartridge's drawings, laid out as the first fights are. The ground and the numbers
+  in it are ours.
+- **Chat** is told the party, the FP, the coins and, in a fight, who is there and how one of the story's is won. Each of the 53 steps has a written hint in three parts.
 - **Known from the game, not from the cartridge,** and to be seen in play: that turning the control pad helps Sleepy Time, Mute, Terrorize, Poison Gas and
   Snowy; that the bonus that jumps up and down at a new level is worth more; and several of the tips against a boss.
 
@@ -140,6 +149,7 @@ cartridge's own scripts write it. [Limitations](#limitations) has the rest, and 
 - **A level above 2 (untested):** no run gained a third.
 - **Shops past Bandit’s Way, and when each opens (untested):** the lists are the cartridge's, and nobody saw one of those shops with Mabel beside it.
 - **Things kept for later (untested):** their list is read as the other two of the bag are. Nothing was in it in a run.
+- **The story so far, who is who and Chat’s hints past Bandit’s Way (untested):** each waits for a mark of the story, as the steps do.
 - **Three of the eight ways he can face (untested):** the other five are in pictures.
 - **Enemies and people past Bandit’s Way (untested):** they are read and named as those of the first hour are, and each name is held to the cartridge. Nobody
   has seen them beside the screen: the volcano's flames, the small ones and the copies in Weapon World are told by their pictures in the cartridge alone.
@@ -164,6 +174,7 @@ cartridge's own scripts write it. [Limitations](#limitations) has the rest, and 
 - **Not shown:** where to find a thing he doesn't hold. 25 things there is only one of are in no list of Items until he has them.
 - **Not shown:** where to find 29 things on the Map. They are the prizes of games, what the story hands over, and a few nothing was found to give.
 - **Not shown:** what the other members need for their next level.
+- **Not shown:** the buttons of the river, of Booster Hill and of the Yoshis' race, nor what is on the screen there and in the mine cart.
 - **Not shown:** five of the 39 hidden chests. The scripts don't tell which.
 - **Can be wrong:** outside the Casino and in Nimbus Castle's Left Hall one looks like another than comes, and is called what it looks like.
 - **Can be wrong:** the mother and her son in Mushroom Kingdom. Free him first and she still gives her present, but the game keeps no mark of it, so

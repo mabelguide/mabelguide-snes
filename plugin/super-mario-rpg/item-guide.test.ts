@@ -250,6 +250,12 @@ describe('the hidden chests', () => {
         expect(done(at('step-mines', ['708D.0']))).toEqual(['hidden-224-2']);
     });
 
+    it('SMRPG-39: every list is opened by a count that Items draws', () => {
+        const drawn = new Set(catalogue.inventoryLayouts.flatMap(l => (l.kind === 'counters' ? l.counters : [])));
+        expect(catalogue.collectibles.length).toBeGreaterThan(2);
+        for (const { id, counter } of catalogue.collectibles) expect(drawn.has(counter ?? 'none'), id).toBe(true);
+    });
+
     it('SMRPG-39: the title says how many of them it has', () => {
         expect(list.title).toBe(`Hidden chests: ${entries.length} of the 39`);
     });

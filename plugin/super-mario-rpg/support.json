@@ -26,6 +26,10 @@
   ],
   "icons": "rom",
   "reference": [
+    "backstory",
+    "so-far",
+    "people",
+    "controls",
     "how-to-play",
     "special-moves",
     "enemies"
@@ -215,14 +219,16 @@
       "state": "na"
     },
     "ref.controls": {
-      "state": "partial",
-      "note": "The buttons of a fight alone"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “every button that does something is on the picture of the pad, and no other”. Each but the mine cart's was pressed in the emulator's core alone on a laptop"
     },
     "ref.controllerPicture": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “every button that does something is on the picture of the pad, and no other”"
     },
     "ref.onScreen": {
-      "state": "no"
+      "state": "partial",
+      "note": "A fight, and that walking shows nothing. Not the river, the mine cart or the other games"
     },
     "ref.howToPlay": {
       "state": "yes",
@@ -253,13 +259,16 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states, 2027-01-01: kept to a place, and to the bosses"
     },
     "ref.storySoFar": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “then one thing more at a time, in the order it happens, to the last”"
     },
     "ref.backstory": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “how things stood is told from the start, and nothing of the story so far”"
     },
     "ref.people": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “has those of the opening from the start, and everybody else once he has met them” and “each has a picture of their own”"
     },
     "ref.fillsInAsYouPlay": {
       "state": "yes",
@@ -267,13 +276,15 @@
     },
     "chat.knowsYourGame": {
       "state": "yes",
-      "seen": "In tests only: what is read is handed to the chat in words. Not asked in the app yet"
+      "seen": "Held by tests, run 2027-01-01: “who is with him, how they are and what they wear, and the FP they share” and “in a fight, who is before him and the HP left, and how one of the story’s is won”. Not asked of an AI yet"
     },
     "chat.suggestions": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “in a fight only the fight is asked about, and a big one has its own” and “a step where players get stuck has a question of its own, and no other step has it”"
     },
     "chat.hints": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “each answers while Next is its step, and no other then, a part more at a time” and “the file is what the hints make, one for each step”"
     }
   },
   "notInGameReasons": {

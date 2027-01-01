@@ -108,9 +108,23 @@ Read, and shown group by group (SMRPG-17).
   there and while its mark is on the Map, a chest once he is through its place and until it is opened, a quest while it can be done. "Show on map" opens
   one of them: a chest or a quest before a shop, and the newest shop first.
 - **SMRPG-39** The hidden chests known by room are a list, each told of by its room and place once he is through the place, or has found it, and
-  ticked by what its own opening changes. The title says how many of the game's 39 it has.
+  ticked by what its own opening changes. The game's own count in Items opens it. The title says how many of the game's 39 it has.
 - **SMRPG-40** How much experience Mario still needs for the next level is told beside his level, from the cartridge's own table, and nothing
   once he is at the last.
+
+## Ref's pages and Chat
+
+- **SMRPG-42** Ref tells how things stood before the game from the start, and the story so far one thing at a time, each once its step is over. Neither names
+  who sent the sword, nor those who are only found by looking for them.
+- **SMRPG-43** Who is who has the four of the opening from the start and everybody else once he has met them, each with the game's own drawing.
+- **SMRPG-44** The buttons of walking, a fight and the mine cart stand on a picture of the pad, the cart's once he has come to it. What no button does alone isn't there.
+- **SMRPG-45** A page shows what stands on the screen in a fight: a picture built from the cartridge's drawings, with a number at each part it tells of.
+- **SMRPG-46** Chat is told who walks with him, with level, HP and what they wear, the FP, and in a fight who is there, their HP and how one of the story's is
+  won. It offers a question only while it fits, in a fight only those of the fight, and names nobody he hasn't met.
+- **SMRPG-47** Each step has a written hint of three parts: a nudge, then the place or the one trick, then Next's own words. Only the step that is next answers.
+
+- **SMRPG-48** A place counts as visited once the save is past a step that ends in it or beyond it, though this device never saw him there. One he can
+  leave out counts only when he is seen in it.
 
 ## Who is about
 

@@ -467,6 +467,7 @@ describe('what is shown', () => {
             'A level above 2',
             'Shops past Bandit’s Way, and when each opens',
             'Things kept for later',
+            'The story so far, who is who and Chat’s hints past Bandit’s Way',
             'Three of the eight ways he can face',
             'Enemies and people past Bandit’s Way',
             'Places past Bandit’s Way',

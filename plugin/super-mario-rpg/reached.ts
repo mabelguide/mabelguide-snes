@@ -1,0 +1,26 @@
+import type { Condition } from '@mabelguide/sdk';
+import { marksSince } from './foes.js';
+import { anyOf } from './marks.js';
+import { floorWith } from './places.js';
+import { STEPS, stepWith, type Step } from './steps.js';
+
+/*
+ * What says that he has been to a place though this device never saw him there, as on the first evening with Mabel in the
+ * middle of a game: a step that ends in it, or beyond it, is over. Without it the app keeps back whatever names the place.
+ */
+
+/* no step ends in these, and the way to the one after leads through them */
+const ON_THE_WAY: Readonly<Record<string, Step['id']>> = {
+    'rose-way': 'step-rose-town',
+    'pipe-vault': 'step-mines',
+    moleville: 'step-mines',
+    'booster-pass': 'step-door',
+    'lands-end': 'step-desert',
+};
+
+/** None for a place he can leave out. */
+export function reachedWhen(placeId: string): Condition | undefined {
+    const onTheWay = ON_THE_WAY[placeId];
+    const step = onTheWay ? stepWith(onTheWay) : STEPS.find(({ room }) => floorWith(room)?.place.id === placeId);
+    return step && anyOf(marksSince(step));
+}

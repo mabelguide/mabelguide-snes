@@ -205,7 +205,7 @@ describe('the special moves', () => {
             moves.entries.filter(e => holds(e.revealWhen, state) === 'met').map(e => e.title);
         expect(seen(alone)).toEqual(['What Mario Can Do']);
         expect(seen(joined)).toEqual(['What Mario Can Do', 'What Geno Can Do']);
-        const always = JSON.stringify([moves.title, moves.intro, catalogue.reference?.[0]]);
+        const always = JSON.stringify([moves.title, moves.intro, catalogue.reference?.find(s => s.id === 'how-to-play')]);
         expect(always).not.toMatch(/Toadstool|Bowser|Geno|Mallow/);
     });
 

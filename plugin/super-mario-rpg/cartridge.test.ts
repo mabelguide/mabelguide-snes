@@ -19,6 +19,9 @@ import { MOVES_OF } from './moves.js';
 import { foesOfPack } from './packs.js';
 import { NAMED_PEOPLE, PEOPLE_SPRITES, personName } from './people.js';
 import { BOSS_LOOKS } from './boss-pins.js';
+import { CAST_LOOKS } from './manual.js';
+import { AT as AT_SCREEN, ON_SCREEN_ICON, SCREEN } from './on-screen.js';
+import { onScreenPicture } from './on-screen-picture.js';
 import { lookId, looksOf, OF_STEP, TAB_ICONS } from './looks.js';
 import { floorWith, PLACES } from './places.js';
 import { goalSpot } from './room-pins.js';
@@ -476,13 +479,31 @@ describe.runIf(ROM)('the real cartridge', () => {
         expect(under).toEqual([]);
     });
 
-    it('SMRPG-34, SMRPG-35: each big fight, step and page has its picture on the cartridge', () => {
+    it('SMRPG-34, SMRPG-35, SMRPG-43: each big fight, step, page and person has its picture on the cartridge', () => {
         const rom = new Cartridge(read(), hirom);
-        const sprites = [...BOSS_LOOKS, ...Object.values(OF_STEP)];
+        const sprites = [...BOSS_LOOKS, ...CAST_LOOKS, ...Object.values(OF_STEP)];
         expect(sprites.filter(sprite => spritePicture(rom, sprite) === null)).toEqual([]);
-        const built = looksOf(rom, BOSS_LOOKS).map(({ id }) => id);
+        const built = looksOf(rom, [...BOSS_LOOKS, ...CAST_LOOKS]).map(({ id }) => id);
         expect(new Set(built).size).toBe(built.length);
         expect(built).toEqual(expect.arrayContaining([...sprites.map(lookId), ...Object.values(TAB_ICONS)]));
+    });
+
+    it('SMRPG-45: the picture of a fight has the cartridge’s drawings, each in its place', () => {
+        const drawn = onScreenPicture(new Cartridge(read(), hirom));
+        if (drawn.kind !== 'image') throw new Error('no picture');
+        expect([drawn.id, drawn.width, drawn.height]).toEqual([ON_SCREEN_ICON, SCREEN.width * 2, SCREEN.height * 2]);
+        /* how many colours the 20 pixels square from a spot have: bare ground has one or two */
+        const coloursAt = ({ x, y }: { readonly x: number; readonly y: number }): number => {
+            const seen = new Set<string>();
+            for (let i = 0; i < 40 * 40; i++) {
+                const at = ((y * 2 + Math.floor(i / 40)) * drawn.width + x * 2 + (i % 40)) * 4;
+                seen.add([...drawn.pixels.subarray(at, at + 3)].join());
+            }
+            return seen.size;
+        };
+        expect(coloursAt({ x: 118, y: 80 })).toBe(1);
+        for (const [part, at] of Object.entries(AT_SCREEN))
+            expect(coloursAt(at), part).toBeGreaterThan(part === 'hp' ? 2 : 6);
     });
 
     it('SMRPG-29: whoever fights at a touch and isn’t marked is a boss, or nobody to see', () => {

@@ -6,6 +6,7 @@ import { happened } from './marks.js';
 import { floorWith } from './places.js';
 import { hadOnce, soldBy, type Sold } from './shops.js';
 import { overStep, sidePin, SIDES, type Side } from './side-quests.js';
+import { HIDDEN_FOUND } from './source.js';
 import type { Step } from './steps.js';
 import { KINDS, thingId, THINGS } from './things.js';
 
@@ -232,11 +233,12 @@ function nameIn({ room, placeId }: Chest, at: number): string {
     return `${room} (${HIDDEN.slice(0, at + 1).filter(isSame).length})`;
 }
 /** The hidden chests by room, each told of once he has been all through its place. The game counts more than are
- *  known by room, so this has no count of its own beside the game's. */
+ *  known by room; its count, in Items, opens the list. */
 export const HIDDEN_LIST: CollectibleSet = {
     id: 'hidden-chests',
     title: `Hidden chests: ${HIDDEN.length} of the ${HIDDEN_IN_ALL}`,
     noun: 'hidden chest',
+    counter: HIDDEN_FOUND,
     entries: HIDDEN.map((chest, i) => ({
         id: chest.pin,
         name: nameIn(chest, i),

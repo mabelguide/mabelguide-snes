@@ -7,6 +7,8 @@ import { BOSS_LOOKS } from './boss-pins.js';
 import { foeNotes, FOES_ASSET } from './foes.js';
 import { listsOf, LISTS_ASSET } from './lists.js';
 import { looksOf } from './looks.js';
+import { CAST_LOOKS } from './manual.js';
+import { onScreenPicture } from './on-screen-picture.js';
 import { foePictures, peoplePictures } from './pictures.js';
 import { PLACES } from './places.js';
 import { placeOutputs } from './room-map.js';
@@ -64,7 +66,7 @@ export function superMarioRpgExtractor(): AssetExtractor {
             if (id === FOES_ASSET)
                 return [{ kind: 'notes', id: FOES_ASSET, json: JSON.stringify(foeNotes(rom)) }];
             if (id === FOE_PICTURES) return foePictures(rom);
-            if (id === LOOKS) return looksOf(rom, BOSS_LOOKS);
+            if (id === LOOKS) return [...looksOf(rom, [...BOSS_LOOKS, ...CAST_LOOKS]), onScreenPicture(rom)];
             if (id === PEOPLE_PICTURES) return peoplePictures(rom);
             const place = need(
                 PLACES.find(p => p.id === id),

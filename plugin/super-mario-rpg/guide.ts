@@ -1,11 +1,9 @@
 import type { Catalogue, Condition, Walkthrough } from '@mabelguide/sdk';
-import { HOW_TO_PLAY } from './how-to.js';
 import { lookOfStep } from './looks.js';
 import { anyOf } from './marks.js';
-import { MOVES } from './moves.js';
 import { floorWith } from './places.js';
 import { SIDE_QUESTS } from './side-quests.js';
-import { CHAPTERS, STEPS, type Step } from './steps.js';
+import { CHAPTERS, STEPS, stepWith, type Step } from './steps.js';
 import { need } from '../console/need.js';
 
 /*
@@ -46,6 +44,12 @@ export const reached = (step: Step): Condition | undefined => {
     const before = STEPS[STEPS.indexOf(step) - 1];
     return before && isOver(before);
 };
+/** While he is at this step: come to, and not behind him. */
+export function onStep(id: Step['id']): Condition {
+    const step = stepWith(id);
+    const [begun, done] = [reached(step), isOver(step)];
+    return { all: [...(begun ? [begun] : []), ...(done ? [{ not: done }] : [])] };
+}
 export const placeOfStep = ({ id, room }: Step): string =>
     need(floorWith(room), `${id}: its room is in no place`).place.id;
 
@@ -78,10 +82,9 @@ const walkthrough: Walkthrough = {
 
 export const GUIDE: Pick<
     Catalogue,
-    'conditions' | 'missions' | 'missionSections' | 'walkthrough' | 'reference'
+    'conditions' | 'missions' | 'missionSections' | 'walkthrough'
 > = {
     conditions: CONDITIONS,
     ...SIDE_QUESTS,
     walkthrough,
-    reference: [HOW_TO_PLAY, MOVES],
 };

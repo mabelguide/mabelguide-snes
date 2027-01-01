@@ -105,20 +105,22 @@ function partTiles(rom: Cartridge, set: number, from: number): Tile[] {
     return tiles;
 }
 
-/** The tiles of how a sprite stands, the front one first; none for one with no picture of its own. */
-function standingTiles(rom: Cartridge, poses: number): Tile[] {
+/** The tiles of how a sprite stands, or of another of its pictures, the front one first; none for one with no picture
+ *  of its own. */
+function tilesOf(rom: Cartridge, poses: number, other?: number): Tile[] {
     const set = rom.long(ROM.sprites.poses + poses * 3);
     const movement = rom.word(set + rom.word(set + 2));
     /* each step is how long, then which picture */
-    const picture = movement === NONE || rom.byte(set + movement) === 0 ? 0 : rom.byte(set + movement + 1);
+    const standing = movement === NONE || rom.byte(set + movement) === 0 ? 0 : rom.byte(set + movement + 1);
+    const picture = other ?? standing;
     if (picture >= rom.byte(set + 7)) return [];
     const at = rom.word(set + rom.word(set + 4) + picture * 2);
     if (at === NONE) return [];
     return at & IS_GRID ? gridTiles(rom, set + (at & ~IS_GRID)) : partTiles(rom, set, set + at);
 }
 
-/** Cut to what is drawn of it; null where that is nothing. */
-export function spritePicture(rom: Cartridge, sprite: number): Picture | null {
+/** Cut to what is drawn of it, as it stands or in another of its pictures; null where that is nothing. */
+export function spritePicture(rom: Cartridge, sprite: number, other?: number): Picture | null {
     const record = ROM.sprites.records + sprite * SPRITE_BYTES;
     const looks = rom.word(record);
     const poses = rom.word(record + 2);
@@ -129,7 +131,7 @@ export function spritePicture(rom: Cartridge, sprite: number): Picture | null {
     const tilesAt = PICTURES_BANK + ((where & 15) << 16) + (where & 0xfff0);
     const colours = (ROM.sprites.pictures & 0xff0000) + rom.word(pictures + 2) + ((looks >> 9) & 7) * COLOUR_ROW_BYTES;
     const drawn = new Map<string, { readonly x: number; readonly y: number; readonly colour: number }>();
-    for (const { number, x, y, turns } of standingTiles(rom, poses)) {
+    for (const { number, x, y, turns } of tilesOf(rom, poses, other)) {
         if (number === 0) continue;
         const pixels = tilePixels(rom.part(tilesAt + (number - 1) * TILE_BYTES, TILE_BYTES), 0, 4);
         for (const [i, colour] of pixels.entries()) {

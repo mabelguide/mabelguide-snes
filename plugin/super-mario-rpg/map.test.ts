@@ -29,6 +29,7 @@ import { storyPins, goalSpot, pinsOf as pinsOfFloor } from './room-pins.js';
 import { roomOf, thingsOf, waysOf } from './rooms.js';
 import { hiddenThingOf, leadsOf } from './scripts.js';
 import { unpack } from './unpack.js';
+import { reachedWhen } from './reached.js';
 
 const bytes = madeUpCartridge();
 const rom = new Cartridge(bytes, hirom);
@@ -279,6 +280,12 @@ describe('what is marked', () => {
                 .filter(({ world }) => String(world) === String(wrong))
                 .map(({ label }) => label),
         ).toEqual(['Where this leads depends on the ways taken before']);
+    });
+
+    it('SMRPG-48: a place says what of the save tells that he has been there', () => {
+        const place = buildOf('mushroom-way').find(o => o.kind === 'location');
+        if (place?.kind !== 'location') throw new Error('no place');
+        expect(place.location.reachedWhen).toEqual(need(reachedWhen('mushroom-way'), 'no step ends there'));
     });
 
     it.each([
