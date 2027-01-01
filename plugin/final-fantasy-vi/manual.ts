@@ -190,6 +190,8 @@ const other = (
 ): ReferenceEntry => ({ ...entry(id, title, summary, revealWhen), ...(icon ? { icon } : {}) });
 
 const KEFKA = 330;
+/* a thing in the shops is called Shadow Edge, and the app keeps back whatever has the name of somebody not met yet in it */
+const TITLES: ReadonlyMap<string, string> = new Map([['Shadow', 'Shadow the Mercenary']]);
 /** The enemies a page of this manual shows, by the cartridge's numbers. */
 export const DRAWN_FOES: readonly number[] = [KEFKA];
 const FACE_OF = { banon: 14, leo: 15 } as const;
@@ -206,7 +208,7 @@ const PEOPLE_PAGE: ReferenceSection = {
         ...PEOPLE.map((name, who) =>
             other(
                 `who-${name.toLowerCase()}`,
-                name,
+                TITLES.get(name) ?? name,
                 WHO[who] ?? '',
                 /* she is there from the start, and the game marks nobody as joined before this */
                 who === 0 ? { any: [everJoined(who), after('ice')] } : everJoined(who),

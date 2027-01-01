@@ -99,7 +99,8 @@ describe('the manual', () => {
 
     it('FFVI-66: each person is there once they have joined, with their face', () => {
         const own = entriesOf('people').slice(0, PEOPLE.length);
-        expect(own.map(e => e.title)).toEqual([...PEOPLE]);
+        /* his bare name is part of a thing's that shops sell */
+        expect(own.map(e => e.title)).toEqual(PEOPLE.map(name => (name === 'Shadow' ? 'Shadow the Mercenary' : name)));
         expect(own.filter(e => !e.icon || !e.summary).map(e => e.id)).toEqual([]);
         PEOPLE.forEach((name, who) => {
             const seen = told('people', stateWith({ marks: [0x2e0 + who] }));

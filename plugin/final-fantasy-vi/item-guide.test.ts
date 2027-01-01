@@ -1,7 +1,9 @@
 import {
     createEvaluationContext,
     evaluate,
+    namesMatcher,
     resolveNamedConditions,
+    unseenNames,
     type Condition,
     type GameState,
 } from '@mabelguide/sdk';
@@ -79,6 +81,32 @@ describe('where another is to be had', () => {
     it('FFVI-73: a town past the turn waits until he can go there again', () => {
         expect(rowsOf('Potion', at('leave-island'))).toEqual([]);
         expect(rowsOf('Potion', at('falling-house'))).toEqual(['Albrook: Item shop']);
+    });
+
+    it('FFVI-82: a shop’s card names nothing the app keeps back, with nothing bought', () => {
+        let looked = 0;
+        const kept = new Set<string>();
+        for (const { marks, inventory } of moments()) {
+            const state = stateWith({ marks, inventory });
+            const ctx = createEvaluationContext(catalogue, state);
+            for (const level of ['left', 'found'] as const) {
+                const names = unseenNames({ catalogue, state, ctx, level, isRevealed: () => false, unvisitedAreas: [] });
+                expect(names.length).toBeGreaterThan(0);
+                const isKept = namesMatcher(names);
+                for (const [shop, , town, kind, , sells] of STOCKS) {
+                    looked++;
+                    const card = `${kind}. Sells ${sells.map(item => need(ITEM_NAMES[item], `no thing ${item}`)).join(', ')}.`;
+                    if (isKept(card)) kept.add(`${shop} ${town}`);
+                }
+            }
+        }
+        expect(looked).toBeGreaterThan(5000);
+        expect([...kept]).toEqual([]);
+        /* the thing is named, and who he is waits until he has joined */
+        const start = stateWith();
+        const who = need(catalogue.reference.flatMap(s => s.entries).find(e => e.id === 'who-shadow'), 'nobody');
+        expect(isMet(need(who.revealWhen, 'always told'), start)).toBe(false);
+        expect(who.title).toContain('Shadow');
     });
 
     it('FFVI-73: a keeper who is gone sells nothing', () => {
