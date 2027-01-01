@@ -165,7 +165,15 @@ const NAMED: ReadonlyMap<number, string> = new Map([
     [167, 'tony'],
     [249, 'saturn'],
 ]);
-const hadOf = (thing: number): Had[] => [...inPresents(thing), ...sold(thing), ...given(thing)];
+/* kept, as those of one name ask for each other's: each is looked for through the whole game */
+const HAD = new Map<number, Had[]>();
+function hadOf(thing: number): Had[] {
+    const found = HAD.get(thing) ?? [...inPresents(thing), ...sold(thing), ...given(thing)];
+    HAD.set(thing, found);
+    return found;
+}
+const BY_NAME = new Map<string, number[]>();
+for (const [thing, name] of THING_NAMES.entries()) BY_NAME.set(name, [...(BY_NAME.get(name) ?? []), thing]);
 const KIND = 'kind';
 function entryOf(thing: number, note: Note): ReferenceEntry {
     const had = hadOf(thing);
@@ -174,7 +182,7 @@ function entryOf(thing: number, note: Note): ReferenceEntry {
     const notes = notesOf(thing);
     const named = NAMED.get(thing);
     /* some have one name between them: whoever is told of one has read it */
-    const alike = [...THING_NAMES.keys()].filter(other => THING_NAMES[other] === THING_NAMES[thing]);
+    const alike = BY_NAME.get(nameOf(thing)) ?? [];
     return {
         id: `about-${thing}`,
         title: nameOf(thing),
