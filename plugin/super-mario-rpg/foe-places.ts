@@ -76,8 +76,10 @@ export const MET_IN: readonly Meeting[] = [
     {
         place: 'lands-end',
         since: 'step-desert',
-        foes: [42, 71, 80, 92, 94, 112, 113, 118, 122, 123, 143],
+        foes: [42, 71, 92, 94, 112, 113, 118, 122, 123],
     },
+    /* a fortune told in the temple may bring them, on the first visit too */
+    { place: 'lands-end', alsoAt: 'belome-temple', since: 'step-desert', foes: [80, 143] },
     { place: 'bean-valley', since: 'step-beanstalk', foes: [13, 44, 86, 147, 148] },
     {
         place: 'nimbus-castle',

@@ -501,10 +501,9 @@ describe.runIf(ROM)('the real cartridge', () => {
             if (!isMet) unmet.add(`${place}: ${foe}`);
         }
         expect(looked).toBeGreaterThan(400);
-        /* these stand there only later than the story first leads to the place, or in one it never leads to */
+        /* These stand there only later than the story first leads to the place. It leads to neither the casino nor the vault,
+         * so there this asks a save with nothing done in it, which nobody has who gets there. */
         expect([...unmet].sort()).toEqual([
-            'belome-temple: 143',
-            'belome-temple: 80',
             'bowsers-keep: 64',
             'bowsers-keep: 66',
             'bowsers-keep: 70',
