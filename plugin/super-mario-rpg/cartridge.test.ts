@@ -7,17 +7,30 @@ import { Cartridge, hirom } from '../console/rom.js';
 import { ROOMS } from './addresses.js';
 import { fileOf } from './cartridge.fixtures.js';
 import { superMarioRpgExtractor } from './extractor.js';
-import { BOSSES } from './foe-places.js';
+import { FIGHTS_AT_A_TOUCH, foeAt, FOE_SPRITES } from './around.js';
+import { FOE_NAMES } from './foe-names.js';
+import { BOSSES, TOLD_FOES } from './foe-places.js';
+import { foeName } from './foes.js';
 import { US_BUILD } from './game-id.js';
 import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
 import { groundOf } from './ground.js';
 import { placeOf, type Mark } from './marks.js';
 import { MOVES_OF } from './moves.js';
+import { NAMED_PEOPLE, PEOPLE_SPRITES, personName } from './people.js';
 import { PLACES } from './places.js';
 import { goalSpot } from './room-pins.js';
 import { floorsOf, roomOf, thingsOf, waysOf } from './rooms.js';
 import { leadsOf, marksSetBy } from './scripts.js';
-import { eventOnEntry, eventsFrom, fights, givenWith, settersOf } from './scripts.fixtures.js';
+import {
+    eventOnEntry,
+    eventsFrom,
+    fights,
+    foesOfPack,
+    givenWith,
+    packsSentBy,
+    settersOf,
+} from './scripts.fixtures.js';
+import { spritePicture } from './sprites.js';
 import { SIDES } from './side-quests.js';
 import { STEPS } from './steps.js';
 import { nameAt, thingNameOf } from './text.js';
@@ -242,11 +255,11 @@ describe.runIf(ROM)('the real cartridge', () => {
             return output?.kind === 'notes' ? output.json : 'null';
         };
         const { actors } = ActorNotesFileSchema.parse(JSON.parse(json('enemies')));
-        const foes = Object.values(actors);
+        const foes = Object.values(actors).filter(({ name }) => name !== undefined);
         expect(foes.length).toBeGreaterThan(150);
         /* those nobody made use of have 10 HP and give nothing */
         const bare = foes.filter(f => (f.hp ?? 0) === 10 && !f.weakTo && !f.drops);
-        expect(bare.map(f => f.name)).toEqual(['Terrapin', 'Eggbert', 'Hangin’ Shy']);
+        expect(bare.map(f => f.name)).toEqual(['Terrapin', 'Formless', 'Eggbert', 'Hangin’ Shy']);
         expect(foes.filter(f => /[^A-Za-z0-9 ’.,()-]/.test(f.name ?? '?')).map(f => f.name)).toEqual([]);
         const Lists = z.object({
             things: z.array(CollectibleEntrySchema),
@@ -256,6 +269,106 @@ describe.runIf(ROM)('the real cartridge', () => {
         expect(things.filter(t => !t.reward).map(t => t.name)).toEqual(['S’Crow Bomb']);
         expect(moves.filter(m => !/^\d+ FP\. \S/.test(typeof m.reward === 'string' ? m.reward : ''))).toEqual([]);
         expect(moves).toHaveLength(27);
+    });
+
+    /* each look a room names is seven bytes, its sprite first */
+    const spriteOf = (rom: Cartridge, looks: number): number => rom.word(0xddb800 + looks * 7) & 0x3ff;
+    const NO_SPRITE = 0x3ff;
+    const allThings = (rom: Cartridge) =>
+        Array.from({ length: LISTED }, (_, room) =>
+            thingsOf(rom, room).map(thing => ({
+                ...thing,
+                room,
+                sprite: spriteOf(rom, thing.looks),
+            })),
+        ).flat();
+
+    it('SMRPG-24: everybody a room or a script sends into a fight is in Ref, but for the lessons', () => {
+        const rom = new Cartridge(read(), hirom);
+        const sent = new Set(
+            [
+                ...allThings(rom).flatMap(({ kind, pack }) => (kind === 'monster' ? [pack & 0xff] : [])),
+                ...Array.from({ length: EVENTS }, (_, event) => packsSentBy(rom, event)).flat(),
+            ].flatMap(pack => foesOfPack(rom, pack & 0xff)),
+        );
+        expect(sent.size).toBeGreaterThan(190);
+        /* Toad's lesson on Mario's Pad and those in Monstro Town, and one with no name */
+        expect([...sent].filter(foe => !TOLD_FOES.has(foe)).sort((a, b) => a - b)).toEqual([
+            160, 171, 172, 173, 174, 175,
+        ]);
+        /* and who is there beside them is called up by the fight itself */
+        expect([...TOLD_FOES].filter(foe => !sent.has(foe)).sort((a, b) => a - b)).toEqual([
+            150, 151, 152, 195, 243,
+        ]);
+    });
+
+    it('SMRPG-29, SMRPG-30: each enemy is called what the cartridge calls it', () => {
+        const rom = new Cartridge(read(), hirom);
+        for (const [foe, name] of FOE_NAMES) expect(foeName(rom, foe)).toBe(name);
+        expect([...TOLD_FOES].filter(foe => !FOE_NAMES.has(foe))).toEqual([]);
+    });
+
+    it('SMRPG-29: each monster of a room is told as one its fight may bring', () => {
+        const rom = new Cartridge(read(), hirom);
+        const monsters = allThings(rom).filter(({ kind }) => kind === 'monster');
+        expect(monsters.length).toBeGreaterThan(500);
+        const other = monsters.flatMap(({ room, pack, sprite }) => {
+            const spot = { place: 0, x: 0, y: 0, height: 0, way: 0, isShown: true, starts: 0, event: 0 };
+            const foe = foeAt({ ...spot, kind: 2, pack: pack & 0xff, sprite });
+            return foe !== undefined && foesOfPack(rom, pack & 0xff).includes(foe) ? [] : [`${room}: ${foe}`];
+        });
+        /* three look like another than comes; the big bird is a boss */
+        expect([...new Set(other)]).toEqual(['106: 0', '116: 13', '291: 26', '437: undefined']);
+    });
+
+    it('SMRPG-29: each that is touched is in a room, and its event does start a fight', () => {
+        const rom = new Cartridge(read(), hirom);
+        const touched = allThings(rom).filter(({ kind, starts }) => kind === 'thing' && starts > 5);
+        for (const event of FIGHTS_AT_A_TOUCH) {
+            /* some only keep the pack, and go on in an event beside them that fights */
+            expect(fights(rom, event) || packsSentBy(rom, event).length > 0, `${event}`).toBe(true);
+            const looks = touched.filter(t => t.event === event);
+            const spot = { place: 0, x: 0, y: 0, height: 0, way: 0, isShown: true, pack: 0, kind: 0 };
+            expect(
+                looks.some(({ sprite, starts }) => foeAt({ ...spot, event, starts, sprite }) !== undefined),
+                `${event}`,
+            ).toBe(true);
+        }
+    });
+
+    it('SMRPG-31: everybody in a room he can talk to has a name, and no name is for nobody', () => {
+        const rom = new Cartridge(read(), hirom);
+        const drawn = new Set(PLACES.flatMap(({ floors }) => floors.flatMap(({ rooms }) => rooms)));
+        const people = allThings(rom).filter(
+            ({ kind, starts, sprite, event, room }) =>
+                kind === 'thing' &&
+                starts >= 1 &&
+                starts <= 5 &&
+                sprite !== NO_SPRITE &&
+                /* two that say nothing */
+                ![0, 256].includes(event) &&
+                drawn.has(room),
+        );
+        const unnamed = people.filter(({ sprite, event }) => personName(sprite, event) === undefined);
+        /* his own double, signs, lamps, blocks, and some with nothing to say */
+        expect([...new Set(unnamed.map(({ sprite }) => sprite))].sort((a, b) => a - b)).toEqual([
+            0, 104, 146, 195, 208, 209, 210, 211, 212, 220, 244, 264, 270, 283,
+        ]);
+        const named = people.filter(({ sprite, event }) => personName(sprite, event) !== undefined);
+        expect(named.length).toBeGreaterThan(400);
+        expect(PEOPLE_SPRITES.filter(s => !named.some(({ sprite }) => sprite === s))).toEqual([]);
+        for (const [name, sprite, ...events] of NAMED_PEOPLE)
+            for (const event of events)
+                expect(named.some(p => p.sprite === sprite && p.event === event), `${name} ${event}`).toBe(true);
+    });
+
+    it('SMRPG-33: everybody with a card has a picture but for a few the cartridge has none of', () => {
+        const rom = new Cartridge(read(), hirom);
+        const without = [...TOLD_FOES].filter(foe => spritePicture(rom, FOE_SPRITES + foe) === null);
+        expect(without.sort((a, b) => a - b)).toEqual([
+            147, 148, 149, 150, 151, 152, 188,
+        ]);
+        expect(PEOPLE_SPRITES.filter(sprite => spritePicture(rom, sprite) === null)).toEqual([]);
     });
 
     it('SMRPG-24: things and moves are called what the cartridge calls them', () => {

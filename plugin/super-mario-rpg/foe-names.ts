@@ -1,0 +1,47 @@
+/*
+ * The name each enemy's own fight gives it, by the cartridge's number, for the live marks: the running
+ * game holds only the number. `cartridge.test.ts` holds these to the cartridge.
+ */
+
+/* prettier-ignore */
+export const FOE_NAMES: ReadonlyMap<number, string> = new Map([
+    [0, 'Terrapin'], [1, 'Spikey'], [2, 'Sky Troopa'], [3, 'Mad Mallet'], [4, 'Shaman'], [5, 'Crook'],
+    [6, 'Goomba'], [7, 'Piranha Plant'], [8, 'Amanita'], [9, 'Goby'], [10, 'Bloober'], [11, 'Bandana Red'],
+    [12, 'Lakitu'], [13, 'Birdy'], [14, 'Pinwheel'], [15, 'Rat Funk'], [16, 'K-9'], [17, 'Magmite'],
+    [18, 'The Big Boo'], [19, 'Dry Bones'], [20, 'Greaper'], [21, 'Sparky'], [22, 'Chomp'], [23, 'Pandorite'],
+    [24, 'Shy Ranger'], [25, 'Bob-omb'], [26, 'Spookum'], [27, 'Hammer Bro'], [28, 'Buzzer'], [29, 'Ameboid'],
+    [30, 'Gecko'], [31, 'Wiggler'], [32, 'Crusty'], [33, 'Magikoopa'], [34, 'Leuko'], [35, 'Jawful'],
+    [36, 'Enigma'], [37, 'Blaster'], [38, 'Guerrilla'], [40, 'Hobgoblin'], [41, 'Reacher'], [42, 'Shogun'],
+    [43, 'Orb User'], [44, 'Heavy Troopa'], [45, 'Shadow'], [46, 'Cluster'], [47, 'Bahamutt'], [48, 'Octolot'],
+    [49, 'Frogog'], [50, 'Clerk'], [51, 'Gunyolk'], [52, 'Boomer'], [53, 'Remo Con'], [54, 'Snapdragon'],
+    [55, 'Stumpet'], [56, 'Dodo'], [57, 'Jester'], [58, 'Artichoker'], [59, 'Arachne'], [60, 'Carroboscis'],
+    [61, 'Hippopo'], [62, 'Mastadoom'], [63, 'Corkpedite'], [64, 'Terra Cotta'], [65, 'Spikester'],
+    [66, 'Malakoopa'], [67, 'Pounder'], [68, 'Poundette'], [69, 'Sackit'], [70, 'Gu Goomba'], [71, 'Chewy'],
+    [72, 'Fireball'], [73, 'Mr. Kipper'], [74, 'Factory Chief'], [75, 'Bandana Blue'], [76, 'Manager'],
+    [77, 'Bluebird'], [79, 'Alley Rat'], [80, 'Chow'], [81, 'Magmus'], [82, 'Li’l Boo'], [83, 'Vomer'],
+    [84, 'Glum Reaper'], [85, 'Pyrosphere'], [86, 'Chomp Chomp'], [87, 'Hidon'], [88, 'Sling Shy'],
+    [89, 'Rob-omb'], [90, 'Shy Guy'], [91, 'Ninja'], [92, 'Stinger'], [93, 'Goombette'], [94, 'Geckit'],
+    [95, 'Jabit'], [96, 'Star Cruster'], [98, 'Muckle'], [99, 'Forkies'], [100, 'Gorgon'], [101, 'Big Bertha'],
+    [102, 'Chained Kong'], [103, 'Fautso'], [104, 'Straw Head'], [106, 'Armored Ant'], [107, 'Orbison'],
+    [108, 'Tub-O-Troopa'], [109, 'Doppel'], [110, 'Pulsar'], [112, 'Octovader'], [113, 'Ribbite'],
+    [114, 'Director'], [117, 'Puppox'], [118, 'Fink Flower'], [120, 'Springer'], [122, 'Kriffid'],
+    [123, 'Spinthra'], [128, 'Apprentice'], [134, 'Box Boy'], [135, 'Shelly'], [137, 'Dodo'], [138, 'Oerlikon'],
+    [139, 'Chester'], [140, 'Body'], [142, 'Torte'], [143, 'Shy Away'], [145, 'Machine Made'],
+    [146, 'Machine Made'], [147, 'Formless'], [148, 'Mokura'], [149, 'Fire Crystal'], [150, 'Water Crystal'],
+    [151, 'Earth Crystal'], [152, 'Wind Crystal'], [153, 'Mario Clone'], [154, 'Toadstool 2'], [158, 'Shyster'],
+    [159, 'Kinklink'], [161, 'Hangin’ Shy'], [162, 'Smelter'], [163, 'Machine Made'], [164, 'Machine Made'],
+    [165, 'Machine Made'], [166, 'Machine Made'], [167, 'Machine Made'], [168, 'Machine Made'],
+    [169, 'Machine Made'], [170, 'Machine Made'], [171, 'Goomba'], [172, 'Hammer Bro'], [173, 'Birdo'],
+    [174, 'Bb-Bomb'], [175, 'Magidragon'], [176, 'Starslap'], [177, 'Mukumuku'], [178, 'Zeostar'],
+    [179, 'Jagger'], [184, 'Microbomb'], [187, 'Neosquid'], [188, 'Yaridovich'], [189, 'Helio'],
+    [190, 'Right Eye'], [191, 'Left Eye'], [192, 'Knife Guy'], [193, 'Grate Guy'], [194, 'Bundt'],
+    [195, 'Jinx'], [196, 'Jinx'], [197, 'Count Down'], [198, 'Ding-A-Ling'], [199, 'Belome'], [200, 'Belome'],
+    [202, 'Smilax'], [204, 'Megasmilax'], [205, 'Birdo'], [206, 'Eggbert'], [207, 'Axem Yellow'],
+    [208, 'Punchinello'], [209, 'Tentacles'], [210, 'Axem Red'], [211, 'Axem Green'], [215, 'Raspberry'],
+    [216, 'King Calamari'], [217, 'Tentacles'], [218, 'Jinx'], [219, 'Zombone'], [220, 'Czar Dragon'],
+    [221, 'Cloaker'], [222, 'Domino'], [223, 'Mad Adder'], [224, 'Mack'], [225, 'Bodyguard'],
+    [226, 'Yaridovich'], [228, 'Axem Pink'], [229, 'Axem Black'], [230, 'Bowyer'], [233, 'Exor'],
+    [234, 'Smithy'], [240, 'Croco'], [241, 'Croco'], [243, 'Earth Link'], [244, 'Bowser'],
+    [245, 'Axem Rangers'], [246, 'Booster'], [248, 'Snifit'], [249, 'Johnny'], [251, 'Valentina'],
+    [255, 'Culex'],
+]);

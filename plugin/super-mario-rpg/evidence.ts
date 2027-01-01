@@ -22,6 +22,10 @@ export const EVIDENCE_GROUPS = [
     'hidden',
     /* which chests were not opened yet */
     'chests',
+    /* who and what is about in the room: enemies, and people to talk to */
+    'around',
+    /* whom he fights, with HP */
+    'foes',
 ] as const;
 
 export type EvidenceGroup = (typeof EVIDENCE_GROUPS)[number];

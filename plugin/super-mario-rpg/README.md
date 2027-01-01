@@ -4,11 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side+collectibles) | ref (3) |
+| [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear; missions (main+side+collectibles) | ref (3), wayfind UI |
 
-**2.5 stars: 49%**
+**3 stars: 62%**
 
-Map 12 of 32, Items 6 of 9, Missions 6 of 8, Manual 7 of 14, Chat 1 of 3
+Map 17 of 30, Items 5 of 9, Missions 4 of 7, Manual 7 of 14, Chat 1 of 3
+
+Not in this game: 3D tilt (Each room is one painting); Other floors shown faintly (No room lies over another); Timeline or best results (The game keeps no timetable)
 
 <!-- mabel:game-support:end -->
 
@@ -61,6 +63,9 @@ reads both is needed, which sdk 0.61.0 stands for, so that is the plugin's `minS
 - **Heights:** the cartridge gives a spot's height in steps of 16 pixels, as it does the ground's. Where a way sets him down agrees with the
   ground there nearly everywhere, and each chest hangs three steps or more over the shadow drawn for it. A picture goes up as far as
   its highest chest.
+- **Enemies** stand where the game has them, as marks with their names; the picture is on the card. In a fight the Map has whom he fights, in a row
+  before him, with HP. A boss waiting in his room is not marked, so as not to give him away.
+- **People** he can talk to are marked too, by name where the game names them and else by what they are: Toad, Mole, Villager. They are there only while the game draws them.
 - **Names** of the rooms are ours, by what is there or where it lies.
 
 By design:
@@ -87,8 +92,11 @@ card there opens what each thing does, and one the special moves learned.
 - **Missed for good:** five side quests. The scripts take away the way to them, or whoever gives the reward, once the story goes on. Nothing else was
   found that closes. A thing that wasn't found is not proof that there is none.
 - **Enemies:** HP, strengths, weaknesses, what they leave and what a Yoshi Cookie gives are the cartridge's. Where each is met comes from the
-  fights of each room and script. Left out, for no room or script sends them: Goby, Wiggler, Jabit, Springer, Drill Bit, Mokura, Formless and
-  Merlin.
+  fights of each room and script, and a test asks the cartridge for every one. Left out: the five of the lessons on Mario's Pad and in Monstro
+  Town, one with no name, and those no room or script sends, Drill Bit among them.
+- **Advice** for each of the story's own fights is written by hand. For the others it is made from the cartridge's numbers: 195 of 201 have some.
+- **Pictures:** 194 of the 201 have the game's own drawing. Seven have none there: the Formless, the Mokura, the four crystals and
+  the boss of Seaside Town.
 - **Things and moves:** the numbers and the game's own line for each. When a move is learned is the cartridge's.
 - **Known from the game, not from the cartridge,** and to be seen in play: that turning the control pad helps Sleepy Time, Mute, Terrorize, Poison Gas and
   Snowy; that the bonus that jumps up and down at a new level is worth more; and several of the tips against a boss.
@@ -116,6 +124,8 @@ cartridge's own scripts write it. [Limitations](#limitations) has the rest, and 
 - **A level above 2 (untested):** no run gained a third.
 - **Things kept for later (untested):** their list is read as the other two of the bag are. Nothing was in it in a run.
 - **Three of the eight ways he can face (untested):** the other five are in pictures.
+- **Enemies and people past Bandit’s Way (untested):** they are read and named as those of the first hour are, and each name is held to the cartridge. Nobody
+  has seen them beside the screen: the volcano's flames, the small ones and the copies in Weapon World are told by their pictures in the cartridge alone.
 - **Places past Bandit’s Way (untested):** the room's number is what it is everywhere, and the maps are the cartridge's, but nobody was seen to walk there.
 
 ## Limitations
@@ -126,8 +136,11 @@ cartridge's own scripts write it. [Limitations](#limitations) has the rest, and 
 - **Not shown:** the river itself in Midas River, and Booster Hill: they are ridden and run down. The ways there say "Down Midas River" and
   "To Booster Hill" and open nothing.
 - **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
+- **Not shown:** who starts a fight only after a scene, as the whirlpools' Shogun does, until the fight.
+- **Not shown:** the way from one room to the next by a tap. A mark of a way opens only another place.
 - **Not shown:** how many of a thing are in the bag.
 - **Not shown:** what is in a chest whose own script decides it: the castle's vault and one in the sewers.
+- **Can be wrong:** outside the Casino and in Nimbus Castle's Left Hall one looks like another than comes, and is called what it looks like.
 - **Can be wrong:** the mother and her son in Mushroom Kingdom. Free him first and she still gives her present, but the game keeps no mark of it, so
   the side quest stays open.
 - **Can be wrong:** on the Map the two chests that bite in Kero Sewers and the Sunken Ship are ticked when struck again after the fight.
@@ -144,6 +157,7 @@ cartridge's own scripts write it. [Limitations](#limitations) has the rest, and 
 - Built from the real cartridge in Mabel's own sandbox (2026-12-31): all 34 places and both lists, none failed, in nine minutes on a busy
   12-core laptop; the slowest place alone took under two; 11 MB.
 - In the app at a phone's and an iPad's size (2026-12-31), fed made-up moments of the story. Mabel itself wasn't open beside the running game.
+- All 38 parts built again from the real cartridge, none failed, and the marks and cards in the app at both sizes, fed four of our own saved moments (2027-01-01).
 
 ### Where the running game keeps things
 
@@ -155,7 +169,7 @@ cartridge's own scripts write it. [Limitations](#limitations) has the rest, and 
 | `7F:F800`, 20 bytes for each of five | Level, HP, most HP, speed, the four strengths, points, weapon, armour, accessory, special moves | Twice |
 | `7F:F864`, `7F:F882`, `7F:F8A0` | What can be worn (30), used (30), and kept (15); `FF` for an empty place | Twice |
 | `7F:F8AF` to `7F:F8B4` | Coins, FP, most FP, Frog Coins | Twice |
-| `7E:FA80`, 128 bytes for each of three; `7E:FC00`, the same for each enemy | A fight's own HP | Twice |
+| `7E:FA80`, 128 bytes for each of three | A fight's own HP | Twice |
 | `7E:0009`, three bytes | Which part of the game runs: `C0:0283` about, `C2:0656` a fight, `C3:00DF` a page, `FF:A4E2` the parade | The disassembly; all but the parade rehearsed |
 | `7E:0058` | Which page: 0 the files, 1 the menu, 2 the map of the world, 3 a shop, 4 saving; 12 and 14 before the title | The disassembly; 1, 2, 12 and 14 rehearsed |
 | `7E:0042` | Not 0 while the scenes before the title play real rooms by themselves | The disassembly; rehearsed |
@@ -166,6 +180,9 @@ cartridge's own scripts write it. [Limitations](#limitations) has the rest, and 
 | `00:3032` | How many walk with him, then who | The disassembly |
 | `40:2000`, `40:2002`, `40:2004` | Where he stands: across, down, and how high, 16 to a pixel. `40:2008`, bits 0-2: which way he faces, from right and on clockwise | The disassembly; rehearsed, and the spot seen on the PC |
 | `40:3000` to `40:30FF` | The scripts' own numbers and the marks of the story | The disassembly, and the cartridge's scripts |
+| `00:3100`, `40:22A0`, 96 bytes each | How many the room has beside him, and each: across, down, height; `+07` bit 7 drawn; `+08` its way; `+20` its place among the pictures; `+52` its event; `+53` a monster's pack; `+58` what it is; `+59` what starts it | The disassembly; against the pictures of 90 moments |
+| `00:3490`, 12 bytes each | The pictures in use: the sprite's number first | The same |
+| `7E:FC00`, 128 bytes for each of eight | Whom he fights: byte 0, bits 6 and 7, beaten or not there; `+01` its number; `+11` and `+13` HP and most HP | The disassembly; against the pictures of five fights |
 | `40:3D80` | A bit for each chest, out once it is opened | The disassembly; two rehearsed, one of them seen on the PC |
 
 ### What the runs proved
@@ -180,6 +197,7 @@ before and followed blind. The save states are of our own play from a new game, 
   putting things on, where what he wears was told only once the page closed ("By design", above). An enemy reached him before the chest it went to open, so
   that chest shows nothing.
 - `play`: on a laptop, the same core alone: three stretches of our own play again with this reader beside it (folders `again-g15`, `again-g32`, `again-g37c`).
+- `marks` (2027-01-01): on a laptop, the same core alone: the 90 saved moments of our own play, each read by this reader, and the marks laid over the picture of the same moment.
 
 | Group | Run | What agreed |
 |---|---|---|
@@ -191,6 +209,8 @@ before and followed blind. The save states are of our own play from a new game, 
 | `bag` | `second`, `third` | A Mushroom; the Shirt and the pin once bought, and each gone from the bag as it was put on |
 | `story` | `play`, `third` | Next went on as the game set the marks: once Toad had sent him off from Mario's Pad, once the chancellor had spoken, and once Mallow had joined. In each saved moment the marks fit how far the game was |
 | `chests` | `second` | A bit went out as a chest was struck, by the reader alone: no picture shows it |
+| `around` | `marks` | In 16 pictures of eight rooms each mark lay at the feet of the one it names, one of them behind a palm: Goombas, Sky Troopas, a Terrapin, Toads, the chancellor. The Hammer Bro who waits for a fight has none, and nobody has one who isn't drawn |
+| `foes` | `marks` | Two Goombas with 16 of 16; one left when the others were beaten; Frogog with 66 of 80 as the screen showed a blow of 14; Bowser and the chain he hangs by |
 | `frogCoins` | `third` | 0, as the menu said, and no more than that |
 | `hidden` | `second`, `third` | 0, which no screen shows |
 

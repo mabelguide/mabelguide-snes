@@ -73,11 +73,15 @@ describe('what is taken', () => {
         expect(assets.map(({ id }) => id)).toEqual([
             'lists',
             'enemies',
+            'enemy-pictures',
+            'people-pictures',
             ...PLACES.map(({ id }) => id),
         ]);
         expect(assets.map(({ label }) => label)).toEqual([
             'What things and moves do',
             'Enemies',
+            'Pictures of the enemies',
+            'Pictures of the people',
             ...PLACES.map((_, i) => `Rooms ${i + 1}`),
         ]);
     });

@@ -3,7 +3,7 @@ import type { Step } from './steps.js';
 
 /*
  * Whom he meets where first, by the numbers the cartridge has for them: from the packs that the
- * rooms' own monsters and the scripts bring. A few that no room and no script brings are left out.
+ * rooms' own monsters and the scripts bring. `cartridge.test.ts` asks the cartridge for every one of those.
  */
 
 /** Those who walk about in a place. */
@@ -35,9 +35,9 @@ export const MET_IN: readonly Meeting[] = [
     { place: 'mushroom-way', since: 'step-way', foes: [1, 2, 6] },
     { place: 'mushroom-kingdom', since: 'step-thief', isLater: true, foes: [158] },
     { place: 'bandits-way', since: 'step-thief', foes: [16, 49] },
-    { place: 'kero-sewers', since: 'step-sewers', foes: [15, 18, 40, 45] },
+    { place: 'kero-sewers', since: 'step-sewers', foes: [9, 15, 18, 40, 45] },
     { place: 'rose-way', since: 'step-rose-town', foes: [5, 54, 59, 90, 176] },
-    { place: 'forest-maze', since: 'step-maze', foes: [8, 28, 38, 48] },
+    { place: 'forest-maze', since: 'step-maze', foes: [8, 28, 31, 38, 48] },
     { place: 'pipe-vault', since: 'step-mines', foes: [7, 21, 24] },
     { place: 'moleville-mines', since: 'step-mines', foes: [17, 25, 36, 46] },
     { place: 'booster-pass', since: 'step-door', foes: [12, 58, 60, 65, 128] },
@@ -50,7 +50,7 @@ export const MET_IN: readonly Meeting[] = [
         since: 'step-desert',
         foes: [42, 71, 80, 92, 94, 112, 113, 118, 122, 123, 143],
     },
-    { place: 'bean-valley', since: 'step-beanstalk', foes: [13, 44, 86] },
+    { place: 'bean-valley', since: 'step-beanstalk', foes: [13, 44, 86, 147, 148] },
     {
         place: 'nimbus-castle',
         since: 'step-throne',
@@ -60,9 +60,16 @@ export const MET_IN: readonly Meeting[] = [
     {
         place: 'bowsers-keep-inside',
         since: 'step-bus',
-        foes: [47, 64, 66, 70, 84, 96, 99, 101, 108],
+        foes: [47, 64, 66, 70, 84, 96, 99, 101, 108, 139],
     },
-    { place: 'weapon-world', since: 'step-clock', foes: [29, 61, 82, 91, 109, 117] },
+    {
+        place: 'weapon-world',
+        since: 'step-clock',
+        /* from 145 on they are copies of those he beat long ago */
+        foes: [
+            29, 61, 82, 91, 95, 109, 117, 120, 145, 146, 163, 164, 165, 166, 167, 168, 169, 170,
+        ],
+    },
 ];
 
 const JUMPS_ONLY = 'Magic does nothing to it but jumps, which hurt it twice as much.';
@@ -243,12 +250,6 @@ export const BOSSES: readonly Boss[] = [
         tip: 'Thunder. Its trick goes by the hour it shows, so keep everybody well healed.',
     },
     {
-        foes: [166, 167, 168, 169, 170],
-        place: 'weapon-world',
-        over: 'step-pair',
-        tip: 'A copy of somebody you know. What hurt that one hurts this one.',
-    },
-    {
         foes: [221, 222, 223, 243],
         place: 'weapon-world',
         over: 'step-pair',
@@ -327,3 +328,13 @@ export const BOSSES: readonly Boss[] = [
         tip: 'Each crystal fears one thing. Fell the wind one first, or go straight for the knight: with him gone it is over.',
     },
 ];
+
+/** The story's own, and who comes with them. */
+export const BOSS_FOES: ReadonlySet<number> = new Set(
+    BOSSES.flatMap(({ foes, others = [] }) => [...foes, ...others]),
+);
+/** Who has a card: everybody a room or a script sends into a fight, but for a lesson's. */
+export const TOLD_FOES: ReadonlySet<number> = new Set([
+    ...MET_IN.flatMap(({ foes }) => foes),
+    ...BOSS_FOES,
+]);

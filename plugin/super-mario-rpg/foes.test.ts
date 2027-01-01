@@ -34,7 +34,7 @@ const isMet = (condition: ActorFacts['seenWhen'], state: GameState): boolean =>
 describe('the enemies', () => {
     const { actors } = ActorNotesFileSchema.parse(notesOf('enemies'));
     const foe = (n: number): ActorFacts =>
-        need(Object.entries(actors).find(([id]) => id.endsWith(`-${n}`))?.[1], `no enemy ${n}`);
+        need(actors[`foe-${n}`], `no enemy ${n}`);
 
     it('SMRPG-24: say what the cartridge does of each', () => {
         expect(foe(MACK)).toMatchObject({
@@ -64,8 +64,9 @@ describe('the enemies', () => {
 
     it('SMRPG-24: two of a name are told apart', () => {
         expect([foe(195).name, foe(196).name]).toEqual(['Jinx, 0 HP (1)', 'Jinx, 0 HP (2)']);
-        const names = Object.values(actors).map(a => a.name);
-        expect(Object.keys(actors)).toHaveLength(TOLD.length);
+        /* the people there have a picture alone */
+        const names = Object.values(actors).flatMap(({ name }) => name ?? []);
+        expect(Object.keys(actors).filter(key => key.startsWith('foe-'))).toHaveLength(TOLD.length);
         expect(names).toHaveLength(TOLD.length);
     });
 

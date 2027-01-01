@@ -1,6 +1,7 @@
 import type { GameState } from '@mabelguide/sdk';
 import type { GameMemory, GamePlugin } from '@mabelguide/sdk/plugin';
 import { need } from '../console/need.js';
+import { aroundHim, headingOf, inFight } from './around.js';
 import type { Member } from './carried.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
 import { CHESTS_SET, GAME_ID, STORY_SET, US_BUILD, WORN_SET } from './game-id.js';
@@ -21,8 +22,6 @@ type InPlay = Exclude<Moment, { kind: 'title' | 'between' }>;
 const PIXEL = 16;
 /* a bit for each number a byte can have */
 const WORN_BYTES = 32;
-/* from right and on clockwise: a slanting way goes twice as far across as down */
-const HEADINGS = [90, 117, 180, 243, 270, 297, 0, 63] as const;
 
 export const HIDDEN_FOUND = 'hiddenFound';
 export const FIGHTING = 'fighting';
@@ -113,18 +112,33 @@ function countersOf(moment: InPlay, tracked: Tracked): Record<string, number> {
 function positionOf({ x, y, height, way }: Field, room: number): NonNullable<GameState['position']> {
     /* as high up the sheet as he stands, which is where the picture has the ground under him */
     const [wx, wy, wz] = toWorld(x / PIXEL, (y - height) / PIXEL);
-    return { x: wx, y: wy, z: wz, headingDeg: need(HEADINGS[way], 'a way'), roomId: room };
+    return { x: wx, y: wy, z: wz, headingDeg: headingOf(way), roomId: room };
+}
+
+/** Who is about, or in a fight whom he fights and nobody else. */
+function othersOf(
+    moment: InPlay,
+    position: GameState['position'],
+    tracked: Tracked,
+): Pick<GameState, 'enemies' | 'npcs'> {
+    if (moment.kind === 'walking' && tracked.has('around'))
+        return aroundHim(moment.things, moment.room);
+    if (moment.kind === 'fighting' && moment.fight && position && tracked.has('foes'))
+        return { enemies: inFight(moment.fight.foes, position, moment.room) };
+    return {};
 }
 
 const placeOf = (room: number): string => floorWith(room)?.place.id ?? ELSEWHERE;
 
 function stateOf(moment: InPlay, asOf: number, tracked: Tracked): GameState {
     const field = 'field' in moment ? moment.field : null;
+    const position = field && tracked.has('position') ? positionOf(field, moment.room) : null;
     return {
         phase: moment.kind === 'menu' ? 'paused' : 'in_stage',
         provenance: { source: 'ram', asOf },
         locationId: moment.kind === 'world' ? WORLD : placeOf(moment.room),
-        position: field && tracked.has('position') ? positionOf(field, moment.room) : null,
+        position,
+        ...othersOf(moment, position, tracked),
         ...(tracked.has('bag')
             ? { inventory: [...new Set(moment.carried.bag)].map(thing => `thing_${thing}`) }
             : {}),
@@ -173,7 +187,12 @@ class Session {
             ...now,
             /* the page's own way to say where he is: the world's map is somewhere else */
             ...(moment.kind === 'menu'
-                ? { locationId: last.locationId, position: last.position }
+                ? {
+                      locationId: last.locationId,
+                      position: last.position,
+                      ...(last.enemies ? { enemies: last.enemies } : {}),
+                      ...(last.npcs ? { npcs: last.npcs } : {}),
+                  }
                 : {}),
             flagSets: last.flagSets ?? {},
             counters: { ...now.counters, ...storyCounters(last) },

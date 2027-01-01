@@ -273,6 +273,8 @@ const solidTile = (): number[] => Array.from({ length: 32 }, (_, i) => (i < 16 &
 export const MACK = 224;
 export const SPIKEY = 1;
 export const DRY_BONES = 19;
+/** the sprite of one who talks */
+export const SOMEBODY = 0x40;
 const JINX_ONE = 195;
 export const SHIRT = 37;
 /* as the cartridge has them: } is a hyphen there, and a word in quotes ends with # */
@@ -353,6 +355,29 @@ export function madeUpCartridge(): Uint8Array {
     for (let n = 0; n < 256; n++) put(0xf992d1 + n * 13, letters('FOE'.padEnd(13)));
     for (const [n, name] of [[MACK, 'MACK'], [SPIKEY, 'LI}L SPIKEY'], [DRY_BONES, 'DRY BONES'], [JINX_ONE, 'JINX'], [JINX_ONE + 1, 'JINX']] as const)
         put(0xf992d1 + n * 13, letters(name.padEnd(13)));
+    /* how an enemy and a person look: sixteen colours from a row of their own, tiles from 1 on */
+    put(0xe50000 + (256 + SPIKEY) * 4, [...word(0x8201), ...word(1)]);
+    put(0xe50000 + SOMEBODY * 4, [...word(0x8201), ...word(2)]);
+    put(0xe51804, [...word(0x0020), ...word(0x3000)]);
+    put(0xe53000 + 30, [...word(RED), ...word(GREEN)]);
+    const leftHalf = Array.from({ length: 32 }, (_, i) => (i < 16 && i % 2 === 1 ? 0xf0 : 0));
+    put(0xe80020, [...solidTile(), ...leftHalf]);
+    put(0xe80020 + 256 * 32, solidTile());
+    const setAt = (n: number, at: number, bytes: readonly number[]): void => {
+        put(0xe52000 + n * 3, [...word(at & 0xffff), at >> 16]);
+        put(at, [...word(bytes.length), ...bytes]);
+    };
+    /* where its movements and its pictures are listed, one and two of them; then the lists */
+    const head = [...word(12), ...word(17), 1, 2, ...word(8), ...word(2), ...word(14), 8, 1, 0];
+    /* the second picture: a grid of 3 by 3 mirrored, the last tile past 255 */
+    setAt(1, 0xe59000, [...head, ...word(0xffff), ...word(0x8015), 0x48, ...word(0x100), 2, 0, 0, 0, 0, 0, 0, 0, 1]);
+    /* the first has a square; the second has it again 16 to the right, before one it hides, and one upside down */
+    setAt(2, 0xe69000, [
+        ...[...head, ...word(21), ...word(26)],
+        ...[0x80, 0xf0, 0xf8, 1, 0],
+        ...[0x12, 0, 16, ...word(21), 0x80, 0xf0, 8, 2, 0x49, 0xf0, 16, ...word(2), 0],
+    ]);
+
     /* what Shirt adds, and who wears it; a thing's line, and a move's */
     put(0xfa014d + SHIRT * 18, [0, 0, 1, 0, 0, 0, 0, 0, 0, 5, 0, 6, 0, 0xfe, 0, 0, 0, 0]);
     records(0xfa2f20, new Map([[SHIRT, [...letters(' Plain, stay}'), 1, ...letters(' pressed$'), 0]]]));

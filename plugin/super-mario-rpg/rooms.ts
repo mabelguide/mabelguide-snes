@@ -38,6 +38,10 @@ export interface Thing {
     /** what a chest holds, by the chest's own number for it */
     readonly holds: number;
     readonly looks: number;
+    /** for a thing, what he does to start its event: 1 to 5 talk to it, above that touch it */
+    readonly starts: number;
+    /** for a monster, which pack of enemies it brings */
+    readonly pack: number;
 }
 
 export interface Room {
@@ -180,6 +184,7 @@ export function thingsOf(rom: Cartridge, room: number): Thing[] {
         const count = (rom.byte(at) & 15) + 1;
         const looks = (rom.word(at + 3) >> 2) & 0x3ff;
         const event = rom.word(at + 6) & 0xfff;
+        const starts = rom.word(at + 6) >> 12;
         at += GROUP_BYTES;
         for (let i = 0; i < count; i++, at += THING_BYTES) {
             const own = rom.byte(at);
@@ -191,6 +196,8 @@ export function thingsOf(rom: Cartridge, room: number): Thing[] {
                 event: event + (isThing ? own >> 5 : 0),
                 holds: kind === 'chest' ? own : 0,
                 looks: looks + (isThing ? own & 7 : 0),
+                starts,
+                pack: kind === 'monster' ? (event & 0x1ff) + (own >> 4) : 0,
             });
         }
     }

@@ -44,6 +44,13 @@ export const ROM = {
     foes: 0xf90026,
     foeRewards: 0xf9142a,
     foeNames: 0xf992d1,
+    /** how people, things and enemies look: seven bytes for each look a room names, its sprite first;
+     *  each sprite; the pictures and colours, and the poses, that a sprite names */
+    looks: 0xddb800,
+    sprites: { records: 0xe50000, pictures: 0xe51800, poses: 0xe52000 },
+    /** which enemies a fight may bring: four bytes for each pack, and 26 for each line-up */
+    packs: 0xf9222a,
+    lineUps: 0xf9c000,
     /** what a cell of the ground can be: two lists of 1,024, six bytes each */
     grounds: [0xfdc000, 0xfdd800],
 } as const;
@@ -66,12 +73,17 @@ export const RUNNING = {
     /** the picture: 0 is dark */
     light: 0x003180,
     field: { hero: 0x402000, story: 0x403040, chests: 0x403d80 },
+    /** who and what the room has beside him, 96 bytes each: how many, and for each of the pictures
+     *  they use 12 bytes, its sprite first */
+    things: { count: 0x003100, first: 0x4022a0, sprites: 0x003490 },
     fight: {
         /** the second byte's top bit: the fighters are up */
         state: 0x7e0700,
         points: 0x7efa0c,
         /** three of them, 128 bytes each */
         members: 0x7efa80,
+        /** eight, laid out as the members are */
+        foes: 0x7efc00,
         kept: { hero: 0x7f6000, story: 0x7f7040, chests: 0x7f76b0 },
     },
     /** what a saved game holds first: the five, then the bag, then the coins */

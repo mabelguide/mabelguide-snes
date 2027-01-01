@@ -81,3 +81,16 @@ Read, and shown group by group (SMRPG-17).
   after, by a mark that the fight with him alone sets, not while one stands in his room before. One who only comes to a place later isn't named at the first visit.
 - **SMRPG-26** What a thing does is told in the game's own line with its numbers, once he has it, in the bag or on somebody; a move's
   once whoever has it walks with him and has learned it.
+- **SMRPG-32** An enemy with no advice written for its own fight has what its numbers say: what hurts it twice as much, whether blows or
+  special moves do more, and what does nothing. One whose numbers say nothing of the kind has none.
+- **SMRPG-33** An enemy's card, in Ref and on the Map, has the game's own drawing of it, and a person's card on the Map has theirs, all built
+  from the player's cartridge. One the cartridge has no drawing of goes without. On the Map itself they are marks, not drawings.
+
+## Who is about
+
+- **SMRPG-29** The enemies the game draws in his room are marked where they stand, by name, and none that it doesn't draw. One that the cartridge
+  lists with the people, but fights as he touches it, is one too. A boss who stands in his room isn't named before the fight.
+- **SMRPG-30** In a fight the Map has those he fights and nobody else, in a row before him, each with its HP. One beaten, hidden or gone isn't
+  there, and one that blows do nothing to has no HP shown.
+- **SMRPG-31** Whoever the game draws and he can talk to is marked, by the name the game gives them, or by what they are where it gives none.
+  Signs, lamps and whoever has nothing to say are not. Nobody is named whose name is the story's to tell.

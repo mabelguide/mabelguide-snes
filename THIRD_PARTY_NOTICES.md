@@ -34,13 +34,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## verdite-project/super-mario-rpg-disasm
 
-<https://github.com/verdite-project/super-mario-rpg-disasm>, MIT. How the game packs its blocks, draws a room, lays out the ground and
-writes its scripts, written in TypeScript from its documents:
+<https://github.com/verdite-project/super-mario-rpg-disasm>, MIT. How the game packs its blocks, draws a room, lays out the ground,
+writes its scripts and puts a figure together, written in TypeScript from its documents:
 
 - `plugin/super-mario-rpg/unpack.ts`: the unpacker
 - `plugin/super-mario-rpg/graphics.ts`: how a room is put together from tiles, colours and layers
 - `plugin/super-mario-rpg/ground.ts`: what a cell of the ground is
 - `plugin/super-mario-rpg/scripts.ts`: how long each of the scripts' orders is
+- `plugin/super-mario-rpg/sprites.ts`: how somebody is put together from tiles and colours
 
 ```
 MIT License

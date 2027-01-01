@@ -289,8 +289,8 @@ describe('what he has', () => {
 
 describe('a look', () => {
     it.each<[string, (game: FakeGame) => void]>([
-        ['walking', () => {}],
-        ['a fight', g => g.fight()],
+        ['walking', g => g.thing(0, { kind: 2, sprite: 0x106 })],
+        ['a fight', g => [g.foe(0, 6, 9, 9), g.fight()]],
         ['a menu', g => g.page(1)],
     ])('SMRPG-16: is nothing at all when any of it can’t be read: %s', (_, set) => {
         const whole = new FakeGame();
@@ -364,9 +364,10 @@ describe('what is shown', () => {
             story: state => state.flagSets?.story,
             hidden: state => state.counters?.hiddenFound,
             chests: state => state.flagSets?.chestsFull,
+            around: ({ npcs }) => npcs,
         };
-        /* every group but the one that all the others need */
-        expect(new Set(['place', ...Object.keys(has)])).toEqual(ALL_GROUPS);
+        /* every group but the one that all the others need, and the one that only a fight shows */
+        expect(new Set(['place', 'foes', ...Object.keys(has)])).toEqual(ALL_GROUPS);
         const armed = (groups: typeof ALL_GROUPS): FakeGame => {
             const game = new FakeGame(groups);
             game.member(0, { level: 1, hp: 20, maxHp: 20, worn: [5, 37, 74] });
@@ -381,6 +382,17 @@ describe('what is shown', () => {
                 );
             expect(of(stateOf(armed(ALL_GROUPS)))).toBeDefined();
         }
+    });
+
+    it('SMRPG-17: whom he fights is told only with its group on', () => {
+        const fought = (groups: typeof ALL_GROUPS): GameState['enemies'] => {
+            const game = new FakeGame(groups);
+            game.foe(0, 6, 9, 9);
+            game.fight();
+            return stateOf(game).enemies;
+        };
+        expect(fought(ALL_GROUPS)).toHaveLength(1);
+        expect(fought(new Set([...ALL_GROUPS].filter(g => g !== 'foes')))).toBeUndefined();
     });
 
     it('SMRPG-17: a count waits for everything it counts', () => {
@@ -421,6 +433,7 @@ describe('what is shown', () => {
             'A level above 2',
             'Things kept for later',
             'Three of the eight ways he can face',
+            'Enemies and people past Bandit’s Way',
             'Places past Bandit’s Way',
         ]);
         /* no bullet there goes without the word */
