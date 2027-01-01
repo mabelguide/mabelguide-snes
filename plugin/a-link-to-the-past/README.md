@@ -47,7 +47,7 @@ read for facts only (addresses, meanings, formats); no code was taken.
 - **Enemies** near you, where they stand, with the health they have left. Tap one for its picture, what hurts it and how
   to fight it. In a dungeon only those in the parts of the room you have been in, and one on the room's other level says so.
   In the open, one you haven't met is marked once it has been on your screen. What they throw has no mark, nor has one
-  that is still under the sand, the water or the floor.
+  that is still under the sand, the water or the floor, or that passes for a statue, a skull or a bush until it moves.
 - **Every fight**, those met again in the last tower and the last of all too: tap one for how it is beaten.
 - The dark world isn't named or shown before you have been there.
 
@@ -85,7 +85,6 @@ Chat offers a boss's room its question, and others that fit where you are.
 - **Not shown:** in Ref, a picture of the buttons: the app has no drawing of this console's pad.
 - **Not shown:** in Items, the big key, compass and map of a dungeon you aren't in.
 - **Not shown:** on the Map, where to wake the flute's bird: that step says it in words.
-- **Can be wrong:** a statue that hasn't woken, an Armos or an Eyegore, is marked as the enemy it is.
 - **Can be wrong:** someone in the open is named only while you are near, unless the save has something they gave: the
   game keeps no word of having met them.
 - **Can be wrong:** the library and the dark village's chest game are named too once you have been in the house beside
@@ -132,6 +131,8 @@ Chat offers a boss's room its question, and others that fit where you are.
 - What enemies throw, against the real cartridge's own routines (2027-01-01): each of eleven that throw was left to, and what
   came out is never taken for an enemy. The red Goriya's fire, the red Stalfos' bone and what bosses send out didn't come
   there: those rows are from reading the code alone.
+- An Eyegore and a Goriya share a number: in every room with one, the game's own routine says which it is, as the list does.
+- Each that passes for a thing, put where it lives in the real cartridge: no mark while he is far off, one once he wakes it.
 - What hurts whom: the game's own routine for a hit, asked about every enemy and class of harm (2027-01-01), agrees.
 - Every kind that lives in both worlds was drawn in each (2027-01-01): seven are another enemy in the dark one, and have a card
   of their own. Health and touch are what the game gives each as it wakes there.

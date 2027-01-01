@@ -69,6 +69,25 @@ const HIDDEN: ReadonlyMap<number, Sign> = new Map([
     [0xcf, before(1)],
 ]);
 
-/** It is the enemy itself, and there to be seen. */
+/* An Eyegore that never woke: awake it shuts its eye now and then, and is a statue again but for its steps.
+ * The copycat has the same number, and a byte that says so. */
+const neverWoke: Sign = byte => before(1)(byte) && unmarked(BEING.b)(byte) && unmarked(BEING.moved)(byte);
+
+/** One that passes for a thing until it moves: a mark would give it away. */
+const DISGUISED: ReadonlyMap<number, Sign> = new Map([
+    /* under a bush or a stone, which it carries about only while he is near */
+    [0x17, byte => before(1)(byte) && unmarked(BEING.graphics)(byte)],
+    [0x3e, byte => before(1)(byte) && unmarked(BEING.graphics)(byte)],
+    /* an Armos among the statues */
+    [0x51, before(1)],
+    [0x83, neverWoke],
+    [0x84, neverWoke],
+    /* a Freezor in the wall */
+    [0xa1, before(1)],
+    /* a Stal that is a skull on the ground */
+    [0xd3, before(1)],
+]);
+
+/** It is the enemy itself, and there to be seen for what it is. */
 export const isThere = (kind: number, byte: ByteOf): boolean =>
-    !SENT.get(kind)?.(byte) && !HIDDEN.get(kind)?.(byte);
+    ![SENT, HIDDEN, DISGUISED].some(signs => signs.get(kind)?.(byte));

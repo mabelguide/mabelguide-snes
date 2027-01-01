@@ -117,10 +117,10 @@ describe('who is near him', () => {
 
     it('ALTTP-85: is told by the room where one kind is two enemies', () => {
         const statue = { kind: EYEGORE, x: column + 40, y: row + 40, health: 16 };
-        expect(near([statue], inRoom(0xf))[0]?.notes).toBe('eyegore');
+        expect(near([statue], inRoom(0xf))[0]?.notes).toBe('goriya');
         const other = 0x2b;
         const there = { ...statue, x: (other % 16) * 512 + 40, y: (other >> 4) * 512 + 40 };
-        expect(near([there], inRoom(0xf, other))[0]?.notes).toBe('goriya');
+        expect(near([there], inRoom(0xf, other))[0]?.notes).toBe('eyegore');
     });
 
     it('ALTTP-85: is nobody in a house, on the title, or as he goes from one place to another', () => {
@@ -214,6 +214,40 @@ const UNSEEN: ReadonlyArray<readonly [what: string, kind: number, more: Being['m
     ['a Swamola in the bog', 0xcf, { mind: 0 }],
 ];
 
+/* a room with Eyegores: those of ROOM copy him */
+const HALL = 0xa9;
+
+/* those that pass for a thing until they move, and what says they have */
+const DISGUISED: ReadonlyArray<readonly [what: string, kind: number, room: number | undefined, woken: Being['more']]> = [
+    ['a Hoarder under its bush', 0x17, undefined, { graphics: 3 }],
+    ['a Hoarder under its stone', 0x3e, undefined, { graphics: 3 }],
+    ['an Armos among statues', 0x51, undefined, { mind: 1 }],
+    ['a green Eyegore asleep', 0x83, HALL, { mind: 1 }],
+    ['a red Eyegore asleep', 0x84, HALL, { mind: 1 }],
+    ['a Freezor in the wall', 0xa1, ROOM, { mind: 1 }],
+    ['a Stal on the ground', 0xd3, undefined, { mind: 1 }],
+];
+
+describe('one that passes for a thing', () => {
+    it.each(DISGUISED)('ALTTP-89: %s has no mark and isn’t met until it moves, nor once its kind is met', (_, kind, room, woken) => {
+        const place = room === undefined ? { x: 592, y: 760 } : { x: (room % 16) * 512 + 40, y: (room >> 4) * 512 + 40 };
+        const options = room === undefined ? {} : inRoom(0xf, room);
+        const asleep = { kind, ...place, health: 2, more: { mind: 0 } };
+        const awake = { ...asleep, x: asleep.x + 20, more: { mind: 0, ...woken } };
+        const state = seen(gameWith([asleep], options));
+        expect(state.enemies).toEqual([]);
+        expect(need(state.flagSets?.[MET_SET], 'nobody is told of').every(byte => byte === 0)).toBe(true);
+        expect(near([asleep, awake], options).map(e => e.id)).toEqual(['enemy1']);
+    });
+
+    it('ALTTP-89: an Eyegore that shuts its eye keeps its mark, and a Goriya has one at once', () => {
+        const at = { x: (HALL % 16) * 512 + 40, y: (HALL >> 4) * 512 + 40, health: 8 };
+        expect(near([{ kind: 0x84, ...at, more: { mind: 0, moved: 9 } }], inRoom(0xf, HALL))).toHaveLength(1);
+        const there = { x: column + 40, y: row + 40, health: 8 };
+        expect(near([{ kind: 0x84, ...there, more: { mind: 0, b: 1 } }], inRoom(0xf))[0]?.notes).toBe('goriya-red');
+    });
+});
+
 describe('what has an enemy’s number and isn’t it, or isn’t to be seen', () => {
     const at = { x: 592, y: 760, health: 1 };
     const metBy = (being: Being) =>
@@ -276,6 +310,12 @@ describe('a boss', () => {
         const twice = near([{ ...at, health: 9 }, { ...at, health: 9 }], inRoom(0xf, room));
         expect(twice).toHaveLength(1);
         expect(twice[0]?.health).toBeUndefined();
+    });
+
+    it('ALTTP-88: keeps his mark in the last fight while a hit gives him another number', () => {
+        const { room } = need(BOSSES.find(b => b.name === 'Ganon'), 'no last fight');
+        const marks = (kind: number) => near([{ kind, x: 100, y: 100 }], inRoom(0xf, room)).map(e => e.label);
+        expect([marks(0xd6), marks(0xd7)]).toEqual([['Ganon'], ['Ganon']]);
     });
 
     it('ALTTP-88: is himself, and not his image, his head or his fire', () => {

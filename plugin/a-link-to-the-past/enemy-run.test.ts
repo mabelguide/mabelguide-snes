@@ -64,6 +64,22 @@ function wakes(machine: Machine, { kind, at, x, y, enemy }: Home, isDark: boolea
     return { health: wram[BEING.health] ?? 0, touch: (wram[TOUCH_NOW] ?? 0) & 0x0f };
 }
 
+/* the routine by which a villager calls a guard, whom no list of places has */
+const CALL_A_GUARD = 0x09c02f;
+
+/** The health the game gives the guard a villager calls. */
+function calledGuard(rom: Uint8Array): number {
+    const machine = new Machine(rom);
+    const { wram } = machine;
+    const villager = 5;
+    wram[BEING.state + villager] = 9;
+    wram[BEING.kind + villager] = 0x3d;
+    machine.run(CALL_A_GUARD, { x: villager, bank: 9 });
+    const slot = [...wram.subarray(BEING.kind, BEING.kind + 16)].indexOf(0x45);
+    expect(slot, 'nobody came').toBeGreaterThanOrEqual(0);
+    return wram[BEING.health + slot] ?? 0;
+}
+
 describe.runIf(CARTRIDGE)('the enemies of the real cartridge', () => {
     it(
         'ALTTP-90, ALTTP-92: every enemy on the list lives somewhere, and has its card and picture',
@@ -104,8 +120,7 @@ describe.runIf(CARTRIDGE)('the enemies of the real cartridge', () => {
                 if (home.enemy.health.length === 1 && touch !== said)
                     touches.add(`${home.enemy.key}: ${touch}, and we say ${said}`);
             }
-            /* the guard a villager calls, whom no list of places has: the game's code gives him 4 */
-            given.get(need(ENEMIES.find(e => e.key === 'soldier-hunting'), 'no guard'))?.add(4);
+            given.get(need(ENEMIES.find(e => e.key === 'soldier-hunting'), 'no guard'))?.add(calledGuard(rom));
             const said = (list: Iterable<number>) => [...list].sort((a, b) => a - b).join(' or ');
             const wrong = known
                 .map(e => [e.key, said(e.health), said(given.get(e) ?? [])])

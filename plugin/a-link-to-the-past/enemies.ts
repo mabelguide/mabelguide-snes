@@ -104,7 +104,7 @@ function labelOf({ name }: Enemy, { level }: Being, around: Around): string {
 /* The master of the room he is in; of several, no one's health is the fight's. */
 function bossNear(beings: readonly Being[], around: Around): Actor[] {
     const boss = BOSSES.find(b => b.room === around.room?.id);
-    const parts = beings.filter(being => being.kind === boss?.kind);
+    const parts = beings.filter(({ kind }) => kind === boss?.kind || kind === boss?.kindWhenHit);
     const [body] = parts;
     if (!boss || !body) return [];
     const isKnown =

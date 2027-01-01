@@ -89,8 +89,12 @@ export const BEING = {
     a: 0xd90,
     b: 0xda0,
     c: 0xdb0,
+    /** how many turns its own routine has moved it */
+    moved: 0xe80,
     e: 0xe90,
     clock: 0xec0,
+    /** which of its pictures it shows */
+    graphics: 0xdc0,
     state: 0xdd0,
     kind: 0xe20,
     health: 0xe50,

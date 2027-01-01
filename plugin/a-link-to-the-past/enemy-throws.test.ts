@@ -3,7 +3,7 @@ import { Machine } from '../console/machine.js';
 import { need } from '../console/need.js';
 import { BEING, LIVING, RAM, ROUTINE, SAVE } from './addresses.js';
 import { CARTRIDGE, realCartridge } from './cartridge.fixtures.js';
-import { ENEMIES } from './enemy-list.js';
+import { COPYCATS, ENEMIES, findEnemy } from './enemy-list.js';
 import { homesOf, roomsOf } from './enemy-places.js';
 import { isThere } from './enemy-signs.js';
 import { loadArea } from './overworld.js';
@@ -40,7 +40,8 @@ interface Maker {
     readonly room?: number;
 }
 
-function makersOf(rom: Uint8Array, kinds: readonly number[]): Maker[] {
+/** One of each kind where it lives; but for these rooms. */
+function makersOf(rom: Uint8Array, kinds: readonly number[], not: readonly number[] = []): Maker[] {
     const machine = new Machine(rom);
     const homes = homesOf(rom, machine);
     return kinds.map((kind): Maker => {
@@ -51,7 +52,10 @@ function makersOf(rom: Uint8Array, kinds: readonly number[]): Maker[] {
                 if (one)
                     return { kind, x: left + one.x, y: top + one.y, room: id, load: () => loadRoom(rom, id, entrance) };
             }
-        const { at, x, y } = need(homes.find(h => h.kind === kind), `${kind} lives nowhere`);
+        const { at, x, y } = need(
+            homes.find(h => h.kind === kind && !('room' in h.at && not.includes(h.at.room.id))),
+            `${kind} lives nowhere`,
+        );
         return 'area' in at
             ? { kind, x, y, load: () => loadArea(rom, at.area.index) }
             : { kind, x, y, room: at.room.id, load: () => loadRoom(rom, at.room.id, at.room.entrance) };
@@ -78,6 +82,15 @@ function place({ wram }: Machine, { kind, x, y, room }: Maker, [across, down]: r
     wram.set([(y - MIDDLE) >> 8], BEING.yHigh);
 }
 
+/** One turn of the game for all of them. */
+function turnOf(machine: Machine, turn: number): void {
+    const { wram } = machine;
+    wram[RAM.frame] = turn & 0xff;
+    machine.run(ROUTINE.startDrawing, { bank: 6 });
+    for (let slot = 0; slot < SLOTS; slot++)
+        if (wram[BEING.state + slot] !== 0) machine.run(ROUTINE.oneBeing, { x: slot, bank: 6 });
+}
+
 /** The kind of everything it sent out that has an enemy's number, and whether we take it for one. */
 function sentBy(maker: Maker): Map<number, boolean> {
     const machine = maker.load();
@@ -88,10 +101,7 @@ function sentBy(maker: Maker): Map<number, boolean> {
         wram.set(loaded);
         place(machine, maker, beside);
         for (let turn = 0; turn < TURNS; turn++) {
-            wram[RAM.frame] = turn & 0xff;
-            machine.run(ROUTINE.startDrawing, { bank: 6 });
-            for (let slot = 0; slot < SLOTS; slot++)
-                if (wram[BEING.state + slot] !== 0) machine.run(ROUTINE.oneBeing, { x: slot, bank: 6 });
+            turnOf(machine, turn);
             for (let slot = 1; slot < SLOTS; slot++) {
                 const kind = wram[BEING.kind + slot] ?? 0;
                 if (!LIVING.has(wram[BEING.state + slot] ?? 0) || !KINDS.has(kind)) continue;
@@ -126,6 +136,65 @@ describe.runIf(CARTRIDGE)('what the real game’s enemies throw', () => {
                 const sent = [...sentBy(need(makers[i], who))].sort(([a], [b]) => a - b);
                 expect(sent, who).toEqual(kinds.map(kind => [kind, false]));
             }
+        },
+        LONG_MS,
+    );
+
+    it(
+        'ALTTP-89: one that passes for a thing isn’t taken for an enemy until he wakes it',
+        () => {
+            /* each, and where he stands to wake it */
+            const sleepers: ReadonlyArray<readonly [string, number, readonly [number, number]]> = [
+                ['a Hoarder', 0x17, [0, 30]],
+                ['an Armos', 0x51, [0, 30]],
+                ['a green Eyegore', 0x83, [0, 24]],
+                ['a red Eyegore', 0x84, [0, 24]],
+                ['a Freezor', 0xa1, [0, 40]],
+                ['a Stal', 0xd3, [0, 0]],
+            ];
+            const makers = makersOf(realCartridge(), sleepers.map(([, kind]) => kind), COPYCATS);
+            for (const [i, [who, kind, beside]] of sleepers.entries()) {
+                const maker = need(makers[i], who);
+                const machine = maker.load();
+                const loaded = machine.wram.slice();
+                /* taken for an enemy at any turn with him there, past the first, in which it only wakes up */
+                const isTaken = (from: readonly [number, number]) => {
+                    machine.wram.set(loaded);
+                    place(machine, maker, from);
+                    for (let turn = 0; turn < 200; turn++) {
+                        turnOf(machine, turn);
+                        const { wram } = machine;
+                        if (!LIVING.has(wram[BEING.state] ?? 0)) continue;
+                        if (isThere(kind, offset => wram[offset] ?? 0)) return true;
+                    }
+                    return false;
+                };
+                expect(isTaken([120, 104]), `${who}, left alone`).toBe(false);
+                expect(isTaken(beside), `${who}, woken`).toBe(true);
+            }
+        },
+        LONG_MS,
+    );
+
+    it(
+        'ALTTP-85: an Eyegore and a Goriya are told apart in every room as the game tells them',
+        () => {
+            const rom = realCartridge();
+            const homes = homesOf(rom, new Machine(rom)).filter(h => h.kind === 0x83 || h.kind === 0x84);
+            const names = new Set<string>();
+            for (const { kind, at, x, y } of homes) {
+                if (!('room' in at)) throw new Error('one in the open');
+                const { id, entrance } = at.room;
+                const machine = loadRoom(rom, id, entrance);
+                place(machine, { kind, x, y, room: id, load: () => machine }, [120, 104]);
+                machine.wram[BEING.b] = 0;
+                turnOf(machine, 0);
+                const copies = machine.wram[BEING.b] !== 0;
+                const name = need(findEnemy(kind, { room: id, isDark: false }), 'nobody').key;
+                expect(name.startsWith(copies ? 'goriya' : 'eyegore'), `${name} in room ${id}`).toBe(true);
+                names.add(name);
+            }
+            expect(names.size).toBe(4);
         },
         LONG_MS,
     );

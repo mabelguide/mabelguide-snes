@@ -98,7 +98,8 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
 - **ALTTP-88** A boss is one with its own mark. Its health is shown where one body has it, and not where there are several.
 - **ALTTP-89** An enemy is named, on its card and in Ref, once it has been on his screen since the title, or he has been in
   a part of a room where it lives. The save keeps no word of whom he met in the open. In the open, one he has never met
-  isn't marked until it has been on his screen; one he has met is, wherever it is.
+  isn't marked until it has been on his screen; one he has met is, wherever it is. One that passes for a thing (a statue, a
+  skull, a bush) has no mark and isn't met until it moves, whoever he has met, and having been in its room doesn't name it.
 - **ALTTP-90** Ref lists every enemy and boss, and the list can be kept to a place, or to bosses. A place is named there
   once he has been in it.
 - **ALTTP-91** An enemy's card says what it can take, how many hits of the first sword that is, how much its touch hurts,

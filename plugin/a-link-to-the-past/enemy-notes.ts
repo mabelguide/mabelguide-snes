@@ -124,7 +124,7 @@ function factsOf(machine: Machine, enemy: Enemy, homes: readonly Home[], isDrawn
     const [hp, ...more] = enemy.health;
     return {
         name: enemy.name,
-        seenWhen: { any: [seenOne(ENEMIES.indexOf(enemy)), ...seenAt(homes)] },
+        seenWhen: { any: [seenOne(ENEMIES.indexOf(enemy)), ...(enemy.isDisguised ? [] : seenAt(homes))] },
         ...(isDrawn ? { picture: pictureId(enemy.key) } : {}),
         filters: {
             [KIND_FILTER]: [ENEMY_KIND],

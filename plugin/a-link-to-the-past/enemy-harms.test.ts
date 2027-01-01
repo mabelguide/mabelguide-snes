@@ -96,6 +96,10 @@ describe.runIf(CARTRIDGE)('what hurts whom, on the real cartridge', () => {
             /* the crow and its like in the dark world have one number of kind, and the game gives them two touches */
             const touch = (key: string) => card(key).stats?.find(stat => stat.label === 'Damage by touch')?.value;
             expect([touch('crow'), touch('dacto')]).toEqual(['½ heart in green clothes', '3 hearts in green clothes']);
+            /* nor does having been in its room name one that passes for a thing */
+            for (const key of ['freezor', 'eyegore', 'eyegore-red', 'armos', 'stal', 'hoarder'])
+                expect(JSON.stringify(card(key).seenWhen), key).not.toContain('rooms');
+            expect(JSON.stringify(card('gibdo').seenWhen)).toContain('rooms');
             expect(card('beamos').immuneTo).toEqual(['Every weapon']);
         },
         LONG_MS,

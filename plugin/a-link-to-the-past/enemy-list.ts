@@ -5,8 +5,8 @@
  * out: spikes, rollers, bars of fire, bumpers, and the machines of a room.
  */
 
-/** The rooms where the one that stands still until he is near stands: its kind is the copycat's elsewhere. */
-export const STATUES_WAKE: readonly number[] = [0x0c, 0x1b, 0x4b, 0x6b];
+/** The rooms whose Eyegores are the ones that copy his steps: the game goes by the room's low byte. */
+export const COPYCATS: readonly number[] = [0x0c, 0x1b, 0x4b, 0x6b, 0x10c];
 
 export interface Enemy {
     readonly key: string;
@@ -27,6 +27,8 @@ export interface Enemy {
     readonly look?: Look;
     /** it has no health to wear down: the first hit that harms it ends it */
     readonly oneHit?: true;
+    /** it passes for a thing until it moves: having been in its room isn't having met it */
+    readonly isDisguised?: true;
     /** its own rules, and not the cartridge's lists, say what hurts it: only the tip tells of that */
     readonly hasOwnRules?: true;
 }
@@ -47,7 +49,7 @@ type Row = readonly [
     kinds: Enemy['kinds'],
     health: Enemy['health'],
     tip: string,
-    more?: Pick<Enemy, 'rooms' | 'world' | 'touch' | 'look' | 'oneHit' | 'hasOwnRules'>,
+    more?: Pick<Enemy, 'rooms' | 'world' | 'touch' | 'look' | 'oneHit' | 'isDisguised' | 'hasOwnRules'>,
 ];
 
 const SOLDIER = 'Come at him from the side or from behind: his blade stops yours.';
@@ -84,10 +86,10 @@ const FIELD: readonly Row[] = [
     ['octorok-four', 'Octorok, that turns', [0x0a], [2], 'Stops and spits stones to all four sides in turn. Go in just after one flies past.', { touch: 3 }],
     ['octoballoon', 'Octoballoon', [0x0f], [2], 'It bursts when hit, and in a while by itself, into a ring of small ones. Hit it and step back.'],
     ['buzz-blob', 'Buzz Blob', [0x0d], [3], 'A blade on it gives you a shock. Stun it first, use arrows, or throw something at it.'],
-    ['hoarder', 'Hoarder', [0x17, 0x3e], [2], 'Runs about under a bush or a stone. Lift that off it and it drops rupees as it flees.'],
+    ['hoarder', 'Hoarder', [0x17, 0x3e], [2], 'Runs about under a bush or a stone. Lift that off it and it drops rupees as it flees.', { isDisguised: true }],
     ['toppo', 'Toppo', [0x4d], [2], 'Hops up out of the same patches of grass. Cut its patch while it is up and it can’t get back: it pays you to leave.', { look: { turn: 11 } }],
     ['poe', 'Poe', [0x19], [8], 'A ghost with a lamp that drifts over walls and graves. Strike as it swings back towards you.'],
-    ['armos', 'Armos', [0x51], [8], 'A statue until you touch it, then it hops after you. Arrows are quick; or strike as it lands.'],
+    ['armos', 'Armos', [0x51], [8], 'A statue until you touch it, then it hops after you. Arrows are quick; or strike as it lands.', { isDisguised: true }],
     ['crab', 'Sand crab', [0x58], [2], 'Fast to the sides and slow up and down. Come from above or below.'],
     ['geldman', 'Geldman', [0x4c], [4], 'Rises out of the sand beside you and sinks again. Wait for the sand to stir, and swing.', { look: { turn: 44, near: 40 } }],
     ['zora', 'Zora', [0x55], [8], 'Comes up in deep water and spits fire at you, which a first shield doesn’t stop. Move on, or shoot it while it is up.', { world: 'light', look: { turn: 30, near: 40, state: 2 } }],
@@ -104,7 +106,7 @@ const FIELD: readonly Row[] = [
     ['zirro-green', 'Zirro, green', [0xa8], [4], 'Hovers over you and drops bombs. Keep moving and strike as it swoops.'],
     ['zirro-blue', 'Zirro, blue', [0xa9], [8], 'Swoops at you and dodges your blade. Wait for it to come, then swing.'],
     ['swamola', 'Swamola', [0xcf], [16], 'Leaps out of the bog in an arc and dives back in. Stand to the side of where it comes up and swing.'],
-    ['stal', 'Stal', [0xd3], [4], 'A skull that wakes when you touch it or lift it. Two or three swings.'],
+    ['stal', 'Stal', [0xd3], [4], 'A skull that wakes when you touch it or lift it. Two or three swings.', { isDisguised: true }],
 ];
 
 const INDOORS: readonly Row[] = [
@@ -121,10 +123,10 @@ const INDOORS: readonly Row[] = [
     ['beamos', 'Beamos', [0x61], [], 'Its eye turns all the time and fires when it sees you. Nothing hurts it: walk behind its gaze, or behind a block.'],
     ['mini-helmasaur', 'Mini-Helmasaur', [0x13], [4], 'Its mask stops all from in front. Hit it from the side or behind, or as it turns.'],
     ['mini-moldorm', 'Mini-Moldorm', [0x18], [3], 'Wriggles about with no plan. Hold your blade out and let it run in.'],
-    ['eyegore', 'Eyegore, green', [0x83], [16], 'A statue until you come near. It can be hurt only while its eye is open: two arrows, or many swings.', { rooms: { in: STATUES_WAKE } }],
-    ['eyegore-red', 'Eyegore, red', [0x84], [8], 'Wakes as you come near. Only arrows hurt it, and only while its eye is open.', { rooms: { in: STATUES_WAKE } }],
-    ['goriya', 'Goriya, green', [0x83], [16], 'Walks as you walk, the other way about. Use a wall to bring it into line, then strike or shoot.', { rooms: { notIn: STATUES_WAKE } }],
-    ['goriya-red', 'Goriya, red', [0x84], [8], 'Walks as you walk, and spits fire when you face each other. Only arrows hurt it: shoot, and step aside.', { rooms: { notIn: STATUES_WAKE } }],
+    ['eyegore', 'Eyegore, green', [0x83], [16], 'A statue until you come near. It can be hurt only while its eye is open: two arrows, or many swings.', { rooms: { notIn: COPYCATS }, isDisguised: true }],
+    ['eyegore-red', 'Eyegore, red', [0x84], [8], 'Wakes as you come near. Only arrows hurt it, and only while its eye is open.', { rooms: { notIn: COPYCATS }, isDisguised: true }],
+    ['goriya', 'Goriya, green', [0x83], [16], 'Walks as you walk, the other way about. Use a wall to bring it into line, then strike or shoot.', { rooms: { in: COPYCATS } }],
+    ['goriya-red', 'Goriya, red', [0x84], [8], 'Walks as you walk, and spits fire when you face each other. Only arrows hurt it: shoot, and step aside.', { rooms: { in: COPYCATS } }],
     ['wallmaster', 'Wallmaster', [0x90], [8], 'A shadow, then a hand that carries you back to the way in. Keep moving, and step away when the shadow grows.', { look: { turn: 1, state: 1 } }],
     ['leever', 'Leever', [0x71], [4], 'Comes up out of the sand, runs at you and sinks. Meet it with your blade.', { look: { turn: 137 } }],
     ['devalant', 'Devalant', [0x64], [4], 'Opens a pit in the sand that pulls you in; the red one spits fire from it. Shoot it, or strike from the edge.', { look: { turn: 113, like: 0x63 } }],
@@ -143,7 +145,7 @@ const INDOORS: readonly Row[] = [
     ['zol', 'Zol', [0x8f], [4], 'Lies under the floor and jumps up when you come near. Take a step back and swing.', { look: { turn: 3, state: 3 } }],
     ['sluggula', 'Sluggula', [0x20], [8], 'Leaves bombs as it crawls, and bombs do nothing to it. Strike, and step away.'],
     ['pengator', 'Pengator', [0x99], [16], 'Slides at you on its belly over the ice. Step aside. Bombs or fire are quick.'],
-    ['freezor', 'Freezor', [0xa1], [16], 'Breaks out of the ice in the wall and comes for you. Fire melts it; of blades only the very best hurt it.'],
+    ['freezor', 'Freezor', [0xa1], [16], 'Breaks out of the ice in the wall and comes for you. Fire melts it; of blades only the very best hurt it.', { isDisguised: true }],
     ['wizzrobe', 'Wizzrobe', [0x9b], [2], 'Appears, throws magic and fades. It can be hurt only while all of it is there: stand beside it, not in front.'],
     ['gibo', 'Gibo', [0xc3], [8], 'The jelly can’t be hurt, only the core, when it jumps out to a new place. Strike it there.'],
     ['hokku-bokku', 'Hokku-Bokku', [0xc7], [32], 'Each hit knocks a piece off the pile, which flies about the room. Hit, step out of the way, hit again.'],

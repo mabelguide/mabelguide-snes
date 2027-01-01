@@ -17,6 +17,8 @@ export interface Boss {
     readonly room: number;
     /** the game's own number for the being */
     readonly kind: number;
+    /** the number the game gives him for a while after a hit */
+    readonly kindWhenHit?: number;
     readonly how: string;
     /** what the cartridge gives it, for one with a single body to wear down */
     readonly health?: number;
@@ -141,6 +143,7 @@ export const BOSSES: readonly Boss[] = [
         name: 'Ganon',
         room: 0x00,
         kind: 0xd6,
+        kindWhenHit: 0xd7,
         how: 'The sword hurts him at first. Stay near the middle: the edges break away. When it goes dark, light both torches with the lamp or the fire rod, hit him, and while he is blue let a silver arrow go. Four of those end it.',
     },
 ];
