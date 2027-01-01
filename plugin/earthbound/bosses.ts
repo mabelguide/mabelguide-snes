@@ -36,7 +36,7 @@ export const BOSSES: readonly Boss[] = [
     {
         numbers: [37],
         beaten: 190,
-        how: 'Beat the two small ants first, or they go on biting. Then hit it and heal; paralysis works half the time. Once it has a shield up, half of each blow comes back at you, and only PSI goes through. It takes your PP and lowers your defense. Insect sprays hurt it.',
+        how: 'Beat the two small ants first, or they go on biting. Then hit it and heal; paralysis works half the time. Once it has a shield up, that halves your blows, and PSI goes through it. It takes your PP and lowers your defense. Insect sprays hurt it.',
     },
     {
         numbers: [228],
@@ -56,7 +56,7 @@ export const BOSSES: readonly Boss[] = [
     {
         numbers: [41],
         beaten: 191,
-        how: 'Paralysis and flashes nearly always work. Once it can’t move it can’t hit you, but it goes on healing itself, so don’t stop. It can put up a shield that throws PSI back: hit it then. Ice does next to nothing.',
+        how: 'Paralysis and flashes nearly always work. Once it can’t move it can’t hit you, but it goes on healing itself, so don’t stop. It can put up a shield that PSI does nothing to: hit it then. Ice does next to nothing.',
     },
     {
         numbers: [102],
@@ -86,7 +86,7 @@ export const BOSSES: readonly Boss[] = [
     {
         numbers: [42],
         beaten: 282,
-        how: 'Half of each blow comes back at you until its shield is gone. PSI goes through, and flashes nearly always work. Later it can put up another that halves your blows, and PSI goes through that too. It heals itself.',
+        how: 'Half of each blow comes back at you until its shield is gone. PSI goes through, and flashes nearly always work. Later it can put up another like it. It heals itself.',
     },
     {
         numbers: [2],

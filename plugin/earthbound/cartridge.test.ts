@@ -62,6 +62,8 @@ const DEEDS = 0xd57b68;
 const DEED_BYTES = 12;
 const DEED_ROUTINE = 8;
 const AGAINST_HIM = 0;
+/* where a fight begins: four times `cmp #start; beq`, and there `ldx #kind` */
+const STARTS_SHIELDED = 0xc2b8c0;
 /* five deeds an enemy has, and a byte beside each that says with what or to whom */
 const DEEDS_OF_FOE = 5;
 const WITH_AT = 80;
@@ -241,7 +243,15 @@ describe.runIf(ROM)('the real cartridge', () => {
 
     it('EB-53, EB-57: a shield is told by the kind its routine puts up, in the tips and for each boss', () => {
         const rom = new Cartridge(read(), hirom);
-        const AGAINST_PSI = new Set([1, 2]);
+        /* what one starts a fight with has a number of its own, and the game puts up its kind for it: compare, go, load */
+        const startOf = new Map(
+            [0, 1, 2, 3].map((i): [number, number] => {
+                const at = STARTS_SHIELDED + i * 5;
+                expect([rom.byte(at), rom.byte(at + 3)]).toEqual([0xc9, 0xf0]);
+                return [rom.byte(at + 5 + rom.byte(at + 4) + 1), rom.byte(at + 1)];
+            }),
+        );
+        expect([...startOf.keys()].sort()).toEqual([1, 2, 3, 4]);
         /* `ldx #kind`, and the call that puts a shield of it up; some are another's routine, called */
         const kindIn = (routine: number): number | null => {
             for (let at = routine; at < routine + 40; at++) {
@@ -250,35 +260,38 @@ describe.runIf(ROM)('the real cartridge', () => {
             }
             return null;
         };
+        /* each by the number one starts with, and the words of each that none of the others has */
+        const SAYS = [
+            [1, /PSI does nothing/],
+            [2, /throws PSI back|PSI comes back/],
+            [3, /halves your blows/],
+            [4, /[Hh]alf of each blow (?:back|comes back)|gives back half of each blow/],
+        ] as const;
+        const told = (text: string): number[] => SAYS.flatMap(([kind, says]) => (says.test(text) ? [kind] : []));
+        for (const [kind, text] of STARTS_WITH) if (kind <= 4) expect(told(text), text).toEqual([kind]);
         const shields = new Map<number, number>();
         for (const deed of new Set(foesOf(rom).map(d => d.deed))) {
             const kind = kindIn(rom.long(DEEDS + deed * DEED_BYTES + DEED_ROUTINE) & 0xffffff);
-            if (kind !== null) shields.set(deed, kind);
+            if (kind !== null) shields.set(deed, need(startOf.get(kind), `no kind ${kind}`));
         }
-        expect(new Set(shields.values())).toEqual(new Set(STARTS_WITH.keys()));
+        expect(new Set(shields.values())).toEqual(new Set([1, 2, 3, 4]));
         for (const [deed, kind] of shields) {
             const says = WARNINGS.filter(w => w.does.has(deed)).map(w => w.says);
-            expect(says, `${deed}`).toHaveLength(1);
-            expect(says[0], `${deed}`).toMatch(AGAINST_PSI.has(kind) ? /PSI.*: hit it then/ : /blow.*PSI/);
+            expect(says.map(told), `${deed}`).toEqual([[kind]]);
         }
-        let told = 0;
+        let asked = 0;
         for (const { numbers, how } of BOSSES) {
             const all = withDoubles(numbers).map(number => foeRecord(rom, number));
-            const kinds = new Set([
-                ...all.flatMap(({ does }) => does.flatMap(deed => shields.get(deed) ?? [])),
-                ...all.flatMap(({ startsWith }) => (STARTS_WITH.has(startsWith) ? [startsWith] : [])),
+            const kinds = all.flatMap(({ does, startsWith }) => [
+                startsWith,
+                ...does.flatMap(deed => shields.get(deed) ?? []),
             ]);
-            const against = (isPsi: boolean): boolean => [...kinds].some(k => AGAINST_PSI.has(k) === isPsi);
-            if (/shield against PSI|PSI (?:comes|does nothing)|throws PSI back/.test(how)) {
-                expect(against(true), how).toBe(true);
-                told++;
-            }
-            if (/[Hh]alf of each blow|halves your blows/.test(how)) {
-                expect(against(false), how).toBe(true);
-                told++;
+            for (const kind of told(how)) {
+                expect(kinds, how).toContain(kind);
+                asked++;
             }
         }
-        expect(told).toBeGreaterThan(5);
+        expect(asked).toBeGreaterThan(5);
     });
 
     it('EB-40, EB-55: every mark the pack rests on is one the game makes in play, and not its testers alone', () => {
@@ -379,7 +392,8 @@ describe.runIf(ROM)('the real cartridge', () => {
                 for (const i of which) expect(is, how).toContain(resists[i]);
             }
             /* a shield that PSI breaks on, and one that throws blows back */
-            if (/PSI (?:does nothing|comes back)/.test(how)) expect([1, 2], how).toContain(startsWith);
+            if (/PSI (?:does nothing (?:until|to it while)|comes back)/.test(how))
+                expect([1, 2], how).toContain(startsWith);
             if (/^Half of each blow/.test(how)) expect(startsWith, how).toBe(4);
         }
         expect(held.size).toBeGreaterThan(9);

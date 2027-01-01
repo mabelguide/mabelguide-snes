@@ -18,7 +18,7 @@ const warning = (says: string, does: readonly number[]): Warning => ({ says, doe
 /* the two ways of falling that take somebody along */
 const EXPLODES: ReadonlySet<number> = new Set([64, 65]);
 
-/** The shields by the game's own number for each: what one starts a fight with. */
+/** What one starts a fight with, by the game's own number: what its tricks put up is numbered otherwise. */
 export const STARTS_WITH: ReadonlyMap<number, string> = new Map([
     [1, 'It starts with a shield that PSI does nothing to: hit it until that is gone.'],
     [2, 'It starts with a shield that throws PSI back at you: hit it until that is gone.'],
@@ -57,10 +57,10 @@ export const WARNINGS: readonly Warning[] = [
     warning('It drinks your HP.', [161, 176]),
     warning('It can take shields off.', [160, 247, 248]),
     warning('It heals: put all you have into one at a time.', [32, 33, 99]),
-    warning('It can put up a shield that gives half of each blow back: use PSI then.', [40]),
-    warning('It can put up a shield that halves your blows: PSI goes through it.', [41]),
-    warning('It can put up a shield that throws PSI back: hit it then.', [44]),
-    warning('It can put up a shield that PSI does nothing to: hit it then.', [45, 47]),
+    warning('It can put up a shield that halves your blows: PSI goes through it.', [40]),
+    warning('It can put up a shield that gives half of each blow back to you: use PSI then.', [41]),
+    warning('It can put up a shield that PSI does nothing to: hit it then.', [44]),
+    warning('It can put up a shield that throws PSI back at you: hit it then.', [45, 47]),
     warning('It can lower your offense and your defense.', [98, 233, 234]),
     warning('It can lower your defense.', [50]),
     warning('It can lower your offense.', [232, 273]),
