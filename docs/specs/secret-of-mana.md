@@ -75,7 +75,7 @@ Decided with milestone 2 (2026-12-31): the place and the one trick, never a guid
 
 ## Who is about
 
-Asked for on 2027-01-01, as the first of the blocks that bring this game to four stars.
+Asked for on 2027-01-01, as the first of the blocks that fill in what this game had missing.
 
 - **MANA-60** The Map marks each enemy near them where it stands, the way it faces, with the HP it has left. One that is beaten, not drawn or not in play isn't marked; nor is
   a chest it left, a crystal orb, or anybody at all during a flight.
@@ -95,7 +95,7 @@ Asked for on 2027-01-01, as the first of the blocks that bring this game to four
 
 ## What they have, and where it is had
 
-Asked for on 2027-01-01, as the second of the blocks that bring this game to four stars.
+Asked for on 2027-01-01, as the second of the blocks that fill in what this game had missing.
 
 - **MANA-67** Items shows each thing carried with how many there are, and each piece that is worn on head, body or arms once, whoever wears it. Nothing there is none of is shown,
   and a number the game itself passes over is left out.

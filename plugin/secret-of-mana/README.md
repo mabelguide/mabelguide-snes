@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|---|
 | [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (9), chips, hints, wayfind UI |
 
-**4 stars: 79%**
+**3.5 stars: 79%**
 
 Map 19 of 30, Items 7 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
 
