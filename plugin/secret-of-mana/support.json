@@ -14,8 +14,8 @@
     "geometry": "vector_surfaces",
     "layers": "per_room",
     "actors": {
-      "enemies": "dots",
-      "npcs": "dots",
+      "enemies": "tokens",
+      "npcs": "tokens",
       "rivalsOrPlayers": "none"
     }
   },

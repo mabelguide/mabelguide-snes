@@ -2,9 +2,9 @@
   "id": "snes",
   "name": "Super Nintendo",
   "author": "Ryandev",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "sdkApi": 5,
-  "minSdk": "0.63.0",
+  "minSdk": "0.65.0",
   "credits": [
     {
       "name": "snesrev/zelda3 (MIT licence)",
@@ -110,7 +110,7 @@
   "games": [
     {
       "id": "a-link-to-the-past",
-      "mapsSince": "0.7.0",
+      "mapsSince": "0.10.0",
       "title": "The Legend of Zelda: A Link to the Past",
       "aliases": ["alttp", "lttp"],
       "inputs": [
@@ -137,7 +137,7 @@
     },
     {
       "id": "super-metroid",
-      "mapsSince": "0.6.0",
+      "mapsSince": "0.10.0",
       "title": "Super Metroid",
       "aliases": ["sm"],
       "inputs": [
@@ -164,7 +164,7 @@
     },
     {
       "id": "final-fantasy-vi",
-      "mapsSince": "0.8.0",
+      "mapsSince": "0.10.0",
       "title": "Final Fantasy VI",
       "aliases": ["ff6", "ffvi", "ff3us"],
       "inputs": [
@@ -191,7 +191,7 @@
     },
     {
       "id": "earthbound",
-      "mapsSince": "0.8.0",
+      "mapsSince": "0.10.0",
       "title": "EarthBound",
       "aliases": ["eb", "mother2"],
       "inputs": [
@@ -218,7 +218,7 @@
     },
     {
       "id": "super-mario-rpg",
-      "mapsSince": "0.9.0",
+      "mapsSince": "0.10.0",
       "title": "Super Mario RPG",
       "aliases": ["smrpg"],
       "inputs": [
@@ -245,7 +245,7 @@
     },
     {
       "id": "secret-of-mana",
-      "mapsSince": "0.9.0",
+      "mapsSince": "0.10.0",
       "title": "Secret of Mana",
       "aliases": ["som", "seiken-densetsu-2"],
       "inputs": [
