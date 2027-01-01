@@ -2,7 +2,7 @@
   "id": "snes",
   "name": "Super Nintendo",
   "author": "Ryandev",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "sdkApi": 5,
   "minSdk": "0.63.0",
   "credits": [
@@ -218,7 +218,7 @@
     },
     {
       "id": "super-mario-rpg",
-      "mapsSince": "0.3.0",
+      "mapsSince": "0.9.0",
       "title": "Super Mario RPG",
       "aliases": ["smrpg"],
       "inputs": [
@@ -245,7 +245,7 @@
     },
     {
       "id": "secret-of-mana",
-      "mapsSince": "0.3.0",
+      "mapsSince": "0.9.0",
       "title": "Secret of Mana",
       "aliases": ["som", "seiken-densetsu-2"],
       "inputs": [
