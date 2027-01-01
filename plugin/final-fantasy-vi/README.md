@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Final Fantasy VI](README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), chips, hints, wayfind UI |
 
-**4 stars: 81%**
+**4 stars: 79%**
 
-Map 20 of 29, Items 8 of 9, Missions 5 of 7, Manual 13 of 14, Chat 2 of 3
+Map 19 of 29, Items 8 of 9, Missions 5 of 7, Manual 13 of 14, Chat 2 of 3
 
 Not in this game: 3D tilt (The game is flat, or each place is one painting); Height shading (The ground of the game has no height); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
