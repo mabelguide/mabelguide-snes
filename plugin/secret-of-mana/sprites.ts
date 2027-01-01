@@ -1,19 +1,18 @@
 /*! Derived from Ch1nguya/SecretOfMana_tools (MIT, Copyright (c) 2026 Ch1ngu) */
-import { extent, guard } from '@mabelguide/sdk';
-import { need } from '../console/need.js';
+import { guard } from '@mabelguide/sdk';
 import type { Cartridge } from '../console/rom.js';
-import { blankPicture, channelOf, TILE_PX, tilePixels, type Picture } from '../console/tiles.js';
+import { channelOf, TILE_PX, tilePixels, type Picture } from '../console/tiles.js';
 import { ROM } from './addresses.js';
+import { bossPicture } from './boss-pictures.js';
+import { Dots } from './dots.js';
 
 /*
  * How somebody looks as they stand and face us: the first frame of their first movement, put together
- * from squares of four tiles as the field does. Enemies and people only: a boss is put together by
- * code of its own.
+ * from squares of four tiles as the field does. A boss is put together by code of its own (boss-pictures.ts).
  */
 
 const KIND_BYTES = 16;
 const FIRST_PERSON = 128;
-const FIRST_BOSS = 87;
 const COLOUR_ROW_BYTES = 30;
 const TILE_BYTES = 32;
 const TILES_A_PIECE = 4;
@@ -109,45 +108,30 @@ function standingPieces(rom: Cartridge, kind: number): Piece[] {
     );
 }
 
-/** Cut to what is drawn of it; null for a boss, and for whoever has no frames of their own. */
+/** Cut to what is drawn of it; null for whoever has no frames of their own. */
 export function spritePicture(rom: Cartridge, kind: number): Picture | null {
-    const isBoss = kind >= FIRST_BOSS && kind < FIRST_PERSON;
-    if (isBoss || WITHOUT.has(kind)) return null;
+    const boss = bossPicture(rom, kind);
+    if (boss) return boss;
+    if (WITHOUT.has(kind)) return null;
     const where = rom.word(recordOf(kind) + OF_KIND.tiles);
     const tilesAt = ROM.kindTiles + (((where >> 10) & 7) << 16) + ((where & 0x3ff) << 6);
-    const drawn = new Map<string, { x: number; y: number; colour: number }>();
+    const dots = new Dots();
     for (const { x, y, isTurned, tiles } of standingPieces(rom, kind))
         for (const [tile, from] of tiles.entries()) {
             const pixels = tilePixels(rom.part(tilesAt + from, TILE_BYTES), 0, 4);
             for (const [i, colour] of pixels.entries()) {
                 const across = (tile & 1) * TILE_PX + (i & 7);
-                const spot = {
-                    x: x + (isTurned ? PIECE_PX - 1 - across : across),
-                    y: y + (tile >> 1) * TILE_PX + (i >> 3),
-                };
-                const key = `${spot.x}:${spot.y}`;
-                /* the front one was there first */
-                if (colour !== 0 && !drawn.has(key)) drawn.set(key, { ...spot, colour });
+                dots.add(
+                    x + (isTurned ? PIECE_PX - 1 - across : across),
+                    y + (tile >> 1) * TILE_PX + (i >> 3),
+                    colour,
+                );
             }
         }
-    const all = [...drawn.values()];
-    need(all[0], `kind ${kind} shows nothing`);
-    const across = extent(
-        all.map(p => p.x),
-        'columns',
-    );
-    const down = extent(
-        all.map(p => p.y),
-        'rows',
-    );
-    const picture = blankPicture(across.max - across.min + 1, down.max - down.min + 1);
-    for (const { x, y, colour } of all) {
-        const value = rom.word(ROM.kindColours + kind * COLOUR_ROW_BYTES + (colour - 1) * 2);
-        const at = ((y - down.min) * picture.width + x - across.min) * 4;
-        picture.pixels.set(
-            [channelOf(value, 0), channelOf(value, 1), channelOf(value, 2), 255],
-            at,
-        );
-    }
-    return picture;
+    return dots.picture(`kind ${kind}`, {
+        colourOf: colour => {
+            const value = rom.word(ROM.kindColours + kind * COLOUR_ROW_BYTES + (colour - 1) * 2);
+            return [channelOf(value, 0), channelOf(value, 1), channelOf(value, 2)];
+        },
+    });
 }

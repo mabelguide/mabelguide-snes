@@ -118,7 +118,7 @@ describe('a sample', () => {
             'The story after the first village',
             'Chests but the elder’s',
             'Names of people',
-            'A boss in his fight',
+            'A boss but the first',
             'Ways out that come and go with the story',
         ]);
         /* each is of something that ships, and no bullet there goes without the word */

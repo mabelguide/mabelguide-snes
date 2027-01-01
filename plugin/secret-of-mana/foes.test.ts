@@ -8,11 +8,21 @@ import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
 import { foeKey } from './actor-keys.js';
+import {
+    CHANGES_ELEMENT,
+    COMES_WITH,
+    FIGHT_SET,
+    fightBytes,
+    FIGHTS,
+    FOUGHT,
+    TRICKS,
+} from './boss-fights.js';
 import { BEEN_THERE_BY, DOUBLES, HOMES, ONLY_DURING, TOLD_FOES } from './foe-places.js';
 import { elementsIn, FOE_BYTES, OF_FOE, tipFor, wayToBeat, weakTo } from './foe-tips.js';
 import { dropsOf, foeNotes, FOES_REFERENCE } from './foes.js';
 import { madeUpCartridge, SOMEBODY } from './cartridge.fixtures.js';
 import { GAZETTEER } from './gazetteer.js';
+import { Maps } from './maps.js';
 import { pack } from './pack.js';
 import { PEOPLE, personName } from './people.js';
 import { STEPS } from './steps.js';
@@ -35,7 +45,7 @@ function withBytes(at: number, bytes: Readonly<Record<number, number>>): Cartrid
 }
 
 describe('the list of enemies', () => {
-    const { actors } = foeNotes(withBytes(AT_FOE, {}));
+    const { actors } = foeNotes(new Maps(madeUpCartridge()));
     const facts = (kind: number) => need(actors[foeKey(kind)], `enemy ${kind}`);
     const everDone = STEPS.reduce(after, NONE);
 
@@ -150,8 +160,11 @@ describe('the list of enemies', () => {
     it('MANA-64: can be kept to a place they have been to, and opens on where they are', () => {
         const places = need(FOES_REFERENCE.filters?.[0], 'no places');
         expect(places.startsOnHere).toBe(true);
-        expect(places.choices.map(({ id }) => id)).toEqual(HOMES.map(({ place }) => place));
-        for (const { id, label, locationId, revealWhen } of places.choices) {
+        const only = places.choices.filter(({ id }) => !HOMES.some(({ place }) => place === id));
+        expect(only.map(({ id }) => id)).toEqual(['potos', 'iron-ship', 'sprite-village']);
+        const homes = places.choices.filter(choice => !only.includes(choice));
+        expect(homes.map(({ id }) => id)).toEqual(HOMES.map(({ place }) => place));
+        for (const { id, label, locationId, revealWhen } of homes) {
             expect(label).not.toBe(id);
             expect(locationId).toBe(id);
             const told = need(revealWhen, 'told from the start');
@@ -163,6 +176,76 @@ describe('the list of enemies', () => {
             );
             expect(isSeen(told, id, NONE), id).toBe(!isLate);
         }
+    });
+});
+
+describe('the bosses in the list', () => {
+    const maps = new Maps(madeUpCartridge());
+    const { actors } = foeNotes(maps);
+    const facts = (kind: number) => need(actors[foeKey(kind)], `boss ${kind}`);
+    const fighting = (kind: number, place: string, marks: Marks) => {
+        const state = {
+            ...stateWith(marks),
+            locationId: place,
+            flagSets: { ...stateWith(marks).flagSets, [FIGHT_SET]: fightBytes([kind]) },
+        };
+        const seen = need(facts(kind).seenWhen, 'always there');
+        return evaluate(seen, state, createEvaluationContext(catalogue, state)) === 'met';
+    };
+
+    it('MANA-92: are named from the first blow of the fight and for good, and not by being there', () => {
+        expect(FIGHTS).toHaveLength(38);
+        for (const { kind, place, past } of FIGHTS) {
+            const seen = need(facts(kind).seenWhen, 'always there');
+            const at = (value: number) => isSeen(seen, place, new Map([[past.mark, value]]));
+            expect(at(past.least - 1), `${kind} before`).toBe(false);
+            expect(at(past.least), `${kind} after`).toBe(true);
+            expect(fighting(kind, place, NONE), `${kind} in the fight`).toBe(true);
+            /* and no fight names another */
+            for (const other of FIGHTS.filter(one => one.kind !== kind))
+                expect(fighting(other.kind, place, NONE) && isSeen(seen, place, NONE)).toBe(false);
+        }
+    });
+
+    it('MANA-92: who comes with one is named with them, and is no boss', () => {
+        for (const { helper, bosses } of COMES_WITH) {
+            const seen = need(facts(helper).seenWhen, 'always there');
+            for (const { past, place } of FIGHTS.filter(({ kind }) => bosses.includes(kind)))
+                expect(isSeen(seen, place, new Map([[past.mark, past.least]]))).toBe(true);
+            expect(isSeen(seen, 'potos', NONE)).toBe(false);
+            expect(facts(helper).filters?.kind).toBeUndefined();
+        }
+        const bosses = Object.values(actors).filter(one => one.filters?.kind?.includes('boss'));
+        expect(bosses).toHaveLength(FIGHTS.length);
+    });
+
+    it('MANA-92: a place with a boss alone is offered once they are met, and every place is one of ours', () => {
+        const choices = need(FOES_REFERENCE.filters?.[0], 'no places').choices;
+        for (const [, places] of FOUGHT)
+            for (const place of places) expect(choices.map(({ id }) => id)).toContain(place);
+        const potos = need(
+            choices.find(({ id }) => id === 'potos'),
+            'no Potos',
+        );
+        expect(isSeen(need(potos.revealWhen, 'always'), 'potos', NONE)).toBe(false);
+        expect(isSeen(need(potos.revealWhen, 'always'), 'potos', new Map([[0x10, 7]]))).toBe(true);
+    });
+
+    it('MANA-93: everybody of a fight has a tip, with their own way in it', () => {
+        for (const [kind] of FOUGHT) expect(facts(kind).tip, `${kind}`).toBeTruthy();
+        for (const [kind, trick] of TRICKS) expect(facts(kind).tip).toContain(trick);
+    });
+
+    it('MANA-93: the one whose element changes is told to be weak to nothing', () => {
+        const rom = madeUpCartridge();
+        for (const kind of [CHANGES_ELEMENT, CHANGES_ELEMENT + 1])
+            rom[0xd01c00 - 0xc00000 + kind * FOE_BYTES + OF_FOE.elements] = 8;
+        const told = foeNotes(new Maps(rom)).actors;
+        const changing = need(told[foeKey(CHANGES_ELEMENT)], 'nobody');
+        expect(changing).not.toHaveProperty('weakTo');
+        expect(changing).not.toHaveProperty('resists');
+        expect(changing.filters).not.toHaveProperty('weak');
+        expect(told[foeKey(CHANGES_ELEMENT + 1)]).toMatchObject({ weakTo: ['Water'] });
     });
 });
 

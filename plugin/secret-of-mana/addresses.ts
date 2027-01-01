@@ -70,6 +70,17 @@ export const ROM = {
     /** words into their bank: the names of the things, and of the enemies */
     thingNames: 0xca0864,
     foeNames: 0xca099e,
+    /** the bosses. A word for each kind: what is unpacked for one, and its colours. Both lists are in this bank */
+    bossOrders: 0xc200ee,
+    bossDyes: 0xcabe00,
+    bossLists: 0xc10000,
+    /** a word each, into this bank: sixteen colours, and how one looks and moves */
+    bossColours: 0xd0bb24,
+    bossLooks: 0xd0bc34,
+    bossTables: 0xc20000,
+    /** eight bytes for each packed picture, and a word for each movement, into the lists' bank */
+    bossTiles: 0xd0bc52,
+    bossMovements: 0xdbf9a8,
 } as const;
 
 export const MAPS = 512;

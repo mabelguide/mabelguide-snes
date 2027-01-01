@@ -14,6 +14,15 @@ export const AT = {
     hp: { x: 77, y: 199 },
     gauge: { x: 64, y: 206 },
 } as const;
+/** How far across and down each of those goes that a number points at, so that none lies over it. */
+export const TAKES = {
+    face: [26, 16],
+    hp: [40, 7],
+    gauge: [64, 10],
+    foe: [24, 24],
+} as const;
+/** Half a number's disc on a phone, where the picture is smallest. */
+export const DISC = 14;
 
 type Section = Extract<Manual['sections'][number], { kind: 'onScreen' }>;
 interface Part {
@@ -26,18 +35,18 @@ interface Part {
 const PARTS: readonly Part[] = [
     {
         label: 'Who is with you',
-        px: [40, 206],
+        px: [32, 204],
         text: 'A face for each of you. The small 1 is beside the one you lead.',
     },
-    { label: 'HP', px: [92, 188], text: 'What is left, and the most there can be.' },
+    { label: 'HP', px: [96, 184], text: 'What is left, and the most there can be.' },
     {
         label: 'The gauge',
-        px: [140, 212],
+        px: [144, 212],
         text: 'Empty after a blow or a run, with a number that climbs to 100%. Wait for it before you strike again. It fills once more while you charge a blow.',
     },
     {
         label: 'An enemy',
-        px: [200, 120],
+        px: [207, 126],
         text: 'The game never shows how much it has left. Mabel’s Map does.',
     },
     {

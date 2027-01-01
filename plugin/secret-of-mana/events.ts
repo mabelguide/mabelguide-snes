@@ -82,6 +82,16 @@ export function givenBy(rom: Cartridge, event: number): { things: number[]; mone
     return given;
 }
 
+const UP = 0x29;
+/** The marks an event puts up by one, with what it calls. */
+export function raisedBy(rom: Cartridge, event: number): number[] {
+    const marks: number[] = [];
+    walk(rom, event, new Set(), (order, at) => {
+        if (order === UP) marks.push(rom.byte(at + 1));
+    });
+    return marks;
+}
+
 export interface Door {
     readonly map: number;
     /** the field one comes out on, and on which of the two layers */

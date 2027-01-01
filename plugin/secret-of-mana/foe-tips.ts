@@ -91,12 +91,32 @@ export function wayToBeat(rom: Cartridge, at: number): string | undefined {
     return ways.length > 0 ? ways.join(' ') : undefined;
 }
 
+const DRAINS = 'Whatever drains HP works the wrong way round on it.';
+const TOO_SOON = 'That magic can’t be had before this fight, so strike only with a full gauge.';
+const PLAIN = 'Nothing hurts it more than the rest';
+
+/** A boss can't be held by anything: what hurts him, and what his own way to fight asks for. */
+export function bossTip(
+    rom: Cartridge,
+    at: number,
+    { trick, isTooSoon = false }: { trick?: string | undefined; isTooSoon?: boolean } = {},
+): string {
+    const isUndead = (rom.byte(at + OF_FOE.family) & UNDEAD) !== 0;
+    return [
+        wayToBeat(rom, at) ?? `${PLAIN}. Strike only with a full gauge.`,
+        isTooSoon ? TOO_SOON : '',
+        ...(isUndead ? [DRAINS] : []),
+        trick ?? '',
+    ]
+        .filter(text => text !== '')
+        .join(' ');
+}
+
 export function tipFor(rom: Cartridge, at: number): string {
     const isUndead = (rom.byte(at + OF_FOE.family) & UNDEAD) !== 0;
     return [
-        wayToBeat(rom, at) ??
-            'Nothing hurts it more than the rest, and nothing holds it. Strike only with a full gauge.',
-        ...(isUndead ? ['Whatever drains HP works the wrong way round on it.'] : []),
+        wayToBeat(rom, at) ?? `${PLAIN}, and nothing holds it. Strike only with a full gauge.`,
+        ...(isUndead ? [DRAINS] : []),
         blowsOf(rom, at) ?? '',
     ]
         .filter(text => text !== '')

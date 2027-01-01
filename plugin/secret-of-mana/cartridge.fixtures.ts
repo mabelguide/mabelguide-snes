@@ -266,6 +266,30 @@ function putPeople(put: Put): void {
     put(0xd03a50 + kind * 5, [8, 0, dropRule, 14, 1]);
 }
 
+/** A tile of the first colour in the bosses' packing: two bytes, over and over, and nothing behind them. */
+export const PACKED_TILE = [0xc0, 0xff, 0, 0, 0xc0, 0, 0, 0] as const;
+/** Where the made-up bosses have what they are drawn from: the lists, the picture and the colours. */
+export const BOSS_AT = { orders: 0xc19000, dyes: 0xc19010, movement: 0xc19020 } as const;
+
+/** Every boss looks the same: one tile in the corner of a square of four, by one picture shown twice. */
+function putBosses(put: Put): void {
+    for (let kind = 84; kind < 128; kind++) {
+        put(0xc200ee + (kind - 84) * 2, word(BOSS_AT.orders & 0xffff));
+        put(0xcabe00 + (kind - 84) * 2, word(BOSS_AT.dyes & 0xffff));
+    }
+    put(BOSS_AT.orders, [18, ...word(0), 0xff]);
+    put(BOSS_AT.dyes, [8, 0, 0xff]);
+    for (let number = 0; number < 0x160; number++)
+        put(0xdbf9a8 + number * 2, word(BOSS_AT.movement & 0xffff));
+    put(BOSS_AT.movement, [...word(0x9000), 1, ...word(0x9000), 0]);
+    put(0xca9000, [1, 0, 0, 0, ...word(0)]);
+    put(0xd0bc52, [0xca, 0, ...word(0x9010), ...word(0x6000), ...word(TILE_BYTES)]);
+    put(0xca9010, PACKED_TILE);
+    put(0xd0bc52 + 31 * 8, [0xca, 0, ...word(0x9010), ...word(0), ...word(TILE_BYTES)]);
+    put(0xd0bb24, word(0x9000));
+    put(0xc29000, [0, 0, ...Object.values(COLOURS).flatMap(word)]);
+}
+
 export function madeUpCartridge(): Uint8Array {
     const rom = new Uint8Array(SIZE);
     const put: Put = (address, bytes) => {
@@ -281,6 +305,7 @@ export function madeUpCartridge(): Uint8Array {
     putWays(put);
     putWorld(put);
     putPeople(put);
+    putBosses(put);
     return rom;
 }
 

@@ -49,8 +49,8 @@
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 366,
-        "of": 366
+        "have": 370,
+        "of": 370
       }
     },
     "map.outline": {
@@ -62,8 +62,8 @@
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 366,
-        "of": 366
+        "have": 370,
+        "of": 370
       }
     },
     "map.hybrid": {
@@ -81,8 +81,8 @@
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 366,
-        "of": 366
+        "have": 370,
+        "of": 370
       }
     },
     "map.heightShading": {
@@ -111,7 +111,7 @@
       },
       "count": {
         "have": 153,
-        "of": 363,
+        "of": 367,
         "missing": [
           "Below the Falls: The way home 1",
           "Below the Falls: The way home 2",
@@ -275,8 +275,8 @@
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 366,
-        "of": 366
+        "have": 370,
+        "of": 370
       }
     },
     "map.playerPosition": {
@@ -328,13 +328,14 @@
       "state": "yes",
       "seen": "Held by tests, on the player’s own cartridge too: every kind has its drawing but the heroes’ three doubles, and the Map draws the mark with it. The lead looked at the Map with them, 2027-01-01",
       "count": {
-        "have": 81,
-        "of": 84,
+        "have": 84,
+        "of": 87,
         "missing": ["Shadow X3", "Shadow X1", "Shadow X2"]
       }
     },
     "map.bossPictures": {
-      "state": "no",
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge too: where each stands and what its end sets in the save, both ways",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
@@ -345,49 +346,9 @@
         }
       },
       "count": {
-        "have": 0,
-        "of": 38,
-        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps",
-        "missing": [
-          "Mantis Ant",
-          "Wall Face",
-          "Tropicallo",
-          "Minotaur",
-          "Spikey Tiger",
-          "Jabberwocky",
-          "Spring Beak",
-          "Frost Gigas",
-          "Snap Dragon",
-          "Mech Rider",
-          "Doom’s Wall",
-          "Vampire",
-          "Metal Mantis",
-          "Mech Rider (2)",
-          "Kilroy",
-          "Gorgon Bull",
-          "Boreal Face",
-          "Great Viper",
-          "Lime Slime",
-          "Blue Spike",
-          "Hydra",
-          "Aegagropilon",
-          "Hexas",
-          "Kettle Kin",
-          "Tonpole",
-          "Mech Rider (3)",
-          "Snow Dragon",
-          "Fire Gigas",
-          "Red Dragon",
-          "Axe Beak",
-          "Blue Dragon",
-          "Buffy",
-          "Dark Lich",
-          "Biting Lizard",
-          "Dragon Worm",
-          "Dread Slime",
-          "Thunder Gigas",
-          "Mana Beast"
-        ]
+        "have": 36,
+        "of": 36,
+        "from": "The names of the 38 bosses on the cartridge, three of whom share one"
       }
     },
     "map.enemyHealthBars": {
@@ -402,12 +363,13 @@
       "state": "yes",
       "seen": "Held by the MANA-64 tests, on the player's own cartridge too: 84 of 84 have a tip, and for 82 it says what works best",
       "count": {
-        "have": 84,
-        "of": 84
+        "have": 87,
+        "of": 87
       }
     },
     "map.bosses": {
-      "state": "no",
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge too: where each stands and what its end sets in the save, both ways. Marked from the first blow that lands",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
@@ -418,53 +380,14 @@
         }
       },
       "count": {
-        "have": 0,
-        "of": 38,
-        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps",
-        "missing": [
-          "Mantis Ant",
-          "Wall Face",
-          "Tropicallo",
-          "Minotaur",
-          "Spikey Tiger",
-          "Jabberwocky",
-          "Spring Beak",
-          "Frost Gigas",
-          "Snap Dragon",
-          "Mech Rider",
-          "Doom’s Wall",
-          "Vampire",
-          "Metal Mantis",
-          "Mech Rider (2)",
-          "Kilroy",
-          "Gorgon Bull",
-          "Boreal Face",
-          "Great Viper",
-          "Lime Slime",
-          "Blue Spike",
-          "Hydra",
-          "Aegagropilon",
-          "Hexas",
-          "Kettle Kin",
-          "Tonpole",
-          "Mech Rider (3)",
-          "Snow Dragon",
-          "Fire Gigas",
-          "Red Dragon",
-          "Axe Beak",
-          "Blue Dragon",
-          "Buffy",
-          "Dark Lich",
-          "Biting Lizard",
-          "Dragon Worm",
-          "Dread Slime",
-          "Thunder Gigas",
-          "Mana Beast"
-        ]
+        "have": 36,
+        "of": 36,
+        "from": "The names of the 38 bosses on the cartridge, three of whom share one"
       }
     },
     "map.bossTips": {
-      "state": "no",
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge too: where each stands and what its end sets in the save, both ways",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
@@ -475,49 +398,9 @@
         }
       },
       "count": {
-        "have": 0,
-        "of": 38,
-        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps",
-        "missing": [
-          "Mantis Ant",
-          "Wall Face",
-          "Tropicallo",
-          "Minotaur",
-          "Spikey Tiger",
-          "Jabberwocky",
-          "Spring Beak",
-          "Frost Gigas",
-          "Snap Dragon",
-          "Mech Rider",
-          "Doom’s Wall",
-          "Vampire",
-          "Metal Mantis",
-          "Mech Rider (2)",
-          "Kilroy",
-          "Gorgon Bull",
-          "Boreal Face",
-          "Great Viper",
-          "Lime Slime",
-          "Blue Spike",
-          "Hydra",
-          "Aegagropilon",
-          "Hexas",
-          "Kettle Kin",
-          "Tonpole",
-          "Mech Rider (3)",
-          "Snow Dragon",
-          "Fire Gigas",
-          "Red Dragon",
-          "Axe Beak",
-          "Blue Dragon",
-          "Buffy",
-          "Dark Lich",
-          "Biting Lizard",
-          "Dragon Worm",
-          "Dread Slime",
-          "Thunder Gigas",
-          "Mana Beast"
-        ]
+        "have": 36,
+        "of": 36,
+        "from": "The names of the 38 bosses on the cartridge, three of whom share one"
       }
     },
     "map.people": {
@@ -587,14 +470,12 @@
       },
       "count": {
         "have": 120,
-        "of": 125,
+        "of": 123,
         "from": "The doors of the cartridge, by the maps they stand on and lead to",
         "missing": [
           "A way on, Upper Land: Summer",
           "A way on, Moogle Village: Village 2",
-          "A way on, Frosty Forest: South-west",
-          "A way on, Palace in the Mountains: Hall 4",
-          "A way on, Mana Fortress: Rooms 4"
+          "A way on, Frosty Forest: South-west"
         ]
       }
     },
@@ -631,8 +512,8 @@
         }
       },
       "count": {
-        "have": 725,
-        "of": 725
+        "have": 727,
+        "of": 727
       }
     },
     "map.lockedDoors": {
@@ -1228,8 +1109,8 @@
       "state": "yes",
       "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
       "count": {
-        "have": 84,
-        "of": 84,
+        "have": 87,
+        "of": 87,
         "from": "The kinds that stand on the maps of the cartridge or come by another, bosses apart"
       }
     },
@@ -1237,13 +1118,14 @@
       "state": "yes",
       "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
       "count": {
-        "have": 81,
-        "of": 84,
+        "have": 84,
+        "of": 87,
         "missing": ["Shadow X3", "Shadow X1", "Shadow X2"]
       }
     },
     "ref.bosses": {
-      "state": "no",
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge too: where each stands and what its end sets in the save, both ways",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
@@ -1254,53 +1136,14 @@
         }
       },
       "count": {
-        "have": 0,
+        "have": 38,
         "of": 38,
-        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps",
-        "missing": [
-          "Mantis Ant",
-          "Wall Face",
-          "Tropicallo",
-          "Minotaur",
-          "Spikey Tiger",
-          "Jabberwocky",
-          "Spring Beak",
-          "Frost Gigas",
-          "Snap Dragon",
-          "Mech Rider",
-          "Doom’s Wall",
-          "Vampire",
-          "Metal Mantis",
-          "Mech Rider (2)",
-          "Kilroy",
-          "Gorgon Bull",
-          "Boreal Face",
-          "Great Viper",
-          "Lime Slime",
-          "Blue Spike",
-          "Hydra",
-          "Aegagropilon",
-          "Hexas",
-          "Kettle Kin",
-          "Tonpole",
-          "Mech Rider (3)",
-          "Snow Dragon",
-          "Fire Gigas",
-          "Red Dragon",
-          "Axe Beak",
-          "Blue Dragon",
-          "Buffy",
-          "Dark Lich",
-          "Biting Lizard",
-          "Dragon Worm",
-          "Dread Slime",
-          "Thunder Gigas",
-          "Mana Beast"
-        ]
+        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps"
       }
     },
     "ref.bossPictures": {
-      "state": "no",
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge too: where each stands and what its end sets in the save, both ways",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
@@ -1311,65 +1154,25 @@
         }
       },
       "count": {
-        "have": 0,
+        "have": 38,
         "of": 38,
-        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps",
-        "missing": [
-          "Mantis Ant",
-          "Wall Face",
-          "Tropicallo",
-          "Minotaur",
-          "Spikey Tiger",
-          "Jabberwocky",
-          "Spring Beak",
-          "Frost Gigas",
-          "Snap Dragon",
-          "Mech Rider",
-          "Doom’s Wall",
-          "Vampire",
-          "Metal Mantis",
-          "Mech Rider (2)",
-          "Kilroy",
-          "Gorgon Bull",
-          "Boreal Face",
-          "Great Viper",
-          "Lime Slime",
-          "Blue Spike",
-          "Hydra",
-          "Aegagropilon",
-          "Hexas",
-          "Kettle Kin",
-          "Tonpole",
-          "Mech Rider (3)",
-          "Snow Dragon",
-          "Fire Gigas",
-          "Red Dragon",
-          "Axe Beak",
-          "Blue Dragon",
-          "Buffy",
-          "Dark Lich",
-          "Biting Lizard",
-          "Dragon Worm",
-          "Dread Slime",
-          "Thunder Gigas",
-          "Mana Beast"
-        ]
+        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps"
       }
     },
     "ref.enemyWeaknesses": {
       "state": "yes",
       "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
       "count": {
-        "have": 84,
-        "of": 84
+        "have": 125,
+        "of": 125
       }
     },
     "ref.enemyStats": {
       "state": "yes",
       "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
       "count": {
-        "have": 84,
-        "of": 84,
+        "have": 125,
+        "of": 125,
         "from": "The numbers of the enemies on the cartridge"
       }
     },
@@ -1377,8 +1180,8 @@
       "state": "yes",
       "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
       "count": {
-        "have": 78,
-        "of": 78,
+        "have": 111,
+        "of": 111,
         "from": "What each kind leaves, by the cartridge"
       }
     },
@@ -1386,8 +1189,8 @@
       "state": "yes",
       "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
       "count": {
-        "have": 84,
-        "of": 84
+        "have": 125,
+        "of": 125
       }
     },
     "ref.enemyFilters": {

@@ -1,6 +1,7 @@
 import type { AssetOutput } from '@mabelguide/sdk';
 import type { Cartridge } from '../console/rom.js';
 import { foeKey, personKey, pictureId } from './actor-keys.js';
+import { FOUGHT } from './boss-fights.js';
 import { TOLD_FOES } from './foe-places.js';
 import { need } from '../console/need.js';
 import { CAST_KINDS } from './cast.js';
@@ -26,7 +27,7 @@ const pictureOf = (rom: Cartridge, key: string, kind: number): AssetOutput[] => 
 };
 
 export const foePictures = (rom: Cartridge): AssetOutput[] =>
-    [...TOLD_FOES.keys()].flatMap(kind => pictureOf(rom, foeKey(kind), kind));
+    [...TOLD_FOES.keys(), ...FOUGHT.keys()].flatMap(kind => pictureOf(rom, foeKey(kind), kind));
 export const peoplePictures = (rom: Cartridge): AssetOutput[] =>
     PEOPLE_KINDS.flatMap(kind => pictureOf(rom, personKey(kind), kind));
 

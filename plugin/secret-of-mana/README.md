@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints |
 
-**3.5 stars: 71%**
+**3.5 stars: 74%**
 
-Map 16 of 29, Items 6 of 9, Missions 1 of 7, Manual 13 of 14, Chat 3 of 3
+Map 18 of 29, Items 6 of 9, Missions 1 of 7, Manual 13 of 14, Chat 3 of 3
 
 Not in this game: 3D tilt (The game is flat, or each place is one painting); Other floors shown faintly (No place's floors lie over each other); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -50,7 +50,7 @@ No player's guide was read.
 
 ## Map
 
-- **53 places with 365 maps, and the world.** The game numbers its maps, and the number is in memory: a map is a floor of its place. Which maps
+- **53 places with 369 maps, and the world.** The game numbers its maps, and the number is in memory: a map is a floor of its place. Which maps
   make one place is ours, from the doors between them.
 - **Render** is the game's own drawing: two layers of pieces, mixed as the screen mixes them. Clouds' shadows and fog, which drift over the ground
   by themselves, are left out.
@@ -64,7 +64,7 @@ No player's guide was read.
 - **Who sells, forges or has a bed, and the cannons:** 22 shops with what they sell and the price, 11 inns, 10 smiths and 7 cannons, each marked while it is there and at work.
 - **Who is near:** enemies with their HP and the way they face, people, and the two heroes the player doesn't lead. An enemy and a person are drawn as the game draws them, the two heroes by a plain mark with their drawing on the card, and an enemy has a way to
   beat it. A live mark shows at every spoiler level, so people are called by what one sees ("Knight") until the story has told their name, and a boss is marked only
-  once hurt: the game puts him in his room, with his HP, as it loads.
+  once hurt: the game puts him in his room, with his HP, as it loads. From then on he is his own drawing, and a tap says how to beat him. Once he is beaten a mark stays where he stood, ticked.
 - **The World from Above** is drawn from the tiles the flight shows, with a sign where one comes down at each place.
 - **Our own names:** the game names 31 places on its screen. The others (a cave between two towns, a scene's own map) have a plain name of ours.
 
@@ -83,7 +83,7 @@ Two numbers open a list of what is left: the seven Mana Seeds, and the 12 chests
 How many orbs of each kind of weapon were found is counted, from the first on.
 
 **Missions** has the story in 52 steps of ours, in nine chapters: the place, and the one trick worth knowing. Each is ticked by its own mark of the save alone; six
-in the middle can be done in any order. We walked all 512 maps with each step's mark held off, but one whose list is another's, the end of the table, and four in no place that only replay a scene, hold a fight or are never come to, and found that nearly every later mark can be had with some step in front of
+in the middle can be done in any order. We walked all 512 maps with each step's mark held off, but one whose list is another's, the end of the table, and three that only replay scenes or are never come to, and found that nearly every later mark can be had with some step in front of
 it still to do: the rope's chest from the first visit, the wood's castle before the queen's. So a mark says nothing of the steps before it. Only the
 throne room, which shuts the Empire's castle, ends the five steps that led there. The app takes a chapter to be behind you with its last step, so each chapter ends
 with a step that needs all of it the story still asks for. The walk counts too much rather than too little: it lets every spell and whip post be had. Beside it are the seven Mana Seeds one seals, and two favours that end in a gift. Nobody of the story is
@@ -98,7 +98,9 @@ blow of each of the eight kinds of weapon. Everything that tells of the story wa
 
 **Ref** also lists the 84 enemies that are no bosses, from the cartridge: HP, level, strength and defenses, what hurts them twice as much, what they leave and how often, where they are met first, and a tip of ours.
 Each is named once one has been where it is met; one that stands there for a part of the story only, from then on, and the one at Tasnica once its king is safe. The list opens on where the player is, and can be kept to a place or a weakness. Two stand on no map: another enemy calls the one or turns into the other.
-Bosses come later.
+
+**The 38 bosses, and the three that only come with one,** are in the same list, with the same numbers, the orb the fight leaves and a tip; "Bosses" keeps the list to them. Each is named from the first blow that lands on him,
+and for good once the save says the fight is won, never for standing in his room. The tips are from each one's own numbers, and for six from how the game's program moves him. Each is drawn whole from the cartridge, as he stands when the fight begins.
 
 ### What can be missed
 
@@ -130,7 +132,7 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **The story after the first village (untested):** each step, Mana Seed and favour is ticked by a mark the cartridge's events set, and no run saw one of those set.
 - **Chests but the elder’s (untested):** each is ticked by the mark its own event sets.
 - **Names of people (untested):** each waits for a mark the cartridge's events set. No run was there as one was told, so all were seen without.
-- **A boss in his fight (untested):** he is marked once his HP is down. No run read one being hurt.
+- **A boss but the first (untested):** each is marked once his HP is down, and was seen so in the pit alone. No run fought another.
 - **Ways out that come and go with the story (untested):** no run stood by one as it moved.
 
 ## Limitations
@@ -139,15 +141,18 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Not tracked:** the eighth Mana Seed, which nobody can seal, and the last fight: the game saves nothing of it, so the last step stays open.
 - **Not tracked:** whether they have been to 18 of the 53 places (eight of them have a shop): no mark of the save is set there and nowhere else. On a new device such a place is
   named once they come to it again.
-- **Not shown:** orbs that bosses leave behind or people give, how good each is with a weapon or a spirit, and anything on a boss but the live mark.
+- **Not shown:** orbs that people give, and how good each is with a weapon or a spirit.
+- **Not shown:** which bosses can be passed by. We followed the events and found five fights that shut a step and none that is free, but could not settle the rest.
+- **Not shown:** what the Lime Slime is weak to: he changes his element as he fights, and the card says so.
 - **Not shown:** what the game's program never comes to. A weapon has a kind of enemy it is made against, and a piece a bit for wisdom, and nothing reads either.
 - **Not shown:** the Ruby Armet's whereabouts: no shop, chest, enemy or event we found gives it.
 - **Not shown:** in Controls, what nobody pressed: a cannon, the page where a name is typed, a second and third player, and the buttons that start the game again.
 - **Not shown:** pictures of the heroes' three doubles, which the cartridge has no frames for of their own.
 - **Not shown:** the names the player gave, but for the other two heroes' marks on the Map. In the top line and Items the three are Hero, Girl and Sprite.
+- **Can be wrong:** of two bosses, snakes, the picture is the head alone, as the program draws the body from parts we didn't put together.
 - **Can be wrong:** that they have come to a shop or a smith. For nine places (Neko's, Pandora, Kippo Village, Kakkara, Todo Village, Frosty Forest, Southtown, Mandala and
   Mountain Road) the save keeps only that the story was near, so one who went by is told of what is sold there. The place's own name still waits until it may be read.
-- **Can be wrong:** 81 of the 365 maps change with the story, and are drawn as the story first finds them. A wall that has opened since is still drawn shut, in
+- **Can be wrong:** 81 of the 369 maps change with the story, and are drawn as the story first finds them. A wall that has opened since is still drawn shut, in
   Outline too. The ways out on them do follow the save, one mark of the story at a time.
 - **Can be wrong:** what ends a step past the first village is read from the cartridge's events and was seen in no run, and so are the seeds and the favours.
 - **Can be wrong:** the world is drawn with the sunken land in its purple mist, as it is for most of the game. The land that rises late isn't drawn, though its
@@ -212,6 +217,7 @@ This reader was run over the console's memory, kept every fifteenth of a second 
 - `flight`: a flight asked for by us, then flown.
 - `maps`: the maps loaded one after another by the game's own doors, for the pictures ("Verification", above), with what the console had in memory at each: 309 moments in which the hero stands on a map.
 - `near`: a map loaded as in `maps`, with the hero set down beside one enemy of a kind no other run had met (2027-01-01).
+- `boss`: the fight in the pit again, as in `home`, kept each time he was hurt (2027-01-01).
 - `names`: the other two brought in by the game's own orders, twice, and named on its own screen each time (2027-01-01).
 - `bag`: on from `three`: things and pieces given by the game's orders, a candy eaten and a bandanna put on through its own ring; then two shops opened the same way,
   for what they sell and the price (2027-01-01).
@@ -231,6 +237,7 @@ The presses and the pictures stay on the laptop they were made on, for they show
 | `flight` | `three`; the flight itself asked for by us | `fly.py`, `fly3.py` | `fly1`, `snap-fly`, `snap-fly2`, `fly-ram` |
 | `maps` | `new`; each map asked for by us, through a door of the game's own | `sweep.py` | `sweep4` |
 | `near` | `new` and `three`; each map, the spot and the marks of the story asked for by us | `near22.py` | `near1`, `near2` |
+| `boss` | `home`, before the pit | `pit2.py` | `pit2` |
 | `names` | `fight` | `names.py` | `names1`, `names2` |
 | `bag` | `three`; `home` for the shops; the things, and the shops' lists, by the game's orders | `bag.py`, `bag2.py`, `bag3.py`, `bag6.py`, `shop.py` | `bag1`, `bag3`, `bag4`, `bag7`, `shop1` |
 | `keys` | `fight`, `home`, `three` and `bag`; for the charged blow the skill with the sword put in by us, and the flight asked for by us | `keys.py`, `keys2.py` to `keys8.py` | `keys1` to `keys8` |
@@ -243,7 +250,7 @@ The presses and the pictures stay on the laptop they were made on, for they show
 | `place` | all | The title, the list of names and the opening's scenes told as no play; the fallen log, the stream, the way home; the world in a flight |
 | `position` | `new`, `fight`, `flight`, `pc` | He stands where the picture has him, facing his way; the way out was where its mark is; in the flight three spots, over the river, at sea and by the desert's coast, are where our world has them, and the game's compass agreed on the heading at each |
 | `party` | `new`, `fight`, `three` | HP 50, then 46 and 42 after two hits, as the meter and the status page said; level 1. With three, HP 50, 45 and 40, and MP 8 and 8. The Girl's Stone Saber took hers from 8 to 4, and the ring said so. The status page had 16, 15 and 5 to go for the next level, as read |
-| `around` | `fight`, `home`, `three`, `maps`, `near`, `names` | 75 of the 84 kinds of enemy were told of, each with its HP. On the 27 pictures of `maps` that show two kinds or more, each mark is at the feet of the one it names: enemies, villagers, soldiers, the king. In `fight` a Rabite had 20 of 20, and was told of no more once beaten; in `three` one that had been struck had 2 of 20, and the Girl and the Sprite stood by him. In `home` the boss of the pit was in memory with 150 of 150 before his fight, and nobody was told of. In `names` the Girl was typed in as DAFNE, then as ZOE, and the Sprite as LUX, then as KIP; each name was read as the screen had it |
+| `around` | `fight`, `home`, `three`, `maps`, `near`, `names`, `boss` | 75 of the 84 kinds of enemy were told of, each with its HP. On the 27 pictures of `maps` that show two kinds or more, each mark is at the feet of the one it names: enemies, villagers, soldiers, the king. In `fight` a Rabite had 20 of 20, and was told of no more once beaten; in `three` one that had been struck had 2 of 20, and the Girl and the Sprite stood by him. In `home` the boss of the pit was in memory with 150 of 150 before his fight, and nobody was told of; in `boss` he was from the first blow that landed, at 132, and his mark went with him down to 2. In `names` the Girl was typed in as DAFNE, then as ZOE, and the Sprite as LUX, then as KIP; each name was read as the screen had it |
 | `money` | `new`, `fight`, `home` | 0, then 2 GP once an enemy was beaten, then 152 after the pit and the chest, as the status page had it each time |
 | `weapons` | `new`, `three` | No sword told of before it was pulled out, though the pack has it; then the sword. Six more, given by the game's orders, by their kinds on the ring |
 | `carried` | `bag`, `new` | The ring said Candy X3, and X2 once one was eaten, with HP 42 then 50; Magic Rope, Medical Herb, Bandanna and Elbow Pad were there as listed. The Bandanna went from "0 to 2" to "2 to 2" once on, and was read as worn. The first shop's five goods and five of another's were asked for at the prices listed |

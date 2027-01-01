@@ -3,12 +3,15 @@ import { need } from '../console/need.js';
 import hintFile from '../registry/games/secret-of-mana/hints.json';
 import { FIRST_BOSS, FIRST_HERO, HELPERS, TOLD_FOES } from './foe-places.js';
 import { FOE_NAMES } from './foe-names.js';
+import { foeKey } from './actor-keys.js';
+import { foeNotes } from './foes.js';
 import { GAZETTEER, type Part } from './gazetteer.js';
 import { SEALS } from './guide.js';
 import type { Maps } from './maps.js';
 import { SPELLS, WEAPONS } from './names.js';
 import { pack } from './pack.js';
 import { PEOPLE } from './people.js';
+import { foePictures } from './pictures.js';
 import { floorBeyond } from './place-map.js';
 import { thingPins } from './thing-pins.js';
 
@@ -228,13 +231,12 @@ export const BOSSES: readonly number[] = Array.from(
     { length: FIRST_HERO - FIRST_BOSS },
     (_, i) => i + FIRST_BOSS,
 ).filter(kind => !HELPERS.includes(kind));
-const bossNames = numbered(BOSSES.map(kind => FOE_NAMES[kind] ?? `Boss ${kind}`));
-const noBoss = (): RecordedCount => ({
-    have: 0,
-    of: BOSSES.length,
-    from: 'The names and numbers of the enemies on the cartridge, and who stands on its maps',
-    missing: bossNames,
-});
+const ofBosses = (has: (kind: number) => boolean): RecordedCount =>
+    share(BOSSES, {
+        has,
+        name: kind => FOE_NAMES[kind] ?? `Boss ${kind}`,
+        from: 'The names and numbers of the enemies on the cartridge, and who stands on its maps',
+    });
 
 /** What only the cartridge settles. */
 export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
@@ -254,6 +256,20 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
     const inside = ways.filter(
         ({ part, to, first }) => to.length === 1 && to[0] === part.place && first !== part.map,
     );
+    const { actors } = foeNotes(maps);
+    const pictured = new Set(
+        foePictures(maps.rom).map(output => output.kind === 'image' && output.id),
+    );
+    const marked = new Set(ofKind('bosses').map(({ label }) => label));
+    /* on the Map two of one name are one: the three Mech Riders */
+    const ofNames = (has: (kinds: readonly number[]) => boolean): RecordedCount => {
+        const names = [...new Set(BOSSES.map(kind => FOE_NAMES[kind] ?? `Boss ${kind}`))];
+        return share(names, {
+            has: name => marked.has(name) && has(BOSSES.filter(kind => FOE_NAMES[kind] === name)),
+            name: name => name,
+            from: 'The names of the 38 bosses on the cartridge, three of whom share one',
+        });
+    };
     const landed = new Set(squareMaps(maps.rom).map(placeOf));
     return {
         'map.overworld': share(GAZETTEER, {
@@ -280,10 +296,11 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
             name: ({ part, first }) =>
                 `${part.in}: ${part.name} to ${PARTS.find(({ map }) => map === first)?.name ?? ''}`,
         }),
-        'map.bosses': noBoss(),
-        'map.bossPictures': noBoss(),
-        'map.bossTips': noBoss(),
-        'ref.bosses': noBoss(),
-        'ref.bossPictures': noBoss(),
+        /* one is drawn where the fight is, so its map has to be one of ours */
+        'map.bosses': ofNames(() => true),
+        'map.bossPictures': ofNames(kinds => kinds.every(kind => pictured.has(foeKey(kind)))),
+        'map.bossTips': ofNames(kinds => kinds.every(kind => Boolean(actors[foeKey(kind)]?.tip))),
+        'ref.bosses': ofBosses(kind => actors[foeKey(kind)]?.name !== undefined),
+        'ref.bossPictures': ofBosses(kind => pictured.has(foeKey(kind))),
     };
 }

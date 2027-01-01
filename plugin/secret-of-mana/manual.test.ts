@@ -14,7 +14,7 @@ import { GAZETTEER } from './gazetteer.js';
 import { LOOK_KINDS, lookId, OF_STEP, TAB_ICONS } from './looks.js';
 import { within } from './marks.js';
 import { SPELLS, WEAPONS } from './names.js';
-import { AT, ON_SCREEN, ON_SCREEN_ICON, SCREEN } from './on-screen.js';
+import { AT, DISC, ON_SCREEN, ON_SCREEN_ICON, SCREEN, TAKES } from './on-screen.js';
 import { pack } from './pack.js';
 import { PEOPLE } from './people.js';
 import { STEPS, type Step } from './steps.js';
@@ -187,12 +187,22 @@ describe('the page of the screen', () => {
         for (const [i, one] of spots.entries())
             for (const other of spots.slice(i + 1))
                 expect(Math.hypot(one[0] - other[0], one[1] - other[1])).toBeGreaterThan(40);
-        /* each beside what it is of, in the order of the page */
-        const near = [AT.face, AT.hp, AT.gauge, AT.foe].map(({ x, y }, i) => {
-            const [left, top] = need(spots[i], `no number ${i}`);
-            return left >= x - 12 && left <= x + 84 && Math.abs(top - y) <= 16;
-        });
-        expect(near).toEqual([true, true, true, true]);
+        /* each beside what it is of, in the order of the page, and over none of them */
+        const parts = (['face', 'hp', 'gauge', 'foe'] as const).map(part => ({
+            ...AT[part],
+            takes: TAKES[part],
+        }));
+        const gaps = spots.map(([x, y]) =>
+            parts.map(part => {
+                const across = Math.max(part.x - x, 0, x - part.x - part.takes[0]);
+                const down = Math.max(part.y - y, 0, y - part.y - part.takes[1]);
+                return Math.hypot(across, down);
+            }),
+        );
+        for (const [i, gap] of gaps.entries()) {
+            expect(Math.min(...gap), `number ${i + 1}`).toBeGreaterThan(DISC);
+            expect(gap[i], `number ${i + 1}`).toBeLessThan(DISC + 4);
+        }
         for (const { x, y } of Object.values(AT))
             expect(x < SCREEN.width && y < SCREEN.height).toBe(true);
     });

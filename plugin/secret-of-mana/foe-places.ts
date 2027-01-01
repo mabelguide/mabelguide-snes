@@ -113,7 +113,7 @@ export const BEEN_THERE_BY: Readonly<Record<string, Step['id']>> = {
     'mountain-road': 'step-dark',
 };
 
-/** Every enemy that is told of, with the places it is met in, the first one first. */
+/** Every ordinary enemy, with the places it is met in, the first one first. */
 export const TOLD_FOES: ReadonlyMap<number, readonly string[]> = (() => {
     const told = new Map<number, string[]>();
     for (const { place, foes } of HOMES)

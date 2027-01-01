@@ -1,6 +1,7 @@
 import type { Bytes, GameState } from '@mabelguide/sdk';
 import { foeKey, personKey } from './actor-keys.js';
 import { HERO, OTHER, PLACED, RECORDS } from './addresses.js';
+import { FIGHTS } from './boss-fights.js';
 import { FOE_NAMES } from './foe-names.js';
 import { DOUBLES, FIRST_BOSS, FIRST_HERO, HELPERS, NO_FOES, TOLD_FOES } from './foe-places.js';
 import { isStand } from './keepers.js';
@@ -80,11 +81,21 @@ interface Scene {
     readonly isIn: (stretch: Stretch) => boolean;
 }
 
+/* somebody they are fighting already turns into him, with all his HP */
+const TURNED_INTO: ReadonlySet<number> = new Set(
+    FIGHTS.filter(({ isFrom }) => isFrom !== undefined).map(({ kind }) => kind),
+);
+const isBossy = (kind: number): boolean => kind >= FIRST_BOSS && kind < FIRST_HERO;
 /** A boss stands in his room as it loads, so nobody is told of him before he has been hurt. */
 function isTold({ kind, left, full }: Other): boolean {
     if (left === 0 || NO_FOES.includes(kind)) return false;
-    return kind < FIRST_BOSS && !DOUBLES.includes(kind) ? true : left < full;
+    if (TURNED_INTO.has(kind)) return true;
+    return isBossy(kind) || DOUBLES.includes(kind) ? left < full : true;
 }
+
+/** The bosses, and who comes with one, that they are fighting: by kind, as Ref tells of them. */
+export const fought = (others: readonly Other[]): number[] =>
+    others.filter(other => isBossy(other.kind) && isTold(other)).map(({ kind }) => kind);
 
 export function aroundThem({
     map,
@@ -113,7 +124,7 @@ export function aroundThem({
             return {
                 id: `near-${place}`,
                 label: FOE_NAMES[kind] ?? 'Enemy',
-                ...(TOLD_FOES.has(kind) ? { notes: foeKey(kind) } : {}),
+                ...(isBossy(kind) || TOLD_FOES.has(kind) ? { notes: foeKey(kind) } : {}),
                 ...at(foe),
                 health: { left, full },
                 ...(isBoss ? { boss: true as const } : {}),

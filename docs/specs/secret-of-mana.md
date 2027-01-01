@@ -85,13 +85,13 @@ Asked for on 2027-01-01, as the first of the blocks that bring this game to four
   that stand about are not marked.
 - **MANA-63** The two heroes the player doesn't lead are marked as people are, whichever two those are, by the names the player gave them. Whoever is led is the arrow alone. One who has fallen, or isn't along, has
   no mark, and no HP in the top line or Chat; the game keeps the numbers of one who left, and only a bit says so.
-- **MANA-64** Ref lists every enemy but bosses, with HP, the other numbers, the element whose magic hurts it twice as much, what it leaves and how often, a place it is met in and how
+- **MANA-64** Ref lists every enemy, with HP, the other numbers, the element whose magic hurts it twice as much, what it leaves and how often, a place it is met in and how
   to beat it, all from the player's own cartridge. No tip says that an element helps a blow: the game asks the one struck what element a blow is of. An enemy is named once they have been
   where it is met; one that stands there for a part of the story only, just for that part and after it; and the one at Tasnica only once its king is safe. The list can be kept to a place,
   in the order the steps lead there, and to a weakness. It and the cartridge's maps agree, both ways, on who stands where and for which part of the story.
 - **MANA-65** Each enemy and each person has the game's own drawing on the card, put together from the cartridge.
 - **MANA-66** An enemy's mark on the Map is its own drawing, and so is a person's _(the maintainer, 2027-01-01)_. The other two heroes keep the plain mark with their names, and their drawings are on their cards. One
-  without a drawing (the heroes' three doubles) keeps the plain mark. Only who stands near them is marked, so nobody is drawn there before they are met; no built map marks an enemy.
+  without a drawing (the heroes' three doubles) keeps the plain mark. Only who stands near them is marked, so nobody is drawn there before they are met; no built map marks an enemy but a beaten boss (MANA-94).
 
 ## What they have, and where it is had
 
@@ -116,7 +116,7 @@ Asked for on 2027-01-01, as the second of the blocks that bring this game to fou
 - **MANA-76** Two numbers in Items open a list: the Mana Seeds at rest and the chests opened. The number says as many as the list ticks.
 - **MANA-77** A chest in the list is named once the story has led to its place. One that shuts whether or not it was opened leaves the list.
 - **MANA-78** Every thing, piece, weapon and spell has the small picture the game's own ring has of it, built from the player's cartridge.
-- **MANA-79** A place counts as visited once the save holds a mark that only something on that place's own maps can set, though this device never saw them there. Nothing on any other map the game has sets it, but for four in no place of ours, each listed with why it tells nothing. A step that is over proves nothing by itself, for many are ticked from another place, nor does a place that lies on the way. Eighteen places have no such mark and count only once the device has seen them there.
+- **MANA-79** A place counts as visited once the save holds a mark that only something on that place's own maps can set, though this device never saw them there. Nothing on any other map the game has sets it, but for two in no place of ours and the last fight, which replays old scenes, each listed with why it tells nothing. A step that is over proves nothing by itself, for many are ticked from another place, nor does a place that lies on the way. Eighteen places have no such mark and count only once the device has seen them there.
 - **MANA-80** Who is said to save the game does: every inn and every cat but one. A step that says to save names an inn or a cat who does.
 
 ## What is there, and what is missing
@@ -139,3 +139,13 @@ Asked for on 2027-01-01, as the block after the Map's marks _(the lead: hints sa
 - **MANA-88** Each step and each of the app's five pages has a small picture from the cartridge. None shows somebody the step doesn't speak of.
 - **MANA-89** Chat offers a question only where it fits: about what is sold, forged, met or soon lost where they are, in its own place and step where players get stuck, and about HP and MP once little is left. None says a name.
 - **MANA-90** Chat has a hint in three parts for each step, and answers with it while that step is next: a nudge that names no place, the place and the one trick, and what Next says. None says who or what is at the end of it.
+
+## The bosses
+
+Asked for on 2027-01-01, as the block after the Manual _(the lead: on the Map in their fight, in Ref with picture and tip, met before named)_.
+
+- **MANA-91** Every boss, and each of the three that only come with one, has the game's own drawing, put together from the player's cartridge as he stands when the fight begins. It is his mark on the Map.
+- **MANA-92** A boss is named in Ref from the first blow that lands on him, and for good once the save holds the mark that his end sets. His room doesn't name him, nor does another's fight. Who comes with one is named
+  with him, and is not called a boss. A boss another turns into is told of at once. Where each stands agrees with the cartridge, both ways. A place where nobody but a boss is met is offered in the list only once he is.
+- **MANA-93** A boss's card has his numbers, the orb his end gives, and a tip from his own numbers and how he moves. None says that a boss can be held. One whose element changes during the fight is told to be weak to nothing.
+- **MANA-94** Where a boss was beaten is marked, ticked, by his own picture once the save says so. Until then nothing there says that a boss waits: the live mark alone shows him in his fight.

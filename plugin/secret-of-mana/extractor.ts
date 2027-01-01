@@ -73,7 +73,9 @@ export function secretOfManaExtractor(): AssetExtractor {
             if (id === WORLD) return worldOutputs(read.maps);
             const { rom } = read.maps;
             if (id === FOES_ASSET)
-                return [{ kind: 'notes', id: FOES_ASSET, json: JSON.stringify(foeNotes(rom)) }];
+                return [
+                    { kind: 'notes', id: FOES_ASSET, json: JSON.stringify(foeNotes(read.maps)) },
+                ];
             if (id === FOE_PICTURES) return foePictures(rom);
             if (id === PEOPLE_PICTURES) return peoplePictures(rom);
             if (id === ITEM_PICTURES) return itemPictures(rom);

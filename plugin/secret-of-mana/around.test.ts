@@ -2,6 +2,7 @@ import { ActorNotesFileSchema, findPinPicture, type GameState } from '@mabelguid
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { foeKey, personKey } from './actor-keys.js';
+import { FIGHT_SET, fightBytes, FOUGHT } from './boss-fights.js';
 import { COLOURS, fileOf, madeUpCartridge, SOMEBODY } from './cartridge.fixtures.js';
 import { secretOfManaExtractor } from './extractor.js';
 import { FOE_NAMES } from './foe-names.js';
@@ -15,6 +16,7 @@ const names = (actors: GameState['enemies']): string[] => (actors ?? []).map(({ 
 const RABITE = 0;
 const MANTIS = 87;
 const BRAMBLER = 103;
+const BITING_LIZARD = 122;
 
 describe('who is near', () => {
     it('MANA-60: an enemy stands where the game has it, faces its way, and shows its HP', () => {
@@ -56,7 +58,8 @@ describe('who is near', () => {
     });
 
     it('MANA-61: no boss and no double is told of before the fight with them is on', () => {
-        for (const kind of [...Array(FIRST_HERO - FIRST_BOSS).keys()].map(i => i + FIRST_BOSS))
+        const all = [...Array(FIRST_HERO - FIRST_BOSS).keys()].map(i => i + FIRST_BOSS);
+        for (const kind of all.filter(one => one !== BITING_LIZARD))
             for (const boss of [kind, ...DOUBLES]) {
                 const game = new FakeGame();
                 game.near(0, { kind: boss, left: 500, full: 500 });
@@ -64,6 +67,27 @@ describe('who is near', () => {
                 game.near(0, { kind: boss, left: 499, full: 500 });
                 expect(names(stateOf(game).enemies)).toEqual([FOE_NAMES[boss]]);
             }
+    });
+
+    it('MANA-61: the one another turns into is told of at once, with all his HP', () => {
+        const game = new FakeGame();
+        game.near(0, { kind: BITING_LIZARD, left: 350, full: 350 });
+        expect(names(stateOf(game).enemies)).toEqual(['Biting Lizard']);
+    });
+
+    it('MANA-92: a room of everybody at once names nobody of a fight, on the Map or for Ref, before the first blow', () => {
+        const kinds = [...FOUGHT.keys()].filter(kind => kind !== BITING_LIZARD);
+        expect(kinds).toHaveLength(40);
+        for (const kind of kinds) {
+            const game = new FakeGame();
+            const places = [0, 1, 2];
+            for (const i of places) game.near(i, { kind, left: 9, full: 9 });
+            expect(stateOf(game).enemies).toEqual([]);
+            expect(stateOf(game).flagSets?.[FIGHT_SET]).toEqual(fightBytes([]));
+            game.near(2, { kind, left: 8, full: 9 });
+            expect(stateOf(game).enemies).toMatchObject([{ id: 'near-2', notes: foeKey(kind) }]);
+            expect(stateOf(game).flagSets?.[FIGHT_SET]).toEqual(fightBytes([kind]));
+        }
     });
 
     it('MANA-61: a boss is marked as one, and what only comes with a boss isn’t', () => {
@@ -284,6 +308,14 @@ describe('what the cartridge says of them', () => {
             const { enemies, npcs } = stateOf(game);
             expect((enemies ?? []).map(foe => drawn(foe, 'enemy'))).toEqual(['foe-0']);
             expect((npcs ?? []).map(one => drawn(one, 'npc'))).toEqual(['person-154']);
+        });
+
+        it('of a boss, and of who comes with one, is their own picture', () => {
+            const game = new FakeGame();
+            game.near(0, { kind: MANTIS, left: 1, full: 150 });
+            game.near(1, { kind: BRAMBLER, left: 1, full: 78 });
+            const foes = need(stateOf(game).enemies, 'nobody');
+            expect(foes.map(foe => drawn(foe, 'enemy'))).toEqual(['foe-87', 'foe-103']);
         });
 
         it('stays plain for the other two heroes, whose picture is on the card', () => {

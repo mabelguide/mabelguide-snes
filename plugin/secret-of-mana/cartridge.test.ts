@@ -5,6 +5,7 @@ import { need } from '../console/need.js';
 import { foeKey, pictureId } from './actor-keys.js';
 import { ROM as AT } from './addresses.js';
 import { isOver } from './been.js';
+import { FIGHTS } from './boss-fights.js';
 import { fileOf } from './cartridge.fixtures.js';
 import { CAST_KINDS } from './cast.js';
 import { doorAt, DOORS } from './events.js';
@@ -260,10 +261,9 @@ describe.runIf(ROM)('the real cartridge', () => {
         () => {
             const maps = new Maps(read());
             const events = new Events(maps);
-            const by = [...allThatTick(maps)].map(([id, done]) => [
-                id,
-                events.thatTick(done).join(', '),
-            ]);
+            /* where a boss was beaten is judged with the fights, in boss-fights.test.ts */
+            const all = [...allThatTick(maps)].filter(([id]) => !id.startsWith('boss-'));
+            const by = all.map(([id, done]) => [id, events.thatTick(done).join(', ')]);
             expect(Object.fromEntries(by)).toEqual(TICKED_BY);
             const alone = Object.values(TICKED_BY)
                 .flatMap(all => all.split(', '))
@@ -343,8 +343,12 @@ describe.runIf(ROM)('the real cartridge', () => {
                 return pin !== undefined && !there.some(l => l.landmarks.some(p => p.id === pin));
             });
             expect(lost).toEqual([]);
-            /* MANA-66: only who stands near them is drawn */
-            expect(all.flatMap(l => l.landmarks).filter(p => p.kind === 'enemy')).toEqual([]);
+            /* MANA-66, MANA-94: only who stands near them is drawn, and where a boss was beaten, once he is */
+            const foes = all.flatMap(l => l.landmarks).filter(p => p.kind === 'enemy');
+            expect(foes.map(({ id }) => id).sort()).toEqual(
+                FIGHTS.map(({ kind }) => `boss-${kind}`).sort(),
+            );
+            expect(foes.every(p => p.hiddenWhen && p.revealWhen && p.collectedBy)).toBe(true);
             const of = (category: string) =>
                 all.flatMap(l => l.landmarks.filter(p => p.category === category));
             expect([of('chests'), of('orbs'), of('people')].map(p => p.length)).toEqual([
@@ -424,8 +428,9 @@ describe.runIf(ROM)('the real cartridge', () => {
     });
 
     it('MANA-64: every enemy has numbers, what it leaves, and but for two a way to beat it', () => {
-        const { rom } = new Maps(read());
-        const { actors } = ActorNotesFileSchema.parse(JSON.parse(JSON.stringify(foeNotes(rom))));
+        const maps = new Maps(read());
+        const { rom } = maps;
+        const { actors } = ActorNotesFileSchema.parse(JSON.parse(JSON.stringify(foeNotes(maps))));
         const told = [...TOLD_FOES.keys()];
         expect(told).toHaveLength(FIRST_BOSS - NO_FOES.length);
         for (const kind of told) {
@@ -718,7 +723,7 @@ describe.runIf(ROM)('the real cartridge', () => {
     });
 
     it(
-        'MANA-47, MANA-79: a map in no place that ticks something is one of four, each of which still does',
+        'MANA-47, MANA-79: a map in no place that ticks something, or that replays what did, is one of three, each of which still does',
         () => {
             const maps = new Maps(read());
             const events = new Events(maps);
@@ -727,9 +732,9 @@ describe.runIf(ROM)('the real cartridge', () => {
             const ticks = (map: number): boolean =>
                 all.some(condition => events.thatTick(condition, [map]).length > 0);
             /* every other one is walked with the rest, and would be named there */
-            expect([...PASSED_BY.keys()].filter(ticks)).toEqual([8, 15, 253, 488]);
+            expect([...PASSED_BY.keys()].filter(ticks)).toEqual([8, 15, 253]);
             expect(WALKED.filter(map => !partOf(map) && ticks(map))).toEqual([]);
-            expect(WALKED).toHaveLength(506);
+            expect(WALKED).toHaveLength(507);
             /* the one fight is gone on to from the fortress alone */
             const FIGHT = 1060;
             expect(WALKED.filter(map => events.comesTo(map, FIGHT).length > 0)).toEqual([249]);

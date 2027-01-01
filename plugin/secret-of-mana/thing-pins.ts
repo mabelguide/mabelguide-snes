@@ -1,5 +1,9 @@
 import { guard, type Condition, type MapLandmark } from '@mabelguide/sdk';
+import { need } from '../console/need.js';
+import { foeKey } from './actor-keys.js';
+import { FIGHTS } from './boss-fights.js';
 import { givenBy } from './events.js';
+import { FOE_NAMES } from './foe-names.js';
 import type { Part } from './gazetteer.js';
 import { DWARF_ELDER, GIFT_MARKS, giftPin, ISLANDER, KAKKARA_KING } from './guide.js';
 import { STANDS } from './keepers.js';
@@ -146,6 +150,30 @@ function stands({ map }: Part, things: readonly Thing[]): MapLandmark[] {
     );
 }
 
+/* two who are one after the other on one spot stand side by side */
+const ASIDE_PX = 24;
+
+/** Where a boss was beaten. Until then the live mark alone says where he is, so nobody is named too soon or twice. */
+export function bossPins({ map }: Part, things: readonly Thing[]): MapLandmark[] {
+    return FIGHTS.filter(one => one.map === map).map(({ kind, past, isFrom }) => {
+        const thing = things.find(one => one.kind === (isFrom ?? kind));
+        guard(thing !== undefined, () => `boss ${kind} isn't on map ${map}`);
+        const [x, y, z] = spotOf(thing);
+        const beaten = within(past);
+        return {
+            id: `boss-${kind}`,
+            label: need(FOE_NAMES[kind], `boss ${kind} has no name`),
+            notes: foeKey(kind),
+            world: [isFrom === undefined ? x : x + ASIDE_PX, y, z],
+            kind: 'enemy',
+            category: PIN_CATEGORIES.bosses,
+            hiddenWhen: { not: beaten },
+            revealWhen: beaten,
+            collectedBy: beaten,
+        };
+    });
+}
+
 /** Where a step of the story is done: drawn for Next alone. */
 function goals({ map, place }: Part, things: readonly Thing[]): MapLandmark[] {
     const events = new Set(STEPS.flatMap(({ goal }) => (goal?.map === map ? [goal.event] : [])));
@@ -175,5 +203,5 @@ export function thingPins(maps: Maps, part: Part): MapLandmark[] {
     });
     /* a seed is listed once for each way it looks */
     const once = pins.filter((pin, i) => pins.findIndex(p => p.id === pin.id) === i);
-    return [...once, ...stands(part, things), ...goals(part, things)];
+    return [...once, ...stands(part, things), ...bossPins(part, things), ...goals(part, things)];
 }

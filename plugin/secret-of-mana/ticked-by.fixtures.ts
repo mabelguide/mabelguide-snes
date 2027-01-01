@@ -32,14 +32,13 @@ const NO_LIST = 243;
 /* no door leads to the last one, and its list runs on into whatever is behind the table */
 const NO_MAP = 511;
 /**
- * Maps in no place of ours that can tick something all the same, and why that says nothing of where they have been.
- * Any other such map fails the tests.
+ * Maps that can tick something, and why that says nothing of where they have been. Any other such map in no place of
+ * ours fails the tests.
  */
 export const PASSED_BY: ReadonlyMap<number, string> = new Map([
     [8, 'the opening before the first map: nobody walks on it, and it goes on below the falls'],
     [15, 'no way, door or event leads to it'],
     [253, 'the last fight: its end shows old scenes again, and the game saves nothing of it'],
-    [488, 'a fight that only the fortress itself goes on to'],
 ]);
 /** Every other map the cartridge has a list for, in a place of ours or in none. */
 export const WALKED: readonly number[] = Array.from({ length: MAPS }, (_, map) => map).filter(

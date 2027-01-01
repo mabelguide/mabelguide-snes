@@ -2,7 +2,8 @@ import type { Bytes, GameState } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { need } from '../console/need.js';
 import { HERO, MAPS, MOMENT_BYTES, PLACED, RAM, RECORDS } from './addresses.js';
-import { aroundThem, othersIn, type Other } from './around.js';
+import { aroundThem, fought, othersIn, type Other } from './around.js';
+import { FIGHT_SET, fightBytes } from './boss-fights.js';
 import { BAG_BYTES, goodsIn, idsOf, weaponOf } from './carried.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
 import { GAME_ID, US_BUILD } from './game-id.js';
@@ -320,6 +321,7 @@ function stateOf(raw: Raw, party: readonly Hero[], asOf: number, tracked: Tracke
         ...(inHand === undefined ? {} : { equipped: weaponId(inHand) }),
         flagSets: {
             ...spells.flagSets,
+            ...(tracked.has('around') ? { [FIGHT_SET]: fightBytes(fought(raw.others)) } : {}),
             ...(tracked.has('story') ? { [STORY_SET]: [...raw.story] } : {}),
         },
         counters,

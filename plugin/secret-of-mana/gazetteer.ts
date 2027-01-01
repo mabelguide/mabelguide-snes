@@ -160,7 +160,7 @@ const PLACES: readonly (readonly [id: string, name: string, parts: Told])[] = [
         [
             ['hall', 312],
             ['spiral', 313],
-            ['round room', 314],
+            ['round room', 314, 495],
             ['rooms', 269],
             ['the seed’s chamber', 276],
         ],
@@ -482,6 +482,7 @@ const PLACES: readonly (readonly [id: string, name: string, parts: Told])[] = [
             ['hall', 368, 369, 373, 374],
             ['side room', 371, 372],
             ['the seed’s chamber', 375],
+            ['the dark', 489],
         ],
     ],
     [
@@ -540,6 +541,7 @@ const PLACES: readonly (readonly [id: string, name: string, parts: Told])[] = [
             ['rooms', 243, 244, 248, 249, 250],
             ['great floor', 251],
             ['far floor', 245, 246],
+            ['the dark', 488, 253],
         ],
     ],
 ];

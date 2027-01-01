@@ -17,6 +17,7 @@ import { HAD_CONDITIONS } from './keepers.js';
 import { LISTS } from './lists.js';
 import { TAB_ICONS } from './looks.js';
 import { MANUAL, MANUAL_PAGES } from './manual.js';
+import { FIGHT_SET } from './boss-fights.js';
 import { STORY_SET } from './marks.js';
 import { HEROES, SPELLS } from './names.js';
 import { CATEGORY_LIST } from './pin-categories.js';
@@ -29,7 +30,7 @@ const LOW = 0.25;
 const catalogue: Catalogue = {
     items: ITEMS,
     counters: COUNTERS,
-    flagSets: [spellSet(2), spellSet(3), STORY_SET],
+    flagSets: [spellSet(2), spellSet(3), STORY_SET, FIGHT_SET],
     counterRow: [{ kind: 'count', counter: 'money' }],
     levelProgress: LEVEL_PROGRESS,
     itemGuide: [...ITEM_GUIDE],
