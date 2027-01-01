@@ -4,13 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { PERSON, RAM, ROM as WHERE, SAVE } from './addresses.js';
 import { CAST_BY_FIGURE } from './cast.js';
+import { drawFigure, figureId } from './figures.js';
 import { Gazetteer } from './gazetteer.js';
+import { ITEMS } from './held.js';
+import { PLACE_NUMBERS } from './hint-places.js';
+import { placeId } from './places.js';
 import { PEOPLE } from './save.js';
 import { ordersOf } from './scripts.js';
 import { everyScript } from './scripts.fixtures.js';
 import { STEPS } from './steps.js';
 import { HEALS, MENDS, RANKS, THING_NOTES } from './thing-notes.js';
 import { GIVERS, KEEPERS, openedMark, PRESENTS } from './thing-places.js';
+import { THING_FIGURES } from './thing-pictures.js';
 import { THING_NAMES } from './things.js';
 
 /* What is said of the things, against the cartridge's own table of them and its scripts (.env.local.example). */
@@ -161,6 +166,22 @@ describe.runIf(ROM)('the real cartridge’s things', () => {
         expect([...usedOn].filter(thing => !needs.has(thing)).sort((a, b) => a - b)).toEqual(
             BESIDE_THE_STORY,
         );
+    });
+
+    it('EB-78: a thing with a picture has it drawn, and the pack asks for no other', () => {
+        for (const [thing, figure] of THING_FIGURES) {
+            const { pixels, width, height } = drawFigure(rom(), figure);
+            const drawn = pixels.filter((alpha, i) => i % 4 === 3 && alpha > 0).length;
+            /* the lost lens is one dot, and the truffle nothing at all */
+            expect(drawn / (width * height), THING_NAMES[thing]).toBeGreaterThan(0.1);
+        }
+        const icons = ITEMS.flatMap(({ id, icon }) => (icon === undefined ? [] : [`${id} ${icon}`]));
+        expect(icons).toEqual([...THING_FIGURES].map(([thing, figure]) => `thing_${thing} ${figureId(figure)}`));
+    });
+
+    it('EB-82: a hint answers in every place there is', () => {
+        const places = new Set(world().floors.map(f => f.place));
+        expect(new Set(PLACE_NUMBERS.map(placeId))).toEqual(places);
     });
 
     it('EB-75: whoever is named on the Map stands somewhere', () => {

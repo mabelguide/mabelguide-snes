@@ -16,6 +16,7 @@ import {
 } from './foes-near.js';
 import { GAME_ID, US_BUILD } from './game-id.js';
 import { STORY_SET } from './marks.js';
+import { nextFlags } from './next.js';
 import {
     COLOURS_A_SET,
     headingOf,
@@ -60,6 +61,8 @@ export const STORED_SET = 'stored';
 export const STORED_COUNT = 'storedCount';
 /** Whether what they carry is all of it known. */
 export const THINGS_READ = 'thingsRead';
+/** Whether a fight is on. */
+export const FIGHTING = 'fighting';
 
 interface Raw {
     readonly isLed: boolean;
@@ -159,7 +162,7 @@ function countersOf({ party, money, bank, stored, story }: Save, tracked: Tracke
     return counters;
 }
 
-function stateOf({ save, x, y, facing, ...raw }: Raw, asOf: number, tracked: Tracked): GameState {
+function stateOf({ save, x, y, facing, isFighting, ...raw }: Raw, asOf: number, tracked: Tracked): GameState {
     const { party, stored, story } = save;
     const [wx, wy, wz] = toWorld(x, y);
     /* one list: a thing left off reads as not held, so it is given only when all of it is read */
@@ -191,7 +194,7 @@ function stateOf({ save, x, y, facing, ...raw }: Raw, asOf: number, tracked: Tra
                 : {}),
         },
         objectives: {},
-        flags: { [THINGS_READ]: isAllRead },
+        flags: { [THINGS_READ]: isAllRead, ...(tracked.has('fighters') ? { [FIGHTING]: isFighting } : {}) },
         counters: countersOf(save, tracked),
     };
 }
@@ -232,6 +235,8 @@ class Session {
     private last: GameState | null = null;
     private stay: Stay | null = null;
     private met: readonly number[] = [];
+    /* what is next, of the marks it was last asked for */
+    private next: { readonly marks: string; readonly flags: Record<string, boolean> } | null = null;
 
     constructor(
         private readonly memory: GameMemory,
@@ -284,7 +289,7 @@ class Session {
             this.last = stillSaid(this.last);
             return { says: this.last };
         }
-        const now = this.withThoseAbout(raw, stateOf(raw, asOf, this.tracked));
+        const now = this.withNext(this.withThoseAbout(raw, stateOf(raw, asOf, this.tracked)));
         this.last =
             raw.isFighting && this.last
                 ? { ...now, locationId: this.last.locationId, position: this.last.position }
@@ -298,6 +303,13 @@ class Session {
         const { marks, met } = about(raw, this.met, this.tracked);
         this.met = met;
         return { ...state, ...marks, flagSets: { ...state.flagSets, ...metFlags(met) } };
+    }
+
+    private withNext(state: GameState): GameState {
+        const marks = state.flagSets?.[STORY_SET]?.join();
+        if (marks === undefined) return state;
+        if (this.next?.marks !== marks) this.next = { marks, flags: nextFlags(state) };
+        return { ...state, flags: { ...state.flags, ...this.next.flags } };
     }
 
     private isSettled({ tiles, colours, x, y, frames, isFighting }: Raw): boolean {

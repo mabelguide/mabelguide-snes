@@ -108,3 +108,12 @@ own words, and nothing told before he comes to it.
 - **EB-75** Somebody he has met is on the Map by name, where they are at that point of the story.
 - **EB-76** Who has something for him is marked once he has been where they are, without saying who, and ticked as it is given.
 - **EB-77** A step says what the game asks for there, where its scripts do.
+- **EB-78** The few things the game draws anywhere have that picture in the Inventory. Every other one is its name, as in the game.
+
+## Chat
+
+- **EB-80** Chat knows who is with him, each one's level, HP, PP, gear and how full their bag is, the money, the presents opened, and in a fight
+  who is before him with the HP left; of the story's fights, how each is won. On the title it knows nothing.
+- **EB-81** Each question is offered only while it fits, and none names a friend, an enemy or a place before its time.
+- **EB-82** There is a hint for every step, in three parts that say more each time. It answers only while Next is that step, wherever he is, and the
+  last part is what Next says.

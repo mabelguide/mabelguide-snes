@@ -4,6 +4,7 @@ import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { need } from '../console/need.js';
 import { CAST_FIGURES } from './cast.js';
 import { figurePicture } from './figures.js';
+import { THING_FIGURES } from './thing-pictures.js';
 import { foeOutputs } from './foe-notes.js';
 import { Gazetteer, type Floor } from './gazetteer.js';
 import { onScreenPicture } from './on-screen-picture.js';
@@ -72,7 +73,7 @@ export function earthboundExtractor(): AssetExtractor {
             if (id === FOES_ASSET) return foeOutputs(gazetteer);
             if (id === MANUAL_ASSET) {
                 const { rom } = gazetteer.world;
-                return [onScreenPicture(rom), ...CAST_FIGURES.map(figure => figurePicture(rom, figure))];
+                return [onScreenPicture(rom), ...[...CAST_FIGURES, ...THING_FIGURES.values()].map(figure => figurePicture(rom, figure))];
             }
             return placeOutputs(gazetteer, need(places.get(id), `no part called ${id}`));
         },

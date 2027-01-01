@@ -219,11 +219,12 @@ describe('the Manual’s pictures', () => {
         [255, 0, 0, 255],
     ];
 
-    it('EB-62: every picture the page of people names is built, once', () => {
+    it('EB-62, EB-78: every picture the page of people and the Inventory name is built, once', () => {
         const named = section('who-is-who').entries.flatMap(e => e.icon ?? []);
         expect(named).toHaveLength(CAST_FIGURES.length);
-        expect(outputs.map(o => o.id).sort()).toEqual([ON_SCREEN.picture, ...named].sort());
-        expect(new Set(named).size).toBe(named.length);
+        const all = [...named, ...pack.catalogue.items.flatMap(i => i.icon ?? [])];
+        expect(outputs.map(o => o.id).sort()).toEqual([ON_SCREEN.picture, ...all].sort());
+        expect(new Set(all).size).toBe(all.length);
     });
 
     it('EB-62: somebody is drawn as they face us, turned round where the game turns them', () => {

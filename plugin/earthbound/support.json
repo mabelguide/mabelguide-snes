@@ -176,12 +176,13 @@
       "seen": "Saves players shared, on the gaming PC, 2026-12-31: HP and PP, in a fight too, rolling as the game's meter did"
     },
     "items.level": {
-      "state": "partial",
-      "note": "Level and experience of each. How much is missing for the next level isn’t shown",
-      "seen": "Held by a test, run 2027-01-01: “on recorded runs each one’s experience fits their level by the game’s own table”"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “on recorded runs each one’s experience fits their level by the game’s own table” and “is of whoever walks with him, HP and PP as the meters show them”"
     },
     "items.gamePictures": {
-      "state": "no"
+      "state": "partial",
+      "note": "The four things the game draws anywhere. It lists the other 249 by name, and has no picture of them",
+      "seen": "Held by a test, run 2027-01-01: “a thing with a picture has it drawn, and the pack asks for no other”"
     },
     "items.details": {
       "state": "yes",
@@ -281,13 +282,16 @@
       "seen": "Held by tests, run 2027-01-01: “says nothing before anything has happened, and one thing more at a time” and “is told once he has been through where it lives, or once it has come there too”"
     },
     "chat.knowsYourGame": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “who is with him, how they are, what they wear and carry, and the money” and “in a fight, who is before him, the HP left, and how one of the story’s is won”"
     },
     "chat.suggestions": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “each is there only while it fits” and “what one mends waits for who can”"
     },
     "chat.hints": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “each answers while Next is its step, and no other then, a part more at a time” and “the file is what the hints make, one for each step”"
     }
   },
   "notInGameReasons": {

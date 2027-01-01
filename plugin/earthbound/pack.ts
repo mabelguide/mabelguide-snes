@@ -7,8 +7,11 @@ import {
     type PackViewContext,
     type StatusStripView,
 } from '@mabelguide/sdk';
+import { CARRIED } from './addresses.js';
+import { BOSSES } from './bosses.js';
+import { CHIPS } from './chips.js';
 import { FOE_NOTES_FILE, FOES_REFERENCE } from './foe-reference.js';
-import { MET_SET } from './foes.js';
+import { foeName, MET_SET } from './foes.js';
 import { GAME_ID } from './game-id.js';
 import { GUIDE } from './guide.js';
 import { HELD_CONDITIONS, HELD_COUNTERS, HELD_LAYOUTS, ITEMS } from './held.js';
@@ -17,9 +20,10 @@ import { STORY_SET } from './marks.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS } from './places.js';
 import { PRESENTS_LIST } from './presents-list.js';
-import { PRESENTS_OPENED } from './presents.js';
-import { PEOPLE } from './save.js';
-import { LEADER, personCounter, STORED_SET, thingsSet } from './source.js';
+import { PRESENT_MARKS, PRESENTS_OPENED } from './presents.js';
+import { PEOPLE, WORN_PLACES } from './save.js';
+import { carriedCounter, FIGHTING, LEADER, personCounter, STORED_SET, thingsSet } from './source.js';
+import { THING_NAMES } from './things.js';
 
 const LOW = 0.25;
 
@@ -38,7 +42,7 @@ const catalogue: Catalogue = {
     conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS },
     collectibles: [PRESENTS_LIST],
     actorNotes: { file: FOE_NOTES_FILE, reference: FOES_REFERENCE },
-    chips: [],
+    chips: CHIPS,
     pinRules: [],
     pinCategories: CATEGORY_LIST,
 };
@@ -70,18 +74,51 @@ function statusStrip(
     };
 }
 
+/* one who walks with him: nobody else has a number */
+function personLine(name: string, who: number, { counters = {} }: GameState): string[] {
+    const of = (key: Parameters<typeof personCounter>[1]): number | undefined => counters[personCounter(who, key)];
+    const [level, hp, maxHp, pp, maxPp] = [of('level'), of('hp'), of('maxHp'), of('pp'), of('maxPp')];
+    if (level === undefined) return [];
+    const worn = WORN_PLACES.flatMap(place => {
+        const thing = of(place);
+        return thing === undefined ? [] : (THING_NAMES[thing] ?? []);
+    });
+    const bag = counters[carriedCounter(who)];
+    return [
+        [
+            `${name}: level ${level}, ${hp}/${maxHp} HP, ${pp}/${maxPp} PP`,
+            ...(worn.length > 0 ? [`wears ${worn.join(', ')}`] : []),
+            ...(bag === undefined ? [] : [`carries ${bag} of ${CARRIED} things`]),
+        ].join('; '),
+    ];
+}
+
+/* who is in the fight with him, and how the story's ones are beaten */
+function foeLines({ flags, enemies = [] }: GameState): string[] {
+    if (!flags[FIGHTING]) return [];
+    return enemies.map(({ label, health }) => {
+        const boss = BOSSES.find(({ numbers }) => numbers.some(number => foeName(number) === label));
+        const left = health ? `, ${health.left} of ${health.full} HP left` : '';
+        return `In the fight: ${label}${left}.${boss ? ` ${boss.how}` : ''}`;
+    });
+}
+
 /** What the chat is told beside the items themselves. */
 function describe(
     state: GameState,
     context: PackViewContext = noLabelsContext(catalogue),
 ): string[] {
     if (state.locationId === MENUS) return [];
-    const { money } = state.counters ?? {};
+    const { money, bank, [PRESENTS_OPENED]: opened } = state.counters ?? {};
     const leader = leaderOf(state);
     return [
         `at ${placeName(state.locationId, context)}`,
         ...(leader ? [`led by ${leader.name}, ${leader.hp}/${leader.maxHp} HP`] : []),
+        ...PEOPLE.flatMap((name, i) => personLine(name, i + 1, state)),
         ...(money === undefined ? [] : [`$${money} on hand`]),
+        ...(bank === undefined ? [] : [`$${bank} in the bank`]),
+        ...(opened === undefined ? [] : [`${opened} of ${PRESENT_MARKS.length} presents opened`]),
+        ...foeLines(state),
     ];
 }
 

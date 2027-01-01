@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (7), wayfind UI |
+| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (7), chips, hints, wayfind UI |
 
-**3.5 stars: 72%**
+**4 stars: 78%**
 
-Map 19 of 29, Items 6 of 9, Missions 4 of 7, Manual 13 of 14, Chat 0 of 3
+Map 19 of 29, Items 7 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
 
 Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); Timeline or best results (The game has no timetable, and no table of best results)
 
@@ -74,13 +74,14 @@ one shown is the one read here, so Mabel's number rolls with the screen's: 260 d
 
 Missions is the story in 8 chapters of short steps, with the eight melodies under Side Quests and all the presents in a list by town. Ref is a manual in our own words: how
 things stood, the story as far as he is, how to play, each move and PSI with its buttons and levels, a fight's screen with its parts
-numbered, who is who with the game's own figures, and every enemy.
+numbered, what each thing does and where it is had, who is who with the game's own figures, and every enemy.
 
 ## Limitations
 
 - **Not shown:** two things alike in one person's bag show as one.
 - **Not shown:** ills, the names the player gave, and how much experience is missing for the next level: the game's table of it stays in the cartridge.
-- **Not shown:** pictures of things. The game lists them by name, and a thing's record holds no picture; six of them stand somewhere as a figure.
+- **Not shown:** pictures of things. The game lists them by name, and a thing's record holds no picture. Four are drawn somewhere as a figure, and those have it: the
+  Teddy bear, the Jar of Fly Honey, the Hawk eye and the Bicycle.
 - **Not shown:** of who gives a thing, somebody who phones or comes by themselves has no mark: they stand nowhere.
 - **Not shown:** at the very end the game doesn't save, so the last step never ticks.
 - **Can be wrong:** 28 of the 2,560 squares the sheet is divided into hold pieces of more than one room of the same place. There the
