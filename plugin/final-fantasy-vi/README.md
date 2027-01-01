@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Final Fantasy VI](README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), wayfind UI |
+| [Final Fantasy VI](README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), chips, wayfind UI |
 
-**3.5 stars: 76%**
+**4 stars: 78%**
 
-Map 20 of 29, Items 8 of 9, Missions 5 of 7, Manual 11 of 14, Chat 1 of 3
+Map 20 of 29, Items 8 of 9, Missions 5 of 7, Manual 11 of 14, Chat 2 of 3
 
-Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); Timeline or best results (The game has no timetable, and no table of best results)
+Not in this game: 3D tilt (The game is flat, or each place is one painting); Height shading (The ground of the game has no height); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
@@ -66,6 +66,9 @@ A tap on a thing says what it is good for, in our words, with its power or defen
 it; the towns that sell it now, of those the story lets him go to; a chest left closed on the way; and, once bets can be made, what
 to bet for it. "Show on map" opens the shop or the chest. Every shop's goods are followed as the story changes them.
 
+Chat offers questions that fit the moment: how to beat whom he fights, by name; one of its own for eight steps where players get stuck
+or can't come back; what a shop he stands in has for him; and espers, bets, levels and GP. It has no written hints yet.
+
 The level bar says how much experience whoever leads needs for the next level.
 
 Missions is the story in 14 chapters of short steps. While the party is in three, Next follows whoever is led. Where the
@@ -88,8 +91,9 @@ story's fights by the step they are in; and the enemies already fought.
 - **Not shown:** of what no shop sells, chests in places one can't go back to, and what somebody hands over. Who can steal it is on the enemy's card.
 - **Not shown:** a picture for each thing: the game has one for each kind, a sword or a ring, so Items has their names.
 - **Can be wrong:** an enemy's HP goes down up to a second before the game shows the number: it has done the sum by then.
-- **Can be wrong:** not seen in play, on the Map: a fight of the story, an enemy that joins or hides, one that turns into another, and an attack
-  from behind. What the cartridge's own code does then is what the reader follows.
+- **Can be wrong:** not seen in play, on the Map: a fight of the story, an enemy that joins or hides, one that turns into another, an attack
+  from behind, and how far apart they stand on a world's map. What the cartridge's own code does then is what the reader follows.
+- **Can be wrong:** how far the next level is comes from the cartridge's table: it was not held against the game's own page.
 - **Can be wrong:** at the very end the game doesn't save, so its last step never ticks.
 - **Can be wrong:** two of the story's fights, both up in the air, come seconds after the only
   mark the game sets for them: their enemies are in Ref, and Next moves on, a moment before they are beaten.
@@ -99,7 +103,7 @@ story's fights by the step they are in; and the enemies already fought.
 - **Can be wrong:** somebody who knows no spell has MP here; the game's own menu leaves it out.
 - **Can be wrong:** HP and MP are left out for a second or two as a fight ends.
 - **Can be wrong:** a chest in a place the story has shut for good stays a chest not opened: a pin can't say it is missed.
-- **Can be wrong:** what an item is good for is our reading of its record on the cartridge, and was not tried in play.
+- **Can be wrong:** what an item is good for is our reading of its record on the cartridge, and was not tried in play. Nor were the questions in Chat.
 - **Not supported:** the Japanese cartridge, version 1.0, the PlayStation and later versions, translations and randomizers.
 - **Not supported:** other cores than Snes9x, and Windows.
 

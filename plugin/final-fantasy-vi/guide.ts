@@ -83,6 +83,20 @@ export function reached(chapter: Chapter, step: Step): Condition | undefined {
     return last && past(last)[0];
 }
 
+/** The name of: he is on this very step, come to it and not yet past it. */
+export const onStep = (id: string): string => `on-${id.slice('step-'.length)}`;
+const ON_STEP: Record<string, Condition> = Object.fromEntries(
+    CHAPTERS.flatMap(chapter =>
+        chapter.steps.map(step => {
+            const [from, done] = [reached(chapter, step), doneOf(step)];
+            return [
+                onStep(step.id),
+                { all: [...(from ? [from] : []), ...(done ? [{ not: done }] : [])] },
+            ] as const;
+        }),
+    ),
+);
+
 /** When one of its fights is won: by the game's own mark for it, or once the step is over. */
 export function wonOf(chapter: Chapter, step: Step, { won, gone }: Fight): Condition | undefined {
     const over = doneOf(step);
@@ -173,7 +187,7 @@ export const GUIDE: Pick<
     Catalogue,
     'conditions' | 'missions' | 'missionSections' | 'walkthrough' | 'reference' | 'manual'
 > = {
-    conditions: CONDITIONS,
+    conditions: { ...CONDITIONS, ...ON_STEP },
     ...SIDE_QUESTS,
     walkthrough,
     reference: [...MANUAL_PAGES, fights],

@@ -7,6 +7,7 @@ import {
     type PackViewContext,
     type StatusStripView,
 } from '@mabelguide/sdk';
+import { CHIPS } from './chips.js';
 import { FLAG_SETS } from './flags.js';
 import { FOES_FILE, FOES_REFERENCE } from './foes.js';
 import { GAME_ID } from './game-id.js';
@@ -56,7 +57,7 @@ const catalogue: Catalogue = {
     itemGuide: [...ITEM_GUIDE],
     levelProgress: LEVEL_COUNTERS,
     collectibles: [...LISTS],
-    chips: [],
+    chips: CHIPS,
     pinRules: STORY_PIN_RULES,
     pinCategories: CATEGORY_LIST,
     actorNotes: { file: FOES_FILE, reference: FOES_REFERENCE },

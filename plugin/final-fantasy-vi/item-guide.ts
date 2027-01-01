@@ -92,7 +92,7 @@ const townName = (town: string): string => `in-${actorLabelToSlug(town).replaceA
 const sellsName = (shop: number): string => `sells-${shop}`;
 const beenName = (been: string): string => `been-${been}`;
 const closedName = ([, bit]: Chest): string => `closed-${bit}`;
-const BETS_OPEN = 'bets-open';
+export const BETS_OPEN = 'bets-open';
 
 /* the town still stands, and he has come to it since the world turned, if it has */
 function beenTo(town: string): Condition {
