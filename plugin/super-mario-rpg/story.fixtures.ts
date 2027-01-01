@@ -47,3 +47,20 @@ export function moments(): Moment[] {
         return moment;
     });
 }
+
+/** Whom or what he meets, and the first step that may say so, the one after he does: none for the
+ * story's own secrets. Held against the steps and side quests, and against every mark that moves. */
+export const MAY_SAY: ReadonlyArray<readonly [RegExp, may: Step['id'] | null]> = [
+    [/\bMallow\b/, 'step-thief'],
+    [/\bCroco\b/, 'step-siege'],
+    [/\bMack\b|\bBelome\b|\bBowyer\b|\bPunchinello\b/, 'step-cart'],
+    [/\bGeno\b/, 'step-mines'],
+    [/\bToadstool\b/, 'step-hill'],
+    [/\bBowser\b/, 'step-tower'],
+    [/\bBooster\b(?! (?:Pass|Tower|Hill))/, 'step-tower'],
+    [/\bYaridovich\b/, 'step-shed'],
+    [/\bNimbus Land\b/, 'step-statue-maker'],
+    [/\bprince\b|\bValentina\b|\bDodo\b|\bAxem/i, null],
+    [/\bfactory\b/i, 'step-clerk'],
+    [/\bSmithy\b|\bExor\b|\bCulex\b|\bJinx\b/, null],
+];

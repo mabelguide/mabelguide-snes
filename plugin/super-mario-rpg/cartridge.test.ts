@@ -9,7 +9,7 @@ import { fileOf } from './cartridge.fixtures.js';
 import { superMarioRpgExtractor } from './extractor.js';
 import { FIGHTS_AT_A_TOUCH, foeAt, FOE_SPRITES } from './around.js';
 import { FOE_NAMES } from './foe-names.js';
-import { BOSSES, TOLD_FOES } from './foe-places.js';
+import { BOSS_FOES, BOSSES, TOLD_FOES } from './foe-places.js';
 import { foeName } from './foes.js';
 import { US_BUILD } from './game-id.js';
 import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
@@ -17,7 +17,7 @@ import { groundOf } from './ground.js';
 import { placeOf, type Mark } from './marks.js';
 import { MOVES_OF } from './moves.js';
 import { NAMED_PEOPLE, PEOPLE_SPRITES, personName } from './people.js';
-import { PLACES } from './places.js';
+import { floorWith, PLACES } from './places.js';
 import { goalSpot } from './room-pins.js';
 import { floorsOf, roomOf, thingsOf, waysOf } from './rooms.js';
 import { leadsOf, marksSetBy } from './scripts.js';
@@ -33,6 +33,7 @@ import {
 import { spritePicture } from './sprites.js';
 import { SIDES } from './side-quests.js';
 import { STEPS } from './steps.js';
+import { MAY_SAY } from './story.fixtures.js';
 import { nameAt, thingNameOf } from './text.js';
 import { THING_NAMES } from './things.js';
 
@@ -334,6 +335,96 @@ describe.runIf(ROM)('the real cartridge', () => {
                 `${event}`,
             ).toBe(true);
         }
+    });
+
+    /* a mark's name is drawn at every spoiler level */
+    describe('a mark that moves', () => {
+        const talkers = (rom: Cartridge) =>
+            allThings(rom).flatMap(({ kind, starts, event, room, sprite }) => {
+                const name = kind === 'thing' && starts >= 1 && starts <= 5 ? personName(sprite, event) : undefined;
+                return name === undefined ? [] : [{ name, event, room }];
+            });
+        const foesSentBy = (rom: Cartridge, event: number): number[] =>
+            eventsFrom(rom, event).flatMap(e => packsSentBy(rom, e).flatMap(pack => foesOfPack(rom, pack & 0xff)));
+        const isNameOf = (name: string, foes: readonly number[]): boolean =>
+            foes.some(foe => BOSS_FOES.has(foe) && FOE_NAMES.get(foe) === name);
+
+        it('SMRPG-31: names nobody he fights by talking to him, or as he comes into that room', () => {
+            const rom = new Cartridge(read(), hirom);
+            const everyBoss = [...BOSS_FOES];
+            const fighters = talkers(rom).filter(({ event }) => fights(rom, event));
+            expect(new Set(fighters.map(({ room }) => room))).toContain(255);
+            /* he has fought or talked his way past that one in the tower, and a cake is what he fights here */
+            expect(fighters.filter(({ name }) => isNameOf(name, everyBoss)).map(t => `${t.name} ${t.event}`)).toEqual([
+                'Booster 663',
+            ]);
+            const inRoom = talkers(rom).filter(({ name, room }) => {
+                const entry = eventOnEntry(rom, room);
+                const foes = [
+                    ...(entry === undefined ? [] : foesSentBy(rom, entry)),
+                    ...BOSSES.filter(({ rooms = [] }) => rooms.includes(room)).flatMap(b => [...b.foes, ...(b.others ?? [])]),
+                ];
+                return isNameOf(name, foes);
+            });
+            expect(inRoom).toEqual([]);
+        });
+
+        it.each(MAY_SAY)('SMRPG-29, SMRPG-31: gives nobody away: %s, before %s', (word, may) => {
+            const rom = new Cartridge(read(), hirom);
+            const at = STEPS.findIndex(({ id }) => id === may);
+            const spot = { place: 0, x: 0, y: 0, height: 0, way: 0, isShown: true };
+            const foes = allThings(rom).flatMap(({ kind, starts, event, pack, room, sprite }) => {
+                const foe = foeAt({ ...spot, kind: kind === 'monster' ? 2 : 0, starts, event, pack: pack & 0xff, sprite });
+                return foe === undefined ? [] : [{ name: FOE_NAMES.get(foe) ?? '', event, room }];
+            });
+            const all = [...talkers(rom), ...foes];
+            expect(all.length).toBeGreaterThan(800);
+            const early = all.filter(({ name, room }) => {
+                const place = floorWith(room)?.place.id;
+                const own = STEPS.findIndex(s => s.room === room);
+                const first = own < 0 ? STEPS.findIndex(s => floorWith(s.room)?.place.id === place) : own;
+                return word.test(name) && (may === null || first < at);
+            });
+            /* she is only in her own room once she is home, and the Map calls it hers from the start */
+            const isHome = (t: (typeof early)[number]): boolean => t.name === 'Toadstool' && t.room === 20;
+            expect([...new Set(early.filter(t => !isHome(t)).map(t => `${t.room} ${t.name}`))]).toEqual([]);
+        });
+    });
+
+    it('SMRPG-29: whoever fights at a touch and isn’t marked is a boss, or nobody to see', () => {
+        const rom = new Cartridge(read(), hirom);
+        const left = allThings(rom).filter(
+            ({ kind, starts, event }) =>
+                kind === 'thing' &&
+                starts > 5 &&
+                !FIGHTS_AT_A_TOUCH.includes(event) &&
+                (fights(rom, event) || packsSentBy(rom, event).length > 0),
+        );
+        expect([...new Set(left.map(({ event, sprite }) => `${event} ${sprite}`))].sort()).toEqual([
+            /* a Toad who is being chased */
+            '1422 64',
+            '1768 455',
+            /* nothing is drawn: they jump out of the grass */
+            '2311 1023',
+            '2313 1023',
+            /* what sits on the pipes looks like the boss after them, and brings others */
+            '2479 458',
+            '2480 458',
+            '2481 458',
+            '2482 458',
+            '2483 458',
+            '2556 458',
+            '3121 455',
+            '3201 48',
+            /* a trampoline, stones with faces, and a machine */
+            '3213 100',
+            '3327 214',
+            '3327 215',
+            '3335 103',
+            '3338 99',
+            '3706 1023',
+            '373 480',
+        ]);
     });
 
     it('SMRPG-31: everybody in a room he can talk to has a name, and no name is for nobody', () => {

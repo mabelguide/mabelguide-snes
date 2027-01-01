@@ -130,7 +130,7 @@ export const TOLD: readonly Told[] = [
             seenWhen: bossSeen(boss),
             place: boss.place,
             ...(boss.foes.includes(foe) ? { tip: boss.tip } : {}),
-            isBoss: true,
+            isBoss: boss.foes.includes(foe),
         })),
     ),
 ];

@@ -1,6 +1,7 @@
 /*
  * Who can be talked to, by the picture the field draws of them: the running game holds that and the
  * event a talk starts, never a name. One the game itself names as he speaks is told by both.
+ * A name here is drawn at every spoiler level, so nobody has the name of a boss he is still to be.
  * `cartridge.test.ts` finds each of them in a room.
  */
 
@@ -23,19 +24,20 @@ const FOLK: ReadonlyArray<readonly [name: string, ...sprites: number[]]> = [
     ['Booster', 0x32],
     ['King Nimbus', 0x35],
     ['Queen Nimbus', 0x36],
-    ['Johnny', 0x37],
+    /* three who fight him in that very room before they talk */
+    ['Captain', 0x37],
+    ['Wizard', 0x81],
+    ['Teacher', 0xcf],
     ['Frogfucius', 0x3a],
     ['Thwomp', 0x3c],
     ['Toadofsky', 0x50],
     ['Hinopio', 0x6b],
-    ['Magikoopa', 0x81],
     ['Knife Guy', 0x86],
     ['Elder', 0xa3, 0xa4],
     ['Monstermama', 0xa5],
     ['Garro', 0xa6],
     ['Dr. Topper', 0xaa],
     ['Grate Guy', 0xb1],
-    ['Jinx', 0xcf],
     ['Toadstool', 0x07],
     ['Bowser', 0x0d],
     /* he says who he is once he is spoken to */
@@ -48,7 +50,7 @@ const FOLK: ReadonlyArray<readonly [name: string, ...sprites: number[]]> = [
     ['Goomba', 0x106],
     ['Piranha Plant', 0x107],
     ['Goby', 0x109],
-    ['Bandana Red', 0x10b],
+    ['One of the crew', 0x10b],
     ['Rat Funk', 0x10f],
     ['Dry Bones', 0x113],
     ['Chow', 0x150],
@@ -73,9 +75,8 @@ const NAMED: ReadonlyArray<readonly [name: string, sprite: number, ...events: nu
     ['Mushroom Boy', 0xb3, 1172],
     ['Chef Torte', 0x18e, 630],
     ['Apprentice', 0x18e, 631],
-    ['Jagger', 0x100, 2066],
-    /* the crew on his ship, once he is beaten */
-    ['Bandana Blue', 0x14b, 3301, 3302],
+    ['Pupil', 0x100, 2066],
+    ['One of the crew', 0x14b, 3301, 3302],
 ];
 
 /* the event of somebody who says nothing, and that of a lamp */

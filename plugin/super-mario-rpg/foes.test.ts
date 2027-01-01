@@ -122,6 +122,16 @@ describe('the enemies', () => {
             expect(foes.map(tipOf)).toEqual(foes.map(() => tip));
             expect(others.map(tipOf)).toEqual(others.map(() => undefined));
         }
+        /* they are no bosses: no advice of his, no ring of his, and not under Bosses */
+        const helpers = BOSSES.flatMap(({ others = [] }) => others);
+        expect(helpers.length).toBeGreaterThan(15);
+        for (const n of helpers) {
+            expect(foe(n), `${n}`).not.toHaveProperty('filters');
+            const game = new FakeGame();
+            game.foe(0, n, 5, 9);
+            game.fight();
+            expect(need(game.look(), 'no state').enemies?.[0], `${n}`).not.toHaveProperty('boss');
+        }
         /* the one in the wreck's chest calls four whom magic does hurt */
         expect([tipOf(87), tipOf(93)]).toEqual([expect.stringMatching(/Magic does nothing/), undefined]);
     });

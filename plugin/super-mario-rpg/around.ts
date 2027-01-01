@@ -1,7 +1,7 @@
 import type { GameState } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
 import { foeKey, personKey } from './actor-keys.js';
-import { BOSS_FOES, TOLD_FOES } from './foe-places.js';
+import { BOSS_FOES, LEADS, TOLD_FOES } from './foe-places.js';
 import { FOE_NAMES } from './foe-names.js';
 import { personName } from './people.js';
 import { toWorld } from './places.js';
@@ -148,5 +148,5 @@ export const inFight = (
         roomId: room,
         /* one that blows do nothing to has none to show */
         ...(full > 0 ? { health: { left, full } } : {}),
-        ...(BOSS_FOES.has(foe) ? { boss: true as const } : {}),
+        ...(LEADS.has(foe) ? { boss: true as const } : {}),
     }));

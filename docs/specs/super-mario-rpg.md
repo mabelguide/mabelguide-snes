@@ -91,6 +91,8 @@ Read, and shown group by group (SMRPG-17).
 - **SMRPG-29** The enemies the game draws in his room are marked where they stand, by name, and none that it doesn't draw. One that the cartridge
   lists with the people, but fights as he touches it, is one too. A boss who stands in his room isn't named before the fight.
 - **SMRPG-30** In a fight the Map has those he fights and nobody else, in a row before him, each with its HP. One beaten, hidden or gone isn't
-  there, and one that blows do nothing to has no HP shown.
+  there, and one that blows do nothing to has no HP shown. Those the big fights are about are drawn as bosses, and who only comes
+  with one isn't, here and in Ref, where each has the advice its own numbers give.
 - **SMRPG-31** Whoever the game draws and he can talk to is marked, by the name the game gives them, or by what they are where it gives none.
   Signs, lamps and whoever has nothing to say are not. Nobody is named whose name is the story's to tell.
+  Whoever fights him as he talks to them, or as he comes into that room, has a word for what they are and not their name.

@@ -18,7 +18,7 @@ export interface Meeting {
 
 export interface Boss {
     readonly foes: readonly number[];
-    /** who comes with him, and isn't hurt by the same: the tip isn't for these */
+    /** who only comes with him: no boss, and the tip isn't for these */
     readonly others?: readonly number[];
     readonly place: string;
     /** the step he is beaten in */
@@ -97,7 +97,8 @@ export const BOSSES: readonly Boss[] = [
         tip: 'Fire. He eats something to heal, so don’t stretch it out.',
     },
     {
-        foes: [224, 225],
+        foes: [224],
+        others: [225],
         place: 'mushroom-kingdom',
         over: 'step-siege',
         rooms: [326],
@@ -124,7 +125,8 @@ export const BOSSES: readonly Boss[] = [
         tip: 'Fire again. He takes your things for part of the fight, and gives them back.',
     },
     {
-        foes: [208, 184],
+        foes: [208],
+        others: [184],
         place: 'moleville-mines',
         over: 'step-bombs',
         rooms: [271, 289],
@@ -145,7 +147,8 @@ export const BOSSES: readonly Boss[] = [
         tip: 'Fell the Snifits first, then jump on him. Whoever wins the game with the curtains needn’t fight him.',
     },
     {
-        foes: [142, 194, 215],
+        foes: [194, 215],
+        others: [142],
         place: 'marrymore',
         over: 'step-chapel',
         rooms: [154],
@@ -159,7 +162,8 @@ export const BOSSES: readonly Boss[] = [
         tip: 'Fire. Take the arms first, for they carry your friends off.',
     },
     {
-        foes: [249, 75, 11],
+        foes: [249],
+        others: [75, 11],
         place: 'sunken-ship',
         over: 'step-captain',
         rooms: [28],
@@ -173,7 +177,8 @@ export const BOSSES: readonly Boss[] = [
         tip: 'Thunder. When he makes two of himself, strike the one that takes harm.',
     },
     {
-        foes: [200, 153, 154],
+        foes: [200],
+        others: [153, 154],
         place: 'belome-temple',
         over: 'step-desert',
         rooms: [268],
@@ -187,7 +192,8 @@ export const BOSSES: readonly Boss[] = [
         tip: 'Ice that hits them all. Keep somebody who heals out of the silence they cast.',
     },
     {
-        foes: [205, 135, 206],
+        foes: [205, 135],
+        others: [206],
         place: 'nimbus-castle',
         over: 'step-nest',
         rooms: [107, 409],
@@ -208,7 +214,8 @@ export const BOSSES: readonly Boss[] = [
         tip: 'The bird carries the middle one of you off to a fight of its own: put somebody strong there. Ice does nothing to her.',
     },
     {
-        foes: [220, 219, 189],
+        foes: [220, 219],
+        others: [189],
         place: 'barrel-volcano',
         over: 'step-dragon',
         rooms: [352],
@@ -229,7 +236,8 @@ export const BOSSES: readonly Boss[] = [
         tip: 'He calls up others and heals himself. Strike only him.',
     },
     {
-        foes: [52, 161],
+        foes: [52],
+        others: [161],
         place: 'bowsers-keep-inside',
         over: 'step-roof',
         rooms: [400],
@@ -243,7 +251,8 @@ export const BOSSES: readonly Boss[] = [
         tip: 'Nothing hurts the sword while both its eyes are open. Fire or jumps put one out, and it opens again after a while.',
     },
     {
-        foes: [197, 198],
+        foes: [197],
+        others: [198],
         place: 'weapon-world',
         over: 'step-clock',
         rooms: [223],
@@ -257,14 +266,16 @@ export const BOSSES: readonly Boss[] = [
         tip: 'The first is strong with blows and the second with magic. Whoever is left climbs onto a snake: fell the rider or the snake, and both are done.',
     },
     {
-        foes: [50, 3],
+        foes: [50],
+        others: [3],
         place: 'factory',
         over: 'step-clerk',
         rooms: [469, 406],
         tip: 'He goes first and his hammers with him.',
     },
     {
-        foes: [76, 67, 114, 68],
+        foes: [76, 114],
+        others: [67, 68],
         place: 'factory',
         over: 'step-managers',
         rooms: [471, 472],
@@ -321,7 +332,8 @@ export const BOSSES: readonly Boss[] = [
         tip: 'Blows and jumps. He strikes hard at one of you at a time, so press well and heal at once.',
     },
     {
-        foes: [255, 149, 150, 151, 152],
+        foes: [255],
+        others: [149, 150, 151, 152],
         place: 'monstro-town',
         mark: '7093.4',
         rooms: [351, 324],
@@ -329,7 +341,9 @@ export const BOSSES: readonly Boss[] = [
     },
 ];
 
-/** The story's own, and who comes with them. */
+/** Those the big fights are about. */
+export const LEADS: ReadonlySet<number> = new Set(BOSSES.flatMap(({ foes }) => foes));
+/** And who comes with them: none of these is named before that fight. */
 export const BOSS_FOES: ReadonlySet<number> = new Set(
     BOSSES.flatMap(({ foes, others = [] }) => [...foes, ...others]),
 );
