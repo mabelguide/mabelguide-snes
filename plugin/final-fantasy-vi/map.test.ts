@@ -150,6 +150,15 @@ describe('what is marked', () => {
         expect(pinsOf('map-3', 'map-3-8-2').some(p => p.category === 'chests')).toBe(false);
     });
 
+    it('FFVI-83: a room counts as visited by a chest of its own, and by nothing where the save tells of none', () => {
+        const placeOf = (id: string) => {
+            const found = built('map-3').find(o => o.kind === 'location' && o.id === id);
+            return need(found?.kind === 'location' ? found.location : null, `no ${id}`);
+        };
+        expect(placeOf('map-3-1-1').reachedWhen).toEqual({ bit: { set: 'chests', index: 1, mask: 2 } });
+        expect(placeOf('map-3-8-2')).not.toHaveProperty('reachedWhen');
+    });
+
     it('FFVI-12: a shop is where its keeper stands, with what it sells', () => {
         const shop = pinsOf('map-3', 'map-3-8-2').find(p => p.category === 'shops');
         expect(shop).toMatchObject({ label: 'Item shop', context: 'Sells Tonic, Dirk.' });

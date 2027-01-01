@@ -1,4 +1,4 @@
-import type { AssetOutput, LocationMeta, MapLandmark } from '@mabelguide/sdk';
+import type { AssetOutput, Condition, LocationMeta, MapLandmark } from '@mabelguide/sdk';
 import { shapeOf, UNITS_A_TILE } from '../console/outline.js';
 import { OUTLINE } from './colours.js';
 import { sheetOf, TILE_PX, tileAt, type FieldMap, type Layer } from './field.js';
@@ -115,7 +115,7 @@ export const cornersOf = (left: number, top: number, across: number, down: numbe
         kind: 'calibration',
     }));
 
-export function roomOutputs(rom: Rom, map: MapOnFile, place: Place): AssetOutput[] {
+export function roomOutputs(rom: Rom, map: MapOnFile, place: Place, reachedWhen?: Condition): AssetOutput[] {
     const { id, room, names } = place;
     const view: [number, number] = [room.across * UNITS_A_TILE, room.down * UNITS_A_TILE];
     const name = fullName(place);
@@ -123,6 +123,7 @@ export function roomOutputs(rom: Rom, map: MapOnFile, place: Place): AssetOutput
     const location: LocationMeta = {
         name,
         ...levels,
+        ...(reachedWhen ? { reachedWhen } : {}),
         map: {
             viewBox: view,
             hysteresisMs: HYSTERESIS_MS,

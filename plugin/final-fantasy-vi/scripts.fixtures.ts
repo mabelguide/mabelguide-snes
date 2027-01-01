@@ -1,4 +1,4 @@
-import { FIRST_FIELD, ROM } from './addresses.js';
+import { FIRST_FIELD, MAPS, ROM } from './addresses.js';
 import type { Gazetteer } from './gazetteer.js';
 import type { Rom } from './rom.js';
 
@@ -164,6 +164,10 @@ export function foesOfFight(rom: Rom, fight: number): ReadonlySet<number> {
     return found;
 }
 
+/* the scripts a new game begins with */
+const NEW_GAME = [0xca0000, 0xca5e33];
+/* no order is longer */
+const LONGEST = 0x82;
 /* no one cause in the game sets more than 41: a walk that strayed sets over 600 */
 const MOST_MARKS = 100;
 
@@ -173,6 +177,8 @@ export class Scripts {
     /** Causes whose walk came to what is no script, and then to scripts all over: they tell nothing. */
     readonly strayed: Cause[] = [];
     private readonly fights = new Map<number, Cause[]>();
+    /** which bytes of the scripts some cause that didn't stray came past */
+    private readonly read = new Uint8Array(END - START);
 
     constructor(
         private readonly rom: Rom,
@@ -192,6 +198,25 @@ export class Scripts {
         for (const world of [0, 1]) this.spots(world, 'foot');
     }
 
+    /**
+     * Also what no player is known to set off: people who stand in no room, maps the game leaves out, what a world
+     * begins with and what a new game does. Before a mark is said to be set in one room alone, they are asked too.
+     */
+    withTheRest(gazetteer: Gazetteer): this {
+        const nowhere = { by: 'person', map: -1, x: 0, y: 0 } as const;
+        for (const at of NEW_GAME) this.follow([at, 3, 'field'], nowhere);
+        for (let map = 0; map < MAPS; map++) {
+            if (!gazetteer.maps.has(map))
+                this.follow([script(this.rom, ENTRY_SCRIPTS + map * 3), map, map < 3 ? 'foot' : 'field'], nowhere);
+            for (let at = this.rom.at(ROM.people, map); at + 9 <= this.rom.at(ROM.people, map + 1); at += 9) {
+                const [x, y] = [this.rom.byte(at + 4) & 0x7f, this.rom.byte(at + 5) & 0x3f];
+                if (!gazetteer.placeAt(map, x, y)) this.follow([script(this.rom, at), map, 'field'], nowhere);
+            }
+            if (map > 1 && !gazetteer.maps.has(map)) this.spots(map, 'field');
+        }
+        return this;
+    }
+
     private spots(map: number, mode: Mode): void {
         const end = this.rom.at(ROM.triggers, map + 1);
         for (let at = this.rom.at(ROM.triggers, map); at + 5 <= end; at += 5) {
@@ -206,11 +231,15 @@ export class Scripts {
         const marks = new Set<number>();
         const cleared = new Set<number>();
         const foes = new Set<number>();
+        const read: Array<readonly [from: number, to: number]> = [];
         for (let at = ahead.pop(); at; at = ahead.pop()) {
             const key = at.join();
             if (seen.has(key) || at[0] < START || at[0] >= END) continue;
             seen.add(key);
             const turn = at[2] === 'field' ? fieldTurn(this.rom, at) : worldTurn(this.rom, at);
+            const [[on] = [0]] = turn.next;
+            /* one that ends it, or only goes elsewhere, is counted by its first byte */
+            read.push([at[0], on > at[0] && on - at[0] <= LONGEST ? on : at[0] + 1]);
             if (turn.marks !== undefined) marks.add(turn.marks);
             if (turn.clears !== undefined) cleared.add(turn.clears);
             if (turn.fight !== undefined)
@@ -218,6 +247,7 @@ export class Scripts {
             ahead.push(...turn.next);
         }
         if (marks.size > MOST_MARKS) return void this.strayed.push(cause);
+        for (const [from, to] of read) this.read.fill(1, from - START, to - START);
         for (const mark of marks) note(this.marks, mark, cause);
         for (const mark of cleared) note(this.cleared, mark, cause);
         for (const foe of foes) note(this.fights, foe, cause);
@@ -231,6 +261,22 @@ export class Scripts {
     /** What clears it. */
     clearing(mark: number): readonly Cause[] {
         return this.cleared.get(mark) ?? [];
+    }
+
+    /**
+     * Where else the bytes of an order that sets it stand, in what no cause came past: the script of a new game, one
+     * left over, or no order at all. While there is one, somebody else may set the mark.
+     */
+    settingUnread(mark: number): number[] {
+        const [low, high] = [mark & 0xff, mark >> 8];
+        const found: number[] = [];
+        for (let at = START; at < END - 2; at++) {
+            if (this.read[at - START] !== 0 || this.rom.byte(at + 1) !== low) continue;
+            const order = this.rom.byte(at);
+            if (order === 0xd0 + 2 * high || (order === 0xc8 && (this.rom.byte(at + 2) & 0x7f) === high))
+                found.push(at);
+        }
+        return found;
     }
 
     /** What begins a fight with this enemy. */

@@ -11,6 +11,7 @@ import { DRAWN_FOES } from './manual.js';
 import { Rom } from './rom.js';
 import { roomOutputs } from './room-map.js';
 import { BOSSES } from './story-pins.js';
+import { chestsByRoom, visitedWhen } from './visited.js';
 import { worldOutputs } from './world-map.js';
 
 /* What the player's cartridge gives: every room the game uses, map by map, and the two worlds. */
@@ -37,11 +38,14 @@ const FOE_PART = /^foes-(\d+)$/;
 
 export function finalFantasyViExtractor(): AssetExtractor {
     /* read once: a job may read its files only a few times over */
-    let cached: { file: InputFile; rom: Rom; gazetteer: Gazetteer } | undefined;
+    let cached:
+        | { file: InputFile; rom: Rom; gazetteer: Gazetteer; chests: ReturnType<typeof chestsByRoom> }
+        | undefined;
     const cartridgeIn = (file: InputFile) => {
         if (cached?.file !== file) {
             const rom = new Rom(readCartridge(file));
-            cached = { file, rom, gazetteer: new Gazetteer(rom) };
+            const gazetteer = new Gazetteer(rom);
+            cached = { file, rom, gazetteer, chests: chestsByRoom(rom, gazetteer) };
         }
         return cached;
     };
@@ -78,7 +82,7 @@ export function finalFantasyViExtractor(): AssetExtractor {
         buildAsset: (id, inputs) => {
             const file = inputs.find(isOurs);
             guardNotNull(file, 'no cartridge of Final Fantasy VI in the chosen files');
-            const { rom, gazetteer } = cartridgeIn(file);
+            const { rom, gazetteer, chests } = cartridgeIn(file);
             if (id === WORLD_IDS[0]) return worldOutputs(rom, 0, gazetteer);
             if (id === WORLD_IDS[1]) return worldOutputs(rom, 1, gazetteer);
             if (id === 'icons') return [...iconsOf(rom, BOSS_PICTURES), onScreenPicture(rom)];
@@ -95,7 +99,9 @@ export function finalFantasyViExtractor(): AssetExtractor {
             if (part !== undefined) return foePictures(rom, Number(part) * A_PART, A_PART);
             const map = gazetteer.maps.get(Number(MAP_PART.exec(id)?.[1]));
             guard(map !== undefined, () => `no part called ${id}`);
-            return map.places.flatMap(place => roomOutputs(rom, map, place));
+            return map.places.flatMap(place =>
+                roomOutputs(rom, map, place, visitedWhen(place.id, chests.get(place.id))),
+            );
         },
     };
 }
