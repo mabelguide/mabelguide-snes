@@ -86,6 +86,23 @@ describe('the list of enemies', () => {
         },
     );
 
+    it('MANA-66: whoever can stand near them is one they have met by then, so no mark shows a picture too soon', () => {
+        for (const { place, foes } of HOMES)
+            for (const kind of foes.filter(one => !DOUBLES.includes(one))) {
+                const only = ONLY_DURING.find(
+                    one => one.place === place && one.foes.includes(kind) && !one.isSprung,
+                );
+                const marks: Marks = only ? new Map([[only.during.mark, only.during.least]]) : NONE;
+                const isSprung = ONLY_DURING.some(
+                    one => one.isSprung && one.place === place && one.foes.includes(kind),
+                );
+                expect(
+                    isSeen(need(facts(kind).seenWhen, 'always'), place, marks),
+                    `${kind} in ${place}`,
+                ).toBe(!isSprung);
+            }
+    });
+
     it('MANA-64: a castle at peace names nobody of it: Tasnica, until its king is safe', () => {
         const facing = facts(77).seenWhen;
         for (const value of [0, 2, 3, 5])

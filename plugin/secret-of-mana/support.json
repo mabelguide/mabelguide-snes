@@ -1,7 +1,6 @@
 {
   "gameId": "secret-of-mana",
   "title": "Secret of Mana",
-  "displayName": "Secret of Mana",
   "builds": [
     {
       "id": "SNES-Secret-of-MANA.51FC.v0",
@@ -23,14 +22,40 @@
   "vitals": ["hp", "mp"],
   "icons": "rom",
   "reference": ["enemies"],
+  "displayName": "Secret of Mana",
+  "featureList": 2,
   "features": {
+    "map.follow": {
+      "state": "yes"
+    },
+    "map.notes": {
+      "state": "yes"
+    },
     "map.render": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the drawings beside the game's own screen on the maps that could be compared"
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the drawings beside the game's own screen on the maps that could be compared",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 366,
+        "of": 366
+      }
     },
     "map.outline": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the hero walked by it from the stream to the sword and out to the next map"
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the hero walked by it from the stream to the sword and out to the next map",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 366,
+        "of": 366
+      }
     },
     "map.hybrid": {
       "state": "no"
@@ -40,39 +65,226 @@
     },
     "map.rotate": {
       "state": "partial",
-      "note": "Two fingers turn it"
+      "note": "Two fingers turn it. The ground is painted from one side, as the game draws it",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 366,
+        "of": 366
+      }
     },
     "map.heightShading": {
       "state": "no"
     },
     "map.floors": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the fallen log, the stream and the way home, as he went from one to the next"
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the fallen log, the stream and the way home, as he went from one to the next",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 51,
+        "of": 51
+      }
     },
     "map.floorNames": {
       "state": "partial",
-      "note": "151 of the 365 maps have a name; the rest are numbered"
+      "note": "The other rooms are numbered: the game has no names for them",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 153,
+        "of": 363,
+        "missing": [
+          "Below the Falls: The way home 1",
+          "Below the Falls: The way home 2",
+          "Potos Village: Houses 1",
+          "Potos Village: Houses 2",
+          "Water Palace: Corridor 1",
+          "Water Palace: Corridor 2",
+          "Water Palace: The seed’s chamber 1",
+          "Water Palace: The seed’s chamber 2",
+          "Water Palace: The seed’s chamber 3",
+          "Cave behind the Falls: Cave 1"
+        ]
+      }
     },
     "map.floorsBelow": {
       "state": "na"
     },
     "map.wholeMap": {
-      "state": "no"
+      "state": "no",
+      "note": "Each room is a drawing of its own, as the game has it",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 2,
+        "of": 53,
+        "from": "The maps of the cartridge that one walks on in the story, sorted into places by us",
+        "missing": [
+          "Below the Falls",
+          "Potos Village",
+          "Potos Field",
+          "Neko’s",
+          "Water Palace",
+          "Cave behind the Falls",
+          "Pandora",
+          "Pandora Castle",
+          "Pandora Field",
+          "Pandora Ruins",
+          "Kippo Village",
+          "Gaia’s Navel",
+          "Dwarf Village",
+          "Underground Palace",
+          "The Iron Ship",
+          "Haunted Forest",
+          "Witch’s Castle",
+          "Upper Land",
+          "Moogle Village",
+          "Sprite Village",
+          "Wind Palace",
+          "Matango Cave",
+          "Matango",
+          "Kakkara Desert",
+          "Kakkara",
+          "Sandship",
+          "Fire Palace",
+          "Sea of Stars",
+          "Moon Palace",
+          "Frosty Forest",
+          "Todo Village",
+          "The House in the Snow",
+          "The Resort in the Snow",
+          "Ice Castle",
+          "Southtown",
+          "Northtown",
+          "Northtown Ruins",
+          "Empire Castle",
+          "Gold City",
+          "The Lighthouse",
+          "The Golden Tower",
+          "Tasnica",
+          "Mandala",
+          "Mountain Road",
+          "Sage’s Cave",
+          "Palace in the Mountains",
+          "Turtle Island",
+          "Lost Continent",
+          "Tree Palace",
+          "Pure Land",
+          "Mana Fortress"
+        ]
+      }
+    },
+    "map.overworld": {
+      "state": "partial",
+      "note": "The World from Above has a sign for 30 of the 53 places; the others are entered from those",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.8.0"
+        }
+      },
+      "count": {
+        "have": 30,
+        "of": 53,
+        "from": "The maps of the cartridge that one walks on in the story, sorted into places by us",
+        "missing": [
+          "Below the Falls",
+          "Neko’s",
+          "Water Palace",
+          "Cave behind the Falls",
+          "Pandora Castle",
+          "Pandora Ruins",
+          "Dwarf Village",
+          "Underground Palace",
+          "The Iron Ship",
+          "Haunted Forest",
+          "Moogle Village",
+          "Wind Palace",
+          "Matango Cave",
+          "Sandship",
+          "Sea of Stars",
+          "Moon Palace",
+          "The House in the Snow",
+          "The Sewers",
+          "Empire Castle",
+          "The Golden Tower",
+          "Sage’s Cave",
+          "Palace in the Mountains",
+          "Tree Palace"
+        ]
+      }
     },
     "map.everyArea": {
       "state": "yes",
-      "seen": "Held by a test on the player's own cartridge: the 53 places with 365 maps, all but scenes, test rooms and the maps of fights"
+      "seen": "Held by a test on the player's own cartridge: the 53 places with 365 maps, all but scenes, test rooms and the maps of fights",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 53,
+        "of": 53,
+        "from": "The maps of the cartridge that one walks on in the story, sorted into places by us"
+      }
+    },
+    "map.areaNames": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 1,
+        "missing": ["The World from Above"]
+      }
+    },
+    "map.closeUp": {
+      "state": "yes",
+      "seen": "Each picture is drawn a dot of the game to a dot, held by tests, and compared dot by dot with the game’s own screen on 346 maps, 2026-12-31",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 366,
+        "of": 366
+      }
     },
     "map.playerPosition": {
       "state": "yes",
-      "seen": "On a gaming PC, 2026-12-31: three spots at the stream; in the emulator's core alone, walks and a flight over the world"
+      "seen": "Our own recorded moments in the emulator’s core alone on a laptop, decoded on 2027-01-01: at least one in each of the 53 places",
+      "count": {
+        "have": 53,
+        "of": 53
+      }
     },
     "map.playerHeading": {
       "state": "yes",
-      "seen": "On a gaming PC, 2026-12-31: up, down and right at the stream; in the emulator's core alone, all four ways and the compass in a flight"
-    },
-    "map.follow": {
-      "state": "yes"
+      "seen": "Our own recorded moments in the emulator’s core alone on a laptop, decoded on 2027-01-01: at least one in each of the 53 places",
+      "count": {
+        "have": 53,
+        "of": 53
+      }
     },
     "map.fogOfWar": {
       "state": "no"
@@ -80,113 +292,749 @@
     "map.secretAreasHidden": {
       "state": "no"
     },
+    "map.roomsLeft": {
+      "state": "na"
+    },
     "map.enemies": {
       "state": "yes",
-      "seen": "Our own recorded moments in the emulator's core alone on a laptop, laid over the game's own screen on 2027-01-01: each mark is at the feet of the one it names, on the 27 screens that show two kinds or more"
+      "seen": "Our own recorded moments in the emulator’s core alone on a laptop, decoded on 2027-01-01, some with the hero set down beside one; where two kinds or more are on the screen each mark is at the feet of the one it names",
+      "count": {
+        "have": 75,
+        "of": 84,
+        "from": "The kinds that stand on the maps of the cartridge or come by another, bosses apart",
+        "missing": [
+          "Ma Goblin",
+          "Nemesis Owl",
+          "Dinofish",
+          "Eggatrice",
+          "Dark Knight",
+          "Shadow X3",
+          "Shadow X1",
+          "Shadow X2",
+          "Mimic Box"
+        ]
+      }
     },
     "map.enemyPictures": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, on the player’s own cartridge too: every kind has its drawing but the heroes’ three doubles, and the Map draws the mark with it",
+      "count": {
+        "have": 81,
+        "of": 84,
+        "missing": ["Shadow X3", "Shadow X1", "Shadow X2"]
+      }
+    },
+    "map.bossPictures": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.8.0"
+        }
+      },
+      "count": {
+        "have": 0,
+        "of": 38,
+        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps",
+        "missing": [
+          "Mantis Ant",
+          "Wall Face",
+          "Tropicallo",
+          "Minotaur",
+          "Spikey Tiger",
+          "Jabberwocky",
+          "Spring Beak",
+          "Frost Gigas",
+          "Snap Dragon",
+          "Mech Rider",
+          "Doom’s Wall",
+          "Vampire",
+          "Metal Mantis",
+          "Mech Rider (2)",
+          "Kilroy",
+          "Gorgon Bull",
+          "Boreal Face",
+          "Great Viper",
+          "Lime Slime",
+          "Blue Spike",
+          "Hydra",
+          "Aegagropilon",
+          "Hexas",
+          "Kettle Kin",
+          "Tonpole",
+          "Mech Rider (3)",
+          "Snow Dragon",
+          "Fire Gigas",
+          "Red Dragon",
+          "Axe Beak",
+          "Blue Dragon",
+          "Buffy",
+          "Dark Lich",
+          "Biting Lizard",
+          "Dragon Worm",
+          "Dread Slime",
+          "Thunder Gigas",
+          "Mana Beast"
+        ]
+      }
     },
     "map.enemyHealthBars": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: 20 of 20 on a Rabite nobody had struck, 2 of 20 on one that was, and a beaten one told of no more; no boss was seen hurt"
+      "seen": "Our own recorded moments in the emulator’s core alone on a laptop, decoded on 2027-01-01, some with the hero set down beside one; where two kinds or more are on the screen each mark is at the feet of the one it names. One struck went down, one beaten was told of no more",
+      "count": {
+        "have": 75,
+        "of": 75
+      }
     },
     "map.enemyTips": {
       "state": "yes",
-      "seen": "Held by the MANA-64 tests, on the player's own cartridge too: 84 of 84 have a tip, and for 82 it says what works best"
+      "seen": "Held by the MANA-64 tests, on the player's own cartridge too: 84 of 84 have a tip, and for 82 it says what works best",
+      "count": {
+        "have": 84,
+        "of": 84
+      }
     },
     "map.bosses": {
-      "state": "no"
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.8.0"
+        }
+      },
+      "count": {
+        "have": 0,
+        "of": 38,
+        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps",
+        "missing": [
+          "Mantis Ant",
+          "Wall Face",
+          "Tropicallo",
+          "Minotaur",
+          "Spikey Tiger",
+          "Jabberwocky",
+          "Spring Beak",
+          "Frost Gigas",
+          "Snap Dragon",
+          "Mech Rider",
+          "Doom’s Wall",
+          "Vampire",
+          "Metal Mantis",
+          "Mech Rider (2)",
+          "Kilroy",
+          "Gorgon Bull",
+          "Boreal Face",
+          "Great Viper",
+          "Lime Slime",
+          "Blue Spike",
+          "Hydra",
+          "Aegagropilon",
+          "Hexas",
+          "Kettle Kin",
+          "Tonpole",
+          "Mech Rider (3)",
+          "Snow Dragon",
+          "Fire Gigas",
+          "Red Dragon",
+          "Axe Beak",
+          "Blue Dragon",
+          "Buffy",
+          "Dark Lich",
+          "Biting Lizard",
+          "Dragon Worm",
+          "Dread Slime",
+          "Thunder Gigas",
+          "Mana Beast"
+        ]
+      }
     },
     "map.bossTips": {
-      "state": "no"
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.8.0"
+        }
+      },
+      "count": {
+        "have": 0,
+        "of": 38,
+        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps",
+        "missing": [
+          "Mantis Ant",
+          "Wall Face",
+          "Tropicallo",
+          "Minotaur",
+          "Spikey Tiger",
+          "Jabberwocky",
+          "Spring Beak",
+          "Frost Gigas",
+          "Snap Dragon",
+          "Mech Rider",
+          "Doom’s Wall",
+          "Vampire",
+          "Metal Mantis",
+          "Mech Rider (2)",
+          "Kilroy",
+          "Gorgon Bull",
+          "Boreal Face",
+          "Great Viper",
+          "Lime Slime",
+          "Blue Spike",
+          "Hydra",
+          "Aegagropilon",
+          "Hexas",
+          "Kettle Kin",
+          "Tonpole",
+          "Mech Rider (3)",
+          "Snow Dragon",
+          "Fire Gigas",
+          "Red Dragon",
+          "Axe Beak",
+          "Blue Dragon",
+          "Buffy",
+          "Dark Lich",
+          "Biting Lizard",
+          "Dragon Worm",
+          "Dread Slime",
+          "Thunder Gigas",
+          "Mana Beast"
+        ]
+      }
     },
     "map.people": {
-      "state": "yes",
-      "seen": "Our own recorded moments in the emulator's core alone on a laptop, laid over the game's own screen on 2027-01-01: villagers, soldiers and the knight at the king's. A test on the player's own cartridge holds that everybody on a map has a name or is a thing"
+      "state": "partial",
+      "note": "These stand still. The others are marked as you come near, which this count doesn’t see",
+      "count": {
+        "have": 5
+      }
+    },
+    "map.peoplePictures": {
+      "state": "no",
+      "note": "Shops, inns and smiths have a sign of their own. People you come near are drawn as they are",
+      "count": {
+        "have": 0,
+        "of": 5,
+        "missing": ["Speak here", "Inn", "Shop", "Smith", "Neko"]
+      }
     },
     "map.rivals": {
       "state": "na"
     },
+    "map.partners": {
+      "state": "no",
+      "note": "The two you don’t lead are marked by name; who plays them isn’t"
+    },
     "map.items": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the chest downstairs in the first village gave 50 GP where its mark is"
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the chest downstairs in the first village gave 50 GP where its mark is",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.8.0"
+        }
+      },
+      "count": {
+        "have": 40,
+        "of": 40,
+        "from": "The chests and the Mana Seeds that stand on the maps of the cartridge"
+      }
+    },
+    "map.itemPictures": {
+      "state": "no",
+      "note": "A chest or a seed has a sign of ours: 0 of 40 show what is in it"
+    },
+    "map.holds": {
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: no chest is without what it holds",
+      "count": {
+        "have": 33,
+        "of": 33
+      }
     },
     "map.exits": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: one way out taken led where its mark says"
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: one way out taken led where its mark says",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.8.0"
+        }
+      },
+      "count": {
+        "have": 120,
+        "of": 125,
+        "from": "The doors of the cartridge, by the maps they stand on and lead to",
+        "missing": [
+          "A way on, Upper Land: Summer",
+          "A way on, Moogle Village: Village 2",
+          "A way on, Frosty Forest: South-west",
+          "A way on, Palace in the Mountains: Hall 4",
+          "A way on, Mana Fortress: Rooms 4"
+        ]
+      }
+    },
+    "map.tapExit": {
+      "state": "partial",
+      "note": "A way to another place opens it; one to another room of the same place doesn’t yet",
+      "count": {
+        "have": 152,
+        "of": 1076,
+        "missing": [
+          "To: The way home 1, Below the Falls",
+          "To: The stream, Below the Falls",
+          "To: The way home 2, Below the Falls",
+          "To: The way home 1, Below the Falls (2)",
+          "To: Hall 1, Palace in the Mountains",
+          "To: Hall 3, Palace in the Mountains",
+          "To: Side room 2, Palace in the Mountains",
+          "To: Side room 2, Palace in the Mountains (2)",
+          "To: Hall 2, Palace in the Mountains",
+          "To: Hall 2, Palace in the Mountains (2)"
+        ]
+      }
     },
     "map.stairLinks": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.8.0"
+        }
+      },
+      "count": {
+        "have": 0,
+        "of": 833,
+        "missing": [
+          "Below the Falls: The stream to The way home 1",
+          "Below the Falls: The way home 1 to The stream",
+          "Below the Falls: The way home 1 to The way home 2",
+          "Below the Falls: The way home 2 to The way home 1",
+          "Potos Village: Village to Houses 1",
+          "Potos Village: Village to Houses 2",
+          "Potos Village: Village to Houses 2 (2)",
+          "Potos Village: Village to Houses 2 (3)",
+          "Potos Village: Village to Inn",
+          "Potos Village: Houses 1 to Houses 1"
+        ]
+      }
+    },
+    "map.lockedDoors": {
       "state": "no"
     },
     "map.pointsOfInterest": {
       "state": "yes",
-      "seen": "Held by named tests on the player's own cartridge: “who sells, what and while what, is what the cartridge has, and nobody else does; the same for who forges” and “every place is built, and each way out leads to one that is”. Not yet beside the running game"
+      "seen": "Held by named tests on the player's own cartridge: “who sells, what and while what, is what the cartridge has, and nobody else does; the same for who forges” and “every place is built, and each way out leads to one that is”. Not yet beside the running game",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 5,
+        "of": 6,
+        "from": "Who or what on the maps of the cartridge sells, lets, forges, shoots, lands or saves",
+        "missing": ["Where one can save with nobody there: three spots in the Pure Land"]
+      }
+    },
+    "map.pinGroups": {
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: each kind of mark has its name and its switch",
+      "count": {
+        "have": 41,
+        "of": 41
+      }
     },
     "map.clearsFound": {
       "state": "partial",
-      "note": "12 chests and the seven seeds. A chest with a weapon orb has no mark of its own in the save",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the same chest, ticked by the save once opened"
+      "note": "A chest with a weapon orb has no mark of its own in the save",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the same chest, ticked by the save once opened",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.8.0"
+        }
+      },
+      "count": {
+        "have": 19,
+        "of": 40,
+        "missing": [
+          "Weapon orb, Pandora Castle: Treasury",
+          "Weapon orb, Pandora Castle: Treasury (2)",
+          "Weapon orb, The Iron Ship: Inside 1",
+          "Weapon orb, Moogle Village: Village 1",
+          "Weapon orb, Moogle Village: Village 1 (2)",
+          "Weapon orb, Matango: Bedroom",
+          "Weapon orb, Fire Palace: Stair",
+          "Weapon orb, The House in the Snow: Inside",
+          "Weapon orb, Ice Castle: Room 2",
+          "Weapon orb, Northtown Ruins: Outside",
+          "Weapon orb, Northtown Ruins: Outside (2)",
+          "Weapon orb, Northtown Ruins: Corridors 2",
+          "Weapon orb, Empire Castle: Room 1",
+          "Weapon orb, Empire Castle: Room 1 (2)",
+          "Weapon orb, The Golden Tower: Floor 1",
+          "Weapon orb, The Golden Tower: Floor 2",
+          "Weapon orb, Palace in the Mountains: Side room 1",
+          "Weapon orb, Lost Continent: Ruins 1",
+          "Weapon orb, Lost Continent: Tunnels 2",
+          "Weapon orb, Lost Continent: Tunnels 2 (2)",
+          "Weapon orb, Tree Palace: Hall 3"
+        ]
+      }
     },
     "map.nextMarked": {
       "state": "partial",
-      "note": "24 of the 52 steps have a spot; the others say the place only",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the old sword was pulled out where its mark is"
+      "note": "The other steps say the place only",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the old sword was pulled out where its mark is",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 24,
+        "of": 52,
+        "missing": [
+          "Go home to the village",
+          "Speak to your friends in the village",
+          "Hear what the elder decides",
+          "Look in at Pandora Castle",
+          "Go down into Gaia’s Navel",
+          "Find out what shakes the ground",
+          "Find the castle in the Haunted Forest",
+          "Look behind the waterfall",
+          "Look into the ruins south of Pandora",
+          "Go after the thieves",
+          "Give the moogles their village back",
+          "Walk once through the whole year",
+          "Call on the king of Matango",
+          "Take the cannon to the desert",
+          "Find the other two on the ship",
+          "Find out what keeps the snow warm",
+          "Climb the castle of ice",
+          "Search the ruins of Northtown",
+          "Go back to those who hide in Northtown",
+          "Go to the castle as a guest",
+          "Get out of the cellars",
+          "Take the king home to Matango",
+          "Go into the palace on the coral",
+          "Find a way through the city below",
+          "Reach the round room",
+          "Fly to the land behind the clouds",
+          "Walk on to the great tree",
+          "Go aboard the fortress"
+        ]
+      }
     },
     "map.routes": {
-      "state": "partial",
-      "note": "A straight line to where you go"
-    },
-    "map.notes": {
-      "state": "yes"
+      "state": "no",
+      "note": "A straight line points to where you go; no way one can walk is drawn"
     },
     "items.carried": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2027-01-01: the game's own ring had three of Candy, and two once one was eaten, as the reader did; the things were given by the game's orders, out of turn"
+      "seen": "In the emulator's core alone on a laptop, 2027-01-01: the game's own ring had three of Candy, and two once one was eaten, as the reader did; the things were given by the game's orders, out of turn",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 185,
+        "of": 185,
+        "from": "The lists of things, clothes, weapons and spells on the cartridge"
+      }
     },
     "items.equipment": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2027-01-01: the Bandanna put on in the game's own ring, and read as worn"
+      "seen": "In the emulator's core alone on a laptop, 2027-01-01: the Bandanna put on in the game's own ring, and read as worn",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 4,
+        "of": 4,
+        "from": "Head, body, arms and the weapon in hand, as the rings of the game have them"
+      }
     },
     "items.counts": {
-      "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2027-01-01: Candy x3, then x2, on the game's ring; money on its status page"
+      "state": "partial",
+      "note": "How good each of you is with a weapon or a spirit isn’t shown",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 5,
+        "of": 7,
+        "from": "The rings, the shops and the two level pages of the game",
+        "missing": ["Skill with each weapon", "How strong the magic of each spirit has grown"]
+      }
     },
     "items.vitals": {
-      "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: HP down with a hit and MP with a spell, as the meters and the status page had them"
+      "state": "partial",
+      "note": "HP and MP. The gauge that fills again after a blow isn’t shown",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: HP down with a hit and MP with a spell, as the meters and the status page had them",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 2,
+        "of": 3,
+        "from": "What the game shows of each of the three",
+        "missing": ["The gauge that fills again after each blow"]
+      }
     },
     "items.level": {
       "state": "yes",
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: the status page said 16, 15 and 5 to go at level 1, as the reader does; no level was gained"
     },
+    "items.statusLine": {
+      "state": "na"
+    },
     "items.gamePictures": {
       "state": "yes",
-      "seen": "Held by named tests on the player's own cartridge: “everything Items may show has its own small picture, in colour”; some laid beside the game's own rings, 2027-01-01"
+      "seen": "Held by named tests on the player's own cartridge: “everything Items may show has its own small picture, in colour”; some laid beside the game's own rings, 2027-01-01",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 185,
+        "of": 185
+      }
     },
     "items.details": {
       "state": "yes",
-      "seen": "Held by named tests on the player's own cartridge: “what every thing, piece and weapon is called, costs and does is what the cartridge has” and “everything Items may show says what it does and how one comes by it, naming no place”"
+      "seen": "Held by named tests on the player's own cartridge: “what every thing, piece and weapon is called, costs and does is what the cartridge has” and “everything Items may show says what it does and how one comes by it, naming no place”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 185,
+        "of": 185
+      }
     },
     "items.whereToFind": {
       "state": "yes",
-      "seen": "Held by named tests on the player's own cartridge: “who sells, what and while what, is what the cartridge has” and “what an enemy may leave is what their cards say, from there and back”; two lists with their prices seen in the game's own shop, 2027-01-01"
+      "seen": "Held by named tests on the player's own cartridge: “who sells, what and while what, is what the cartridge has” and “what an enemy may leave is what their cards say, from there and back”; two lists with their prices seen in the game's own shop, 2027-01-01",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 184,
+        "of": 185,
+        "missing": ["Ruby Armet"]
+      }
     },
     "items.showOnMap": {
       "state": "partial",
-      "note": "The 52 things and pieces on sale, and a smith for 63 of the 72 weapons. What only enemies leave, or is given, has none"
+      "note": "What is sold, and a smith for weapons. Where a spirit gives its spells, or a chest or somebody the rest, isn’t shown",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 115,
+        "of": 170,
+        "missing": [
+          "Stone Saber",
+          "Speed Up",
+          "Defender",
+          "Ice Saber",
+          "Remedy",
+          "Cure Water",
+          "Flame Saber",
+          "Fire Bouquet",
+          "Blaze Wall",
+          "Thunder Saber",
+          "Balloon",
+          "Analyzer",
+          "Moon Saber",
+          "Lunar Boost",
+          "Moon Energy",
+          "Revivifier",
+          "Wall",
+          "Mana Magic",
+          "Light Saber",
+          "Lucent Beam",
+          "Lucid Barrier",
+          "Earth Slide",
+          "Gem Missile",
+          "Speed Down",
+          "Freeze",
+          "Acid Storm",
+          "Energy Absorb",
+          "Fireball",
+          "Exploder",
+          "Lava Wave",
+          "Air Blast",
+          "Thunderbolt",
+          "Silence",
+          "Change Form",
+          "Magic Absorb",
+          "Lunar Magic",
+          "Sleep Flower",
+          "Burst",
+          "Mana Magic (2)",
+          "Evil Gate",
+          "Dark Force",
+          "Dispel Magic",
+          "Magic Rope",
+          "Flammie Drum",
+          "Moogle Belt",
+          "Midge Mallet",
+          "Aura Glove",
+          "Dragon Buster",
+          "Mana Sword",
+          "Doom Axe",
+          "Daedalus Lance",
+          "Gigas Flail",
+          "Garuda Buster",
+          "Ninja’s Trump",
+          "Valkyrian"
+        ]
+      }
+    },
+    "items.countOpensList": {
+      "state": "yes",
+      "seen": "In the app at a phone’s and an iPad’s size, on recorded moments, 2027-01-01",
+      "count": {
+        "have": 2,
+        "of": 2
+      }
     },
     "missions.main": {
       "state": "partial",
-      "note": "The chapters of the walkthrough stand in for them"
+      "note": "The chapters of the walkthrough stand in for them",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 9
+      }
     },
     "missions.walkthrough": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the first four steps, each next once the one before it was done"
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the first four steps, each next once the one before it was done",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 51,
+        "of": 52,
+        "missing": ["Go aboard the fortress"]
+      }
+    },
+    "missions.stepPictures": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 52,
+        "missing": [
+          "Find a way out of the stream",
+          "Go home to the village",
+          "Speak to your friends in the village",
+          "Hear what the elder decides",
+          "Go to the Water Palace",
+          "Look in at Pandora Castle",
+          "Go down into Gaia’s Navel",
+          "Have the smith see to your sword",
+          "See the dwarves’ show",
+          "Find out what shakes the ground",
+          "Buy the axe",
+          "Find the castle in the Haunted Forest",
+          "Climb to the lady of the castle",
+          "Look behind the waterfall",
+          "Cool the lava below the dwarves",
+          "Reach the seed below the earth",
+          "Look into the ruins south of Pandora",
+          "Fetch a rope from Gaia’s Navel",
+          "Go after the thieves",
+          "Bring the seed back where it belongs",
+          "Fly to the Upper Land",
+          "Give the moogles their village back",
+          "Walk once through the whole year",
+          "Reach the seed of the wind",
+          "Open the way out of the wood",
+          "Call on the king of Matango",
+          "Search the cave behind Matango",
+          "Take the cannon to the desert",
+          "Find the other two on the ship",
+          "Find out what keeps the snow warm",
+          "Climb the castle of ice",
+          "Take the seed back to the Fire Palace",
+          "Slip into Northtown",
+          "Search the ruins of Northtown",
+          "Go back to those who hide in Northtown",
+          "Go to the castle as a guest",
+          "Get out of the cellars",
+          "Climb to the throne room",
+          "Take the king home to Matango",
+          "Reach the seed in the mountains",
+          "Ask in Gold City about the tower",
+          "Look for the tower’s key in Southtown",
+          "Climb the golden tower",
+          "Cross the sea of stars",
+          "See the king of Tasnica",
+          "Take the sage’s test",
+          "Go into the palace on the coral",
+          "Find a way through the city below",
+          "Reach the round room",
+          "Fly to the land behind the clouds",
+          "Walk on to the great tree",
+          "Go aboard the fortress"
+        ]
+      }
     },
     "missions.side": {
-      "state": "yes",
-      "seen": "In tests only: the marks come from the cartridge. No Mana Seed was sealed and no favour done in a run yet"
+      "state": "partial",
+      "note": "Seven seeds and two favours. Whether the game has more was not looked for yet",
+      "seen": "In tests only: the marks come from the cartridge. No Mana Seed was sealed and no favour done in a run yet",
+      "count": {
+        "have": 9
+      }
     },
     "missions.optionalBosses": {
       "state": "no"
@@ -194,19 +1042,140 @@
     "missions.requirements": {
       "state": "no"
     },
+    "missions.progress": {
+      "state": "partial",
+      "note": "One favour shows its parts",
+      "count": {
+        "have": 1
+      }
+    },
+    "missions.rewards": {
+      "state": "no",
+      "count": {
+        "have": 0,
+        "of": 9,
+        "missing": [
+          "The seed of water",
+          "The seed of earth",
+          "The seed of wind",
+          "The seed of fire",
+          "The seed of darkness",
+          "The seed of light",
+          "The seed of the moon",
+          "Something for a king who is thirsty",
+          "A thank-you from the dwarves’ elder"
+        ]
+      }
+    },
     "missions.collectibles": {
       "state": "partial",
-      "note": "The seven seeds and the 12 chests with a mark of their own; the save keeps only a count of the weapon orbs"
+      "note": "The save keeps only a count of the weapon orbs",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 2,
+        "of": 3,
+        "from": "What the save counts or ticks of things to find",
+        "missing": ["Weapon orbs"]
+      }
+    },
+    "missions.collectiblesOnMap": {
+      "state": "yes",
+      "seen": "Held by a test on the player’s own cartridge: the chests and the seeds listed are on the maps",
+      "count": {
+        "have": 19,
+        "of": 19
+      }
     },
     "missions.showOnMap": {
+      "state": "partial",
+      "note": "The other steps open their place, with no spot marked in it",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the first step’s spot; the others are held to be on their maps by a test over the cartridge",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 33,
+        "of": 61,
+        "missing": [
+          "Go home to the village",
+          "Speak to your friends in the village",
+          "Hear what the elder decides",
+          "Look in at Pandora Castle",
+          "Go down into Gaia’s Navel",
+          "Find out what shakes the ground",
+          "Find the castle in the Haunted Forest",
+          "Look behind the waterfall",
+          "Look into the ruins south of Pandora",
+          "Go after the thieves",
+          "Give the moogles their village back",
+          "Walk once through the whole year",
+          "Call on the king of Matango",
+          "Take the cannon to the desert",
+          "Find the other two on the ship",
+          "Find out what keeps the snow warm",
+          "Climb the castle of ice",
+          "Search the ruins of Northtown",
+          "Go back to those who hide in Northtown",
+          "Go to the castle as a guest",
+          "Get out of the cellars",
+          "Take the king home to Matango",
+          "Go into the palace on the coral",
+          "Find a way through the city below",
+          "Reach the round room",
+          "Fly to the land behind the clouds",
+          "Walk on to the great tree",
+          "Go aboard the fortress"
+        ]
+      }
+    },
+    "missions.hiddenUntilReached": {
       "state": "yes",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the first step’s spot; the others are held to be on their maps by a test over the cartridge"
+      "seen": "Held by tests: a chapter, a step and a seed are told once the story has come to them",
+      "count": {
+        "have": 68,
+        "of": 68
+      }
     },
     "missions.timeline": {
       "state": "na"
     },
-    "ref.controls": {
+    "missions.results": {
+      "state": "na"
+    },
+    "look.logo": {
       "state": "no"
+    },
+    "look.tabIcons": {
+      "state": "no",
+      "count": {
+        "have": 0,
+        "of": 5,
+        "missing": ["map", "inventory", "missions", "reference", "chat"]
+      }
+    },
+    "look.colours": {
+      "state": "yes",
+      "seen": "In the app at a phone’s and an iPad’s size, 2027-01-01"
+    },
+    "ref.controls": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 9,
+        "from": "The buttons pressed one by one in the running game, and its own page of them",
+        "missing": ["The D-pad", "A", "B", "X", "Y", "L", "R", "Start", "Select"]
+      }
     },
     "ref.controllerPicture": {
       "state": "no"
@@ -218,22 +1187,238 @@
       "state": "no"
     },
     "ref.moves": {
-      "state": "no"
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 50,
+        "from": "The list of spells on the cartridge, and the eight kinds of weapon",
+        "missing": [
+          "Stone Saber",
+          "Speed Up",
+          "Defender",
+          "Ice Saber",
+          "Remedy",
+          "Cure Water",
+          "Flame Saber",
+          "Fire Bouquet",
+          "Blaze Wall",
+          "Thunder Saber",
+          "Balloon",
+          "Analyzer",
+          "Moon Saber",
+          "Lunar Boost",
+          "Moon Energy",
+          "Revivifier",
+          "Wall",
+          "Mana Magic of the Girl",
+          "Light Saber",
+          "Lucent Beam",
+          "Lucid Barrier",
+          "Earth Slide",
+          "Gem Missile",
+          "Speed Down",
+          "Freeze",
+          "Acid Storm",
+          "Energy Absorb",
+          "Fireball",
+          "Exploder",
+          "Lava Wave",
+          "Air Blast",
+          "Thunderbolt",
+          "Silence",
+          "Change Form",
+          "Magic Absorb",
+          "Lunar Magic",
+          "Sleep Flower",
+          "Burst",
+          "Mana Magic of the Sprite",
+          "Evil Gate",
+          "Dark Force",
+          "Dispel Magic",
+          "The charged blows of the Glove",
+          "The charged blows of the Sword",
+          "The charged blows of the Axe",
+          "The charged blows of the Spear",
+          "The charged blows of the Whip",
+          "The charged blows of the Bow",
+          "The charged blows of the Boomerang",
+          "The charged blows of the Javelin"
+        ]
+      }
     },
     "ref.moveButtons": {
       "state": "no"
     },
     "ref.enemies": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game"
+      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
+      "count": {
+        "have": 84,
+        "of": 84,
+        "from": "The kinds that stand on the maps of the cartridge or come by another, bosses apart"
+      }
     },
     "ref.enemyPictures": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game"
+      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
+      "count": {
+        "have": 81,
+        "of": 84,
+        "missing": ["Shadow X3", "Shadow X1", "Shadow X2"]
+      }
+    },
+    "ref.bosses": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.8.0"
+        }
+      },
+      "count": {
+        "have": 0,
+        "of": 38,
+        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps",
+        "missing": [
+          "Mantis Ant",
+          "Wall Face",
+          "Tropicallo",
+          "Minotaur",
+          "Spikey Tiger",
+          "Jabberwocky",
+          "Spring Beak",
+          "Frost Gigas",
+          "Snap Dragon",
+          "Mech Rider",
+          "Doom’s Wall",
+          "Vampire",
+          "Metal Mantis",
+          "Mech Rider (2)",
+          "Kilroy",
+          "Gorgon Bull",
+          "Boreal Face",
+          "Great Viper",
+          "Lime Slime",
+          "Blue Spike",
+          "Hydra",
+          "Aegagropilon",
+          "Hexas",
+          "Kettle Kin",
+          "Tonpole",
+          "Mech Rider (3)",
+          "Snow Dragon",
+          "Fire Gigas",
+          "Red Dragon",
+          "Axe Beak",
+          "Blue Dragon",
+          "Buffy",
+          "Dark Lich",
+          "Biting Lizard",
+          "Dragon Worm",
+          "Dread Slime",
+          "Thunder Gigas",
+          "Mana Beast"
+        ]
+      }
+    },
+    "ref.bossPictures": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.8.0"
+        }
+      },
+      "count": {
+        "have": 0,
+        "of": 38,
+        "from": "The names and numbers of the enemies on the cartridge, and who stands on its maps",
+        "missing": [
+          "Mantis Ant",
+          "Wall Face",
+          "Tropicallo",
+          "Minotaur",
+          "Spikey Tiger",
+          "Jabberwocky",
+          "Spring Beak",
+          "Frost Gigas",
+          "Snap Dragon",
+          "Mech Rider",
+          "Doom’s Wall",
+          "Vampire",
+          "Metal Mantis",
+          "Mech Rider (2)",
+          "Kilroy",
+          "Gorgon Bull",
+          "Boreal Face",
+          "Great Viper",
+          "Lime Slime",
+          "Blue Spike",
+          "Hydra",
+          "Aegagropilon",
+          "Hexas",
+          "Kettle Kin",
+          "Tonpole",
+          "Mech Rider (3)",
+          "Snow Dragon",
+          "Fire Gigas",
+          "Red Dragon",
+          "Axe Beak",
+          "Blue Dragon",
+          "Buffy",
+          "Dark Lich",
+          "Biting Lizard",
+          "Dragon Worm",
+          "Dread Slime",
+          "Thunder Gigas",
+          "Mana Beast"
+        ]
+      }
     },
     "ref.enemyWeaknesses": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game"
+      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
+      "count": {
+        "have": 84,
+        "of": 84
+      }
+    },
+    "ref.enemyStats": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
+      "count": {
+        "have": 84,
+        "of": 84,
+        "from": "The numbers of the enemies on the cartridge"
+      }
+    },
+    "ref.enemyDrops": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
+      "count": {
+        "have": 78,
+        "of": 78,
+        "from": "What each kind leaves, by the cartridge"
+      }
+    },
+    "ref.enemyPlaces": {
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game",
+      "count": {
+        "have": 84,
+        "of": 84
+      }
     },
     "ref.enemyFilters": {
       "state": "yes",
@@ -246,26 +1431,166 @@
       "state": "no"
     },
     "ref.people": {
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 34,
+        "from": "Those who stand on a map of the cartridge and whom a scene gives a name, and the three",
+        "missing": [
+          "Hero",
+          "Girl",
+          "Sprite",
+          "Gnome",
+          "Undine",
+          "Salamando",
+          "Sylphid",
+          "Lumina",
+          "Shade",
+          "Luna",
+          "Dryad",
+          "Watts",
+          "King Truffle",
+          "Jema",
+          "Luka",
+          "Sage Joch",
+          "Jehk",
+          "Scorpion leader",
+          "One of the Scorpion Army",
+          "Phanna",
+          "Krissie",
+          "Sergo",
+          "Dyluck",
+          "Rudolph",
+          "Santa",
+          "The Emperor",
+          "Geshtar",
+          "Meria",
+          "Morie",
+          "Elinee",
+          "Thanatos",
+          "Elliott",
+          "Timothy",
+          "Mara"
+        ]
+      }
+    },
+    "ref.peoplePictures": {
+      "state": "no"
+    },
+    "ref.waysOn": {
       "state": "no"
     },
     "ref.fillsInAsYouPlay": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests: an enemy is named once you have been where it is met. There are no pages of people or of the story yet",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 84,
+        "of": 84
+      }
     },
     "chat.knowsYourGame": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “who is there, how they are, what they wear and have in hand, and what is carried”. Not asked of an AI yet"
+      "seen": "Held by a test, run 2027-01-01: “who is there, how they are, what they wear and have in hand, and what is carried”. Not asked of an AI yet",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 4,
+        "of": 4
+      }
+    },
+    "chat.roomThings": {
+      "state": "no"
     },
     "chat.suggestions": {
       "state": "no"
     },
     "chat.hints": {
-      "state": "no"
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 0,
+        "of": 52,
+        "missing": [
+          "Find a way out of the stream",
+          "Go home to the village",
+          "Speak to your friends in the village",
+          "Hear what the elder decides",
+          "Go to the Water Palace",
+          "Look in at Pandora Castle",
+          "Go down into Gaia’s Navel",
+          "Have the smith see to your sword",
+          "See the dwarves’ show",
+          "Find out what shakes the ground",
+          "Buy the axe",
+          "Find the castle in the Haunted Forest",
+          "Climb to the lady of the castle",
+          "Look behind the waterfall",
+          "Cool the lava below the dwarves",
+          "Reach the seed below the earth",
+          "Look into the ruins south of Pandora",
+          "Fetch a rope from Gaia’s Navel",
+          "Go after the thieves",
+          "Bring the seed back where it belongs",
+          "Fly to the Upper Land",
+          "Give the moogles their village back",
+          "Walk once through the whole year",
+          "Reach the seed of the wind",
+          "Open the way out of the wood",
+          "Call on the king of Matango",
+          "Search the cave behind Matango",
+          "Take the cannon to the desert",
+          "Find the other two on the ship",
+          "Find out what keeps the snow warm",
+          "Climb the castle of ice",
+          "Take the seed back to the Fire Palace",
+          "Slip into Northtown",
+          "Search the ruins of Northtown",
+          "Go back to those who hide in Northtown",
+          "Go to the castle as a guest",
+          "Get out of the cellars",
+          "Climb to the throne room",
+          "Take the king home to Matango",
+          "Reach the seed in the mountains",
+          "Ask in Gold City about the tower",
+          "Look for the tower’s key in Southtown",
+          "Climb the golden tower",
+          "Cross the sea of stars",
+          "See the king of Tasnica",
+          "Take the sage’s test",
+          "Go into the palace on the coral",
+          "Find a way through the city below",
+          "Reach the round room",
+          "Fly to the land behind the clouds",
+          "Walk on to the great tree",
+          "Go aboard the fortress"
+        ]
+      }
     }
   },
   "notInGameReasons": {
-    "map.tilt3d": "Each place is one painting",
-    "map.floorsBelow": "No floor lies over another",
-    "map.rivals": "No races and no rivals",
-    "missions.timeline": "The game keeps no timetable"
+    "map.tilt3d": "The game is flat, or each place is one painting",
+    "map.floorsBelow": "No place's floors lie over each other",
+    "map.rivals": "The game has no races and no rivals",
+    "missions.timeline": "The game has no timetable",
+    "map.roomsLeft": "The game keeps no record of rooms walked, or has none to miss",
+    "items.statusLine": "The game shows no clock, day or chapter",
+    "missions.results": "The game keeps no times or results"
   }
 }

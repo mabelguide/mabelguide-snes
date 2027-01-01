@@ -90,7 +90,8 @@ Asked for on 2027-01-01, as the first of the blocks that bring this game to four
   where it is met; one that stands there for a part of the story only, just for that part and after it; and the one at Tasnica only once its king is safe. The list can be kept to a place,
   in the order the steps lead there, and to a weakness. It and the cartridge's maps agree, both ways, on who stands where and for which part of the story.
 - **MANA-65** Each enemy and each person has the game's own drawing on the card, put together from the cartridge.
-- **MANA-66** No drawing is a mark on the Map itself yet: one switch holds that, and it is off.
+- **MANA-66** An enemy's mark on the Map is its own drawing, and so is a person's _(the maintainer, 2027-01-01)_. The other two heroes keep the plain mark with their names, and their drawings are on their cards. One
+  without a drawing (the heroes' three doubles) keeps the plain mark. Only who stands near them is marked, so nobody is drawn there before they are met; no built map marks an enemy.
 
 ## What they have, and where it is had
 
@@ -105,7 +106,7 @@ Asked for on 2027-01-01, as the second of the blocks that bring this game to fou
 - **MANA-72** A tap on anything in Items says what it does and how one comes by it. Every name, price and number is the cartridge's. That line names no place, so it can be read from the start. A weapon forged on keeps the names it had, and the name of its kind, known. An enemy that leaves a thing is named on its card, once the enemy may be named. What nobody sells and nothing leaves is said so.
 - **MANA-73** Where a thing is sold or forged is told, with the price, only for a place that may be named: the player is there, the save holds a mark that only the place itself sets
   (MANA-79), a step done was done there, or a step they have come to names the place in its title, which Next shows at every level. That the story has led near it is not enough, so a
-  place no mark and no title tells of is named only while they are in it. The one the story came to last is first, and a keeper is told of only while there and selling. Nothing is said
+  place no mark and no title tells of is named only while they are in it. And a keeper is told of only once they have come there: a title may name a place they have yet to get to. The one the story came to last is first, and a keeper is told of only while there and selling. Nothing is said
   of what one will sell some day.
 - **MANA-74** "Show on map" opens the keeper the story came to last of those who have the thing; for a weapon, a smith who can forge it further.
 - **MANA-75** The Map marks who sells, who forges, where one can sleep and the cannons, each only while there and at work. Somebody marked so has no second mark as a person. What is sold there, and for how much, can be read in the place, and from afar once the story has led there: that card names no place. The mark and the row in Items go by the same values of the
@@ -116,3 +117,10 @@ Asked for on 2027-01-01, as the second of the blocks that bring this game to fou
 - **MANA-78** Every thing, piece, weapon and spell has the small picture the game's own ring has of it, built from the player's cartridge.
 - **MANA-79** A place counts as visited once the save holds a mark that only something on that place's own maps can set, though this device never saw them there. Nothing on any other map the game has sets it, but for four in no place of ours, each listed with why it tells nothing. A step that is over proves nothing by itself, for many are ticked from another place, nor does a place that lies on the way. Eighteen places have no such mark and count only once the device has seen them there.
 - **MANA-80** Who is said to save the game does: every inn and every cat but one. A step that says to save names an inn or a cat who does.
+
+## What is there, and what is missing
+
+Asked for on 2027-01-01 _(the maintainer: be granular in the record, a bare "yes" hides what is missing)_.
+
+- **MANA-81** The support record answers the full list. Each count in it says how many of how many, where the game's own number comes from, and what is missing by name: the first ten of more than 120. Bosses are
+  counted apart from the other enemies. What the pack and the cartridge can settle is held to them by a test; what only a running game shows says when it was looked at.

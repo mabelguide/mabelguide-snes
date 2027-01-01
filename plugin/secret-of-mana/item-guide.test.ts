@@ -225,6 +225,21 @@ describe('what a tap on a thing says', () => {
         ]);
     });
 
+    it.each([
+        ['step-upper', 'shop-52-572', 'smith-55-573'],
+        ['step-southtown', 'shop-126-779', 'smith-126-888'],
+    ] as const)(
+        'MANA-74: at %s, whose title names a place, nobody there is offered before they get there',
+        (step, shop, smith) => {
+            const now = at(step);
+            for (const name of ['Medical Herb', 'Rusty Sword', 'Candy', 'Chocolate']) {
+                expect(pinsOf(name, now).length, name).toBeGreaterThan(0);
+                expect(pinsOf(name, now), name).not.toContain(shop);
+                expect(pinsOf(name, now), name).not.toContain(smith);
+            }
+        },
+    );
+
     it('MANA-75: a keeper’s mark on the Map and the row in Items go by the same marks, but where a place has shut', () => {
         const apart = new Set<string>();
         for (const keeper of KEEPERS) {
@@ -451,16 +466,21 @@ it('MANA-73: each keeper is told of from afar at some point of the story, but wh
             [mark, least] as const,
             [mark, most] as const,
         ]);
-        return !moments().some(({ marks }) =>
-            [marks, ...stays.map(one => new Map([...marks, one]))].some(all =>
+        /* and the mark by which they have come there, which no step is over by */
+        const { since } = keeper;
+        const come = typeof since === 'object' && since ? [[since.mark, since.least] as const] : [];
+        return !moments().some(({ marks: before }) => {
+            const marks = new Map([...before, ...come]);
+            return [marks, ...stays.map(one => new Map([...marks, one]))].some(all =>
                 isMet(need(when, id), { ...stateWith(all), locationId: 'world' }),
-            ),
-        );
+            );
+        });
     });
-    /* no mark of the save and no title tells of these, so there is only what they see while there */
+    /* no mark of the save tells of these, or only a title before they get there: there is what they see while there */
     expect(never.map(({ map }) => partOf(map)?.place)).toEqual([
         'nekos',
         'kippo',
+        'haunted-forest',
         'todo',
         'frosty-forest',
         'mandala',

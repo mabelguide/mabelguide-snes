@@ -223,14 +223,20 @@ export interface Had {
     readonly when: Condition;
     readonly pin: { readonly pinId: string; readonly locationId: string };
 }
-function hadAt(what: StandPin['what'], stand: Stand & Pick<Keeper, 'shut'>, says: string): Had {
+function hadAt(
+    what: StandPin['what'],
+    stand: Stand & Pick<Keeper, 'since' | 'shut'>,
+    says: string,
+): Had {
     const { place } = need(partOf(stand.map), `map ${stand.map} is in no place`);
     const isOpen = openOf(stand);
     return {
         place: placeName(place) ?? place,
         says,
         when: both([
+            /* a title may name a place they have yet to get to */
             mayName(place),
+            hasBeen(place, stand.since),
             ...(isOpen ? [isOpen] : []),
             ...(stand.shut ? [{ not: stand.shut }] : []),
         ]),

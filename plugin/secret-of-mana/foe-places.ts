@@ -9,6 +9,8 @@ import type { Step } from './steps.js';
 /** From this kind to the last one before the heroes they are bosses, and what belongs to one. */
 export const FIRST_BOSS = 87;
 export const FIRST_HERO = 128;
+/** The three, and as a scene has one of them stand about. */
+export const HERO_KINDS: readonly number[] = [128, 129, 130, 138, 139, 140];
 /** The heroes' doubles, who wait in their room: fought once, and named no sooner than a boss. */
 export const DOUBLES: readonly number[] = [32, 46, 63];
 /** They come into a boss's fight and are none themselves. */

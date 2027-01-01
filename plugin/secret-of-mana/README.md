@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (1), wayfind UI |
+| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (1) |
 
-**3 stars: 58%**
+**3 stars: 56%**
 
-Map 15 of 29, Items 8 of 9, Missions 3 of 7, Manual 4 of 14, Chat 1 of 3
+Map 15 of 29, Items 6 of 9, Missions 1 of 7, Manual 5 of 14, Chat 1 of 3
 
-Not in this game: 3D tilt (Each place is one painting); Other floors shown faintly (No floor lies over another); Rivals and other players (No races and no rivals); Timeline or best results (The game keeps no timetable)
+Not in this game: 3D tilt (The game is flat, or each place is one painting); Other floors shown faintly (No place's floors lie over each other); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
@@ -62,7 +62,7 @@ No player's guide was read.
 - **Chests:** 12 with a mark of their own, ticked once opened, and what is in them. **Weapon orbs:** 21 chests, marked while they stand ("What can be missed", below).
   **Mana Seeds:** where each rests, ticked once at rest. Three people with a gift.
 - **Who sells, forges or has a bed, and the cannons:** 22 shops with what they sell and the price, 11 inns, 10 smiths and 7 cannons, each marked while it is there and at work.
-- **Who is near:** enemies with their HP and the way they face, people, and the two heroes the player doesn't lead. Each has the game's own drawing on the card, and an enemy a way to
+- **Who is near:** enemies with their HP and the way they face, people, and the two heroes the player doesn't lead. An enemy and a person are drawn as the game draws them, the two heroes by a plain mark with their drawing on the card, and an enemy has a way to
   beat it. A live mark shows at every spoiler level, so people are called by what one sees ("Knight") until the story has told their name, and a boss is marked only
   once hurt: the game puts him in his room, with his HP, as it loads.
 - **The World from Above** is drawn from the tiles the flight shows, with a sign where one comes down at each place.
@@ -201,6 +201,7 @@ This reader was run over the console's memory, kept every fifteenth of a second 
   for having been put there; what it did next does.
 - `flight`: a flight asked for by us, then flown.
 - `maps`: the maps loaded one after another by the game's own doors, for the pictures ("Verification", above), with what the console had in memory at each: 309 moments in which the hero stands on a map.
+- `near`: a map loaded as in `maps`, with the hero set down beside one enemy of a kind no other run had met (2027-01-01).
 - `names`: the other two brought in by the game's own orders, twice, and named on its own screen each time (2027-01-01).
 - `bag`: on from `three`: things and pieces given by the game's orders, a candy eaten and a bandanna put on through its own ring; then two shops opened the same way,
   for what they sell and the price (2027-01-01).
@@ -218,6 +219,7 @@ The presses and the pictures stay on the laptop they were made on, for they show
 | `three` | `fight`; two heroes, six weapons and the spells put in by the game's orders | `party2.py`, `spells.py`, `spells2.py`, `bits.py` | `party4`, `spells1`, `spells2`, `bits1` |
 | `flight` | `three`; the flight itself asked for by us | `fly.py`, `fly3.py` | `fly1`, `snap-fly`, `snap-fly2`, `fly-ram` |
 | `maps` | `new`; each map asked for by us, through a door of the game's own | `sweep.py` | `sweep4` |
+| `near` | `new` and `three`; each map, the spot and the marks of the story asked for by us | `near22.py` | `near1`, `near2` |
 | `names` | `fight` | `names.py` | `names1`, `names2` |
 | `bag` | `three`; `home` for the shops; the things, and the shops' lists, by the game's orders | `bag.py`, `bag2.py`, `bag3.py`, `bag6.py`, `shop.py` | `bag1`, `bag3`, `bag4`, `bag7`, `shop1` |
 | `pc` | the console switched on, no save | `verify/secret-of-mana-first.steps` | `pc1` |
@@ -229,7 +231,7 @@ The presses and the pictures stay on the laptop they were made on, for they show
 | `place` | all | The title, the list of names and the opening's scenes told as no play; the fallen log, the stream, the way home; the world in a flight |
 | `position` | `new`, `fight`, `flight`, `pc` | He stands where the picture has him, facing his way; the way out was where its mark is; in the flight three spots, over the river, at sea and by the desert's coast, are where our world has them, and the game's compass agreed on the heading at each |
 | `party` | `new`, `fight`, `three` | HP 50, then 46 and 42 after two hits, as the meter and the status page said; level 1. With three, HP 50, 45 and 40, and MP 8 and 8. The Girl's Stone Saber took hers from 8 to 4, and the ring said so. The status page had 16, 15 and 5 to go for the next level, as read |
-| `around` | `fight`, `home`, `three`, `maps`, `names` | On the 27 pictures of `maps` that show two kinds or more, each mark is at the feet of the one it names: enemies, villagers, soldiers, the king. In `fight` a Rabite had 20 of 20, and was told of no more once beaten; in `three` one that had been struck had 2 of 20, and the Girl and the Sprite stood by him. In `home` the boss of the pit was in memory with 150 of 150 before his fight, and nobody was told of. In `names` the Girl was typed in as DAFNE, then as ZOE, and the Sprite as LUX, then as KIP; each name was read as the screen had it |
+| `around` | `fight`, `home`, `three`, `maps`, `near`, `names` | 75 of the 84 kinds of enemy were told of, each with its HP. On the 27 pictures of `maps` that show two kinds or more, each mark is at the feet of the one it names: enemies, villagers, soldiers, the king. In `fight` a Rabite had 20 of 20, and was told of no more once beaten; in `three` one that had been struck had 2 of 20, and the Girl and the Sprite stood by him. In `home` the boss of the pit was in memory with 150 of 150 before his fight, and nobody was told of. In `names` the Girl was typed in as DAFNE, then as ZOE, and the Sprite as LUX, then as KIP; each name was read as the screen had it |
 | `money` | `new`, `fight`, `home` | 0, then 2 GP once an enemy was beaten, then 152 after the pit and the chest, as the status page had it each time |
 | `weapons` | `new`, `three` | No sword told of before it was pulled out, though the pack has it; then the sword. Six more, given by the game's orders, by their kinds on the ring |
 | `carried` | `bag`, `new` | The ring said Candy X3, and X2 once one was eaten, with HP 42 then 50; Magic Rope, Medical Herb, Bandanna and Elbow Pad were there as listed. The Bandanna went from "0 to 2" to "2 to 2" once on, and was read as worn. The first shop's five goods and five of another's were asked for at the prices listed |

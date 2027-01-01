@@ -320,6 +320,8 @@ describe.runIf(ROM)('the real cartridge', () => {
                 return pin !== undefined && !there.some(l => l.landmarks.some(p => p.id === pin));
             });
             expect(lost).toEqual([]);
+            /* MANA-66: only who stands near them is drawn */
+            expect(all.flatMap(l => l.landmarks).filter(p => p.kind === 'enemy')).toEqual([]);
             const of = (category: string) =>
                 all.flatMap(l => l.landmarks.filter(p => p.category === category));
             expect([of('chests'), of('orbs'), of('people')].map(p => p.length)).toEqual([
