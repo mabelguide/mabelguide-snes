@@ -97,6 +97,11 @@ const KEPT = [
     'How strong the magic of each spirit has grown',
 ];
 
+const NOT_KEPT = [
+    'Points to the next level with the weapons not in hand',
+    'Points to the next level of each spirit’s magic',
+];
+
 const WHIP = /\bwhip\b/i;
 const GP = /\d GP\b/;
 /** Each step that can't be done without something, and what of it tells of that. */
@@ -176,7 +181,11 @@ export const ofPack = (): Record<string, RecordedCount> => ({
         4,
         'Head, body, arms and the weapon in hand, as the rings of the game have them',
     ),
-    'items.counts': every(KEPT.length, 'The rings, the shops and the two level pages of the game'),
+    'items.counts': written(
+        KEPT,
+        NOT_KEPT,
+        'The rings, the shops and the two level pages of the game',
+    ),
     'items.vitals': written(
         ['HP', 'MP'],
         ['The gauge that fills again after each blow'],

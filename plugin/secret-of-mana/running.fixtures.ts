@@ -32,6 +32,7 @@ export interface FakeHero {
     spells?: readonly number[];
     /** as the game packs them: two kinds to a byte, then two spirits */
     skill?: readonly number[];
+    skillPoints?: readonly number[];
 }
 
 export interface FakeOther {
@@ -115,6 +116,7 @@ export class FakeGame {
         this.ram[at + 0x187] = has.maxMp ?? 0;
         this.ram.set(has.spells ?? [0, 0, 0, 0, 0, 0, 0, 0], at + 0x1c8);
         this.ram.set(has.skill ?? [0, 0, 0, 0, 0, 0, 0, 0], at + 0x1c0);
+        this.ram.set(has.skillPoints ?? [0, 0, 0, 0, 0, 0, 0, 0], at + 0x1d0);
         this.long(at + 0x17d, has.next ?? 16);
         this.long(at + 0x18d, has.experience ?? 0);
         this.ram.set(has.worn ?? [0, 0, 0], at + 0x1e0);
@@ -170,6 +172,8 @@ export class FakeGame {
     weapon(kind: number, forged: number, orbs: number, holder = 1): void {
         this.ram[0xcc54 + kind] = (holder << 6) | forged;
         this.ram[0xcfc0 + kind] = orbs;
+        /* kept a second time among the marks; 0xff is a weapon nobody has */
+        this.ram[0xcfb0 + kind] = forged === 0xff ? 0 : forged;
     }
 
     readonly memory: GameMemory = {

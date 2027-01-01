@@ -445,3 +445,7 @@ Read before you write the plugin's tests.
   the save room named three sentences later.
 - **A mark on an object is checked against what the object does.** Found on the disc isn't right: The Wind Waker's barrier has its spot in the
   middle of its ring, under the castle, and is cut from the edge. Hold a pin to the doors and floors round it (2026-12-30).
+- **A count of "what the game shows" is set beside a picture of the game's own page,** number by number, and its proof is a test that reads them
+  from their bytes. A list written by hand left out the points printed beside each level ("1:11"), and no test could say so (Secret of Mana, 2027-01-01).
+- **A number that grows is tested where it stops,** and the card says why it stands: skill goes back to 0/99 until the weapon is forged, which reads
+  as broken. What one page calls a person, every other page asks the same condition for (Secret of Mana, 2027-01-01).

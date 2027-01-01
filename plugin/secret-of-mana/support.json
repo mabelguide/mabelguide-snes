@@ -128,7 +128,8 @@
       }
     },
     "map.floorsBelow": {
-      "state": "na"
+      "state": "no",
+      "note": "The Golden Tower and the castles have floors above each other: each is drawn alone"
     },
     "map.wholeMap": {
       "state": "no",
@@ -648,18 +649,23 @@
       }
     },
     "items.counts": {
-      "state": "yes",
+      "state": "partial",
       "proof": {
         "kind": "test",
-        "file": "plugin/secret-of-mana/counted.test.ts",
-        "name": "MANA-81: are what the pack has, with what is missing by name"
+        "file": "plugin/secret-of-mana/source.test.ts",
+        "name": "MANA-105: the weapon in hand has its points toward the next level, each hero’s own, and none at the last"
       },
       "count": {
         "have": 7,
-        "of": 7,
-        "from": "The rings, the shops and the two level pages of the game"
+        "of": 9,
+        "from": "The rings, the shops and the two level pages of the game",
+        "missing": [
+          "Points to the next level with the weapons not in hand",
+          "Points to the next level of each spirit’s magic"
+        ]
       },
-      "seen": "The game’s own pages of weapons and of magic showed the levels we had put there, in the emulator on a laptop, 2027-01-01"
+      "seen": "The game’s own pages of weapons and of magic showed the levels and points we had put there (“1:11”), in the emulator on a laptop, 2027-01-01",
+      "note": "How far the next level is stands beside the weapon in hand alone"
     },
     "items.vitals": {
       "state": "partial",
@@ -1314,7 +1320,6 @@
   },
   "notInGameReasons": {
     "map.tilt3d": "The game is flat, or each place is one painting",
-    "map.floorsBelow": "No place's floors lie over each other",
     "map.rivals": "The game has no races and no rivals",
     "missions.timeline": "The game has no timetable",
     "map.roomsLeft": "The game keeps no record of rooms walked, or has none to miss",

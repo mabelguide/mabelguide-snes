@@ -75,7 +75,7 @@ Decided with milestone 2 (2026-12-31): the place and the one trick, never a guid
 
 ## Who is about
 
-Asked for on 2027-01-01, as the first of the blocks that bring this game to four stars.
+Asked for on 2027-01-01, as the first of the blocks that fill in what this game had missing.
 
 - **MANA-60** The Map marks each enemy near them where it stands, the way it faces, with the HP it has left. One that is beaten, not drawn or not in play isn't marked; nor is
   a chest it left, a crystal orb, or anybody at all during a flight.
@@ -95,7 +95,7 @@ Asked for on 2027-01-01, as the first of the blocks that bring this game to four
 
 ## What they have, and where it is had
 
-Asked for on 2027-01-01, as the second of the blocks that bring this game to four stars.
+Asked for on 2027-01-01, as the second of the blocks that fill in what this game had missing.
 
 - **MANA-67** Items shows each thing carried with how many there are, and each piece that is worn on head, body or arms once, whoever wears it. Nothing there is none of is shown,
   and a number the game itself passes over is left out.
@@ -163,5 +163,5 @@ Asked for on 2027-01-01, as the block after the Manual _(the lead: on the Map in
 - **MANA-101** A step that asks for GP, a spell, the whip, the axe, a rope, a key or a number says so. The cartridge settles which spells and where the whip: a step says to take it where there are posts, and nowhere else. A price is the one asked there. No step names a spell or a spirit that no step before it can have brought: its words, its needs and its hints say "the light spirit’s magic" instead, for needs are drawn at every spoiler level.
 - **MANA-102** Whoever on the maps gives a thing or an orb for a weapon does it in the story, or is a favour or a mark of its own, by the cartridge's events.
 - **MANA-103** A step's spot has a name on the Map: who stands there, the thing, or the room. None says "Here", and nobody is named there before the story has told their name. Who comes along is not named by it before they do.
-- **MANA-104** Who sells, lets a bed or forges is a spot on the Map with its word beside it at every zoom, as the ways out have theirs ("Shop", "Inn", "Smith", "Neko"), drawn as who stands there. A cat is "Shop" until the player has come to the first one. Whoever has a gift keeps a sign of ours.
-- **MANA-105** Items shows how good each of the three is with every weapon they have and every spirit that gave them magic, by the level the game's own pages have. Neither is named there before they have it.
+- **MANA-104** Who sells, lets a bed or forges is a spot on the Map with its word beside it at every zoom, as the ways out have theirs ("Shop", "Inn", "Smith", "Neko"), drawn as who stands there. A cat is "Shop" until the player has come to the first one, on the Map and in what Items says of where a thing is sold. Whoever has a gift keeps a sign of ours.
+- **MANA-105** Items shows how good each of the three is with every weapon they have and every spirit that gave them magic, by the level the game's own pages have. Beside the weapon in hand, the one that grows, stand the points toward the next level with it, each hero's own ("11/99"), until level 8. While the skill waits for the weapon to be forged, the card says "Forge it first". Neither is named there before they have it.

@@ -841,6 +841,31 @@ describe.runIf(ROM)('the real cartridge', () => {
         /* 9 less the skill there is, and half of that for the other two */
         has(0xc04358, 0xa9, 9, 0x38, 0xf9, 0x9c, 0xe1, 0x85, 0xa6);
         has(0xc04372, 0x20, 0xb7, 0x43, 0x46, 0xa6);
+        /* at 99 a weapon does, whatever its level, but for the eighth, where the points stand still */
+        has(0xc043ac, ...new Array<number>(9).fill(99));
+        has(
+            0xc043f7,
+            0xb9,
+            0xd0,
+            0xe1,
+            0x18,
+            0x65,
+            0xa6,
+            0x85,
+            0xd0,
+            0xa4,
+            0xcc,
+            0xa5,
+            0xd0,
+            0xc5,
+            0xd8,
+            0x90,
+        );
+        /* one above how often this kind was forged, nothing is added and the points are nought */
+        has(0xc043da, 0xbd, 0xb0, 0xcf, 0x1a, 0x85, 0xb0);
+        has(0xc043e4, 0xb9, 0x9c, 0xe1, 0xc5, 0xb0, 0xd0, 0x05, 0x64, 0xd0, 0x4c);
+        has(0xc0440a, 0xc9, 8);
+        has(0xd04e01, 0xb9, 0xd8, 0xe1);
         /* at 100 a spirit's magic goes up a level */
         has(0xd04e0b, 0xc9, 100, 0x90);
         /* Mana Magic, either half: nothing unless the first of them holds a sword */

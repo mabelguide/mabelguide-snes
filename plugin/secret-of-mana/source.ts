@@ -36,7 +36,7 @@ const A_MARK = 0x0f;
 const FOUND = 0xc0;
 
 export const HERO_KEYS = [
-    ...(['level', 'hp', 'maxHp', 'mp', 'maxMp', 'toNext', 'weapon'] as const),
+    ...(['level', 'hp', 'maxHp', 'mp', 'maxMp', 'toNext', 'weapon', 'skillPoints'] as const),
     ...(['head', 'body', 'arms'] as const),
 ] as const;
 /** A hero's own counter, by number from one. */
@@ -46,6 +46,12 @@ export const heroCounter = (who: number, key: (typeof HERO_KEYS)[number]): strin
 export const skillCounter = (who: number, kind: number): string => `hero${who}_skill${kind}`;
 /** How good somebody is with a spirit's magic, left out before that spirit has given them any. */
 export const magicCounter = (who: number, spirit: number): string => `hero${who}_magic${spirit}`;
+/** In place of the points, while the skill waits for the weapon to be forged: the game never has as many. */
+export const FORGE_FIRST = 100;
+/* the marks that say for each kind of weapon how often it was forged */
+const FORGED_TIMES = 0xb0;
+/** Nobody gets better with a weapon than this. */
+const LAST_LEVEL = 8;
 /** How many of a thing are carried. */
 export const goodCounter = (good: number): string => `carried${good}`;
 /** The one the player leads: how far their next level is, for the Map. */
@@ -72,6 +78,8 @@ interface Hero {
     /** by kind of weapon, and by spirit */
     readonly skill: readonly number[];
     readonly magic: readonly number[];
+    /** toward the next level with the kind of weapon in hand, which alone grows; none at the last level */
+    readonly skillPoints: number | null;
     readonly x: number;
     readonly y: number;
     readonly facing: number;
@@ -124,6 +132,8 @@ function heroAt(heroes: Bytes, names: Bytes, index: number): Hero | null {
     const state = heroes.readUInt8(at + HERO.state);
     /* one who leaves keeps their HP and everything else: only the state says so */
     if (state === 0 || (state & HERO.gone) !== 0) return null;
+    const weaponKind = heroes.readUInt8(at + HERO.weaponKind) & WEAPON_KIND;
+    const skill = halvesAt(heroes, at + HERO.skill, WEAPONS.length);
     return {
         who: index + 1,
         level: heroes.readUInt8(at + HERO.level) + 1,
@@ -137,11 +147,15 @@ function heroAt(heroes: Bytes, names: Bytes, index: number): Hero | null {
             three(heroes, at + HERO.nextLevel) - three(heroes, at + HERO.experience),
         ),
         weapon: heroes.readUInt8(at + HERO.weapon),
-        weaponKind: heroes.readUInt8(at + HERO.weaponKind) & WEAPON_KIND,
+        weaponKind,
         worn: WORN.map((_, i) => heroes.readUInt8(at + HERO.worn + i)),
         spells: SPIRITS.map((_, spirit) => heroes.readUInt8(at + HERO.spells + spirit)),
-        skill: halvesAt(heroes, at + HERO.skill, WEAPONS.length),
+        skill,
         magic: halvesAt(heroes, at + HERO.magic, SPIRITS.length),
+        skillPoints:
+            need(skill[weaponKind], `no weapon of kind ${weaponKind}`) < LAST_LEVEL
+                ? heroes.readUInt8(at + HERO.skillPoints + weaponKind)
+                : null,
         x: heroes.readUInt16LE(at + HERO.x),
         y: heroes.readUInt16LE(at + HERO.y),
         facing: heroes.readUInt8(at + HERO.facing),
@@ -225,7 +239,7 @@ const outOfPlay = (asOf: number): GameState => ({
 
 function countersOfHero(
     hero: Hero,
-    { weapons }: Raw,
+    { weapons, isIn }: Raw,
     tracked: Tracked,
 ): readonly (readonly [(typeof HERO_KEYS)[number], number])[] {
     const party = (['level', 'hp', 'maxHp', 'mp', 'maxMp', 'toNext'] as const).map(
@@ -235,9 +249,18 @@ function countersOfHero(
     /* before the first weapon is found the game has one down for him all the same */
     const isArmed =
         (weapons[hero.weaponKind] ?? null) !== null && hero.weapon < WEAPON_FORMS.length;
+    /* the program adds nothing at the level one above how often the weapon was forged, and puts the points back to nought */
+    const forged = need(hero.skill[hero.weaponKind], `no weapon of kind ${hero.weaponKind}`) - 1;
+    const isHeldUp = isIn({ mark: FORGED_TIMES + hero.weaponKind, least: forged, most: forged });
+    const inHand = [
+        ['weapon', hero.weapon] as const,
+        ...(hero.skillPoints === null
+            ? []
+            : [['skillPoints', isHeldUp ? FORGE_FIRST : hero.skillPoints] as const]),
+    ];
     return [
         ...(tracked.has('party') ? party : []),
-        ...(tracked.has('weapons') && isArmed ? [['weapon', hero.weapon] as const] : []),
+        ...(tracked.has('weapons') && isArmed ? inHand : []),
         ...(tracked.has('carried') ? worn.filter(([, piece]) => ARMOR.has(piece)) : []),
     ];
 }

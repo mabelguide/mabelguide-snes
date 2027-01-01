@@ -11,7 +11,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { GAZETTEER, partOf } from './gazetteer.js';
-import { KEEPERS, STANDS } from './keepers.js';
+import { KEEPERS, STANDS, unnamedId } from './keepers.js';
 import { chestsOpened, CHESTS, seedsAtRest } from './lists.js';
 import { SEED_MARKS } from './marks.js';
 import { pack } from './pack.js';
@@ -192,6 +192,23 @@ describe('what a tap on a thing says', () => {
         ).toEqual([false, true, true, false]);
     });
 
+    it('MANA-73, MANA-104: a cat they don’t know yet is a shop in Items as on the Map, and the mark shown is the one without his name', () => {
+        /* in the wood before the first cat was ever seen: a place come to out of its turn */
+        const inWood = (marks: Marks): GameState => ({
+            ...stateWith(marks),
+            locationId: 'haunted-forest',
+        });
+        const strangers = inWood(NONE);
+        const friends = inWood(new Map([[0x11, 15]]));
+        const ofWood = (rows: readonly string[]) => rows.filter(r => r.startsWith('Haunted'));
+        expect(ofWood(rowsOf('Candy', strangers))).toEqual(['Haunted Forest: Shop, 20 GP']);
+        expect(ofWood(rowsOf('Candy', friends))).toEqual(['Haunted Forest: Neko, 20 GP']);
+        expect(pinsOf('Candy', strangers)).toContain('shop-28-471-unnamed');
+        expect(pinsOf('Candy', strangers)).not.toContain('shop-28-471');
+        expect(pinsOf('Candy', friends)).toContain('shop-28-471');
+        expect(pinsOf('Candy', friends)).not.toContain('shop-28-471-unnamed');
+    });
+
     it('MANA-73: what only enemies leave, and the sword at its last, has no shop to show', () => {
         const last = at('step-fortress');
         for (const name of ['Griffin Helm', 'Ruby Armet', 'Mana Sword'])
@@ -243,19 +260,20 @@ describe('what a tap on a thing says', () => {
                 STANDS.find(stand => stand.id === id),
                 id,
             );
-            const row = need(
-                guide.flatMap(e => e.pins ?? []).find(pin => pin.pinId === id),
-                id,
-            );
+            /* a cat has two, of which one is hidden: by his name, and as a shop until they know him */
+            const rows = guide
+                .flatMap(e => e.pins ?? [])
+                .filter(pin => [id, unnamedId(id)].includes(pin.pinId));
+            const { locationId } = need(rows[0], id);
             const marks = (keeper.open ?? []).map(({ mark }) => mark);
             for (const mark of new Set(marks))
                 for (let value = 0; value < 16; value++) {
                     const state = {
                         ...stateWith(new Map([[mark, value]])),
-                        locationId: need(row.locationId, id),
+                        locationId: need(locationId, id),
                     };
                     const isMarked = isOpen === undefined || isMet(isOpen, state);
-                    if (isMet(need(row.when, id), state) !== isMarked)
+                    if (rows.some(row => isMet(need(row.when, id), state)) !== isMarked)
                         apart.add(`${id} at ${value}`);
                 }
         }
@@ -337,7 +355,11 @@ describe('what a tap on a thing says', () => {
         const alone = catalogue.items.filter(({ label, id }) => {
             const pins = guide.find(e => e.item === id)?.pins ?? [];
             const here = pins.filter(pin => pin.locationId === place);
-            return wares.includes(`${label} (`) && here.length === 1;
+            /* a cat counts once, by his name or without */
+            const keepers = here.filter(
+                ({ pinId }) => !here.some(other => pinId === unnamedId(other.pinId)),
+            );
+            return wares.includes(`${label} (`) && keepers.length === 1;
         });
         expect(alone.length, place).toBeGreaterThan(0);
         for (const { label, revealWhen } of alone)

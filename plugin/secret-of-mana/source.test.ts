@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import {
     checkCatalogue,
     evaluate,
+    getCounterView,
     noLabelsContext,
     themeProblems,
     type GameState,
@@ -344,6 +345,55 @@ describe('what they have', () => {
             ['hero3_skill6', 0],
             ['hero3_magic1', 5],
         ]);
+    });
+
+    it('MANA-105: the weapon in hand has its points toward the next level, each hero’s own, and none at the last', () => {
+        const game = three();
+        for (const kind of [0, 1, 2, 3, 4, 5, 6, 7]) game.weapon(kind, 0, 1);
+        const points = [11, 22, 33, 44, 55, 66, 77, 88];
+        game.join(1, { weapon: 2, skill: [0x12, 0x34, 0x56, 0x78], skillPoints: points });
+        game.join(2, { weapon: 5, skill: [0x12, 0x34, 0x56, 0x78], skillPoints: points });
+        game.join(3, { weapon: 7, skill: [0x12, 0x34, 0x56, 0x78], skillPoints: points });
+        const shown = [1, 2, 3].map(who => {
+            const list = (pack.catalogue.inventoryLayouts ?? []).find(l => l.id === `hero-${who}`);
+            const id = `hero${who}_skillPoints`;
+            expect(list?.kind === 'counters' ? list.counters : []).toContain(id);
+            const { label, max } = need(
+                (pack.catalogue.counters ?? []).find(c => c.id === id),
+                id,
+            );
+            return [label, stateOf(game).counters?.[id], max];
+        });
+        expect(shown).toEqual([
+            ['Skill to next level', 33, 99],
+            ['Skill to next level', 66, 99],
+            ['Skill to next level', undefined, 99],
+        ]);
+    });
+
+    it('MANA-105: a skill that waits for the forging says so, and counts again once the weapon is forged', () => {
+        const game = three();
+        const sword = (skill: number, forged: number): string => {
+            game.weapon(1, forged, 8);
+            game.join(1, {
+                weapon: 1,
+                forged,
+                skill: [skill, 0, 0, 0],
+                skillPoints: [0, 40, 0, 0, 0, 0, 0, 0],
+            });
+            const counter = pack.catalogue.counters.find(({ id }) => id === 'hero1_skillPoints');
+            return getCounterView(need(counter, 'no such card'), stateOf(game))?.text ?? 'no card';
+        };
+        /* as often as it was forged, and once more */
+        expect([0, 1, 2].map(skill => sword(skill, 0))).toEqual([
+            '40/99',
+            'Forge it first',
+            '40/99',
+        ]);
+        expect([2, 3].map(skill => sword(skill, 2))).toEqual(['40/99', 'Forge it first']);
+        expect(sword(3, 3)).toBe('40/99');
+        /* and at the last level there is nothing to forge it for */
+        expect([sword(7, 7), sword(8, 7)]).toEqual(['40/99', 'no card']);
     });
 
     it('MANA-105: Items names no weapon and no spirit there before they have it', () => {

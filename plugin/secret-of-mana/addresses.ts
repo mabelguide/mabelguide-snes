@@ -146,6 +146,9 @@ export const HERO = {
      * high half (C0:4422, D0:4E29) */
     skill: 0x1c0,
     magic: 0x1c4,
+    /** the points toward the next level of each, a byte for each kind of weapon and each spirit (C0:43F7, D0:4E01): the spirits' are read by nobody yet */
+    skillPoints: 0x1d0,
+    magicPoints: 0x1d8,
     /** a byte for each of the eight spirits */
     spells: 0x1c8,
     /** the numbers of the pieces worn, three in a row: 0 for none */

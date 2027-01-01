@@ -6,6 +6,7 @@ import { LIST_COUNTERS } from './lists.js';
 import { atLeast, ORB_MARKS } from './marks.js';
 import {
     goodCounter,
+    FORGE_FIRST,
     heroCounter,
     LED,
     magicCounter,
@@ -121,6 +122,8 @@ const LEARNED = HEROES.map((_, i): Catalogue['counters'] => {
     ];
 });
 
+/** At this many points the program gives the next level with a weapon. */
+const SKILL_POINTS = 99;
 const WEAPON_NAMES = Object.fromEntries(WEAPON_FORMS.map(w => [String(w.number), w.name]));
 const ARMOR_NAMES = Object.fromEntries([...ARMOR].map(([piece, name]) => [String(piece), name]));
 
@@ -140,6 +143,13 @@ export const COUNTERS: Catalogue['counters'] = [
             { id: id('maxMp'), label: `${name} Max MP`, amount: true },
             { id: id('toNext'), label: 'To next level', amount: true },
             { id: id('weapon'), label: 'In hand', display: WEAPON_NAMES, amount: true },
+            {
+                id: id('skillPoints'),
+                label: 'Skill to next level',
+                max: SKILL_POINTS,
+                display: { [FORGE_FIRST]: 'Forge it first' },
+                amount: true,
+            },
             ...WORN.map(({ id: key, title }) => ({
                 id: id(key),
                 label: title,
@@ -188,7 +198,17 @@ const spellList = (who: Spell['who']): CatalogueLayout => {
     };
 };
 
-const HERO_ROW = ['level', 'toNext', 'hp', 'mp', 'weapon', 'head', 'body', 'arms'] as const;
+const HERO_ROW = [
+    'level',
+    'toNext',
+    'hp',
+    'mp',
+    'weapon',
+    'skillPoints',
+    'head',
+    'body',
+    'arms',
+] as const;
 
 export const LAYOUTS: Catalogue['inventoryLayouts'] = [
     ...HEROES.map((title, i): CatalogueLayout => ({

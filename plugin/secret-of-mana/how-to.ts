@@ -20,7 +20,7 @@ export const HOW_TO_PLAY: ReferenceSection = {
             title: 'Skill With a Weapon',
             notes: [
                 'Everybody gets better with the weapon they have in hand as enemies are beaten. The higher the skill already is, the slower it grows. Whoever strikes the last blow learns about twice as much as the other two.',
-                'Skill goes no further than the weapon has been forged. Each step of it lets you charge a blow for longer. The levels are in Items.',
+                'Skill goes no further than the weapon has been forged. Each step of it lets you charge a blow for longer. The levels are in Items, and how far the next one is with the weapon in hand.',
             ],
         },
         {

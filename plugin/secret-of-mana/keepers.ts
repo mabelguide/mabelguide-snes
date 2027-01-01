@@ -190,12 +190,13 @@ const KNOWS_CATS = hasBeen(
     need(partOf(FIRST_CAT), 'the first cat is in no place').place,
     'step-palace',
 );
+const isNamedLater = ({ isNeko, map }: Keeper): boolean => isNeko === true && map !== FIRST_CAT;
 export const STANDS: readonly StandPin[] = [
     ...KEEPERS.map(keeper => ({
         ...pinned('shop', keeper),
         looks: keeper.kind ?? (keeper.isNeko ? CAT : MERCHANT),
         label: keeper.isNeko ? 'Neko' : 'Shop',
-        ...(keeper.isNeko && keeper.map !== FIRST_CAT ? { namedWhen: KNOWS_CATS } : {}),
+        ...(isNamedLater(keeper) ? { namedWhen: KNOWS_CATS } : {}),
         context: [
             ...(keeper.saves ? ['Saves your game.'] : []),
             `Sells ${keeper.isNeko ? 'at twice the price: ' : ''}${goodsOf(keeper)}.`,
@@ -272,7 +273,16 @@ function hadWhen(stand: Keeper | Smith): Condition {
 /** When each who sells or forges is told of from afar, by name: many things ask the same, and a copy in each made
  * the pack three times as long to load. */
 export const HAD_CONDITIONS: Readonly<Record<string, Condition>> = Object.fromEntries([
-    ...KEEPERS.map(keeper => [hadName('shop', keeper), hadWhen(keeper)] as const),
+    ...KEEPERS.flatMap(keeper => {
+        const name = hadName('shop', keeper);
+        const when = hadWhen(keeper);
+        return isNamedLater(keeper)
+            ? [
+                  [name, both([when, KNOWS_CATS])] as const,
+                  [unnamedId(name), both([when, { not: KNOWS_CATS }])] as const,
+              ]
+            : [[name, when] as const];
+    }),
     ...SMITHS.map(smith => [hadName('smith', smith), hadWhen(smith)] as const),
 ]);
 function hadAt(what: 'shop' | 'smith', stand: Keeper | Smith, says: string): Had {
@@ -285,16 +295,22 @@ function hadAt(what: 'shop' | 'smith', stand: Keeper | Smith, says: string): Had
     };
 }
 
-/** Who sells it, the one the story led them to last first. */
+/** Who sells it, the one the story led them to last first. A cat they don't know yet is a shop here as on the Map, and its
+ * mark there is the one without his name. */
 export const soldBy = (thing: { good: number } | { armor: number }): Had[] =>
     KEEPERS.filter(keeper => sells(keeper, thing))
-        .map(keeper =>
-            hadAt(
-                'shop',
-                keeper,
-                `${keeper.isNeko ? 'Neko' : 'Shop'}, ${priceOf(keeper, thing)} GP`,
-            ),
-        )
+        .flatMap(keeper => {
+            const price = `${priceOf(keeper, thing)} GP`;
+            const had = hadAt('shop', keeper, `${keeper.isNeko ? 'Neko' : 'Shop'}, ${price}`);
+            if (!isNamedLater(keeper)) return [had];
+            const unnamed: Had = {
+                ...had,
+                says: `Shop, ${price}`,
+                when: { ref: unnamedId(hadName('shop', keeper)) },
+                pin: { ...had.pin, pinId: unnamedId(had.pin.pinId) },
+            };
+            return [had, unnamed];
+        })
         .reverse();
 
 export const forgedBy = (): Had[] =>
