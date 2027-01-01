@@ -102,17 +102,17 @@ Asked for on 2027-01-01, as the second of the blocks that bring this game to fou
 - **MANA-69** How much experience each still needs for the next level is shown as the game's own status page has it, and the Map says it of the one the player leads.
 - **MANA-70** The weapon in hand is the one of whoever is led.
 - **MANA-71** Chat is told who is along, their level, HP and MP, what they wear and have in hand, what is carried and which spells they have.
-- **MANA-72** A tap on anything in Items says what it does and how one comes by it. Every name, price and number is the cartridge's. That line names no place, so it can be read from
-  the start. An enemy that leaves a thing is named on its card, once the enemy may be named. What nobody sells and nothing leaves is said so.
-- **MANA-73** A shop is told of with its price once the story has led to its place or the player is there, the one the story came to last first, and only while its keeper is there and
-  sells. Nothing is said of what one will sell some day.
+- **MANA-72** A tap on anything in Items says what it does and how one comes by it. Every name, price and number is the cartridge's. That line names no place, so it can be read from the start. A weapon forged on keeps the names it had, and the name of its kind, known. An enemy that leaves a thing is named on its card, once the enemy may be named. What nobody sells and nothing leaves is said so.
+- **MANA-73** Where a thing is sold or forged is told, with the price, only for a place that may be named: the player is there, the save holds a mark that only the place itself sets
+  (MANA-79), a step done was done there, or a step they have come to names the place in its title, which Next shows at every level. That the story has led near it is not enough, so a
+  place no mark and no title tells of is named only while they are in it. The one the story came to last is first, and a keeper is told of only while there and selling. Nothing is said
+  of what one will sell some day.
 - **MANA-74** "Show on map" opens the keeper the story came to last of those who have the thing; for a weapon, a smith who can forge it further.
-- **MANA-75** The Map marks who sells, who forges, where one can sleep and the cannons, each only while there and at work. Somebody marked so has no second mark as a person. What is sold there, and for how much, can be read in the place, and from afar once the story has led there. The mark and the row in Items go by the same values of the
+- **MANA-75** The Map marks who sells, who forges, where one can sleep and the cannons, each only while there and at work. Somebody marked so has no second mark as a person. What is sold there, and for how much, can be read in the place, and from afar once the story has led there: that card names no place. The mark and the row in Items go by the same values of the
   same mark; the one difference is a village that has shut behind them, which the row leaves out. The list is the cartridge's, both ways: everybody whose orders open a shop, a
-  forge or an inn, what each sells, and at which values of the story. Once one may read that, nothing named there is kept back.
+  forge or an inn, what each sells, and at which values of the story. Once one may read that, nothing named there is kept back while the keeper is there, and no ware is named for a keeper who is not.
 - **MANA-76** Two numbers in Items open a list: the Mana Seeds at rest and the chests opened. The number says as many as the list ticks.
 - **MANA-77** A chest in the list is named once the story has led to its place. One that shuts whether or not it was opened leaves the list.
 - **MANA-78** Every thing, piece, weapon and spell has the small picture the game's own ring has of it, built from the player's cartridge.
-- **MANA-79** A place counts as visited once the save holds a mark that only something on that place's own maps can set, though this device never saw them there. A step that is over proves
-  nothing by itself, for many are ticked from another place, nor does a place that lies on the way. Eighteen places have no such mark and count only once the device has seen them there.
+- **MANA-79** A place counts as visited once the save holds a mark that only something on that place's own maps can set, though this device never saw them there. Nothing on any other map the game has sets it, but for four in no place of ours, each listed with why it tells nothing. A step that is over proves nothing by itself, for many are ticked from another place, nor does a place that lies on the way. Eighteen places have no such mark and count only once the device has seen them there.
 - **MANA-80** Who is said to save the game does: every inn and every cat but one. A step that says to save names an inn or a cat who does.

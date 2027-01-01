@@ -74,7 +74,7 @@ HP of everyone there at the top. Then money, and for each of the three while the
 what they wear on head, body and arms. Then what they carry between them, each with the game's own small picture: things with how many there are, the weapons by the
 name of the form each is forged to, and pieces to wear, whoever has them on; and the spells each spirit has given, under the spirit's name.
 
-**A tap on any of them** says what it does in numbers, and how one comes by it: the shops the story has led to, with the price, the last one first; the enemies that
+**A tap on any of them** says what it does in numbers, and how one comes by it: the shops, with the price, in every place they have been to or a step has named, the last one first; the enemies that
 leave it; for a weapon the smiths. "Show on map" opens the last of them. All of it is from the cartridge: 11 things, 60 pieces, 72 weapons, 42 spells,
 and the 16 lists the shops sell from. What each spell does is in our own words.
 
@@ -83,7 +83,7 @@ Two numbers open a list of what is left: the seven Mana Seeds, and the 12 chests
 How many orbs of each kind of weapon were found is counted, from the first on.
 
 **Missions** has the story in 52 steps of ours, in nine chapters: the place, and the one trick worth knowing. Each is ticked by its own mark of the save alone; six
-in the middle can be done in any order. We walked every map with each step's mark held off, and found that nearly every later mark can be had with some step in front of
+in the middle can be done in any order. We walked all 512 maps with each step's mark held off, but one whose list is another's, the end of the table, and four in no place that only replay a scene, hold a fight or are never come to, and found that nearly every later mark can be had with some step in front of
 it still to do: the rope's chest from the first visit, the wood's castle before the queen's. So a mark says nothing of the steps before it. Only the
 throne room, which shuts the Empire's castle, ends the five steps that led there. The app takes a chapter to be behind you with its last step, so each chapter ends
 with a step that needs all of it the story still asks for. The walk counts too much rather than too little: it lets every spell and whip post be had. Beside it are the seven Mana Seeds one seals, and two favours that end in a gift. Nobody of the story is
@@ -147,7 +147,7 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Can be wrong:** a few doors come out on ground the Outline has as solid, some thirty of a thousand: there the story lays a piece later.
 - **Can be wrong:** an enemy's card names the first place it is met in by our order of the story. Where the order is free, that can be a place they haven't been to.
 - **Can be wrong:** a piece that adds to an ability adds 5 by the cartridge's numbers. The program goes astray with some together, and can take 2 away instead.
-- **Can be wrong:** a shop is told of from where the story first leads there in our order of it, and a cat's or a smith's place the same.
+- **Can be wrong:** what a shop sells can be read on its mark from where the story first leads there in our order of it.
 - **Can be wrong:** what an enemy leaves is the cartridge's chance for a chest, times that for the thing in it. No run counted any.
 - **Not supported:** the Japanese and European cartridges, translations and randomizers; the collections that hold this game; other cores than Snes9x, and
   Windows.

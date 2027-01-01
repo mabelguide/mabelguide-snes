@@ -1,4 +1,5 @@
 import type { Catalogue, CatalogueMission, Condition, Walkthrough } from '@mabelguide/sdk';
+import { endsOf } from './been.js';
 import { atLeast, SEED_MARKS, within } from './marks.js';
 import { CHAPTERS, sealed, STEPS, type Step } from './steps.js';
 
@@ -11,16 +12,11 @@ import { CHAPTERS, sealed, STEPS, type Step } from './steps.js';
 
 const overName = ({ id }: Step): string => `over-${id.slice('step-'.length)}`;
 
-const ownEnd = ({ over }: Step): Condition[] => (over === null ? [] : [within(over)]);
-
 export const CONDITIONS: Record<string, Condition> = Object.fromEntries(
-    CHAPTERS.flatMap(({ steps }) =>
-        steps
+    CHAPTERS.flatMap(chapter =>
+        chapter.steps
             .filter(({ over }) => over !== null)
-            .map((step): [string, Condition] => {
-                const shut = steps.slice(steps.indexOf(step) + 1).filter(s => s.isShut);
-                return [overName(step), { any: [step, ...shut].flatMap(ownEnd) }];
-            }),
+            .map((step): [string, Condition] => [overName(step), { any: endsOf(chapter, step) }]),
     ),
 );
 

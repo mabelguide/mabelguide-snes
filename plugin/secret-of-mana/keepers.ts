@@ -1,8 +1,8 @@
 import type { Condition } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
-import { both, hasBeen } from './been.js';
+import { both, hasBeen, mayName } from './been.js';
 import { partOf, placeName } from './gazetteer.js';
-import { atLeast, within, type Stretch } from './marks.js';
+import { atLeast, from, within, type Stretch } from './marks.js';
 import type { Step } from './steps.js';
 import { ARMOR_NUMBERS, GOOD_PRICES, STOCKS } from './thing-numbers.js';
 import { ARMOR, GOODS } from './things.js';
@@ -26,8 +26,8 @@ export interface Keeper extends Stand {
     /** and all but one save the game */
     readonly saves?: true;
     readonly stock: number;
-    /** the story has led them there once this step is over; null where it is gone by then */
-    readonly since: Step['id'] | null;
+    /** the story has led them there once this step is over, or by this mark; null where it is gone by then */
+    readonly since: Step['id'] | Stretch | null;
     /** the place has shut behind them from here on, whoever may stand there still */
     readonly shut?: Condition;
 }
@@ -35,6 +35,8 @@ export interface Keeper extends Stand {
 const only = (mark: number, least: number, most: number): readonly Stretch[] => [
     { mark, least, most },
 ];
+/* they are still aboard as the fight there ends (12), and set down in the desert only after a scene (14) */
+const OFF_THE_SHIP = from(0x28, 14);
 const NEKO = { isNeko: true, saves: true } as const;
 
 /** In the order the story comes to them. */
@@ -55,7 +57,7 @@ export const KEEPERS: readonly Keeper[] = [
     { map: 52, event: 572, stock: 6, since: 'step-upper', open: only(0x20, 0, 2), ...NEKO },
     { map: 59, event: 572, stock: 6, since: 'step-moogles', open: only(0x20, 3, 15), ...NEKO },
     { map: 282, event: 775, stock: 7, since: 'step-matango' },
-    { map: 89, event: 777, stock: 9, since: 'step-ship', open: only(0x29, 0, 14) },
+    { map: 89, event: 777, stock: 9, since: OFF_THE_SHIP, open: only(0x29, 0, 14) },
     { map: 298, event: 776, stock: 8, since: 'step-ice' },
     { map: 78, event: 1631, stock: 8, since: 'step-ice', ...NEKO },
     { map: 127, event: 778, stock: 10, since: 'step-southtown', open: only(0x30, 0, 14) },
@@ -85,14 +87,14 @@ export const INNS: readonly Inn[] = [
 ];
 
 export interface Smith extends Stand {
-    readonly since: Step['id'];
+    readonly since: Step['id'] | Stretch;
 }
 export const SMITHS: readonly Smith[] = [
     { map: 294, event: 432, since: 'step-axe', open: only(0x14, 7, 14) },
     { map: 55, event: 573, since: 'step-upper', open: only(0x20, 0, 2) },
     { map: 59, event: 573, since: 'step-moogles', open: only(0x20, 3, 15) },
     { map: 336, event: 615, since: 'step-matango' },
-    { map: 89, event: 700, since: 'step-ship' },
+    { map: 89, event: 700, since: OFF_THE_SHIP },
     { map: 298, event: 885, since: 'step-ice' },
     { map: 126, event: 888, since: 'step-southtown', open: only(0x33, 0, 14) },
     { map: 342, event: 985, since: 'step-dark', open: only(0x3e, 0, 14) },
@@ -196,11 +198,12 @@ export const STANDS: readonly StandPin[] = [
     })),
 ];
 
-/** Once what one who sells it has can be read: until then its name would be kept back there as well. */
+/** While what one who is there and sells it has can be read: until then its name would be kept back there as well. */
 export function namedAtShop(thing: { good: number } | { armor: number }): Condition | undefined {
-    const told = KEEPERS.filter(keeper => sells(keeper, thing)).map(
-        keeper => pinned('shop', keeper).told,
-    );
+    const told = KEEPERS.filter(keeper => sells(keeper, thing)).map(keeper => {
+        const { told: isTold, isOpen } = pinned('shop', keeper);
+        return both([isTold, ...(isOpen ? [isOpen] : [])]);
+    });
     return told.length > 0 ? { any: told } : undefined;
 }
 
@@ -220,18 +223,14 @@ export interface Had {
     readonly when: Condition;
     readonly pin: { readonly pinId: string; readonly locationId: string };
 }
-function hadAt(
-    what: StandPin['what'],
-    stand: Stand & Pick<Keeper, 'since' | 'shut'>,
-    says: string,
-): Had {
+function hadAt(what: StandPin['what'], stand: Stand & Pick<Keeper, 'shut'>, says: string): Had {
     const { place } = need(partOf(stand.map), `map ${stand.map} is in no place`);
     const isOpen = openOf(stand);
     return {
         place: placeName(place) ?? place,
         says,
         when: both([
-            hasBeen(place, stand.since),
+            mayName(place),
             ...(isOpen ? [isOpen] : []),
             ...(stand.shut ? [{ not: stand.shut }] : []),
         ]),

@@ -35,9 +35,10 @@ import { nameIn } from './text.js';
 import { GAZETTEER, partOf } from './gazetteer.js';
 import { fieldsOf } from './ground.js';
 import { Maps } from './maps.js';
+import { atLeast } from './marks.js';
 import { pack } from './pack.js';
 import { reachedWhen } from './reached.js';
-import { allThatTick, Events } from './ticked-by.fixtures.js';
+import { allThatTick, Events, PASSED_BY, WALKED } from './ticked-by.fixtures.js';
 import { MOVES_WAYS, stretchesOf, walkedLayers, waysOf } from './ways.js';
 
 /* Every map from your own cartridge, where it is at hand (.env.local.example). */
@@ -454,7 +455,6 @@ describe.runIf(ROM)('the real cartridge', () => {
         () => {
             const maps = new Maps(read());
             const events = new Events(maps);
-            const parts = GAZETTEER.flatMap(p => p.parts).filter(({ map }) => map !== NO_LIST);
             const ALL = Array.from({ length: 16 }, (_, v) => v);
             const line = (map: number, event: number, mark: number, at: number[], more = '') =>
                 `${map} ${event}${at.length === 16 ? '' : ` ${mark}: ${at.join()}`} ${more}`;
@@ -466,23 +466,21 @@ describe.runIf(ROM)('the real cartridge', () => {
                 ) => boolean,
                 more: (event: number) => string = () => '',
             ): string[] =>
-                parts
-                    .flatMap(({ map }) =>
-                        maps.things(map).flatMap(thing => {
-                            const event = thing.event & EVENT;
-                            if (event === 0 || event === EVENT) return [];
-                            const values = ALL.filter(
-                                v =>
-                                    v >= thing.least &&
-                                    v <= thing.most &&
-                                    isFor({ ...thing, event }, v),
-                            );
-                            return values.length > 0
-                                ? [line(map, event, thing.flag, values, more(event))]
-                                : [];
-                        }),
-                    )
-                    .sort();
+                WALKED.flatMap(map =>
+                    maps.things(map).flatMap(thing => {
+                        const event = thing.event & EVENT;
+                        if (event === 0 || event === EVENT) return [];
+                        const values = ALL.filter(
+                            v =>
+                                v >= thing.least &&
+                                v <= thing.most &&
+                                isFor({ ...thing, event }, v),
+                        );
+                        return values.length > 0
+                            ? [line(map, event, thing.flag, values, more(event))]
+                            : [];
+                    }),
+                ).sort();
             const told = (
                 all: readonly Pick<(typeof KEEPERS)[number], 'map' | 'event' | 'open'>[],
                 more: (event: number) => string = () => '',
@@ -634,15 +632,49 @@ describe.runIf(ROM)('the real cartridge', () => {
         ALL_MS,
     );
 
+    it(
+        'MANA-47, MANA-79: a map in no place that ticks something is one of four, each of which still does',
+        () => {
+            const maps = new Maps(read());
+            const events = new Events(maps);
+            const signs = GAZETTEER.flatMap(({ id }) => reachedWhen(id) ?? []);
+            const all = [...allThatTick(maps).values(), ...signs];
+            const ticks = (map: number): boolean =>
+                all.some(condition => events.thatTick(condition, [map]).length > 0);
+            /* every other one is walked with the rest, and would be named there */
+            expect([...PASSED_BY.keys()].filter(ticks)).toEqual([8, 15, 253, 488]);
+            expect(WALKED.filter(map => !partOf(map) && ticks(map))).toEqual([]);
+            expect(WALKED).toHaveLength(506);
+            /* the one fight is gone on to from the fortress alone */
+            const FIGHT = 1060;
+            expect(WALKED.filter(map => events.comesTo(map, FIGHT).length > 0)).toEqual([249]);
+            expect(partOf(249)?.place).toBe('mana-fortress');
+        },
+        ALL_MS,
+    );
+
+    it('MANA-75: the ship has set them down once its mark is at 14, which only the scene in the desert does', () => {
+        const events = new Events(new Maps(read()));
+        /* the value that ends the fight can still be had on board */
+        expect(events.placesThatTick(atLeast(0x28, 12))).toContain('sandship');
+        /* 296 adds one as somebody rejoins on board, early on: the walk lets it start from any value */
+        expect(events.thatTick(atLeast(0x28, 14))).toEqual(['296', '2a8']);
+        expect(WALKED.filter(map => events.comesTo(map, 0x2a8).length > 0)).toEqual([91]);
+        /* and the way on from there is the open desert, not the deck */
+        const maps = new Maps(read());
+        const LAST = 0x194;
+        expect(partOf(doorAt(maps.rom, LAST).map)?.place).toBe('desert');
+    });
+
     it('MANA-80: who is said to save the game does, and nobody else but on the way through the Pure Land', () => {
         /* “Save your game”, with a yes and a no */
         const SAVE = 0x50;
         const maps = new Maps(read());
         const events = new Events(maps);
         const found = new Set<string>();
-        for (const { id, parts } of GAZETTEER)
-            for (const { map } of parts.filter(part => part.map !== NO_LIST))
-                for (const event of events.comesTo(map, SAVE)) found.add(`${id} ${map} ${event}`);
+        for (const map of WALKED)
+            for (const event of events.comesTo(map, SAVE))
+                found.add(`${partOf(map)?.place ?? 'nowhere'} ${map} ${event}`);
         const told = [...KEEPERS.filter(({ saves }) => saves), ...INNS].map(
             ({ map, event }) => `${need(partOf(map), `${map}`).place} ${map} ${event}`,
         );

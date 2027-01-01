@@ -4,7 +4,7 @@ import { from as since, within, type Stretch } from './marks.js';
 /*
  * What in the save says that they have been to a place, though this device never saw them there, as on the
  * first evening with Mabel in the middle of a game. Each row is a mark that only an event of the place itself
- * moves to where it counts, which `cartridge.test.ts` holds to every event of every map. A step that is over
+ * moves to where it counts, which `cartridge.test.ts` holds to every event of every map, in a place of ours or not. A step that is over
  * proves nothing by itself: many are ticked from another place, and one that lies on the way can be passed by.
  */
 

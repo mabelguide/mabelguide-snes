@@ -1,9 +1,20 @@
 import type { Catalogue, CatalogueLayout, Condition } from '@mabelguide/sdk';
+import { need } from '../console/need.js';
 import { GIRL, HEROES, SPELLS, SPRITE, WEAPONS, type Spell } from './names.js';
 import { namedAtShop } from './keepers.js';
 import { LIST_COUNTERS } from './lists.js';
+import { atLeast, ORB_MARKS } from './marks.js';
 import { goodCounter, heroCounter, LED, orbCounter, spellSet } from './source.js';
-import { ARMOR, armorId, goodId, GOODS, weaponId, WEAPON_FORMS, WORN } from './things.js';
+import {
+    ARMOR,
+    armorId,
+    goodId,
+    GOODS,
+    weaponId,
+    WEAPON_FORMS,
+    WORN,
+    type Weapon,
+} from './things.js';
 
 /* What each of the three has: level, HP, MP, the weapon in hand, what they wear and the spells; and what they
  * carry between them. A thing is drawn once it is there. */
@@ -39,6 +50,18 @@ const goodNamed = (good: number): { revealWhen?: Condition } => {
 const pieceNamed = (label: string, armor: number): Condition | undefined =>
     label === FIRST_SUIT ? SAFE_TO_NAME : namedAtShop({ armor });
 
+const anyForm = (kind: number, least = 1): Condition[] =>
+    WEAPON_FORMS.filter(form => form.kind === kind && form.level >= least).map(({ number }) => ({
+        has: weaponId(number),
+    }));
+/* an orb is counted by the name of its kind, which is the plain name of one form of four of them */
+const kindKnown = (kind: number): Condition => ({
+    any: [...anyForm(kind), atLeast(need(ORB_MARKS[kind], `no kind ${kind}`), 1)],
+});
+/* forging one leaves the forms before it behind, which they have seen all the same */
+const formNamed = ({ kind, level, name }: Weapon): Condition =>
+    name === WEAPONS[kind] ? kindKnown(kind) : { any: anyForm(kind, level) };
+
 export const ITEMS: Catalogue['items'] = [
     ...SPELLS.map(spell => ({
         id: spell.id,
@@ -52,8 +75,8 @@ export const ITEMS: Catalogue['items'] = [
         ...goodNamed(good),
         count: goodCounter(good),
     })),
-    ...WEAPON_FORMS.map(({ number, kind, name }) =>
-        held(weaponId(number), name, WEAPONS[kind] ?? ''),
+    ...WEAPON_FORMS.map(form =>
+        held(weaponId(form.number), form.name, WEAPONS[form.kind] ?? '', formNamed(form)),
     ),
     ...WORN.flatMap(({ title, first, names }) =>
         names.map((label, i) =>
@@ -99,6 +122,7 @@ export const COUNTERS: Catalogue['counters'] = [
         id: orbCounter(kind),
         label: `${label} orbs`,
         amount: true as const,
+        revealWhen: kindKnown(kind),
     })),
     ...LIST_COUNTERS,
 ];

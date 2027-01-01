@@ -5,8 +5,8 @@ import {
     type Condition,
 } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
-import { ROM } from './addresses.js';
-import { GAZETTEER } from './gazetteer.js';
+import { MAPS, ROM } from './addresses.js';
+import { GAZETTEER, partOf } from './gazetteer.js';
 import type { Maps } from './maps.js';
 import { MARKS } from './marks.js';
 import { pack } from './pack.js';
@@ -29,6 +29,22 @@ const ALL = Array.from({ length: VALUES }, (_, i) => i);
 const ENDLESS = 298;
 /* the list of what stands on this one belongs to no map */
 const NO_LIST = 243;
+/* no door leads to the last one, and its list runs on into whatever is behind the table */
+const NO_MAP = 511;
+/**
+ * Maps in no place of ours that can tick something all the same, and why that says nothing of where they have been.
+ * Any other such map fails the tests.
+ */
+export const PASSED_BY: ReadonlyMap<number, string> = new Map([
+    [8, 'the opening before the first map: nobody walks on it, and it goes on below the falls'],
+    [15, 'no way, door or event leads to it'],
+    [253, 'the last fight: its end shows old scenes again, and the game saves nothing of it'],
+    [488, 'a fight that only the fortress itself goes on to'],
+]);
+/** Every other map the cartridge has a list for, in a place of ours or in none. */
+export const WALKED: readonly number[] = Array.from({ length: MAPS }, (_, map) => map).filter(
+    map => map !== NO_LIST && map !== NO_MAP && !PASSED_BY.has(map),
+);
 /* asked of no mark in particular: then each goes either way */
 const NO_MARK = -1;
 const END = 0x00;
@@ -252,10 +268,10 @@ export class Events {
     }
 
     /** Every event that can tick it: by number, and with how where a map sets it off by itself. */
-    thatTick(condition: Condition): string[] {
+    thatTick(condition: Condition, on: Iterable<number> = WALKED): string[] {
         const found = new Set<string>();
         for (const tick of ticksOf(condition))
-            for (const { map } of PARTS)
+            for (const map of on)
                 for (const { how, event, from } of this.setOffBy(map, tick.mark))
                     for (const value of from.filter(v => !tick.done.has(v)))
                         for (const by of this.movedBy(event, tick, value))
@@ -276,7 +292,7 @@ export class Events {
         return [...new Set(this.setOffBy(map, NO_MARK).map(({ event }) => event))].filter(isLed);
     }
 
-    /** The places on whose maps something can tick it. */
+    /** The places on whose maps something can tick it, and by number each map in no place where something can. */
     placesThatTick(condition: Condition): string[] {
         const ticks = ticksOf(condition);
         const isTicked = (map: number): boolean =>
@@ -285,8 +301,7 @@ export class Events {
                     from.some(v => !tick.done.has(v) && this.movedBy(event, tick, v).length > 0),
                 ),
             );
-        return GAZETTEER.filter(({ parts }) =>
-            parts.some(({ map }) => map !== NO_LIST && isTicked(map)),
-        ).map(({ id }) => id);
+        const found = WALKED.filter(isTicked).map(map => partOf(map)?.place ?? `map ${map}`);
+        return [...new Set(found)].sort();
     }
 }

@@ -4,6 +4,7 @@ import {
     layoutSlotViews,
     resolveNamedConditions,
     unseenNames,
+    walkthroughReach,
     type Condition,
     type GameState,
 } from '@mabelguide/sdk';
@@ -14,8 +15,9 @@ import { KEEPERS, STANDS } from './keepers.js';
 import { chestsOpened, CHESTS, seedsAtRest } from './lists.js';
 import { SEED_MARKS } from './marks.js';
 import { pack } from './pack.js';
+import { reachedWhen } from './reached.js';
 import type { Step } from './steps.js';
-import { moments, stateWith, type Marks } from './story.fixtures.js';
+import { after, moments, NONE, stateWith, type Marks } from './story.fixtures.js';
 
 /* as the app does before it asks anything of it */
 const catalogue = resolveNamedConditions(pack.catalogue);
@@ -113,16 +115,66 @@ describe('what a tap on a thing says', () => {
         expect(rowsOf('Medical Herb', at('step-pit'))).toEqual([]);
         const again = { ...stateWith(new Map([[0x10, 10]])), locationId: 'world' };
         expect(rowsOf('Medical Herb', again)).toEqual(['Potos Village: Shop, 10 GP']);
-        /* the village has shut behind them by then, and the cat asks for twice as much */
-        expect(rowsOf('Medical Herb', at('step-castle'))).toEqual(['Neko’s: Neko, 20 GP']);
-        expect(rowsOf('Medical Herb', at('step-navel')).slice(0, 2)).toEqual([
-            'Pandora: Shop, 10 GP',
-            'Neko’s: Neko, 20 GP',
-        ]);
-        expect(rowsOf('Hair Ribbon', at('step-smith'))).toContain('Kippo Village: Shop, 55 GP');
+        /* the village has shut behind them by then, and no step names the cat's house: only there is it told of,
+         * and the cat asks for twice as much */
+        expect(rowsOf('Medical Herb', at('step-castle'))).toEqual([]);
+        expect(rowsOf('Medical Herb', at('step-castle', 'nekos'))).toEqual(['Neko’s: Neko, 20 GP']);
+        /* a title names the place from here on */
+        const pandora = 'Pandora: Shop, 10 GP';
+        expect(rowsOf('Medical Herb', at('step-earth'))).not.toContain(pandora);
+        expect(rowsOf('Medical Herb', at('step-ruins'))).toContain(pandora);
+        for (const step of ['step-smith', 'step-fortress'] as const)
+            expect(rowsOf('Hair Ribbon', at(step)).join()).not.toContain('Kippo');
         expect(rowsOf('Chain Vest', at('step-castle', 'kippo'))).toEqual([
             'Kippo Village: Shop, 120 GP',
         ]);
+    });
+
+    it('MANA-73: no row names a place before they were there or a title on their screen does, at any step', () => {
+        const walkthrough = need(catalogue.walkthrough, 'no walkthrough');
+        const names = GAZETTEER.map(({ name }) => name);
+        const says = (title: string, name: string): boolean =>
+            names
+                .filter(other => other !== name && other.includes(name))
+                .reduce((text, other) => text.replaceAll(other, ''), title)
+                .includes(name);
+        /* as the steps go, each mark by itself, and a step done ahead of its turn */
+        const all: Marks[] = [
+            ...moments().map(({ marks }) => marks),
+            ...moments().map(({ step }) => after(NONE, step)),
+            ...Array.from({ length: 0x60 }, (_, mark) =>
+                [1, 2, 3, 8, 15].map(value => new Map([[mark, value]])),
+            ).flat(),
+        ];
+        let named = 0;
+        for (const marks of all) {
+            const state: GameState = { ...stateWith(marks), locationId: 'world' };
+            const ctx = createEvaluationContext(catalogue, state);
+            const reach = walkthroughReach(walkthrough, state, ctx);
+            const steps = walkthrough.chapters.flatMap(c => c.steps);
+            const drawn = steps.filter(s => reach.step(s.id) === 'met');
+            const done = steps.filter(s => s.done && evaluate(s.done, state, ctx) === 'met');
+            const may = new Set(
+                GAZETTEER.filter(({ id, name }) => {
+                    const been = reachedWhen(id);
+                    return (
+                        (been && evaluate(been, state, ctx) === 'met') ||
+                        drawn.some(s => says(s.title, name)) ||
+                        done.some(s => s.locationId === id)
+                    );
+                }).map(({ name }) => name),
+            );
+            for (const { title, rows } of guide)
+                for (const { label, revealWhen } of rows ?? []) {
+                    if (evaluate(need(revealWhen, title), state, ctx) !== 'met') continue;
+                    named++;
+                    expect(
+                        may.has(label),
+                        `${title}: ${label} at ${JSON.stringify([...marks])}`,
+                    ).toBe(true);
+                }
+        }
+        expect(named).toBeGreaterThan(1000);
     });
 
     it('MANA-73: a keeper who comes and goes is told of for as long, and not before the place sells it', () => {
@@ -154,7 +206,11 @@ describe('what a tap on a thing says', () => {
 
     it('MANA-74: “Show on map” opens the keeper the story came to last, and a weapon’s the smith', () => {
         expect(pinsOf('Medical Herb', at('step-sword'))).toEqual([]);
-        expect(pinsOf('Medical Herb', at('step-navel'))[0]).toBe('shop-261-219');
+        expect(pinsOf('Medical Herb', at('step-ruins'))).toEqual([
+            'shop-308-478',
+            'shop-293-772',
+            'shop-261-219',
+        ]);
         expect(pinsOf('Rusty Sword', at('step-navel'))).toEqual([]);
         expect(pinsOf('Rusty Sword', at('step-forest'))).toEqual(['smith-294-432']);
         /* the last form a smith can make has no smith to show */
@@ -218,8 +274,17 @@ describe('what a tap on a thing says', () => {
     it('MANA-75: nothing named on a keeper’s card is kept back from whoever may read it', () => {
         for (const { id, map, context, told } of STANDS) {
             const { place } = need(partOf(map), id);
-            /* in the place on the first evening, with nothing bought, as the app draws it with the fewest names */
-            const state = { ...at('step-sword', place), inventory: [], counters: { money: 50 } };
+            /* in the place on the first evening while the keeper is there, with nothing bought, as the app draws it
+             * with the fewest names */
+            const open = KEEPERS.find(k => k.map === map && id === `shop-${map}-${k.event}`)
+                ?.open?.[0];
+            const marks = new Map(open ? [[open.mark, open.least]] : []);
+            const state = {
+                ...stateWith(marks),
+                locationId: place,
+                inventory: [],
+                counters: { money: 50 },
+            };
             expect(isMet(told, state), id).toBe(true);
             const kept = unseenNames({
                 catalogue,
@@ -242,6 +307,75 @@ describe('what a tap on a thing says', () => {
         );
         expect([far, at('step-navel')].map(state => isMet(hair, state))).toEqual([false, true]);
     });
+
+    it.each([
+        ['the Lost Continent’s cat', 'lost-continent', 0x41, [0, 2, 3, 4, 5], [3, 4]],
+        ['Pandora’s second shop', 'pandora', 0x12, [0, 8, 9, 14, 15], [9, 14]],
+        ['Tasnica’s shop', 'tasnica', 0x3c, [0, 3, 4, 14, 15], [4, 14]],
+    ])('MANA-75: %s names what it sells only while there', (_, place, mark, values, whileThere) => {
+        const wares = need(
+            STANDS.find(
+                ({ map, isOpen, what }) =>
+                    what === 'shop' &&
+                    partOf(map)?.place === place &&
+                    isOpen !== undefined &&
+                    isMet(isOpen, stateWith(new Map([[mark, need(whileThere[0], '')]]))) &&
+                    !isMet(isOpen, stateWith()),
+            ),
+            place,
+        ).context;
+        /* sold by nobody else in the place, so nothing but this keeper names it there */
+        const alone = catalogue.items.filter(({ label, id }) => {
+            const pins = guide.find(e => e.item === id)?.pins ?? [];
+            const here = pins.filter(pin => pin.locationId === place);
+            return wares.includes(`${label} (`) && here.length === 1;
+        });
+        expect(alone.length, place).toBeGreaterThan(0);
+        for (const { label, revealWhen } of alone)
+            expect(
+                values.filter(value =>
+                    isMet(need(revealWhen, label), {
+                        ...stateWith(new Map([[mark, value]])),
+                        locationId: place,
+                    }),
+                ),
+                label,
+            ).toEqual(whileThere);
+    });
+
+    it('MANA-75: what is sold in Kakkara is told from afar only once the ship has set them down', () => {
+        for (const id of ['shop-89-777', 'smith-89-700']) {
+            const { told } = need(
+                STANDS.find(stand => stand.id === id),
+                id,
+            );
+            const from = Array.from({ length: 16 }, (_, v) => v).filter(value =>
+                isMet(told, { ...stateWith(new Map([[0x28, value]])), locationId: 'sandship' }),
+            );
+            expect(from, id).toEqual([14, 15]);
+        }
+    });
+
+    it.each([
+        ['Black Whip', ['Whip', 'Black Whip'], ['Backhand Whip', 'Spear', 'Javelin']],
+        ['Pole Dart', ['Pole Dart', 'Javelin'], ['Light Trident', 'Whip']],
+        ['Sprite’s Spear', ['Spear', 'Heavy Spear'], ['Partisan', 'Boomerang']],
+    ])(
+        'MANA-72: with a %s in hand the forms before it and its kind stay named',
+        (one, known, not) => {
+            const state = { ...at('step-sword'), inventory: [idOf(one)], counters: { money: 50 } };
+            const kept = unseenNames({
+                catalogue,
+                state,
+                ctx: createEvaluationContext(catalogue, state),
+                level: 'found',
+                isRevealed: () => false,
+                unvisitedAreas: [],
+            });
+            expect(known.filter(name => kept.includes(name))).toEqual([]);
+            expect(not.filter(name => !kept.includes(name))).toEqual([]);
+        },
+    );
 
     it('MANA-73: nobody is said to sell a thing later on', () => {
         for (const { context } of STANDS) expect(context).not.toMatch(/\blater\b|\bsoon\b/i);
@@ -305,8 +439,7 @@ describe('the lists a number opens', () => {
     });
 });
 
-it('MANA-73: each keeper is told of from afar at some point of the story, but for the one in the wood', () => {
-    /* otherwise the row would only ever show to one who stands beside the keeper */
+it('MANA-73: each keeper is told of from afar at some point of the story, but where nothing names the place', () => {
     const never = KEEPERS.filter(keeper => {
         const id = `shop-${keeper.map}-${keeper.event}`;
         const { when } = need(
@@ -324,5 +457,13 @@ it('MANA-73: each keeper is told of from afar at some point of the story, but fo
             ),
         );
     });
-    expect(never.map(({ map }) => map)).toEqual([28]);
+    /* no mark of the save and no title tells of these, so there is only what they see while there */
+    expect(never.map(({ map }) => partOf(map)?.place)).toEqual([
+        'nekos',
+        'kippo',
+        'todo',
+        'frosty-forest',
+        'mandala',
+        'mountain-road',
+    ]);
 });
