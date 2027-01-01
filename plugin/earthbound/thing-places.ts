@@ -89,6 +89,7 @@ export const PRESENTS: readonly PresentsIn[] = [
     presents('Cave of the Past', 2, [1583, 25]),
 ];
 
+/* in the order of the story: the last he can get to is who is shown */
 export const KEEPERS: readonly Keeper[] = [
     keeper(33, 'Onett', 'Burger Shop', 164, 106, 232, 89, 90),
     keeper(8, 'Onett', 'Drugstore', 165, 111),
@@ -102,18 +103,22 @@ export const KEEPERS: readonly Keeper[] = [
     keeper(296, 'Twoson', 'Department Store', 160, 18, 28, 50, 64, 74, 78),
     keeper(291, 'Twoson', 'Department Store', 160, 106, 232, 89, 90),
     keeper(292, 'Twoson', 'Department Store', 160, 88, 103, 224, 226),
+    keeper(404, 'Happy Happy Village', 'Drugstore', 165, 111, 128, 102, 224, 226, 106, 232),
+    keeper(403, 'Happy Happy Village', 'Drugstore', 165, 19, 28, 65, 75, 78),
     keeper(536, 'Threed', null, 24, 38, 147, 144, 150),
     keeper(505, 'Threed', 'Drugstore', 166, 111, 112, 128, 154, 191),
     keeper(504, 'Threed', 'Drugstore', 166, 20, 29, 77, 149, 65),
     keeper(509, 'Threed', 'Bakery', 162, 88, 103, 102, 224, 226, 106, 232),
-    keeper(404, 'Happy Happy Village', 'Drugstore', 165, 111, 128, 102, 224, 226, 106, 232),
-    keeper(403, 'Happy Happy Village', 'Drugstore', 165, 19, 28, 65, 75, 78),
+    keeper(606, 'Winters', 'Drugstore', 167, 212, 248, 221, 93, 225, 226, 232),
+    keeper(708, 'Grapefruit Falls', null, 49, 102, 191, 232),
+    keeper(715, 'Saturn Valley', 'House', 200, 149, 153, 128, 234, 130, 129, 165),
+    keeper(714, 'Saturn Valley', 'House', 200, 58, 59, 60, 235),
+    keeper(713, 'Saturn Valley', 'House', 200, 51, 54, 55, 66, 79),
     keeper(775, 'Dusty Dunes Desert', null, 64, 106, 232, 90, 93, 224, 127, 251),
     keeper(769, 'Dusty Dunes Desert', null, 64, 40, 147, 144, 150),
     keeper(747, 'Dusty Dunes Desert', 'Drugstore', 205, 21, 29, 30, 66, 81),
     keeper(749, 'Dusty Dunes Desert', 'Drugstore', 205, 127, 128, 191, 224, 226, 106, 93),
     keeper(959, 'Fourside', null, 32, 5, 9, 161, 150),
-    keeper(708, 'Grapefruit Falls', null, 49, 102, 191, 232),
     keeper(934, 'Fourside', 'Department Store', 161, 19, 20, 21, 74),
     keeper(933, 'Fourside', 'Department Store', 161, 52, 81, 82, 79, 218, 2),
     keeper(923, 'Fourside', 'Department Store', 161, 111, 128, 108, 191),
@@ -123,10 +128,13 @@ export const KEEPERS: readonly Keeper[] = [
     keeper(926, 'Fourside', 'Department Store', 161, 118, 119, 120, 121, 122, 123, 124),
     keeper(853, 'Fourside', 'Bakery', 162, 88, 103, 102, 224, 225, 226),
     keeper(936, 'Fourside', 'Department Store, south-west room', 196, 42, 147, 148, 144, 145),
-    keeper(715, 'Saturn Valley', 'House', 200, 149, 153, 128, 234, 130, 129, 165),
-    keeper(714, 'Saturn Valley', 'House', 200, 58, 59, 60, 235),
-    keeper(713, 'Saturn Valley', 'House', 200, 51, 54, 55, 66, 79),
-    keeper(606, 'Winters', 'Drugstore', 167, 212, 248, 221, 93, 225, 226, 232),
+    keeper(1374, 'Moonside', 'Hotel', 180, 106, 232, 90, 233, 226),
+    keeper(1069, 'Summers', null, 56, 207),
+    keeper(1061, 'Summers', null, 56, 198),
+    keeper(1025, 'Summers', 'Restaurant', 179, 96, 94, 109, 107, 106, 232),
+    keeper(1011, 'Summers', 'Shop', 171, 22, 31, 83, 67, 68, 69, 3),
+    keeper(1008, 'Summers', 'Harbour House', 178, 82, 110, 129, 225, 226, 232, 106),
+    keeper(1098, 'Dalaam', 'House', 152, 110, 236, 126, 100),
     keeper(1139, 'Scaraba', null, 144, 199, 200, 112),
     keeper(1156, 'Scaraba', null, 144, 118, 119, 120, 121, 122, 123, 124),
     keeper(1140, 'Scaraba', null, 144, 213, 216, 161, 56, 11, 162),
@@ -135,23 +143,40 @@ export const KEEPERS: readonly Keeper[] = [
     keeper(1147, 'Scaraba', null, 144, 32, 43, 146, 133, 246, 242, 129),
     keeper(1123, 'Scaraba', 'Shop', 158, 127, 112, 129, 159, 108, 190),
     keeper(1125, 'Scaraba', 'Hotel', 153, 147, 148, 144, 145),
-    keeper(1374, 'Moonside', 'Hotel', 180, 106, 232, 90, 233, 226),
-    keeper(1069, 'Summers', null, 56, 207),
-    keeper(1061, 'Summers', null, 56, 198),
-    keeper(1025, 'Summers', 'Restaurant', 179, 96, 94, 109, 107, 106, 232),
-    keeper(1011, 'Summers', 'Shop', 171, 22, 31, 83, 67, 68, 69, 3),
-    keeper(1008, 'Summers', 'Harbour House', 178, 82, 110, 129, 225, 226, 232, 106),
-    keeper(1098, 'Dalaam', 'House', 152, 110, 236, 126, 100),
     keeper(1233, 'Deep Darkness', null, 51, 217, 222, 129, 242, 223, 108, 246),
     keeper(1232, 'Deep Darkness', null, 51, 53, 148, 146, 151),
     keeper(1282, 'Lost Underworld', null, 1, 214, 34, 85, 130, 243, 245, 246),
     keeper(1312, 'Magicant', 'House', 42, 247, 194),
 ];
 
+/** Marks of the story that say when something can be had of somebody. */
+export interface Times {
+    /** every one of them is made; any one of those given together */
+    readonly once?: ReadonlyArray<number | readonly number[]>;
+    /** none of them is made yet */
+    readonly until?: readonly number[];
+    /** or this one is, whatever those say */
+    readonly unless?: number;
+}
+/* the shops of Onett are shut, and the store's people gone, from a mark on */
+const ONETT_SHUT = { until: [632] };
+const STORE_GONE = { until: [57] };
+const DEPARTMENT_STORE: readonly number[] = [934, 933, 923, 922, 925, 932, 926, 936];
+/** Keepers who aren't always there, or whose door isn't always open. */
+export const KEEPER_TIMES: ReadonlyMap<number, Times> = new Map<number, Times>([
+    ...[33, 8, 9, 40].map((id): [number, Times] => [id, ONETT_SHUT]),
+    [536, { until: [740] }],
+    [708, { until: [213] }],
+    [714, { once: [74] }],
+    [775, { once: [174] }],
+    ...DEPARTMENT_STORE.map((id): [number, Times] => [id, STORE_GONE]),
+    [1069, { once: [617] }],
+]);
+
 /* the cave behind the houses, which the save has no mark of */
 const CAVE = 'Saturn Valley, Cave';
-/** Somebody who gives a thing, or sells one thing alone: once the story is past a step, if it waits for one. */
-export interface Giver {
+/** Somebody who gives a thing, or sells one thing alone. */
+export interface Giver extends Times {
     readonly id: number;
     readonly thing: number;
     /** the mark made as they give it; null for who goes on giving, or keeps no count of it */
@@ -159,65 +184,65 @@ export interface Giver {
     readonly area: string;
     readonly part: string | null;
     readonly place: string;
+    /** told of only once the story is past a step */
     readonly after?: Step['id'];
+    /** they want money for it */
+    readonly sells?: boolean;
 }
 const giver = (
     [id, thing, givenMark]: readonly [id: number, thing: number, givenMark: number | null],
     area: string,
     part: string | null,
     place: number,
-    after?: Step['id'],
-): Giver => ({ id, thing, givenMark, area, part, place: placeId(place), ...(after ? { after } : {}) });
+    more: Pick<Giver, 'after' | 'sells' | keyof Times> = {},
+): Giver => ({ id, thing, givenMark, area, part, place: placeId(place), ...more });
 
 export const GIVERS: readonly Giver[] = [
-    giver([46, 196, null], 'Onett', 'The Minches’ House', 86, 'step-neighbours'),
-    giver([128, 54, 78], 'Onett', null, 8),
-    giver([98, 202, 511], 'Onett', 'Library', 141),
-    giver([122, 76, 77], 'Onett', 'Treehouse', 201),
-    giver([94, 197, null], 'Onett', 'House', 94),
-    giver([86, 170, 80], 'Onett', 'Town Hall, the mayor’s room', 120, 'step-gang'),
-    giver([198, 193, 79], 'Onett', null, 8, 'step-lacking'),
-    giver([314, 92, null], 'Twoson', null, 16),
-    giver([313, 140, null], 'Twoson', null, 16),
-    giver([312, 163, null], 'Twoson', null, 16),
-    giver([212, 176, 81], 'Twoson', 'Cycle Shop', 194),
-    giver([213, 188, 84], 'Twoson', 'Polestar Preschool', 129),
-    giver([222, 181, 82], 'Twoson', 'Apple Kid’s House', 97, 'step-park'),
-    giver([254, 180, 85], 'Twoson', 'Everdred’s House', 100, 'step-free'),
-    giver([329, 125, 553], 'Twoson', null, 16, 'step-free'),
-    giver([437, 1, 86], 'Peaceful Rest Valley', 'Cabin', 204, 'step-cabin'),
-    giver([420, 165, null], 'Happy Happy Village', null, 17),
-    giver([376, 171, 68], 'Happy Happy Village', 'Happy-Happyism Headquarters, far room', 154, 'step-village'),
-    giver([594, 205, 604], 'Winters', 'Snow Wood Boarding School, west room', 176),
-    giver([594, 172, 88], 'Winters', 'Snow Wood Boarding School, west room', 176),
+    giver([46, 196, null], 'Onett', 'The Minches’ House', 86, { after: 'step-neighbours', once: [303] }),
+    giver([128, 54, 78], 'Onett', null, 8, { once: [108] }),
+    giver([98, 202, 511], 'Onett', 'Library', 141, { until: [663, 89] }),
+    giver([122, 76, 77], 'Onett', 'Treehouse', 201, { until: [73, 632] }),
+    giver([94, 197, 512], 'Onett', 'House', 94, { until: [632] }),
+    giver([86, 170, 80], 'Onett', 'Town Hall, the mayor’s room', 120, { after: 'step-gang', until: [73] }),
+    giver([198, 193, 79], 'Onett', null, 8, { after: 'step-lacking', once: [132] }),
+    giver([314, 92, null], 'Twoson', null, 16, { sells: true }),
+    giver([313, 140, null], 'Twoson', null, 16, { sells: true }),
+    giver([312, 163, 670], 'Twoson', null, 16, { sells: true }),
+    giver([212, 176, 81], 'Twoson', 'Cycle Shop', 194, { until: [12, 13], unless: 638 }),
+    giver([213, 188, 84], 'Twoson', 'Polestar Preschool', 129, { once: [[85, 13]], until: [73, 776] }),
+    giver([222, 181, 82], 'Twoson', 'Apple Kid’s House', 97, { after: 'step-park', once: [112], until: [339] }),
+    giver([254, 180, 85], 'Twoson', 'Everdred’s House', 100, { after: 'step-free', once: [12, 624] }),
+    giver([329, 125, 553], 'Twoson', null, 16, { after: 'step-free', once: [[12, 13]], until: [549] }),
+    giver([437, 1, 86], 'Peaceful Rest Valley', 'Cabin', 204, { after: 'step-cabin', until: [68, 13] }),
+    giver([376, 171, 68], 'Happy Happy Village', 'Happy-Happyism Headquarters, far room', 154, { after: 'step-village' }),
+    giver([594, 205, 604], 'Winters', 'Snow Wood Boarding School, west room', 176, { until: [88, 605] }),
+    giver([594, 172, 88], 'Winters', 'Snow Wood Boarding School, west room', 176, { once: [605] }),
     giver([607, 104, 323], 'Winters', 'Drugstore', 167),
-    giver([616, 210, 618], 'Winters', 'Dr. Andonuts’s Lab', 185, 'step-shy'),
+    giver([616, 210, 618], 'Winters', 'Dr. Andonuts’s Lab', 185, { after: 'step-shy', once: [620], until: [70] }),
     giver([794, 187, 385], 'Dusty Dunes Desert', null, 64),
-    giver([788, 225, null], 'Dusty Dunes Desert', null, 64),
-    giver([779, 168, null], 'Dusty Dunes Desert', null, 64),
-    giver([770, 182, 90], 'Dusty Dunes Desert', null, 64, 'step-mine'),
-    giver([921, 178, null], 'Fourside', 'Department Store', 161),
-    giver([848, 178, null], 'Fourside', 'Topolla Theater', 186),
-    giver([842, 183, null], 'Fourside', 'Topolla Theater, backstage', 186, 'step-trial'),
-    giver([871, 189, 141], 'Fourside', 'Monotoli Building 7', 83, 'step-maid'),
-    giver([821, 166, null], 'Monkey Caves', '19', 213),
-    giver([829, 139, 554], 'Monkey Caves', 'far end', 213),
-    giver([737, 249, 172], CAVE, 'Cave', 234),
-    giver([737, 252, 171], CAVE, 'Cave', 234),
-    giver([737, 153, 173], CAVE, 'Cave', 234),
-    giver([1078, 225, null], 'Summers', null, 56),
-    giver([1038, 185, null], 'Summers', 'Museum, room upstairs', 187, 'step-trial'),
-    giver([1138, 141, null], 'Scaraba', null, 144),
-    giver([1149, 192, 336], 'Scaraba', null, 144, 'step-pyramid'),
+    giver([779, 168, null], 'Dusty Dunes Desert', null, 64, { sells: true }),
+    giver([770, 182, 90], 'Dusty Dunes Desert', null, 64, { after: 'step-mine', once: [272] }),
+    giver([921, 178, null], 'Fourside', 'Department Store', 161, { until: [57], sells: true }),
+    giver([848, 178, null], 'Fourside', 'Topolla Theater', 186, { sells: true }),
+    giver([842, 183, 91], 'Fourside', 'Topolla Theater, backstage', 186, { after: 'step-trial', once: [140, 147, 374] }),
+    giver([871, 189, 141], 'Fourside', 'Monotoli Building 7', 83, { after: 'step-maid', until: [73] }),
+    giver([821, 166, 464], 'Monkey Caves', '19', 213, { once: [462] }),
+    giver([829, 139, 554], 'Monkey Caves', 'far end', 213, { once: [516], until: [73, 764] }),
+    giver([737, 249, 172], CAVE, 'Cave', 234, { once: [71], until: [74, 173] }),
+    giver([737, 252, 171], CAVE, 'Cave', 234, { once: [71], until: [74, 172, 173] }),
+    giver([737, 153, 173], CAVE, 'Cave', 234, { once: [71], until: [74] }),
+    giver([1038, 185, 343], 'Summers', 'Museum, room upstairs', 187, { after: 'step-trial', once: [346] }),
+    giver([1138, 141, null], 'Scaraba', null, 144, { sells: true }),
+    giver([1149, 192, 336], 'Scaraba', null, 144, { after: 'step-pyramid', until: [445] }),
     giver([1240, 99, 439], 'Deep Darkness', null, 51),
     giver([1241, 99, 440], 'Deep Darkness', null, 51),
     giver([1242, 99, 441], 'Deep Darkness', null, 51),
     giver([1243, 99, 442], 'Deep Darkness', null, 51),
     giver([1244, 99, 443], 'Deep Darkness', null, 51),
     giver([1226, 209, 650], 'Deep Darkness', null, 51),
-    giver([1252, 160, 92], 'Tenda Village', null, 242, 'step-book'),
-    giver([660, 220, 644], 'Stonehenge Base', '8', 219, 'step-stones'),
-    giver([1273, 130, 223], 'Lost Underworld', 'north-west side', 74),
+    giver([1252, 160, 92], 'Tenda Village', null, 242, { after: 'step-read', once: [155], until: [73] }),
+    giver([660, 220, 644], 'Stonehenge Base', '8', 219, { after: 'step-stones', once: [51] }),
+    giver([1273, 130, 223], 'Lost Underworld', 'north-west side', 74, { once: [75] }),
     giver([1335, 74, 93], 'Magicant', null, 40),
 ];
 

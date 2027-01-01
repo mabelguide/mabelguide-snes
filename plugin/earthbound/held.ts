@@ -114,6 +114,7 @@ const listOf = (id: string, title: string, set: string): CatalogueLayout => ({
 });
 
 export const HELD_LAYOUTS: Catalogue['inventoryLayouts'] = [
+    { kind: 'counters', id: 'found', title: 'Found', hideMissing: true, counters: [PRESENTS_OPENED] },
     ...PEOPLE.flatMap((name, i): CatalogueLayout[] => [
         {
             kind: 'counters',

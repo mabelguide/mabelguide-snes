@@ -1,14 +1,16 @@
-import { createEvaluationContext, evaluate, findRowPin, resolveNamedConditions } from '@mabelguide/sdk';
+import { createEvaluationContext, evaluate, findPinIconAt, findRowPin, resolveNamedConditions } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { madeUpCartridge } from './cartridge.fixtures.js';
+import { CAST_BY_FIGURE } from './cast.js';
 import { Gazetteer, type Floor } from './gazetteer.js';
 import { happened } from './marks.js';
 import { pack } from './pack.js';
 import { PRESENTS_OPENED } from './presents.js';
 import { pinsOf } from './room-pins.js';
 import { FakeGame } from './running.fixtures.js';
-import { stateWith } from './story.fixtures.js';
+import { STEPS } from './steps.js';
+import { moments, stateWith } from './story.fixtures.js';
 import { NOTES_WRITTEN, THING_NOTES } from './thing-notes.js';
 import { GIVERS, KEEPERS, openedMark, PRESENTS } from './thing-places.js';
 import { THING_NAMES } from './things.js';
@@ -38,6 +40,26 @@ const ONETT = 209;
 const TWOSON = 210;
 const COOKIE = 88;
 const MEDAL = 54;
+const SNOW: readonly string[] = ['Winters', 'Winters, Cave', 'Brick Road’s Dungeon', 'Rainy Circle Cave', 'Stonehenge Base'];
+/* the marks of towns and caves he has been in, and the step after which a save has them */
+const BEEN: ReadonlyArray<readonly [step: string, mark: number]> = [
+    ['step-hill', ONETT],
+    ['step-giant', 190],
+    ['step-police', TWOSON],
+    ['step-lilliput', 191],
+    ['step-ghosts', 212],
+    ['step-graves', 213],
+    ['step-milky', 193],
+    ['step-gem', 214],
+    ['step-rainy', 192],
+    ['step-cake', 216],
+    ['step-sewer', 194],
+    ['step-pink', 195],
+    ['step-barf', 219],
+    ['step-lumine', 196],
+    ['step-lumine', 220],
+    ['step-fire', 197],
+];
 
 describe('what a thing does', () => {
     it('EB-70: each has one note, by which its Inventory name opens it', () => {
@@ -87,8 +109,98 @@ describe('where a thing is had', () => {
         expect(pinAt(burger, [ONETT, ...opened])).toBe('shop-33');
         /* somebody who has given theirs away has no more */
         const gives = need(GIVERS.find(g => g.thing === MEDAL), 'nobody gives it');
-        expect(pinAt(MEDAL, [ONETT])).toBe(`gives-${gives.id}`);
-        expect(pinAt(MEDAL, [ONETT, need(gives.givenMark, 'no mark')])).toBeUndefined();
+        const SHACK_OPEN = 108;
+        expect(pinAt(MEDAL, [ONETT])).toBeUndefined();
+        expect(pinAt(MEDAL, [ONETT, SHACK_OPEN])).toBe(`gives-${gives.id}`);
+        expect(pinAt(MEDAL, [ONETT, SHACK_OPEN, need(gives.givenMark, 'no mark')])).toBeUndefined();
+    });
+
+    /* the steps through which he can get to some towns alone, by the one they begin and the one they end with */
+    const ALONE: ReadonlyArray<readonly [from: string, to: string, towns: readonly string[]]> = [
+        ['step-locker', 'step-machine', SNOW],
+        ['step-ghosts', 'step-belch', ['Threed', 'Underground Passage', 'Grapefruit Falls', 'Cave by Grapefruit Falls', 'Saturn Valley', 'Saturn Valley, Cave', 'Belch’s Base']],
+        ['step-trial', 'step-trial', ['Dalaam']],
+        ['step-moon', 'step-moon', []],
+        ['step-mind', 'step-mind', []],
+        ['step-past', 'step-past', []],
+    ];
+    const areaOf = (pinId: string): string => {
+        const [kind, number] = pinId.split('-');
+        const n = Number(number);
+        const area =
+            kind === 'present'
+                ? PRESENTS.find(p => p.presents.some(([present]) => present === n))?.area
+                : (kind === 'shop' ? KEEPERS : GIVERS).find(k => k.id === n)?.area;
+        return need(area, pinId);
+    };
+    /* each town's mark once its step is behind him, as a save has them all */
+    const marksAt = (id: string): number[] => {
+        const at = STEPS.findIndex(s => s.id === id);
+        const been = BEEN.flatMap(([step, mark]) => (STEPS.findIndex(s => s.id === step) < at ? [mark] : []));
+        return [...need(moments()[at], id).marks, ...been];
+    };
+
+    it('EB-72: at no point of the story opens the Map on a place he can’t get to', () => {
+        const wrong: string[] = [];
+        let opened = 0;
+        for (const { id } of STEPS) {
+            const state = stateWith(marksAt(id));
+            const context = createEvaluationContext(catalogue, state);
+            const at = STEPS.findIndex(s => s.id === id);
+            const alone = ALONE.find(
+                ([from, to]) => at >= STEPS.findIndex(s => s.id === from) && at <= STEPS.findIndex(s => s.id === to),
+            );
+            const hasFlown = at >= STEPS.findIndex(s => s.id === 'step-rainy');
+            for (const { title, pins } of things.entries) {
+                const pin = findRowPin(pins, state, context);
+                if (!pin) continue;
+                opened++;
+                const area = areaOf(pin.pinId);
+                const isNever = ['Magicant', 'Moonside', 'Cave of the Past', 'Sea of Eden'].includes(area);
+                const isShut = alone ? !alone[2].includes(area) : SNOW.includes(area) && !hasFlown;
+                if (isNever || isShut) wrong.push(`${id}: ${title} opens ${area}`);
+            }
+        }
+        expect(wrong).toEqual([]);
+        expect(opened).toBeGreaterThan(1000);
+    });
+
+    it('EB-72: nor in an order of their own: the monkeys’ caves done before the city of lights', () => {
+        const [IN, OUT, MONKEYS] = [145, 75, 554];
+        const opens = (...marks: number[]): number => {
+            const state = stateWith(marks);
+            const context = createEvaluationContext(catalogue, state);
+            return things.entries.filter(({ pins }) => findRowPin(pins, state, context)).length;
+        };
+        const before = marksAt('step-alley').filter(mark => mark !== IN);
+        expect(opens(...before, MONKEYS)).toBeGreaterThan(50);
+        expect(opens(...before, MONKEYS, IN)).toBe(0);
+        expect(opens(...before, MONKEYS, IN, OUT)).toBeGreaterThan(50);
+    });
+
+    it('EB-72: of several who sell it the one furthest along is opened, and none whose shop is shut', () => {
+        const townAt = (step: string, thing: number): string | null => {
+            const state = stateWith([...marksAt(step), ...PRESENTS.flatMap(p => p.presents.map(([n]) => openedMark(n)))]);
+            const pin = findRowPin(entry(thing).pins, state, createEvaluationContext(catalogue, state));
+            return pin ? areaOf(pin.pinId) : null;
+        };
+        const PIZZA = THING_NAMES.indexOf('Pizza');
+        expect(PIZZA).toBeGreaterThan(0);
+        const COLA = 106;
+        expect([townAt('step-mine', COOKIE), townAt('step-trap', COOKIE)]).toEqual(['Threed', 'Threed']);
+        expect([townAt('step-mine', COLA), townAt('step-store', COLA)]).toEqual(['Dusty Dunes Desert', 'Fourside']);
+        expect(townAt('step-mine', PIZZA)).toBeNull();
+        expect(townAt('step-locker', COLA)).toBeNull();
+        /* the cap of the land in his mind, once that is behind him */
+        const state = stateWith(marksAt('step-lacking'));
+        expect(findRowPin(entry(74).pins, state, createEvaluationContext(catalogue, state))?.pinId).not.toBe('gives-1335');
+        /* the shops of his own town close near the end */
+        const onlyOnett = [ONETT];
+        const shop = (marks: readonly number[]) => {
+            const now = stateWith(marks);
+            return findRowPin(entry(17).pins, now, createEvaluationContext(catalogue, now))?.pinId;
+        };
+        expect([shop([...onlyOnett, 805]), shop([...onlyOnett, 805, 632])]).toEqual(['shop-9', undefined]);
     });
 
     it('EB-72: each of them is a place of the Map', () => {
@@ -117,6 +229,8 @@ describe('the presents', () => {
         expect([holds(first.collectedBy, []), holds(first.revealWhen, [])]).toEqual([false, false]);
         expect([holds(first.collectedBy, [800]), holds(first.revealWhen, [ONETT])]).toEqual([true, true]);
         expect(new Set(entries.map(e => e.id)).size).toBe(entries.length);
+        /* no two rows under one heading read the same */
+        expect(new Set(entries.map(e => `${e.locationName}: ${e.name}`)).size).toBe(entries.length);
     });
 
     it('EB-73, EB-74: the opened are counted from the save', () => {
@@ -151,11 +265,38 @@ describe('who is on the Map', () => {
         expect(pinsWith({ looks: 999 })).toEqual([]);
     });
 
+    it('EB-75: each of them is drawn with the figure the game has for them, and a shop isn’t', () => {
+        const drawn = [...CAST_BY_FIGURE].map(([looks]) => {
+            const [pin] = pinsWith({ looks });
+            return [`figure-${looks}`, pin && findPinIconAt(pin, catalogue.pinRules, 'place-8')];
+        });
+        expect(drawn.length).toBeGreaterThan(10);
+        expect(drawn.filter(([want, got]) => want !== got)).toEqual([]);
+        const [shop] = pinsWith({ id: 312 });
+        expect(shop && findPinIconAt(shop, catalogue.pinRules, 'place-8')).toBeUndefined();
+    });
+
     it('EB-76: who has something for him is marked once he has been there, and ticked as it is given', () => {
         const [pin] = pinsWith({ id: 128 });
         expect(pin).toMatchObject({ id: 'gives-128', label: 'Has something for you', holds: THING_NAMES[MEDAL] });
-        expect([[], [ONETT]].map(marks => holds(pin?.hiddenWhen, marks))).toEqual([true, false]);
+        expect([[], [ONETT], [ONETT, 108]].map(marks => holds(pin?.hiddenWhen, marks))).toEqual([true, true, false]);
         expect([[ONETT], [ONETT, 78]].map(marks => holds(pin?.collectedBy, marks))).toEqual([false, true]);
+    });
+
+    it('EB-76: whoever wants money for it is a shop', () => {
+        const [pin] = pinsWith({ id: 312 });
+        expect(pin).toMatchObject({ label: 'Shop', category: 'shops', context: `Sells ${THING_NAMES[163]}.` });
+        expect(pin?.holds).toBeUndefined();
+    });
+
+    it('EB-76: the singer is named once her gift is given, or can’t be had', () => {
+        const pins = pinsWith({ id: 842, looks: 165 });
+        const [FOURSIDE, THERE, GIVEN, MET] = [[214, 300], [140, 147, 374], [91], [186]];
+        const at = (...marks: number[]) => pins.filter(p => !holds(p.hiddenWhen, marks) && !holds(p.collectedBy, marks)).map(p => p.id);
+        expect(at(...FOURSIDE, 16)).toEqual([]);
+        expect(at(...FOURSIDE, 16, ...THERE)).toEqual(['gives-842']);
+        expect(at(...FOURSIDE, 16, ...THERE, ...GIVEN)).toEqual([]);
+        expect(at(...FOURSIDE, 16, ...THERE, ...GIVEN, ...MET)).toEqual(['who-842']);
     });
 
     it('EB-76: one with a name waits with it until the thing is given', () => {

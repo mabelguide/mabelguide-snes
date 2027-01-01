@@ -4,18 +4,18 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (7), chips, hints, wayfind UI |
+| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
-**4 stars: 78%**
+**4 stars: 80%**
 
-Map 19 of 29, Items 7 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
+Map 19 of 29, Items 6 of 9, Missions 4 of 7, Manual 14 of 14, Chat 3 of 3
 
 Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); Timeline or best results (The game has no timetable, and no table of best results)
 
 <!-- mabel:game-support:end -->
 
-**Seen beside the game in five short runs, never played through.** Everything Mabel reads here was read as the game's screen showed it, from
-two saves players shared and a new game ("What the runs proved", below). No step of the story was seen to tick in play.
+**Seen beside the game in nine short runs, never played through.** Everything Mabel reads here was read as the game's screen showed it, from
+two saves players shared and a new game ("What the runs proved", below). One step of the story was seen to tick, the mayor's key; the others weren't.
 
 ## Builds & Asset Extraction
 
@@ -72,8 +72,8 @@ and the Map on a present with it, on who gives it or on who sells it.
 **HP in a fight.** The meter rolls. The game keeps two numbers for each person: the one the meter shows, and the one it rolls to. The
 one shown is the one read here, so Mabel's number rolls with the screen's: 260 down to 227 in two seconds, after a bite in a run.
 
-Missions is the story in 8 chapters of short steps, with the eight melodies under Side Quests and all the presents in a list by town. Ref is a manual in our own words: how
-things stood, the story as far as he is, how to play, each move and PSI with its buttons and levels, a fight's screen with its parts
+Missions is the story in 8 chapters of short steps, with the eight melodies under Side Quests too, since some can be heard early, and all the presents in a list by town. Ref is a manual in our own words: how
+things stood, the story as far as he is, the buttons on a picture of the pad, how to play, each move and PSI with its buttons and levels, a fight's screen with its parts
 numbered, what each thing does and where it is had, who is who with the game's own figures, and every enemy.
 
 ## Limitations
@@ -97,10 +97,10 @@ numbered, what each thing does and where it is had, who is who with the game's o
 
 ## Verification
 
-- On the gaming PC, five runs (2026-12-31): "What the runs proved".
+- On the gaming PC, five runs (2026-12-31) and four (2027-01-01): "What the runs proved".
 - Unit tests on a made-up cartridge and a made-up running game.
-- Built from the real cartridge in the core's own sandbox (2026-12-31): 149 places, none failed, in 69 seconds on a 12-core laptop; 8 MB.
-- In the app at a phone's and an iPad's size (2026-12-31), fed what was read in the runs, and put beside the game's own pictures of those moments.
+- Built from the real cartridge in the core's own sandbox (2026-12-31): 149 places, none failed, in 69 seconds on a 12-core laptop; 8 MB. Again with the enemies' and people's pictures (2027-01-01): 151 pieces, none failed.
+- In the app at a phone's and an iPad's size (2026-12-31, and at a phone's 2027-01-01), fed what was read in the runs, and put beside the game's own pictures of those moments.
   Mabel itself wasn't open beside the running game.
 
 What is known, and how:
@@ -130,6 +130,12 @@ and tried in the emulator's core before, and followed blind. The saves are playe
 - `walk` and `shop`: two rehearsals of `third` and `first`, in the emulator's core alone on a laptop, 2026-12-31, its memory kept twice a second. `recorded.test.ts`
   reads them. They prove what the game's memory holds of enemies; Mabel has not been open beside a game with one in sight.
 
+Four more, 2027-01-01, 04:57 to 05:06, the same way, with no sound stream at any time: `first` and `third` again with this version, and two on the first
+save changed by us. No value counts for having been put there:
+
+- `home`: where he stands, put in his house.
+- `giver`: where he stands, put before the mayor, and the story's marks, put back to the morning he asks for the key.
+
 | Group | Run | What agreed |
 |---|---|---|
 | `place` | all | A shop, the desert, a mine, the last cave, and at home his room, upstairs and downstairs; the title, the list of saves and naming told as no play; a fight kept its place |
@@ -140,7 +146,12 @@ and tried in the emulator's core before, and followed blind. The saves are playe
 | `stored` | `first` | The 13 things of Escargo Express's own list; the Bicycle gone from it once ordered |
 | `figures` | `walk`, `shop` | Everybody the game drew near them, each an enemy of the cartridge's own list: the ant of the mine as it walked up to them, a mole, a butterfly. One that had gone was told no more |
 | `fighters` | `walk` | The ant of the fight, from 308 of 308 HP down to 2, blow by blow as the game said them, and gone at its end |
+| How many things, level, experience | `first` again | 10, 11 and 11 things; levels 30, 28 and 28; 111097, 91493 and 91921, as the Goods and Status pages have them |
+| The fight | `third` again | On the PC this time: the ant at 308, 267, 193, 109, 43 and 1, less by the 41, 74, 66 and 42 the game's words gave as they were seen, and gone at its end |
+| A present | `third` again | 59 opened, then 60, and the Croissant that was in it in his bag |
+| People | `home` | His mother at the table and the dog to her left, where the Map has them |
+| A step | `giver` | The mayor gives the Key to the shack: his mark is made, the key is in the bag, and Next goes from "Ask the mayor for a key" to "Open the shack with the key" |
 | `story` | `third`, `new` | A present opened set its own mark, twice. The marks of a new game's opening, which end no step |
 
-**Built, not seen in play:** a step of Missions or a Sanctuary ticking, a friend joining or leaving, a thing changed for another to wear, a sale, the
+**Built, not seen in play:** every other step of Missions and any Sanctuary ticking, a friend joining or leaving, a thing changed for another to wear, a sale, the
 bus, and the sea.

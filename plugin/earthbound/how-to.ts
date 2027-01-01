@@ -1,23 +1,11 @@
 import type { ReferenceSection } from '@mabelguide/sdk';
 
-/* How the game is played, on the console's own pad. */
+/* How the game is played. The buttons are in controls.ts. */
 export const HOW_TO_PLAY: ReferenceSection = {
     id: 'how-to-play',
     title: 'How to Play',
     defaultOpen: false,
     entries: [
-        {
-            id: 'how-buttons',
-            title: 'Buttons',
-            rows: [
-                { label: 'D-pad', detail: 'Walk' },
-                { label: 'A', detail: 'The menu, and choose' },
-                { label: 'B', detail: 'Back. While you walk: money and HP' },
-                { label: 'X', detail: 'The town’s map, once you have one' },
-                { label: 'L', detail: 'Talk to somebody or look at something, with no menu' },
-                { label: 'R', detail: 'The bell, on the bicycle' },
-            ],
-        },
         {
             id: 'how-meter',
             title: 'HP that rolls',

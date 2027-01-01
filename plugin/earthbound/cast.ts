@@ -1,4 +1,4 @@
-import type { Condition, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
+import type { Condition, PinRule, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
 import { figureId } from './figures.js';
 import { everHappened } from './guide.js';
@@ -216,11 +216,11 @@ const CAST: readonly Person[] = [
         text: 'The builder got his wish: he is half man and half dungeon, and you have been inside.',
     },
     {
-        id: 'chief',
-        name: 'The Tenda chief',
+        id: 'reader',
+        name: 'The Tenda who took the book',
         figure: 170,
-        from: 153,
-        text: 'Head of a village too shy to speak, until a book helped.',
+        from: 155,
+        text: 'Too shy to say a word, until a book helped. Had something for you after that.',
     },
 ];
 
@@ -279,6 +279,12 @@ export const CAST_BY_FIGURE: ReadonlyMap<
             ? []
             : [[person.figure, { name: person.name, met: metWhen(person) }] as const],
     ),
+);
+
+/** On the Map each has the figure the game draws for them. */
+export const CAST_ON_MAP: readonly PinRule[] = CAST.filter(({ id }) => !NOT_MARKED.has(id)).flatMap(
+    ({ id, name, figure }) =>
+        figure === undefined ? [] : [{ id: `figure-of-${id}`, match: { kind: 'npc' as const, label: name }, icon: figureId(figure) }],
 );
 
 /** Every figure the page shows, by the game's number. */

@@ -67,7 +67,7 @@ export const isPastByMarks = (id: Step['id']): Condition => {
  * other one is there for good, and alone says whether it happened.
  */
 export const TAKEN_BACK: ReadonlySet<number> = new Set([
-    22, 71, 74, 107, 300, 309, 332, 372, 530, 756,
+    22, 71, 74, 107, 108, 124, 300, 309, 332, 372, 530, 756,
 ]);
 /**
  * A mark was made once, whether or not the save still has it. Where one that is taken back ends a
@@ -126,7 +126,8 @@ const walkthrough: Walkthrough = {
     }),
 };
 
-const SANCTUARIES = 'Your Sanctuary';
+/* under Side Quests, for the app draws no main missions beside a walkthrough: the heading says they are none */
+const SANCTUARIES = 'The Eight Melodies';
 
 const missions: CatalogueMission[] = MELODIES.map((melody, i) => ({
     id: `melody-${i + 1}`,
@@ -147,7 +148,7 @@ export const GUIDE: Pick<
     conditions: CONDITIONS,
     missions,
     missionSections: [
-        { section: SANCTUARIES, note: 'The story needs all of these, in any order.' },
+        { section: SANCTUARIES, note: 'Part of the main story. They are kept here too, so you can see which are still to hear: some can be heard early, and one can be passed by.' },
     ],
     walkthrough,
 };

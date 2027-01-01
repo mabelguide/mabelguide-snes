@@ -9,6 +9,7 @@ import {
 } from '@mabelguide/sdk';
 import { CARRIED } from './addresses.js';
 import { BOSSES } from './bosses.js';
+import { CAST_ON_MAP } from './cast.js';
 import { CHIPS } from './chips.js';
 import { FOE_NOTES_FILE, FOES_REFERENCE } from './foe-reference.js';
 import { foeName, MET_SET } from './foes.js';
@@ -21,11 +22,10 @@ import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS } from './places.js';
 import { PRESENTS_LIST } from './presents-list.js';
 import { PRESENT_MARKS, PRESENTS_OPENED } from './presents.js';
+import { REACH_CONDITIONS } from './reach.js';
 import { PEOPLE, WORN_PLACES } from './save.js';
-import { carriedCounter, FIGHTING, LEADER, personCounter, STORED_SET, thingsSet } from './source.js';
+import { carriedCounter, FIGHTING, LEADER, LOW_SHARE, personCounter, STORED_SET, thingsSet } from './source.js';
 import { THING_NAMES } from './things.js';
-
-const LOW = 0.25;
 
 const catalogue: Catalogue = {
     items: ITEMS,
@@ -33,17 +33,16 @@ const catalogue: Catalogue = {
     flagSets: [STORY_SET, STORED_SET, MET_SET, ...PEOPLE.map((_, i) => thingsSet(i + 1))],
     counterRow: [
         { kind: 'count', counter: 'money' },
-        { kind: 'count', counter: PRESENTS_OPENED },
     ],
     inventoryLayouts: HELD_LAYOUTS,
     ...GUIDE,
     reference: REFERENCE,
     manual: MANUAL,
-    conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS },
+    conditions: { ...GUIDE.conditions, ...REACH_CONDITIONS, ...HELD_CONDITIONS },
     collectibles: [PRESENTS_LIST],
     actorNotes: { file: FOE_NOTES_FILE, reference: FOES_REFERENCE },
     chips: CHIPS,
-    pinRules: [],
+    pinRules: [...CAST_ON_MAP],
     pinCategories: CATEGORY_LIST,
 };
 
@@ -70,7 +69,7 @@ function statusStrip(
     return {
         label: placeName(state.locationId, context),
         ...(leader && hp ? { detail: `${leader.name} ${hp}`, detailShort: hp } : {}),
-        tone: leader && leader.hp <= leader.maxHp * LOW ? 'warning' : 'normal',
+        tone: leader && leader.hp <= leader.maxHp * LOW_SHARE ? 'warning' : 'normal',
     };
 }
 

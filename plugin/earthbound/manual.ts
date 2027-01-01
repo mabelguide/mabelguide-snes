@@ -2,6 +2,7 @@ import type { Condition, Manual, ReferenceEntry, ReferenceSection } from '@mabel
 import { WHO_IS_WHO } from './cast.js';
 import { FOES_REFERENCE } from './foe-reference.js';
 import { isPast } from './guide.js';
+import { CONTROLS } from './controls.js';
 import { HOW_TO_PLAY } from './how-to.js';
 import { ALL_HEARD } from './melodies.js';
 import { MOVES } from './moves.js';
@@ -142,11 +143,12 @@ const SO_FAR: ReferenceSection = {
     ],
 };
 
-export const REFERENCE: ReferenceSection[] = [BACKSTORY, SO_FAR, HOW_TO_PLAY, MOVES, THINGS, WHO_IS_WHO];
+export const REFERENCE: ReferenceSection[] = [BACKSTORY, SO_FAR, CONTROLS, HOW_TO_PLAY, MOVES, THINGS, WHO_IS_WHO];
 
 export const MANUAL: Manual = {
     sections: [
         { id: 'story', title: 'Story', kind: 'story', ref: BACKSTORY.id, soFar: SO_FAR.id },
+        { id: 'buttons', title: 'Controls', kind: 'controls', ref: CONTROLS.id },
         { id: 'play', title: 'How to play', kind: 'people', ref: HOW_TO_PLAY.id },
         { id: 'can', title: 'Moves', kind: 'people', ref: MOVES.id },
         { id: 'things', title: 'Things', kind: 'items', ref: THINGS.id },

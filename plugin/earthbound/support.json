@@ -28,6 +28,7 @@
   "reference": [
     "backstory",
     "so-far",
+    "controls",
     "how-to-play",
     "moves",
     "things",
@@ -176,8 +177,9 @@
       "seen": "Saves players shared, on the gaming PC, 2026-12-31: HP and PP, in a fight too, rolling as the game's meter did"
     },
     "items.level": {
-      "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “on recorded runs each one’s experience fits their level by the game’s own table” and “is of whoever walks with him, HP and PP as the meters show them”"
+      "state": "partial",
+      "note": "Level and experience of each. How much is missing for the next level isn’t shown",
+      "seen": "Held by a test, run 2027-01-01: “on recorded runs each one’s experience fits their level by the game’s own table”"
     },
     "items.gamePictures": {
       "state": "partial",
@@ -190,14 +192,16 @@
     },
     "items.whereToFind": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “is told a town at a time, as he gets there” and “every present and keeper there is, where they stand and with what” and “whoever gives a thing does, where they stand, and makes the mark of it”"
+      "seen": "Held by tests, run 2027-01-01: “is told a town at a time, as he gets there” and “every present and keeper there is, where they stand and with what” and “whoever gives a thing does, when the marks let them, and makes the mark of it”"
     },
     "items.showOnMap": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “opens the Map on a present still shut, then on who gives or sells it” and “each of them is a place of the Map” and “every place is built, each door leads on, and each step has its pin”"
+      "seen": "Held by tests, run 2027-01-01: “opens the Map on a present still shut, then on who gives or sells it” and “at no point of the story opens the Map on a place he can’t get to” and “each of them is a place of the Map” and “every place is built, each door leads on, and each step has its pin”"
     },
     "missions.main": {
-      "state": "no"
+      "state": "partial",
+      "note": "Counts the story told as chapters of steps. There is no list of main quests beside them",
+      "seen": "Held by a test, run 2027-01-01: “each step is next once the one before it is done”"
     },
     "missions.walkthrough": {
       "state": "yes",
@@ -213,7 +217,7 @@
     },
     "missions.requirements": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “what a step asks for is asked for by a script, and the story asks for nothing else”"
+      "seen": "Held by tests, run 2027-01-01: “what a step asks for is asked for by a script, and the story asks for nothing else” and “nothing takes a thing that a step needs before the step is over”"
     },
     "missions.collectibles": {
       "state": "yes",
@@ -228,10 +232,11 @@
     },
     "ref.controls": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “how to play and how things stood are told from the start, each button with what it does”"
+      "seen": "Held by a test, run 2027-01-01: “each button does what the game’s code does with it”"
     },
     "ref.controllerPicture": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “every button the game asks for is on the picture of the pad, and each row names its own” and “each button does what the game’s code does with it”"
     },
     "ref.onScreen": {
       "state": "yes",
@@ -239,7 +244,7 @@
     },
     "ref.howToPlay": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “how to play and how things stood are told from the start, each button with what it does”"
+      "seen": "Held by a test, run 2027-01-01: “how to play, the controls and how things stood are told from the start”"
     },
     "ref.moves": {
       "state": "yes",

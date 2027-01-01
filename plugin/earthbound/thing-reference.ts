@@ -5,9 +5,11 @@ import { FOE_AREAS } from './foe-areas.js';
 import { isPast, isPastByMarks } from './guide.js';
 import { happened } from './marks.js';
 import { HEALS_INTRO, KINDS, MENDS, THING_NOTES, type Kind, type Note } from './thing-notes.js';
-import { GIVERS, type Giver, KEEPERS, openedMark, PRESENTS, townOf } from './thing-places.js';
+import { canReach, isShutForGood } from './reach.js';
+import { GIVERS, type Giver, KEEPER_TIMES, KEEPERS, openedMark, PRESENTS, type Times, townOf } from './thing-places.js';
 import { THING_NAMES } from './things.js';
 import { PEOPLE } from './save.js';
+import type { Step } from './steps.js';
 
 /*
  * Every thing there is: what it does, and where it is had. A place is told once he has been there, and
@@ -27,13 +29,35 @@ interface Had {
 
 export const beenIn = (area: string): Condition =>
     need(FOE_AREAS.get(townOf(area)), `no mark of ${area}`).been;
-/* once he has been where they are, and the story is far enough for them to give it */
-const givesWhen = ({ area, after }: Giver): Condition =>
-    after === undefined ? beenIn(area) : both(beenIn(area), isPast(after));
-/** The same for their mark on the Map. */
-export const givesWhenByMarks = ({ area, after }: Giver): Condition =>
-    after === undefined ? beenIn(area) : both(beenIn(area), isPastByMarks(after));
-const both = (...conditions: readonly Condition[]): Condition => ({ all: [...conditions] });
+const both = (conditions: readonly Condition[]): Condition => ({ all: [...conditions] });
+/** When the game's own marks let him have it: every one of these holds. */
+export function atTimes({ once = [], until = [], unless }: Times): Condition[] {
+    const none: Condition[] = until.map(mark => ({ not: happened(mark) }));
+    return [
+        ...once.map(mark => (typeof mark === 'number' ? happened(mark) : { any: mark.map(happened) })),
+        ...(unless === undefined ? none : [{ any: [both(none), happened(unless)] }]),
+    ];
+}
+/* told once he has been where they are, and the story is far enough: while it can be had, and after he has it */
+function tellsWhen(giver: Giver, past: (step: Step['id']) => Condition): Condition {
+    const { area, after, givenMark } = giver;
+    const times = atTimes(giver);
+    const isHis = givenMark === null ? [] : [happened(givenMark)];
+    const conditions = [
+        beenIn(area),
+        ...(after === undefined ? [] : [past(after)]),
+        ...(times.length === 0 ? [] : [{ any: [both(times), ...isHis] }]),
+    ];
+    const [only] = conditions;
+    return only && conditions.length === 1 ? only : both(conditions);
+}
+const notYet = ({ givenMark }: Giver): Condition[] =>
+    givenMark === null ? [] : [{ not: happened(givenMark) }];
+/** For their mark on the Map: told of, and still to be had. */
+export function givesByMarks(giver: Giver): { readonly told: Condition; readonly waits: Condition } {
+    const told = tellsWhen(giver, isPastByMarks);
+    return { told, waits: both([told, ...notYet(giver)]) };
+}
 
 function inPresents(thing: number): Had[] {
     return PRESENTS.flatMap(({ area, place, presents }) => {
@@ -41,29 +65,41 @@ function inPresents(thing: number): Had[] {
         if (mine.length === 0) return [];
         const when = beenIn(area);
         const pins = mine.map(([present]) => ({
-            when: both(when, { not: happened(openedMark(present)) }),
+            when: both([when, canReach(area), { not: happened(openedMark(present)) }]),
             locationId: place,
             pinId: `present-${present}`,
         }));
         const says = mine.length === 1 ? 'in a present' : `in ${mine.length} presents`;
-        return [{ town: townOf(area), says, when, presents: pins, people: [] }];
+        return [{ town: nameOfTown(area), says, when, presents: isShutForGood(area) ? [] : pins, people: [] }];
     });
 }
+const nameOfTown = (area: string): string => `${townOf(area)}${isShutForGood(area) ? ' (no way back)' : ''}`;
 const inPart = (part: string | null): string => (part === null ? '' : ` (${part})`);
 function sold(thing: number): Had[] {
     return KEEPERS.filter(({ sells }) => sells.includes(thing)).map(({ id, area, part, place }) => {
         const when = beenIn(area);
-        const pin = { when, locationId: place, pinId: `shop-${id}` };
-        return { town: townOf(area), says: `sold${inPart(part)}`, when, presents: [], people: [pin] };
+        const isThere = KEEPER_TIMES.get(id);
+        const pin = {
+            when: both([when, canReach(area), ...(isThere ? atTimes(isThere) : [])]),
+            locationId: place,
+            pinId: `shop-${id}`,
+        };
+        const people = isShutForGood(area) ? [] : [pin];
+        return { town: nameOfTown(area), says: `sold${inPart(part)}`, when, presents: [], people };
     });
 }
 function given(thing: number): Had[] {
     return GIVERS.filter(giver => giver.thing === thing).map(giver => {
-        const { id, area, part, place, givenMark } = giver;
-        const when = givesWhen(giver);
-        const isLeft = givenMark === null ? when : both(when, { not: happened(givenMark) });
-        const pin = { when: isLeft, locationId: place, pinId: `gives-${id}` };
-        return { town: townOf(area), says: `from somebody${inPart(part)}`, when, presents: [], people: [pin] };
+        const { id, area, part, place, sells } = giver;
+        const when = tellsWhen(giver, isPast);
+        const pin = {
+            when: both([when, canReach(area), ...notYet(giver)]),
+            locationId: place,
+            pinId: `gives-${id}`,
+        };
+        const says = `${sells ? 'sold' : 'from somebody'}${inPart(part)}`;
+        const people = isShutForGood(area) ? [] : [pin];
+        return { town: nameOfTown(area), says, when, presents: [], people };
     });
 }
 
@@ -77,11 +113,18 @@ function rowsOf(had: readonly Had[]): Rows {
         row.says.add(says);
         rows.set(key, row);
     }
-    return [...rows.values()].map(({ town, says, when }) => ({
-        label: town,
-        detail: upper([...says].join(', ')),
-        revealWhen: when,
-    }));
+    /* and what would read the same twice is one row, told once either is */
+    const said = new Map<string, { label: string; detail: string; whens: Condition[] }>();
+    for (const { town, says, when } of rows.values()) {
+        const detail = upper([...says].join(', '));
+        const row = said.get(`${town} ${detail}`) ?? { label: town, detail, whens: [] };
+        row.whens.push(when);
+        said.set(`${town} ${detail}`, row);
+    }
+    return [...said.values()].map(({ whens, ...row }) => {
+        const [only, ...more] = whens;
+        return { ...row, revealWhen: only && more.length === 0 ? only : { any: whens } };
+    });
 }
 
 const MOST_PINS = 40;

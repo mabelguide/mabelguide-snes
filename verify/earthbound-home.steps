@@ -1,0 +1,10 @@
+# EarthBound (US), RetroArch with Snes9x: power-on to a save's second slot: a shared save put, by us, in his own house, for who
+# stands there. Tried beforehand with the emulator's core alone; followed blind here, the pictures read after.
+wait 24s, A, wait 4s, A, wait 4s
+Down, wait 300ms
+shot files
+A, wait 3s, A, wait 5s
+shot home
+Down 0.3s, wait 500ms
+shot home-again
+wait 5s

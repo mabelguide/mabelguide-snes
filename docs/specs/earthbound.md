@@ -84,8 +84,8 @@ own words, and nothing told before he comes to it.
 
 ## The Manual
 
-- **EB-60** The Manual has the story, how to play, the moves, what is on the screen, the people and the enemies. How to play, what each
-  button does and how things stood before the game are told from the start.
+- **EB-60** The Manual has the story, how to play, the moves, what is on the screen, the people and the enemies. How to play and how
+  things stood before the game are told from the start. So is what each button does, on a picture of the pad; the bicycle's wait for the bicycle.
 - **EB-61** The story so far has nothing before anything has happened, and grows as the save gets there. Nothing of it is told ahead: the last third
   of the game least of all.
 - **EB-62** Who is who has those at home from the start, and everybody else once the save says he has met them: who joins him too. They stay told when the game takes
@@ -101,19 +101,24 @@ own words, and nothing told before he comes to it.
   much food gives back is told by order and by band, never by the cartridge's numbers. Who alone can use it is named once they are in the story.
 - **EB-71** Where a thing is had is told a town at a time once he has been there: in a present, sold, or from somebody, who waits for the story to
   be far enough. A thing itself is told once he has one, or has been where it is had.
-- **EB-72** "Show on map" opens a present with it that is still shut, else who gives it and hasn't yet, else who sells it furthest along.
-- **EB-73** Every present is in a list by town, ticked by its own mark in the save. A town's wait until he has been there.
+- **EB-72** "Show on map" opens a present with it that is still shut, else who gives it and hasn't yet, else who sells it furthest along. Never a
+  place he can't get to at that point of the story, nor somebody who isn't there or whose door is shut. What lies where no way leads back to is told
+  as that.
+- **EB-73** Every present is in a list by town, ticked by its own mark in the save. Its row says the floor and the side of it, and no two of a town
+  read the same. A town's wait until he has been there.
 - **EB-74** How many things each carries of the fourteen there is room for, how many are with Escargo Express, and how many presents are opened
   are counted from the save. So is each one's experience, which fits their level by the cartridge's own table.
-- **EB-75** Somebody he has met is on the Map by name, where they are at that point of the story.
-- **EB-76** Who has something for him is marked once he has been where they are, without saying who, and ticked as it is given.
-- **EB-77** A step says what the game asks for there, where its scripts do.
+- **EB-75** Somebody he has met is on the Map by name and with the figure the game draws for them, where they are at that point of the story.
+- **EB-76** Who has something for him is marked once he has been where they are, without saying who, for as long as the game lets them
+  give it, and ticked as it is given. Whoever wants money for it is a shop.
+- **EB-77** A step says what the game asks for there, where its scripts do. Where the game takes the thing before all of it is done, the rest is a
+  step of its own, so nothing handed over reads as missing.
 - **EB-78** The few things the game draws anywhere have that picture in the Inventory. Every other one is its name, as in the game.
 
 ## Chat
 
 - **EB-80** Chat knows who is with him, each one's level, HP, PP, gear and how full their bag is, the money, the presents opened, and in a fight
   who is before him with the HP left; of the story's fights, how each is won. On the title it knows nothing.
-- **EB-81** Each question is offered only while it fits, and none names a friend, an enemy or a place before its time.
+- **EB-81** Each question is offered only while it fits (a place to rest once somebody is down to a quarter of their HP), and none names a friend, an enemy or a place before its time.
 - **EB-82** There is a hint for every step, in three parts that say more each time. It answers only while Next is that step, wherever he is, and the
   last part is what Next says.

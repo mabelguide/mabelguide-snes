@@ -67,6 +67,10 @@ describe('the questions Chat offers', () => {
         expect(offered(stateOf(aFight(55)))).toEqual(['fight']);
         const hurt = (game: FakeGame): void => game.person(1, { level: 5, hp: 12, maxHp: 50, pp: 9, maxPp: 12 });
         expect(offered(stateOf(hurt))).toContain('heal');
+        /* a quarter of what each can have, and no one number */
+        const ofMost = (hp: number, maxHp: number) =>
+            offered(stateOf(game => game.person(1, { level: 5, hp, maxHp, pp: 9, maxPp: 12 }))).includes('heal');
+        expect([ofMost(30, 30), ofMost(8, 30), ofMost(7, 30), ofMost(100, 600)]).toEqual([false, false, true, true]);
         const full = (game: FakeGame): void =>
             game.person(1, { level: 5, hp: 40, maxHp: 50, pp: 9, maxPp: 12, things: new Array<number>(14).fill(88) });
         expect(offered(stateOf(full))).toContain('bag-full');

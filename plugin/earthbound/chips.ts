@@ -5,13 +5,12 @@ import { ALL_HEARD, isHeard, MELODIES } from './melodies.js';
 import { MENUS } from './places.js';
 import { PRESENT_MARKS, PRESENTS_OPENED } from './presents.js';
 import { PEOPLE } from './save.js';
-import { carriedCounter, FIGHTING, personCounter } from './source.js';
+import { carriedCounter, FIGHTING, LOW } from './source.js';
 import { MENDS } from './thing-notes.js';
 
 /* The questions Chat offers, each only while it fits, and none that names whom or what he hasn't met. */
 
 const GAME = 'In EarthBound';
-const LOW_HP = 30;
 const LITTLE_MONEY = 30;
 const MUCH_MONEY = 300;
 /* who mends things as they all sleep */
@@ -34,7 +33,7 @@ export const CHIPS: Catalogue['chips'] = [
         id: 'heal',
         label: 'Where can I rest near here?',
         prompt: `${GAME} I am in {location} and low on HP. Is there a bed, a healer or food near me, or do we carry something that helps?`,
-        when: walking(ofAnybody(who => ({ counter: personCounter(who, 'hp'), lte: LOW_HP }))),
+        when: walking({ flag: LOW }),
     },
     {
         id: 'bag-full',

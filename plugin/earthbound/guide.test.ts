@@ -115,9 +115,10 @@ describe('the story', () => {
 
     it('EB-45: each stop on the way to the last machine is a step with its own place and mark', () => {
         const from = STEPS.findIndex(s => s.id === 'step-mind') + 1;
-        expect(STEPS.slice(from, from + 5).map(s => [s.place, s.pin, s.over])).toEqual([
+        expect(STEPS.slice(from, from + 6).map(s => [s.place, s.pin, s.over])).toEqual([
             ['place-50', 'goal-728', [132]],
             ['place-8', 'goal-198', [79]],
+            ['place-50', 'goal-728', [134]],
             ['place-50', 'goal-728', [332]],
             ['place-74', 'goal-1270', [372]],
             ['place-2', undefined, [73]],
@@ -125,6 +126,17 @@ describe('the story', () => {
         /* the mark of setting down goes as the next is made */
         const before = need(moments().find(m => m.step.id === 'step-past'), 'no such step').marks;
         expect(nextOf(stateWith(before.filter(mark => mark !== 332)))).toBe('step-past');
+    });
+
+    it('EB-46: the ruby is next until it is paid, though he has sailed', () => {
+        const [sea, sands] = ['step-ruby', 'step-sphinx'].map(id => need(moments().find(m => m.step.id === id), id).marks);
+        const [paid, read, copied, sailed] = [346, 148, 343, 217];
+        const unpaid = need(sands, 'no marks').filter(mark => ![paid, read, copied].includes(mark));
+        expect(unpaid).toContain(sailed);
+        for (const marks of [unpaid, [...need(sea, 'no marks'), sailed]]) {
+            expect(nextOf(stateWith(marks))).toBe('step-ruby');
+            expect(nextOf(stateWith([...marks, paid]))).toBe('step-writing');
+        }
     });
 
     it('EB-46: the old writing is next until it is read and its copy had, though he has sailed', () => {

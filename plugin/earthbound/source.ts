@@ -63,6 +63,9 @@ export const STORED_COUNT = 'storedCount';
 export const THINGS_READ = 'thingsRead';
 /** Whether a fight is on. */
 export const FIGHTING = 'fighting';
+/** Whether anybody with him has no more than a quarter of their HP. */
+export const LOW = 'low';
+export const LOW_SHARE = 0.25;
 
 interface Raw {
     readonly isLed: boolean;
@@ -194,7 +197,11 @@ function stateOf({ save, x, y, facing, isFighting, ...raw }: Raw, asOf: number, 
                 : {}),
         },
         objectives: {},
-        flags: { [THINGS_READ]: isAllRead, ...(tracked.has('fighters') ? { [FIGHTING]: isFighting } : {}) },
+        flags: {
+            [THINGS_READ]: isAllRead,
+            ...(tracked.has('fighters') ? { [FIGHTING]: isFighting } : {}),
+            ...(tracked.has('party') ? { [LOW]: party.some(({ hp, maxHp }) => hp <= maxHp * LOW_SHARE) } : {}),
+        },
         counters: countersOf(save, tracked),
     };
 }

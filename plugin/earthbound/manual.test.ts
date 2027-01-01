@@ -1,6 +1,7 @@
 import {
     createEvaluationContext,
     evaluate,
+    padButtonIds,
     resolveNamedConditions,
     spoilerView,
     type GameState,
@@ -59,9 +60,10 @@ const atStep = (id: string): GameState =>
     stateWith(need(moments().find(m => m.step.id === id), `no step ${id}`).marks);
 
 describe('the Manual', () => {
-    it('EB-60: has a page for the story, how to play, the moves, a fight, the people and the enemies', () => {
+    it('EB-60: has a page for the story, the controls, how to play, the moves, a fight, the people and the enemies', () => {
         expect(MANUAL.sections.map(s => [s.title, s.kind])).toEqual([
             ['Story', 'story'],
+            ['Controls', 'controls'],
             ['How to play', 'people'],
             ['Moves', 'people'],
             ['Things', 'items'],
@@ -71,15 +73,22 @@ describe('the Manual', () => {
         ]);
     });
 
-    it('EB-60: how to play and how things stood are told from the start, each button with what it does', () => {
+    it('EB-60: how to play, the controls and how things stood are told from the start', () => {
         const start = stateWith();
         for (const id of ['backstory', 'how-to-play'])
             expect(toldIn(id, start)).toEqual(section(id).entries.map(e => e.id));
-        const buttons = need(
-            section('how-to-play').entries.find(e => e.id === 'how-buttons')?.rows,
-            'no buttons',
-        );
-        expect(buttons.map(r => r.label)).toEqual(['D-pad', 'A', 'B', 'X', 'L', 'R']);
+        /* the bicycle's wait for the bicycle */
+        expect(toldIn('controls', start)).toEqual(['controls-walking', 'controls-menus']);
+        expect(toldIn('controls', stateWith([81]))).toContain('controls-bicycle');
+    });
+
+    it('EB-60: every button the game asks for is on the picture of the pad, and each row names its own', () => {
+        const { pad, entries } = section('controls');
+        expect(pad).toBe('snes');
+        const rows = entries.flatMap(e => e.rows ?? []);
+        expect(rows.every(r => (r.buttons?.length ?? 0) > 0)).toBe(true);
+        const named = new Set(rows.flatMap(r => r.buttons ?? []));
+        expect([...named].sort()).toEqual(padButtonIds('snes').filter(id => id !== 'Y').sort());
     });
 });
 

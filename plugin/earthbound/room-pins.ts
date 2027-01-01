@@ -13,7 +13,7 @@ import { PIN_CATEGORIES } from './pin-categories.js';
 import { toWorld } from './places.js';
 import { GOALS } from './steps.js';
 import { GIVERS } from './thing-places.js';
-import { givesWhenByMarks } from './thing-reference.js';
+import { givesByMarks } from './thing-reference.js';
 import { THING_NAMES } from './things.js';
 
 /* What a floor's map marks: the ways out of it, its presents, and who and what helps him there. */
@@ -234,15 +234,18 @@ function givesPins({ people }: Floor): MapLandmark[] {
         if (!first) return [];
         const given = gifts.flatMap(({ givenMark }) => givenMark ?? []).map(happened);
         const isTicked = given.length === gifts.length;
+        const things = gifts.map(({ thing }) => heldName({ kind: 'thing', thing })).join(', ');
         return [
             {
                 id: `gives-${person.id}`,
-                label: 'Has something for you',
                 world: toWorld(person.x, person.y),
                 kind: 'npc' as const,
-                category: PIN_CATEGORIES.gives,
-                holds: gifts.map(({ thing }) => heldName({ kind: 'thing', thing })).join(', '),
-                hiddenWhen: { any: [{ not: givesWhenByMarks(first) }, ...goneWhen(person)] },
+                ...(first.sells
+                    ? { label: 'Shop', category: PIN_CATEGORIES.shops, context: `Sells ${things}.` }
+                    : { label: 'Has something for you', category: PIN_CATEGORIES.gives, holds: things }),
+                hiddenWhen: {
+                    any: [not({ any: gifts.map(gift => givesByMarks(gift).told) }), ...goneWhen(person)],
+                },
                 ...(isTicked ? { collectedBy: { all: given } } : {}),
             },
         ];
@@ -254,12 +257,11 @@ function knownPins({ people }: Floor): MapLandmark[] {
     return people.flatMap(person => {
         const known = CAST_BY_FIGURE.get(person.looks);
         if (!known || person.present || findFight(person.id)) return [];
-        /* who has something for him is marked for that until it is given */
+        /* who has something for him is marked for that, for as long as it waits */
         const gifts = GIVERS.filter(({ id }) => id === person.id);
-        const waits = gifts.flatMap(({ givenMark }) => givenMark ?? []).map(happened);
-        if (gifts.length > waits.length) return [];
+        const waits = gifts.map(gift => givesByMarks(gift).waits);
         const unmet: Condition[] = known.met ? [{ not: known.met }] : [];
-        const hidden = [...unmet, ...goneWhen(person), ...waits.map(not)];
+        const hidden = [...unmet, ...goneWhen(person), ...waits];
         return [
             {
                 id: `who-${person.id}`,

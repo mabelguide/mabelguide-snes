@@ -1,0 +1,46 @@
+# EarthBound (US), RetroArch with Snes9x: power-on to a save's third slot: a shared save put, by us, before the mayor of Onett
+# who gives a key, with only the marks of the story up to then. Takes it and looks in the bag. Tried beforehand with the
+# emulator's core alone; followed blind here, the pictures read after.
+wait 24s, A, wait 4s, A, wait 4s
+Down, wait 300ms, Down, wait 300ms
+shot files
+A, wait 3s, A, wait 5s
+shot before
+Up 0.2s, wait 300ms
+L, wait 2500ms
+shot said-1
+A, wait 2500ms
+shot said-2
+A, wait 2500ms
+shot said-3
+A, wait 2500ms
+shot said-4
+A, wait 2500ms
+shot said-5
+A, wait 2500ms, A, wait 2500ms
+shot said-6
+A, wait 2s
+A, wait 2s
+A, wait 2s
+A, wait 2s
+A, wait 2s
+A, wait 2s
+A, wait 2s
+A, wait 2s
+A, wait 2s
+A, wait 2s
+A, wait 2s
+A, wait 2s
+A, wait 2s
+A, wait 2s
+shot given
+B, wait 1s, B, wait 1s, B, wait 1s, B, wait 1s
+shot after
+A, wait 1s, Right, wait 300ms, A, wait 1s
+shot goods-one
+Right, wait 700ms
+shot goods-two
+Right, wait 700ms
+shot goods-three
+B, wait 700ms, B, wait 3s
+shot closed

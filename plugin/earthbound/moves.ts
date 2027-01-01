@@ -51,7 +51,7 @@ const MOVES_KNOWN: readonly Move[] = [
         id: 'bicycle',
         title: 'The Bicycle',
         text: 'Twice as quick, as long as you are alone. Get off to speak to anybody.',
-        buttons: 'A, Goods, the Bicycle, Use. R rings, L gets you off',
+        buttons: 'A, Goods, the Bicycle, Use. R rings, A or L gets you off',
         when: happened(81),
     },
     {
