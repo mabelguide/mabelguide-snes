@@ -17,6 +17,10 @@ export const EVIDENCE_GROUPS = [
     'stored',
     /* what the story keeps count of: the presents opened are among it */
     'story',
+    /* the enemies on the screen with him, each where it is */
+    'figures',
+    /* the enemies of a fight, and the HP each has left */
+    'fighters',
 ] as const;
 
 export type EvidenceGroup = (typeof EVIDENCE_GROUPS)[number];
@@ -24,5 +28,5 @@ export type EvidenceGroup = (typeof EVIDENCE_GROUPS)[number];
 /** Every group on: for the reader's tests, and for a run that is to prove one. */
 export const ALL_GROUPS: ReadonlySet<EvidenceGroup> = new Set(EVIDENCE_GROUPS);
 
-/** What ships: all of it, by the runs of 2026-12-31. */
+/** What ships: all of it, by the runs README.md names. */
 export const TRACKED: ReadonlySet<EvidenceGroup> = ALL_GROUPS;

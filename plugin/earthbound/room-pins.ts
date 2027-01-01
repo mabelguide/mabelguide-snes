@@ -1,5 +1,8 @@
 import type { MapLandmark } from '@mabelguide/sdk';
 import { ROM } from './addresses.js';
+import { findBoss, metBoss } from './bosses.js';
+import { findFight } from './fights.js';
+import { foeName, FOES, isMet } from './foes.js';
 import type { Floor, Gazetteer } from './gazetteer.js';
 import { happened, holdsWhen } from './marks.js';
 import { isHeard, isTold, MELODIES } from './melodies.js';
@@ -189,9 +192,37 @@ const goalPins = ({ people, place }: Floor): MapLandmark[] =>
             goal: { locationId: place, pinId: `goal-${id}` },
         }));
 
+/** Who stands there and fights: told once he has met one, and ticked once the fight is won. */
+function fightPins({ people }: Floor): MapLandmark[] {
+    return people.flatMap((person): MapLandmark[] => {
+        const fight = findFight(person.id);
+        if (!fight) return [];
+        const won = happened(fight.won);
+        const boss = findBoss(fight.foe);
+        const foe = FOES.find(({ numbers }) => numbers.includes(fight.foe));
+        const known = boss ? metBoss(boss) : foe ? isMet(foe) : won;
+        const met = { any: [known, won] };
+        return [
+            {
+                id: `fight-${person.id}`,
+                label: foeName(fight.foe),
+                world: toWorld(person.x, person.y),
+                kind: 'enemy',
+                ...(boss
+                    ? { category: PIN_CATEGORIES.bosses }
+                    : { category: PIN_CATEGORIES.fights }),
+                hiddenWhen: { not: met },
+                revealWhen: met,
+                collectedBy: won,
+            },
+        ];
+    });
+}
+
 export const pinsOf = (gazetteer: Gazetteer, floor: Floor): MapLandmark[] => [
     ...exitPins(gazetteer, floor),
     ...sanctuaryPins(gazetteer, floor),
     ...goalPins(floor),
+    ...fightPins(floor),
     ...floor.people.flatMap(person => personPin(gazetteer, person) ?? []),
 ];

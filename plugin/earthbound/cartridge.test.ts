@@ -1,13 +1,28 @@
 import fs from 'node:fs';
-import { isValidAssetOutput, type MapLandmark } from '@mabelguide/sdk';
+import {
+    actorFilterEntryProblems,
+    ActorNotesFileSchema,
+    isValidAssetOutput,
+    type MapLandmark,
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
+import { BOSSES } from './bosses.js';
 import { fileOf } from './cartridge.fixtures.js';
 import { earthboundExtractor } from './extractor.js';
+import { FIGHTS } from './fights.js';
+import { FOE_AREAS } from './foe-areas.js';
+import { FOE_NAMES } from './foe-names.js';
+import { foeOutputs } from './foe-notes.js';
+import { FOES_REFERENCE } from './foe-reference.js';
+import { foeRecord, foesInFight, homesOf } from './foe-table.js';
+import { FOES } from './foes.js';
 import { US_BUILD } from './game-id.js';
+import { Gazetteer } from './gazetteer.js';
 import { WEARABLE } from './held.js';
 import { WORN_PLACES } from './save.js';
+import { ordersOf } from './scripts.js';
 import { STEPS } from './steps.js';
 import { THING_NAMES } from './things.js';
 
@@ -26,6 +41,12 @@ const CHECKSUM_AT = 0xffde;
 const THINGS = 0xd55000;
 const THING_BYTES = 39;
 const NAME_BYTES = 25;
+/* and as many for each enemy, its name after one byte */
+const FOES_AT = 0xd59589;
+const FOE_BYTES = 0x5e;
+/* orders of a script */
+const STARTS_FIGHT = 0x1f23;
+const MAKES_MARK = 0x04;
 /* kinds of one such row are what can be worn: where, in the four places' order */
 const KIND_WORN = 1;
 
@@ -70,6 +91,113 @@ describe.runIf(ROM)('the real cartridge', () => {
         }
     });
 
+    it('EB-50, EB-56: enemies have the cartridge’s own names, by the same numbers', () => {
+        const rom = new Cartridge(read(), hirom);
+        const plain = (name: string): string => name.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+        /* where the player's own name goes the cartridge has a sign */
+        const named = FOE_NAMES.map((_, i) =>
+            lettersOf(rom.part(FOES_AT + i * FOE_BYTES + 1, NAME_BYTES)).replace('|', 'Ness'),
+        );
+        expect(FOE_NAMES.slice(1).map(plain)).toEqual(named.slice(1).map(plain));
+        /* and the two that differ only in how loud they are */
+        const loud = (name: string): string => name.replace(/[^!]/g, '');
+        expect(FOE_NAMES.slice(1).map(loud)).toEqual(named.slice(1).map(loud));
+        /* two under one card are as strong, but for the last of all, who changes */
+        for (const { name, numbers } of FOES.filter(f => f.numbers.length > 1)) {
+            const hps = new Set(numbers.map(n => foeRecord(rom, n).hp));
+            if (hps.size > 1) expect(['Giygas', 'Heavily Armed Pokey'], name).toContain(name);
+        }
+    });
+
+    it('EB-52: who stands and fights, and the mark of it, are as their own scripts have it', () => {
+        const gazetteer = new Gazetteer(read());
+        const { rom } = gazetteer.world;
+        const found = new Map<number, { foes: Set<number>; marks: Set<number>; until: number }>();
+        for (const { id, script, thereWhen } of gazetteer.floors.flatMap(f => f.people)) {
+            if (script < 0xc50000 || script >= 0xf00000) continue;
+            const foes = new Set<number>();
+            const marks = new Set<number>();
+            for (const { order, at } of ordersOf(rom, script)) {
+                if (order === STARTS_FIGHT)
+                    for (const foe of foesInFight(rom, rom.word(at))) foes.add(foe);
+                if (order === MAKES_MARK) marks.add(rom.word(at));
+            }
+            if (foes.size > 0) found.set(id, { foes, marks, until: thereWhen?.mark ?? 0 });
+        }
+        for (const { person, foe, won } of FIGHTS) {
+            const is = need(found.get(person), `${person} fights nobody`);
+            expect([...is.foes], `${person}`).toContain(foe);
+            expect(is.marks.has(won) || is.until === won, `${person}: mark ${won}`).toBe(true);
+        }
+        /* the officer a second time, one met at another place than his house, one who sends others, and a sailor */
+        const listed = new Set(FIGHTS.map(f => f.person));
+        expect([...found.keys()].filter(id => !listed.has(id)).sort()).toEqual([1065, 254, 439, 71]);
+    });
+
+    /* what the bosses' advice may claim of PSI, and the byte of the enemy's record each is held to */
+    const CLAIMS: ReadonlyArray<readonly [says: RegExp, which: readonly number[], is: readonly number[]]> = [
+        [/PSI Fire (?:and PSI Freeze )?do(?:es)? all/, [0], [0]],
+        [/PSI Freeze do all/, [1], [0]],
+        [/PSI Fire does next to nothing/, [0], [3]],
+        [/ice (?:only a )?little|ice not much/i, [1], [2, 3]],
+        [/Ice does next to nothing/, [1], [3]],
+        [/PSI does little/, [0, 1], [2]],
+        [/[Ff]lashes nearly always/, [2], [0]],
+        [/Paralysis and flashes nearly always/, [2, 3], [0]],
+        [/paralysis works half the time/, [3], [1]],
+        [/[Pp]aralysis and hypnosis work half the time/, [3, 4], [1]],
+        [/Paralysis and hypnosis seldom/, [3, 4], [2, 3]],
+        [/Paralysis works one time in ten/, [3], [2]],
+        [/\bparalysis nearly always/, [3], [0]],
+    ];
+    it('EB-57: what a boss’s advice says of PSI is what the cartridge has', () => {
+        const rom = new Cartridge(read(), hirom);
+        const held = new Set<RegExp>();
+        for (const { numbers, how } of BOSSES) {
+            const { resists, startsWith } = foeRecord(rom, numbers[0]);
+            for (const [says, which, is] of CLAIMS) {
+                if (!says.test(how)) continue;
+                held.add(says);
+                for (const i of which) expect(is, how).toContain(resists[i]);
+            }
+            /* a shield that PSI breaks on, and one that throws blows back */
+            if (/PSI (?:does nothing|comes back)/.test(how)) expect([1, 2], how).toContain(startsWith);
+            if (/^Half of each blow/.test(how)) expect(startsWith, how).toBe(4);
+        }
+        expect(held.size).toBeGreaterThan(9);
+    });
+
+    it('EB-57, EB-59: every enemy has a card the app takes, with its picture but for who is never drawn', () => {
+        const gazetteer = new Gazetteer(read());
+        const outputs = foeOutputs(gazetteer);
+        for (const output of outputs) expect(isValidAssetOutput(output), output.id).toBe(true);
+        const notes = need(
+            outputs.find(o => o.kind === 'notes'),
+            'no cards',
+        );
+        const { actors } = ActorNotesFileSchema.parse(
+            JSON.parse(notes.kind === 'notes' ? notes.json : ''),
+        );
+        expect(Object.keys(actors)).toHaveLength(FOES.length + 1);
+        expect(actorFilterEntryProblems(FOES_REFERENCE.filters, { actors })).toEqual([]);
+        const unseen = Object.values(actors).filter(a => a.picture === undefined);
+        expect(unseen.map(a => a.name)).toEqual(['Magic Butterfly']);
+        const pictures = outputs.flatMap(o => (o.kind === 'image' ? [o] : []));
+        for (const { id, pixels } of pictures) {
+            const painted = pixels.filter((value, i) => i % 4 === 3 && value !== 0).length;
+            expect(painted, id).toBeGreaterThan(80);
+        }
+        /* each that walks about is listed by a place */
+        const homes = homesOf(gazetteer);
+        expect(homes.length).toBeGreaterThan(150);
+        const unlisted = homes.filter(h => !FOE_AREAS.has(h.area)).map(h => h.area);
+        expect([...new Set(unlisted)]).toEqual([]);
+        for (const { foe } of homes) {
+            const key = FOES.find(f => f.numbers.includes(foe))?.key ?? 'magic_butterfly';
+            expect(actors[key]?.filters?.area, `${foe}`).toBeDefined();
+        }
+    });
+
     it(
         'EB-01, EB-07, EB-10, EB-14: every place is built, each door leads on, and each step has its pin',
         () => {
@@ -79,7 +207,7 @@ describe.runIf(ROM)('the real cartridge', () => {
             expect(assets.length).toBeGreaterThan(140);
             const pins = new Map<string, MapLandmark[]>();
             const floors: string[] = [];
-            for (const { id } of assets)
+            for (const { id } of assets.filter(a => a.id.startsWith('place-')))
                 for (const output of extractor.buildAsset(id, [file])) {
                     expect(isValidAssetOutput(output), id).toBe(true);
                     if (output.kind !== 'location') continue;

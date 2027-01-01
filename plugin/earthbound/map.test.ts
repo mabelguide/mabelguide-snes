@@ -79,6 +79,7 @@ describe('the parts to build', () => {
         expect(assets).toEqual([
             { id: 'place-8', label: 'Rooms 1', locations: ['place-8'] },
             { id: 'place-81', label: 'Rooms 2', locations: ['place-81'] },
+            { id: 'enemies', label: 'Enemies' },
         ]);
         for (const { id } of assets)
             for (const output of built(id)) expect(isValidAssetOutput(output)).toBe(true);

@@ -15,7 +15,7 @@
     "geometry": "vector_surfaces",
     "layers": "per_room",
     "actors": {
-      "enemies": "none",
+      "enemies": "dots",
       "npcs": "none",
       "rivalsOrPlayers": "none"
     }
@@ -26,7 +26,8 @@
   ],
   "icons": "none",
   "reference": [
-    "how-to-play"
+    "how-to-play",
+    "enemies"
   ],
   "features": {
     "map.render": {
@@ -41,13 +42,15 @@
       "state": "no"
     },
     "map.tilt3d": {
-      "state": "no"
+      "state": "na"
     },
     "map.rotate": {
-      "state": "no"
+      "state": "partial",
+      "note": "Two fingers turn it, but a turned map is cut off at the edge of its own sheet",
+      "seen": "Held by a test, run 2027-01-01: “a two-finger twist turns a floor without a camera, as before”"
     },
     "map.heightShading": {
-      "state": "no"
+      "state": "na"
     },
     "map.floors": {
       "state": "yes",
@@ -63,7 +66,8 @@
       "state": "no"
     },
     "map.everyArea": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “every place is built, each door leads on, and each step has its pin”"
     },
     "map.playerPosition": {
       "state": "yes",
@@ -83,28 +87,35 @@
       "state": "no"
     },
     "map.enemies": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “is marked where it stands, by name, with its own card” and “everybody about him is an enemy of the cartridge, with no more HP than it has there”"
     },
     "map.enemyPictures": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “every enemy has a card the app takes, with its picture but for who is never drawn”"
     },
     "map.enemyHealthBars": {
-      "state": "no"
+      "state": "partial",
+      "note": "Only in a fight: in the open the game keeps none. Nobody has seen one go down beside the game’s own screen",
+      "seen": "Held by tests, run 2027-01-01: “has each enemy of it before him with the HP it has left, and not who walks about” and “everybody about him is an enemy of the cartridge, with no more HP than it has there”"
     },
     "map.enemyTips": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “is made of what it may do, the worst first” and “every enemy has a card the app takes, with its picture but for who is never drawn”"
     },
     "map.bosses": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “who stands and fights, and the mark of it, are as their own scripts have it” and “has a mark that waits until he has met one, and ticks once it is beaten”"
     },
     "map.bossTips": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “what a boss’s advice says of PSI is what the cartridge has” and “each enemy has one card with a name of its own, and each fight an enemy”"
     },
     "map.people": {
       "state": "no"
     },
     "map.rivals": {
-      "state": "no"
+      "state": "na"
     },
     "map.items": {
       "state": "yes",
@@ -156,7 +167,7 @@
       "seen": "Saves players shared, on the gaming PC, 2026-12-31: every level, as on the Status pages"
     },
     "items.gamePictures": {
-      "state": "no"
+      "state": "na"
     },
     "items.details": {
       "state": "no"
@@ -192,7 +203,7 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "missions.timeline": {
-      "state": "no"
+      "state": "na"
     },
     "ref.controls": {
       "state": "no"
@@ -214,16 +225,20 @@
       "state": "no"
     },
     "ref.enemies": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “every enemy has a card the app takes, with its picture but for who is never drawn”"
     },
     "ref.enemyPictures": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “every enemy has a card the app takes, with its picture but for who is never drawn”"
     },
     "ref.enemyWeaknesses": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “has its numbers from the cartridge, what works on it and what it leaves”"
     },
     "ref.enemyFilters": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “is listed by kind and place, as the page’s filters have them”"
     },
     "ref.storySoFar": {
       "state": "no"
@@ -247,5 +262,12 @@
     "chat.hints": {
       "state": "no"
     }
+  },
+  "notInGameReasons": {
+    "map.tilt3d": "The game is drawn flat, from above, so there is nothing to tilt",
+    "map.heightShading": "It is a flat game with no height in its data",
+    "map.rivals": "There are no races against anybody and no other players",
+    "items.gamePictures": "The game lists what you carry by name, and has no picture of any of it",
+    "missions.timeline": "The game has no timetable, and no table of best results"
   }
 }

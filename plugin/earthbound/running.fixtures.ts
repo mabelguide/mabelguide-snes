@@ -96,6 +96,34 @@ export class FakeGame {
         }
     }
 
+    /** somebody who is drawn about him, in one of the game's places for them */
+    figure(
+        slot: number,
+        is: { x: number; y: number; person: number; foe?: number; doing?: number },
+    ): void {
+        const put = (list: number, value: number): void => this.word(list + slot * 2, value);
+        put(0xa62, is.doing ?? 20);
+        put(0xb8e, is.x);
+        put(0xbca, is.y);
+        put(0x2c9a, is.person);
+        put(0x2d12, is.foe ?? 0xffff);
+    }
+    /** one of a fight: his side has the first eight places */
+    fighter(
+        slot: number,
+        is: { foe: number; left: number; full: number; isIn?: boolean; side?: number },
+    ): void {
+        const at = 0x9fac + slot * 78;
+        this.word(at, is.foe);
+        this.ram[at + 12] = is.isIn === false ? 0 : 1;
+        this.ram[at + 14] = is.side ?? 1;
+        this.word(at + 17, is.left);
+        this.word(at + 21, is.full);
+    }
+    fighting(isOn: boolean): void {
+        this.word(0x9643, isOn ? 1 : 0);
+    }
+
     readonly memory: GameMemory = {
         buildId: US_BUILD,
         commandLine: [],

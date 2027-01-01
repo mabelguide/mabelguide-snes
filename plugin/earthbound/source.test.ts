@@ -19,9 +19,13 @@ describe('a sample', () => {
         stateOf(whole);
         const first = whole.reads.length;
         expect(whole.look()).not.toBeNull();
-        /* the clock, whoever is led, what is loaded, whether he fights, the save, the clock twice */
-        expect(whole.reads.slice(first)).toEqual([2, 0xa92, 0x436e, 0x9643, 0x97f5, 2, 2]);
-        for (const failing of [0, 1, 2, 3, 4, 5]) {
+        /* the clock, whoever is led, what is loaded, whether he fights, the save, the clock, five lists of who is
+         * about him, and the clock */
+        const about = [0xa62, 0xb8e, 0xbca, 0x2c9a, 0x2d12];
+        expect(whole.reads.slice(first)).toEqual([
+            2, 0xa92, 0x436e, 0x9643, 0x97f5, 2, ...about, 2,
+        ]);
+        for (const failing of Array.from({ length: 11 }, (_, i) => i)) {
             const game = new FakeGame();
             game.look();
             game.tick(60);
@@ -30,6 +34,17 @@ describe('a sample', () => {
             game.failing = -1;
             expect(stateOf(game)).toMatchObject({ locationId: 'place-8' });
         }
+    });
+
+    it('EB-20: is nothing at all when the fighters of a fight cannot be read', () => {
+        const game = new FakeGame();
+        stateOf(game);
+        game.fighting(true);
+        const first = game.reads.length;
+        expect(game.look()?.locationId).toBe('place-8');
+        expect(game.reads.slice(first)).toEqual([2, 0xa92, 0x436e, 0x9643, 0x97f5, 2, 0x9f8a, 2]);
+        game.failing = game.reads.length + 6;
+        expect(game.look()).toBeNull();
     });
 
     it('EB-20: keeps nothing of a look the game moved on under', () => {

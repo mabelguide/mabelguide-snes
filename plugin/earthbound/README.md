@@ -4,11 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom | player (heading+room) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side) | ref (1) |
+| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear; missions (side) | ref (2) |
 
-**2 stars: 35%**
+**2.5 stars: 55%**
 
-Map 12 of 32, Items 5 of 9, Missions 3 of 8, Manual 1 of 14, Chat 1 of 3
+Map 18 of 29, Items 5 of 8, Missions 3 of 7, Manual 5 of 14, Chat 1 of 3
+
+Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); The game's own pictures (The game lists what you carry by name, and has no picture of any of it); Timeline or best results (The game has no timetable, and no table of best results)
 
 <!-- mabel:game-support:end -->
 
@@ -51,6 +53,10 @@ No player's guide was read: the steps are written from which script on the cartr
   Where that is kept is from ebsrc and decompbound, which agree.
 - **Pins:** ways out, presents (what is in one waits for a tap), telephones, shops with what they sell and for how much, healers, cash
   machines, the eight Sanctuaries, and where Next is done. Ordinary houses are a kind of their own, off at first.
+- **Enemies:** those on the screen with him, where the game has them; in a fight, those who are in it, with the HP each has left. The game
+  makes wild enemies just out of sight, and those aren't told. Who stands and fights has a mark once one has been met, and bosses as he comes
+  before them. An enemy's number is written at two places in the whole cartridge, as a figure is made and as a wild enemy is put in
+  it, so nothing stands there under another's.
 - **Our own names:** houses the game has no name for are called by what they are, and a room by where it lies in its place. Where nothing
   tells rooms apart (the Monkey Caves, the Pyramid, Stonehenge Base, the Monotoli Building) they have a number of ours.
 
@@ -67,7 +73,7 @@ Missions is the story in 8 chapters of short steps, with the eight melodies unde
 ## Limitations
 
 - **Not shown:** two things alike in one person's bag show as one.
-- **Not shown:** enemies, people, a list of PSI, ills, the names the player gave, and pictures of things: the game has none.
+- **Not shown:** people, a list of PSI, ills, the names the player gave, and pictures of things: the game has none.
 - **Not shown:** at the very end the game doesn't save, so the last step never ticks.
 - **Can be wrong:** 28 of the 2,560 squares the sheet is divided into hold pieces of more than one room of the same place. There the
   Map can show the room beside the one he is in.
@@ -112,6 +118,8 @@ and tried in the emulator's core before, and followed blind. The saves are playe
 - `second`: number 22985, sha1 `d45fbc377d3636f0e6a1993d67a8a5893abc7e9e`: four people in the last cave.
 - `third`, run twice: the first save, with where he stands put, by us, beside a present in the Gold Mine. No value counts for having been put there.
 - `new`: no save: a new game, from its first scene to the hall downstairs.
+- `walk` and `shop`: two rehearsals of `third` and `first`, in the emulator's core alone on a laptop, 2026-12-31, its memory kept twice a second. `recorded.test.ts`
+  reads them. They prove what the game's memory holds of enemies; Mabel has not been open beside a game with one in sight.
 
 | Group | Run | What agreed |
 |---|---|---|
@@ -121,6 +129,8 @@ and tried in the emulator's core before, and followed blind. The saves are playe
 | `money` | `first`, `third`, `new` | $782 on hand and $17777 in the bank, as the cash machine said; $100 taken out; $18 paid at a door. After a won fight the bank read $304 more, which no screen showed |
 | `things` | all | Every bag and all that is worn, for all of them; a Bicycle and a Croissant more in the bag |
 | `stored` | `first` | The 13 things of Escargo Express's own list; the Bicycle gone from it once ordered |
+| `figures` | `walk`, `shop` | Everybody the game drew near them, each an enemy of the cartridge's own list: the ant of the mine as it walked up to them, a mole, a butterfly. One that had gone was told no more |
+| `fighters` | `walk` | The ant of the fight, from 308 of 308 HP down to 2, blow by blow as the game said them, and gone at its end |
 | `story` | `third`, `new` | A present opened set its own mark, twice. The marks of a new game's opening, which end no step |
 
 **Built, not seen in play:** a step of Missions or a Sanctuary ticking, a friend joining or leaving, a thing changed for another to wear, a sale, the

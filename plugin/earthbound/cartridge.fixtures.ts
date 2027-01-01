@@ -183,6 +183,54 @@ export function madeUpCartridge(): Uint8Array {
     return rom;
 }
 
+/** Who walks about in the town, who comes there only once a mark is made, and who stands and fights. */
+export const SNAKE = 55;
+export const GHOST = 69;
+export const COMES_WITH = 300;
+/** in the town, and by the game's own number a fight (fights.ts) */
+export const PUNK = 142;
+
+/** Enemies, in a cartridge that has none: one with numbers of its own and a picture, and where they are. */
+export function withFoes(rom: Uint8Array): Uint8Array {
+    const put = (address: number, bytes: readonly number[]): void => {
+        rom.set(bytes, address - BANKS);
+    };
+    const snake = 0xd59589 + SNAKE * 0x5e;
+    put(snake + 27, [1, ...word(1)]);
+    put(snake + 33, [...word(18), ...word(0), ...word(1000), ...word(1), ...word(4), ...word(20)]);
+    put(snake + 53, [3, 2]);
+    put(snake + 56, [...word(3), ...word(5)]);
+    /* fire whole, ice little, flashes half the time, paralysis never, hypnosis nearly always */
+    put(snake + 63, [0, 2, 1, 3, 0]);
+    put(snake + 70, [...word(4), ...word(62), ...word(4), ...word(72), ...word(64)]);
+    put(snake + 87, [3, COOKIE, 4]);
+
+    /* fights by number: who is in each, and how many */
+    const fight = (number: number, ...foes: ReadonlyArray<readonly [count: number, foe: number]>): void => {
+        put(0xd0c60d + number * 8, pointer(0xd31000 + number * 0x20));
+        put(0xd31000 + number * 0x20, [...foes.flatMap(([n, foe]) => [n, ...word(foe)]), 0xff]);
+    };
+    fight(1, [1, SNAKE]);
+    fight(2, [1, GHOST], [0, SNAKE]);
+    /* two lists for the town: what has always been there, and what comes with a mark */
+    put(0xd01880 + (4 * 128 + 9) * 2, word(1));
+    put(0xd0b880 + 4, pointer(0xd32000));
+    put(0xd32000, [...word(COMES_WITH), 10, 5, 8, ...word(1), 3, ...word(2), 5, ...word(1)]);
+
+    /* two squares side by side: the first's first tile is red, the second's is blue */
+    const tiles = new Array<number>(32 * TILE_BYTES).fill(0);
+    tiles.splice(0, TILE_BYTES, ...sheetTile(1));
+    tiles.splice(16 * TILE_BYTES, TILE_BYTES, ...sheetTile(2));
+    put(0xce62ee, [...pointer(0xe20000), 2]);
+    put(0xe20000, pack(tiles));
+    put(0xce6514 + 3 * 32 + 2, [...word(0x001f), ...word(0x7c00)]);
+
+    put(0xcf7000, [...word(1), ...word(PUNK), 40, 60]);
+    put(0xcf8985 + PUNK * 17, [1, ...word(284)]);
+    put(0xcf8985 + PUNK * 17 + 6, [...word(363), 1]);
+    return rom;
+}
+
 export const fileOf = (bytes: Uint8Array, name = 'game.sfc'): InputFile => ({
     name,
     size: bytes.length,

@@ -33,6 +33,42 @@ export const ROM = {
     sanctuaries: 0xc4de78,
     /** seven things for each shop */
     shops: 0xd576b2,
+    /** 94 bytes for each enemy (FOE) */
+    foes: 0xd59589,
+    /** eight bytes for each fight: a pointer to who is in it, then when they run from him */
+    fights: 0xd0c60d,
+    /** for each square of 64 by 64: which of the lists of fights may begin there, 0 for none */
+    wild: 0xd01880,
+    wildLists: 0xd0b880,
+    /** five bytes for each of the drawings of a fight: a pointer, a byte of no use, and its shape */
+    foePictures: 0xce62ee,
+    foeColours: 0xce6514,
+} as const;
+
+/** In an enemy's record, from its start. */
+export const FOE = {
+    bytes: 0x5e,
+    name: 1,
+    /** 1 an insect, 2 of metal: what the sprays and the powder hurt */
+    type: 27,
+    picture: 28,
+    hp: 33,
+    experience: 37,
+    money: 41,
+    /** how it walks about, by the number of the script */
+    walks: 43,
+    colours: 53,
+    level: 54,
+    offense: 56,
+    defense: 58,
+    /** a byte each: PSI Fire, PSI Freeze, flashes, paralysis, hypnosis. 0 is all of it, 3 next to none */
+    resists: 63,
+    /** what it does, by the number of the action: four it chooses from, and one as it falls */
+    does: 70,
+    dropRate: 87,
+    drop: 88,
+    /** what it starts a fight with: a shield of one of four kinds, asleep, and so on */
+    startsWith: 89,
 } as const;
 
 /** In the console's work RAM, from its start. */
@@ -46,8 +82,38 @@ export const RAM = {
     colours: 0x4370,
     /** not nothing while a fight is on */
     fighting: 0x9643,
+    /** how many enemies are in the fight, and a record for each fighter, his side first (FIGHTER) */
+    foesInFight: 0x9f8a,
+    fighters: 0x9fac,
+    /** everybody who is drawn about him: a list of words for each thing that is known of them */
+    figures: {
+        /** what it is doing, 0xffff for nobody */
+        doing: 0x0a62,
+        x: 0x0b8e,
+        y: 0x0bca,
+        /** the person's own number; with its top bit, the fight a wild enemy brings */
+        person: 0x2c9a,
+        /** the enemy's own number, 0xffff for anybody else */
+        foe: 0x2d12,
+    },
     /** the save as it is in play, to the end of the story's marks */
     save: 0x97f5,
+} as const;
+
+/** the rest of the game's 30 are his own side */
+export const FIGURES = 23;
+/** In a fighter's record, from its start. */
+export const FIGHTER = {
+    bytes: 78,
+    count: 32,
+    /** the game's own number for the enemy, a word */
+    id: 0,
+    /** whether it is still in the fight */
+    isIn: 12,
+    /** 1 for an enemy */
+    side: 14,
+    hp: 17,
+    maxHp: 21,
 } as const;
 
 /** In the save, from its start. */

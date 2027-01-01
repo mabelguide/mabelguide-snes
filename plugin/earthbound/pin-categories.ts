@@ -9,6 +9,8 @@ export const PIN_CATEGORIES = {
     healers: 'healers',
     cash: 'cash',
     sanctuaries: 'sanctuaries',
+    bosses: 'bosses',
+    fights: 'fights',
 } as const;
 
 export const CATEGORY_LIST: PinCategory[] = [
@@ -32,5 +34,19 @@ export const CATEGORY_LIST: PinCategory[] = [
         shownByDefault: true,
         icon: 'powerup',
         doneWord: 'Found',
+    },
+    {
+        id: PIN_CATEGORIES.bosses,
+        label: 'Bosses',
+        shownByDefault: true,
+        icon: 'enemy',
+        doneWord: 'Beaten',
+    },
+    {
+        id: PIN_CATEGORIES.fights,
+        label: 'Others who stand and fight',
+        shownByDefault: true,
+        icon: 'enemy',
+        doneWord: 'Beaten',
     },
 ];

@@ -17,6 +17,7 @@ TypeScript from its code:
 
 - `plugin/earthbound/unpack.ts`: the unpacker
 - `plugin/earthbound/drawings.ts`: how a block is put together from tiles, colours and what is drawn over people
+- `plugin/earthbound/foe-pictures.ts`: how an enemy's picture is put together from the squares the console draws it in
 
 ```
 The MIT License (MIT)

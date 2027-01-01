@@ -2,6 +2,7 @@ import { guardNotNull, isCoreInput, type AssetList, type InputFile } from '@mabe
 import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { need } from '../console/need.js';
+import { foeOutputs } from './foe-notes.js';
 import { Gazetteer, type Floor } from './gazetteer.js';
 import { placeOutputs } from './room-map.js';
 
@@ -17,6 +18,9 @@ const isOurs = (file: InputFile): boolean => {
     const name = cartridgeNameOf(file, 'hirom');
     return name?.title === TITLE && name.checksum === CHECKSUM && name.version === VERSION;
 };
+
+/* every enemy's card and picture, beside the places */
+const FOES_ASSET = 'enemies';
 
 type Places = ReadonlyMap<string, readonly Floor[]>;
 
@@ -50,12 +54,13 @@ export function earthboundExtractor(): AssetExtractor {
                 label: `Rooms ${i + 1}`,
                 locations: [id],
             }));
-            return { assets, notes: [] };
+            return { assets: [...assets, { id: FOES_ASSET, label: 'Enemies' }], notes: [] };
         },
         buildAsset: (id, inputs) => {
             const file = inputs.find(isOurs);
             guardNotNull(file, 'no cartridge of EarthBound in the chosen files');
             const { gazetteer, places } = cartridgeIn(file);
+            if (id === FOES_ASSET) return foeOutputs(gazetteer);
             return placeOutputs(gazetteer, need(places.get(id), `no part called ${id}`));
         },
     };

@@ -2,6 +2,18 @@ import type { Bytes, GameState } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { RAM, SAVE, SAVE_BYTES } from './addresses.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
+import {
+    FIGHTERS_BYTES,
+    fightersIn,
+    fightersNear,
+    FIGURE_LIST_BYTES,
+    figuresIn,
+    figuresNear,
+    metFlags,
+    withMet,
+    type Fighter,
+    type Figure,
+} from './foes-near.js';
 import { GAME_ID, US_BUILD } from './game-id.js';
 import { STORY_SET } from './marks.js';
 import {
@@ -55,17 +67,38 @@ interface Raw {
     readonly facing: number;
     readonly isFighting: boolean;
     readonly frames: number;
+    /** who is about him, and in a fight who is in it */
+    readonly figures: readonly Figure[];
+    readonly fighters: readonly Fighter[];
+}
+
+type ReadAt = (offset: number, length: number) => Bytes | null;
+
+/* null when any of it can't be read */
+function readFigures(at: ReadAt): Figure[] | null {
+    const list = (offset: number): Bytes | null => at(offset, FIGURE_LIST_BYTES);
+    const { figures } = RAM;
+    const [doing, x, y] = [list(figures.doing), list(figures.x), list(figures.y)];
+    const [person, foe] = [list(figures.person), list(figures.foe)];
+    return doing && x && y && person && foe ? figuresIn({ doing, x, y, person, foe }) : null;
+}
+function readFighters(at: ReadAt): Fighter[] | null {
+    const bytes = at(RAM.foesInFight, FIGHTERS_BYTES);
+    return bytes && fightersIn(bytes);
 }
 
 function readRaw(memory: GameMemory): Raw | null {
-    const at = (offset: number, length: number): Bytes | null =>
-        memory.read(WORK_RAM + BigInt(offset), length);
+    const at: ReadAt = (offset, length) => memory.read(WORK_RAM + BigInt(offset), length);
     const leader = at(RAM.leader, 2);
     const paint = at(RAM.tiles, 4);
     const fight = at(RAM.fighting, 2);
     const save = at(RAM.save, SAVE_BYTES);
     const frames = at(RAM.frames, 1);
     if (!leader || !paint || !fight || !save || !frames) return null;
+    const isFighting = fight.readUInt16LE(0) !== 0;
+    const figures = isFighting ? [] : readFigures(at);
+    const fighters = isFighting ? readFighters(at) : [];
+    if (!figures || !fighters) return null;
     return {
         isLed: leader.readUInt16LE(0) !== NONE,
         save: readSave(save),
@@ -74,8 +107,10 @@ function readRaw(memory: GameMemory): Raw | null {
         x: save.readUInt16LE(SAVE.x),
         y: save.readUInt16LE(SAVE.y),
         facing: save.readUInt16LE(SAVE.facing),
-        isFighting: fight.readUInt16LE(0) !== 0,
+        isFighting,
         frames: frames.readUInt8(0),
+        figures,
+        fighters,
     };
 }
 
@@ -150,6 +185,23 @@ function stateOf({ save, x, y, facing, ...raw }: Raw, asOf: number, tracked: Tra
     };
 }
 
+/** Who is about him at this moment, and whom he has met by now. */
+function about({ figures, fighters, isFighting, x, y }: Raw, met: readonly number[], tracked: Tracked) {
+    const isShown = tracked.has('position') && tracked.has(isFighting ? 'fighters' : 'figures');
+    if (!isShown) return { marks: {}, met: withMet(met, []) };
+    const { met: now, ...marks } = isFighting
+        ? fightersNear(fighters, { x, y })
+        : figuresNear(figures, { x, y });
+    return { marks, met: withMet(met, now) };
+}
+
+/** What was said last, without those who were about him: they have moved on since. */
+const stillSaid = (last: GameState | null): GameState | null => {
+    if (!last) return null;
+    const { enemies: _enemies, npcs: _npcs, ...rest } = last;
+    return rest;
+};
+
 /** Where he was at the last look, and for how many frames nothing has gone to another place. */
 interface Stay {
     readonly paint: number;
@@ -168,6 +220,7 @@ type Look = { readonly says: GameState | null } | null;
 class Session {
     private last: GameState | null = null;
     private stay: Stay | null = null;
+    private met: readonly number[] = [];
 
     constructor(
         private readonly memory: GameMemory,
@@ -176,9 +229,9 @@ class Session {
 
     /** null when any of it can't be read, or before there is anything to say */
     sample(): GameState | null {
-        const { last, stay } = this;
+        const { last, stay, met } = this;
         const forget = (): void => {
-            [this.last, this.stay] = [last, stay];
+            [this.last, this.stay, this.met] = [last, stay, met];
         };
         const frame = (): number | null =>
             this.memory.read(WORK_RAM + BigInt(RAM.frames), 1)?.readUInt8(0) ?? null;
@@ -206,21 +259,34 @@ class Session {
         if (!raw.isLed || !(isPlace || isLoading) || !isBegun(raw.save)) {
             this.last = null;
             this.stay = null;
+            this.met = [];
             return { says: outOfPlay(asOf) };
         }
         if (isLoading) {
             /* a fight's end loads the place he stands in anew: what was last so stands */
             this.stay = null;
+            this.last = stillSaid(this.last);
             return { says: this.last };
         }
         /* a fight draws with tiles of its own, but he stands where he stood */
-        if (!this.isSettled(raw) || (raw.isFighting && !this.last)) return { says: this.last };
-        const now = stateOf(raw, asOf, this.tracked);
+        if (!this.isSettled(raw) || (raw.isFighting && !this.last)) {
+            this.last = stillSaid(this.last);
+            return { says: this.last };
+        }
+        const now = this.withThoseAbout(raw, stateOf(raw, asOf, this.tracked));
         this.last =
             raw.isFighting && this.last
                 ? { ...now, locationId: this.last.locationId, position: this.last.position }
                 : now;
         return { says: this.last };
+    }
+
+    private withThoseAbout(raw: Raw, state: GameState): GameState {
+        const isTold = this.tracked.has('figures') || this.tracked.has('fighters');
+        if (!isTold) return state;
+        const { marks, met } = about(raw, this.met, this.tracked);
+        this.met = met;
+        return { ...state, ...marks, flagSets: { ...state.flagSets, ...metFlags(met) } };
     }
 
     private isSettled({ tiles, colours, x, y, frames, isFighting }: Raw): boolean {

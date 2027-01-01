@@ -56,3 +56,21 @@ own words, and nothing told before he comes to it.
 - **EB-45** The way to the last machine is a step for each stop, each with its own place and mark.
 - **EB-46** The old writing is next until it has been read and the copy of it is had, though he has sailed: the ship asks for neither, and without
   the reading the Sphinx takes no notice of him. Once anything past the sea is done it is behind him.
+
+## Enemies
+
+- **EB-50** In the open each enemy on the screen with him is marked where it stands, by the game's own name. One the game keeps beyond the
+  edge of the screen isn't told, nor one that is gone.
+- **EB-51** A Magic Butterfly is marked as no enemy, for it fights nobody and gives PP back.
+- **EB-52** Who stands in the world and fights, a boss or not, has a mark there once he has met one, ticked by the save's own mark once it is
+  beaten. A boss is marked as he comes before it. One hidden in a box that looks like a present is told by nothing.
+- **EB-53** In a fight its enemies stand before him on the Map, each with the HP the game has for it. One that is beaten is gone, and
+  once the fight is over nobody of it is left.
+- **EB-54** While the game goes from one place to another nobody is marked, though the place stands.
+- **EB-55** Ref names an enemy once he has met it since the title, or been through a place where it lives; one that comes only after something has
+  happened in the story, once that has too. A boss beaten in the save counts as met.
+- **EB-56** Ref lists them by kind and place. Each has one card: two with a name and different strength are two, and the weaker says so.
+- **EB-57** A card has HP, experience, money, what works on it and what doesn't, and what it leaves and how often, from the cartridge.
+  Its advice says in our own words the worst of what it may do; a boss's says how the fight is won.
+- **EB-58** The card of one that walks about says how much Offense wins at a touch, and how strong the whole party has to be before it runs away.
+- **EB-59** Each card has the picture the game draws in a fight, from the player's cartridge.

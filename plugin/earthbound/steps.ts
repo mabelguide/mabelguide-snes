@@ -456,7 +456,7 @@ const SECOND: readonly Chapter[] = [
             {
                 id: 'step-barf',
                 title: 'Cross the swamp',
-                text: 'An old enemy stands before the village. Just last a few rounds: help is on its way.',
+                text: 'An old enemy stands before the village. Fight it with all you have and keep everybody well: once it has had enough, help comes.',
                 place: 'place-51',
                 pin: 'goal-1229',
                 over: [276],

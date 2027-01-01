@@ -7,6 +7,8 @@ import {
     type PackViewContext,
     type StatusStripView,
 } from '@mabelguide/sdk';
+import { FOE_NOTES_FILE, FOES_REFERENCE } from './foe-reference.js';
+import { MET_SET } from './foes.js';
 import { GAME_ID } from './game-id.js';
 import { GUIDE } from './guide.js';
 import { HELD_CONDITIONS, HELD_COUNTERS, HELD_LAYOUTS, ITEMS } from './held.js';
@@ -21,12 +23,13 @@ const LOW = 0.25;
 const catalogue: Catalogue = {
     items: ITEMS,
     counters: HELD_COUNTERS,
-    flagSets: [STORY_SET, STORED_SET, ...PEOPLE.map((_, i) => thingsSet(i + 1))],
+    flagSets: [STORY_SET, STORED_SET, MET_SET, ...PEOPLE.map((_, i) => thingsSet(i + 1))],
     counterRow: [{ kind: 'count', counter: 'money' }],
     inventoryLayouts: HELD_LAYOUTS,
     ...GUIDE,
     conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS },
     collectibles: [],
+    actorNotes: { file: FOE_NOTES_FILE, reference: FOES_REFERENCE },
     chips: [],
     pinRules: [],
     pinCategories: CATEGORY_LIST,
