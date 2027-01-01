@@ -3,12 +3,15 @@ import type { Cartridge } from '../console/rom.js';
 import { SQUARE_PX } from './graphics.js';
 import { besideOf, pixelOf, type Cell } from './ground.js';
 import { CHESTS_SET, STORY_SET } from './game-id.js';
+import { heldBy, LIKE_A_CHEST } from './held-by.js';
+import { happened } from './marks.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import type { Part } from './part.js';
 import { floorId, floorWith, RIDES, toWorld, type FloorPlan, type PlacePlan } from './places.js';
-import { firstChestOf, floorsOf, roomOf, thingsOf, waysOf, type Spot, type Thing } from './rooms.js';
+import { firstChestOf, floorsOf, roomOf, thingsOf, waysOf, type Spot } from './rooms.js';
 import { bossesIn, tipAt } from './boss-pins.js';
 import { goalPin } from './guide.js';
+import { STANDS } from './shops.js';
 import { SIDES, sidePin } from './side-quests.js';
 import { STEPS } from './steps.js';
 import { thingNameOf } from './text.js';
@@ -18,25 +21,6 @@ import { hiddenThingOf, isHiddenChest, leadsOf, type HiddenThing, type Leads } f
 
 /* the event of the block one saves at */
 const SAVES = 80;
-/* chests whose own event gives just what the chest's number says, and those with coins */
-const GIVES_BY_KIND: readonly number[] = [32, 1538, 3145, 3625, 3832, 3833];
-const GIVES_COINS = 34;
-/* a hidden chest with a thing in it, by the thing's number */
-const GIVES_THING = 1546;
-const KINDS: ReadonlyMap<number, string> = new Map([
-    [0, 'Recovery Mushroom'],
-    [1, 'Star'],
-    [2, 'Flower'],
-    [3, 'Frog Coin'],
-]);
-
-/** What is in a chest, where its event says so plainly. */
-function heldBy(rom: Cartridge, { event, holds }: Thing): string | undefined {
-    if (event === GIVES_COINS) return 'Coins';
-    if (event === GIVES_THING) return thingNameOf(rom, holds);
-    return GIVES_BY_KIND.includes(event) ? KINDS.get(holds >> 4) : undefined;
-}
-
 interface Way extends Pick<Leads, 'to'> {
     /** its event may also bring him back to the same room: it counts the ways he took before */
     readonly depends?: boolean;
@@ -169,16 +153,26 @@ function wayPins(
 const spotKey = ({ x, y, level }: Spot): string => `${x}:${y}:${level}`;
 
 /** What ticks a chest: its own bit goes out as it is opened, at the first of several coins. */
-function opened(rom: Cartridge, room: number, things: readonly Thing[], i: number): Condition {
-    const before = things.slice(0, i).filter(({ kind }) => kind === 'chest').length;
+function opened(rom: Cartridge, room: number, i: number): Condition {
+    const before = thingsOf(rom, room).slice(0, i).filter(({ kind }) => kind === 'chest').length;
     const number = firstChestOf(rom, room) + before;
     return { not: { bit: { set: CHESTS_SET, index: number >> 3, mask: 1 << (number & 7) } } };
 }
 
+/* chests of a room with several states that one opening empties in all of them, and whose bit tells it:
+ * its own, or that of the last state, whose event empties no other */
+export const TICKED_BY: ReadonlyMap<string, readonly [room: number, thing: number]> = new Map([
+    ['chest-17-4', [17, 4]],
+    ['chest-53-0', [53, 0]],
+    ['chest-53-1', [53, 1]],
+    ['chest-98-1', [98, 1]],
+    ['chest-114-0', [498, 0]],
+    ['chest-114-1', [498, 1]],
+]);
+
 /** What is hidden and no chest to the game has a mark of the story for its own. */
 function hiddenPin(rom: Cartridge, { found, gives }: HiddenThing): Pick<MapLandmark, 'label' | 'category' | 'holds' | 'collectedBy'> {
-    const thing = gives === 'frog coin' ? 'Frog Coin' : gives;
-    const holds = typeof thing === 'number' ? thingNameOf(rom, thing) : thing;
+    const holds = typeof gives === 'number' ? thingNameOf(rom, gives) : gives;
     return {
         label: 'Hidden chest',
         category: PIN_CATEGORIES.hidden,
@@ -197,12 +191,13 @@ function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
     const isOnce = (at: Spot): boolean =>
         chests.filter(key => key === spotKey(at)).length === 1;
     return rooms.flatMap(room =>
-        thingsOf(rom, room).flatMap((thing, i, things): MapLandmark[] => {
+        thingsOf(rom, room).flatMap((thing, i): MapLandmark[] => {
+            const isLikeOne = thing.kind === 'thing' && thing.event === LIKE_A_CHEST.event;
             const isSave = thing.kind === 'thing' && thing.event === SAVES;
             const hidden = thing.kind === 'thing' ? hiddenThingOf(rom, thing.event) : null;
             /* a room in another state has the same things again, and one spot may hold two after each other */
             const key = hidden ? `${thing.event}` : spotKey(thing.at);
-            if ((thing.kind !== 'chest' && !isSave && !hidden) || seen.has(key)) return [];
+            if ((thing.kind !== 'chest' && !isSave && !hidden && !isLikeOne) || seen.has(key)) return [];
             seen.add(key);
             const { x, y } = pixelOf(thing.at);
             const world = toWorld(x, y);
@@ -217,11 +212,25 @@ function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
                     },
                 ];
             if (hidden) return [{ id: `hidden-${room}-${i}`, world, kind: 'poi', ...hiddenPin(rom, hidden) }];
+            if (isLikeOne)
+                return [
+                    {
+                        id: `chest-${room}-${i}`,
+                        label: 'Treasure chest',
+                        world,
+                        kind: 'poi',
+                        category: PIN_CATEGORIES.chests,
+                        holds: thingNameOf(rom, LIKE_A_CHEST.thing),
+                        collectedBy: happened(LIKE_A_CHEST.mark),
+                    },
+                ];
             const holds = heldBy(rom, thing);
+            const id = `chest-${room}-${i}`;
+            const ticks = TICKED_BY.get(id) ?? (isOnce(thing.at) ? [room, i] : undefined);
             const isHidden = isHiddenChest(rom, thing.event);
             return [
                 {
-                    id: `chest-${room}-${i}`,
+                    id,
                     label: isHidden ? 'Hidden chest' : 'Treasure chest',
                     world,
                     kind: 'poi',
@@ -229,10 +238,26 @@ function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
                         ? { category: PIN_CATEGORIES.hidden }
                         : { category: PIN_CATEGORIES.chests }),
                     ...(holds === undefined ? {} : { holds }),
-                    ...(isOnce(thing.at) ? { collectedBy: opened(rom, room, things, i) } : {}),
+                    ...(ticks ? { collectedBy: opened(rom, ticks[0], ticks[1]) } : {}),
                 },
             ];
         }),
+    );
+}
+
+/** Who sells something, and where one can sleep. That each is in his room is `cartridge.test.ts`'s to say. */
+function standPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
+    return STANDS.filter(({ room }) => rooms.includes(room)).flatMap(
+        ({ id, room, event, label, isInn, context }): MapLandmark[] => {
+            const spot = goalSpot(rom, { room, event });
+            if (!spot) return [];
+            const pin = { id, label, world: toWorld(spot.x, spot.y), kind: 'npc', context } as const;
+            return [
+                isInn
+                    ? { ...pin, category: PIN_CATEGORIES.inns }
+                    : { ...pin, category: PIN_CATEGORIES.shops },
+            ];
+        },
     );
 }
 
@@ -304,4 +329,5 @@ export const pinsOf = (
 ): MapLandmark[] => [
     ...wayPins(rom, place, floor),
     ...thingPins(rom, floor.plan),
+    ...standPins(rom, floor.plan),
 ];

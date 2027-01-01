@@ -2,7 +2,7 @@ import type { Catalogue, CatalogueCounter, CatalogueLayout, Condition } from '@m
 import { need } from '../console/need.js';
 import { LIST_COUNTERS } from './lists.js';
 import { MEMBERS, memberCounter, withHim, WORN, type MemberKey } from './members.js';
-import { AGAINST, HIDDEN_FOUND } from './source.js';
+import { AGAINST, HIDDEN_FOUND, LEVEL_STEP, TO_NEXT } from './source.js';
 import { KINDS, thingId, THING_NAMES, THINGS, type KindId } from './things.js';
 
 /* What he carries, who walks with him and what each wears. A thing is drawn once he has it, and a
@@ -42,9 +42,11 @@ export const HELD_COUNTERS: readonly CatalogueCounter[] = [
     { id: 'frogCoins', label: 'Frog Coins', amount: true },
     { id: 'fp', label: 'FP', max: 'maxFp', amount: true },
     { id: 'maxFp', label: 'Max FP', amount: true },
-    /* a plain number: not all 39 are known by place, so no list of what is left can be opened */
+    /* a plain number: not all 39 are known by place, so the list of them can't say how many are left */
     { id: HIDDEN_FOUND, label: `Hidden chests found, of ${HIDDEN_IN_ALL}`, amount: true },
     { id: AGAINST, label: 'Whom he fights', amount: true },
+    { id: TO_NEXT, label: 'To the next level', amount: true },
+    { id: LEVEL_STEP, label: 'The next level takes', amount: true },
     ...MEMBERS.flatMap((name, who): CatalogueCounter[] => [
         { id: withHim(who), label: `${name} walks with you`, amount: true },
         {

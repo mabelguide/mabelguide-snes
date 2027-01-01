@@ -12,11 +12,13 @@ import { FOES_FILE, FOES_REFERENCE } from './foes.js';
 import { CHESTS_SET, GAME_ID, STORY_SET, WORN_SET } from './game-id.js';
 import { GUIDE } from './guide.js';
 import { HELD_CONDITIONS, HELD_COUNTERS, HELD_LAYOUTS, ITEMS } from './held.js';
+import { HIDDEN_LIST, ITEM_GUIDE } from './item-guide.js';
 import { LIST_COUNTERS, LISTS } from './lists.js';
 import { TAB_ICONS } from './looks.js';
 import { memberCounter, MEMBERS } from './members.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS, WORLD } from './places.js';
+import { LEVEL_STEP, TO_NEXT } from './source.js';
 
 const LOW = 0.25;
 const MARIO = 0;
@@ -33,7 +35,9 @@ const catalogue: Catalogue = {
     inventoryLayouts: [...HELD_LAYOUTS],
     ...GUIDE,
     conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS },
-    collectibles: [...LISTS],
+    collectibles: [HIDDEN_LIST, ...LISTS],
+    itemGuide: [...ITEM_GUIDE],
+    levelProgress: { level: memberCounter(MARIO, 'level'), toNext: TO_NEXT, step: LEVEL_STEP },
     chips: [],
     pinRules: BOSS_RULES,
     pinCategories: CATEGORY_LIST,

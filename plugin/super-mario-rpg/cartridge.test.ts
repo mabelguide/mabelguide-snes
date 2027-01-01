@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { ActorNotesFileSchema, CollectibleEntrySchema, isValidAssetOutput } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, Bytes, CollectibleEntrySchema, isValidAssetOutput } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { need } from '../console/need.js';
@@ -23,7 +23,15 @@ import { lookId, looksOf, OF_STEP, TAB_ICONS } from './looks.js';
 import { floorWith, PLACES } from './places.js';
 import { goalSpot } from './room-pins.js';
 import { floorsOf, roomOf, thingsOf, waysOf } from './rooms.js';
-import { leadsOf, marksSetBy } from './scripts.js';
+import { firstChestOf } from './rooms.js';
+import { chestsEmptiedBy, hiddenThingOf, isHiddenChest, leadsOf, marksSetBy, ordersOf } from './scripts.js';
+import { CHESTS } from './chest-numbers.js';
+import { LIKE_A_CHEST, thingHeldBy } from './held-by.js';
+import { FROM_SIDES, ON_FOES, whereOf } from './item-guide.js';
+import { CARRIED_BYTES, readCarried } from './carried.js';
+import { LEVELS_AT, nextLevel } from './levels.js';
+import { ONCE, SELLERS, SHOPS, STANDS, STOCKS, type StandPin } from './shops.js';
+import { pinsOf, TICKED_BY } from './room-pins.js';
 import {
     eventOnEntry,
     eventsFrom,
@@ -46,7 +54,9 @@ const ROM = process.env.SMRPG_ROM;
 const ALL_MS = 600_000;
 
 /* by the cartridge's own addresses: 15 letters for each move, and who learns what from level 2 on */
-const ROM_AT = { spellNames: 0xfa137f, learned: 0xfa42f5 };
+const ROM_AT = { spellNames: 0xfa137f, learned: 0xfa42f5, levels: 0xfa1aff, stocks: 0xfa44df, newGame: 0xfa002c, rewards: 0xf9142a };
+const OPENS_A_SHOP = 0x4c;
+const NOTHING = 0xff;
 
 /* the last one is empty, and runs on into what is no script */
 const EVENTS = 4095;
@@ -504,6 +514,217 @@ describe.runIf(ROM)('the real cartridge', () => {
             '3706 1023',
             '373 480',
         ]);
+    });
+
+    describe('what is sold, slept in and hidden', () => {
+        const openedBy = (rom: Cartridge, event: number): number[] =>
+            eventsFrom(rom, event).flatMap(e =>
+                [...ordersOf(rom, e)].flatMap(({ code, at }) => (code === OPENS_A_SHOP ? [rom.byte(at)] : [])),
+            );
+        const told = new Set(PLACES.flatMap(({ floors }) => floors.flatMap(({ rooms }) => rooms)));
+
+        /* the things an event gives or puts on somebody, or keeps for the event that hands it over */
+        const handedOver = (rom: Cartridge, event: number): number[] =>
+            [...ordersOf(rom, event)].flatMap(({ code, at }) => {
+                if (code === 0x50) return [rom.byte(at)];
+                if (code === 0x54) return [rom.byte(at + 1)];
+                return code === 0xa8 && rom.byte(at) === 0x07 ? [rom.byte(at + 1)] : [];
+            });
+
+        it('SMRPG-41: each list is the cartridge’s own, and no more of them have anything in', () => {
+            const rom = new Cartridge(read(), hirom);
+            const lists = Array.from({ length: 33 }, (_, n) =>
+                Array.from({ length: 15 }, (_place, i) => rom.byte(ROM_AT.stocks + n * 16 + 1 + i)).filter(
+                    thing => thing !== NOTHING,
+                ),
+            );
+            expect(lists.slice(0, STOCKS.length)).toEqual(STOCKS);
+            expect(lists.slice(STOCKS.length).flat()).toEqual([]);
+        });
+
+        it('SMRPG-41: each keeper opens the lists told of him, and nobody is left out', () => {
+            const rom = new Cartridge(read(), hirom);
+            for (const { room, event, opens } of SHOPS)
+                expect([...new Set(openedBy(rom, event))].sort((a, b) => a - b), `${room}: ${event}`).toEqual(
+                    opens
+                        .map(([stock]) => stock)
+                        /* the three sisters beside him sell it */
+                        .filter(stock => stock !== 20)
+                        .sort((a, b) => a - b),
+                );
+            expect(openedBy(rom, 2053)).toEqual([20]);
+            const known = new Set<number>([...SHOPS.map(({ event }) => event), 2053]);
+            const others = [...told].flatMap(room =>
+                thingsOf(rom, room)
+                    .filter(({ kind, event }) => kind === 'thing' && !known.has(event) && openedBy(rom, event).length > 0)
+                    .map(({ event }) => `${room} ${event}`),
+            );
+            /* the helper behind the same counter */
+            expect([...new Set(others)]).toEqual(['47 290', '483 3603', '491 290']);
+        });
+
+        it('SMRPG-41: each stands in his room, and has a mark on the Map', () => {
+            const rom = new Cartridge(read(), hirom);
+            const standing = ({ room, event }: StandPin) => thingsOf(rom, room).find(t => t.event === event);
+            for (const stand of STANDS) expect(standing(stand), stand.id).toBeDefined();
+            /* two swim up, and one walks in */
+            expect(STANDS.filter(stand => !standing(stand)?.isThere).map(({ id }) => id)).toEqual([
+                'shop-75-1112',
+                'shop-75-1116',
+                'shop-406-2643',
+            ]);
+            const built = PLACES.flatMap(place =>
+                place.floors.flatMap(plan => pinsOf(rom, place, { plan, cells: [] })),
+            );
+            expect(built.filter(({ id }) => /^(?:shop|inn)-/.test(id))).toHaveLength(STANDS.length);
+        });
+
+        it('SMRPG-41: each seller hands over what is told of them', () => {
+            const rom = new Cartridge(read(), hirom);
+            for (const { event, sells } of SELLERS) {
+                expect(handedOver(rom, event), `${event}`).toEqual(expect.arrayContaining(sells.map(([thing]) => thing)));
+            }
+        });
+
+        it('SMRPG-37: what an enemy leaves is told so, and what nobody sells or leaves isn’t', () => {
+            const rom = new Cartridge(read(), hirom);
+            const left = new Set<number>(
+                [...TOLD_FOES].flatMap(foe => {
+                    const at = (ROM_AT.rewards & 0xff0000) | rom.word(ROM_AT.rewards + foe * 2);
+                    return [rom.byte(at + 4), rom.byte(at + 5)];
+                }),
+            );
+            left.delete(NOTHING);
+            expect([...left].sort((a, b) => a - b)).toEqual(ON_FOES);
+            const sold = new Set(STOCKS.flat());
+            for (const thing of THING_NAMES.keys())
+                if (/^No shop sells it/.test(whereOf(thing)))
+                    expect([sold.has(thing), left.has(thing)], `${thing}`).toEqual([false, false]);
+        });
+
+        it('SMRPG-37: each side quest gives what is told of it', () => {
+            const rom = new Cartridge(read(), hirom);
+            /* the event that hands it over is another than the one that sets the quest's mark */
+            const GIVEN_BY = new Map([
+                ['races', [463]],
+                ['thwomp', [2056]],
+                ['gardener', [2394, 2395]],
+                ['goombas', [444, 447, 555]],
+            ]);
+            for (const [thing, id] of FROM_SIDES) {
+                const side = need(
+                    SIDES.find(s => s.id === id),
+                    id,
+                );
+                const all = Array.from({ length: EVENTS }, (_, event) => event);
+                const events = GIVEN_BY.get(id) ?? settersOf(rom, all, placeOf(side.done));
+                const given = events.flatMap(event => eventsFrom(rom, event).flatMap(e => handedOver(rom, e)));
+                expect(given, `${id} gives ${thing}`).toContain(thing);
+            }
+        });
+
+        it('SMRPG-38: what is had once is given by an event of its own, and has a mark on the Map', () => {
+            const rom = new Cartridge(read(), hirom);
+            const marks = new Set(
+                PLACES.flatMap(place => place.floors.flatMap(plan => pinsOf(rom, place, { plan, cells: [] }))).map(
+                    ({ id }) => id,
+                ),
+            );
+            /* each event with what it gives, and the mark it sets for it, if it has one */
+            const GIVEN_BY = new Map([
+                [12, 2342],
+                [130, 290],
+                [166, 3145],
+                ...[29, 30, 31, 32].map((thing): [number, number] => [thing, 3348]),
+            ]);
+            for (const { thing, pin, had = [] } of ONCE) {
+                expect(marks.has(pin), pin).toBe(true);
+                const event = need(GIVEN_BY.get(thing), `${thing}`);
+                expect(handedOver(rom, event), `${thing}`).toContain(thing);
+                const set = marksSetBy(rom, event);
+                for (const mark of had) expect(set, `${thing}`).toContainEqual(placeOf(mark));
+            }
+            expect(handedOver(rom, LIKE_A_CHEST.event)).toEqual([LIKE_A_CHEST.thing]);
+            expect(marksSetBy(rom, LIKE_A_CHEST.event)).toContainEqual(placeOf(LIKE_A_CHEST.mark));
+        });
+
+        it('SMRPG-40: each level takes what the cartridge says', () => {
+            const rom = new Cartridge(read(), hirom);
+            expect(LEVELS_AT.map((_, i) => rom.word(ROM_AT.levels + i * 2))).toEqual(LEVELS_AT);
+        });
+
+        it('SMRPG-40: what a new game gives each member is read where it is kept, and fits their level', () => {
+            const rom = new Cartridge(read(), hirom);
+            const { members } = readCarried(new Bytes(rom.part(ROM_AT.newGame, CARRIED_BYTES)));
+            expect(members.map(({ level, experience }) => [level, experience])).toEqual([
+                [1, 0],
+                [9, 600],
+                [8, 470],
+                [6, 234],
+                [2, 30],
+            ]);
+            for (const { level, experience } of members) {
+                const { toNext, step = 0 } = nextLevel(level, experience);
+                expect(toNext).toBeGreaterThan(0);
+                expect(toNext).toBeLessThanOrEqual(step);
+            }
+        });
+
+        it('SMRPG-38, SMRPG-39: each chest told of is where the cartridge has it, and none is left out', () => {
+            const rom = new Cartridge(read(), hirom);
+            /* in the other state of the hall the hidden one hangs where an ordinary one did */
+            const SHARES = 'chest-118-0';
+            const found = PLACES.flatMap(place =>
+                place.floors.flatMap(plan =>
+                    pinsOf(rom, place, { plan, cells: [] }).flatMap(({ id, label, collectedBy }) => {
+                        const [kind, room, at] = id.split('-');
+                        if (kind !== 'chest' && kind !== 'hidden') return [];
+                        const thing = need(thingsOf(rom, Number(room))[Number(at)], id);
+                        const gives =
+                            kind === 'hidden' ? hiddenThingOf(rom, thing.event)?.gives : thingHeldBy(thing);
+                        const isLikeOne = thing.event === LIKE_A_CHEST.event;
+                        const own = typeof gives === 'number' ? gives : null;
+                        const holds = isLikeOne ? LIKE_A_CHEST.thing : own;
+                        const isHidden = label === 'Hidden chest';
+                        if (!isHidden && holds === null) return [];
+                        const when = collectedBy && 'not' in collectedBy ? collectedBy.not : collectedBy;
+                        if (!when || !('bit' in when)) throw new Error(`${id} has no mark`);
+                        return [[id, isHidden, when.bit.set, when.bit.index, when.bit.mask, holds]];
+                    }),
+                ),
+            );
+            expect(found).toEqual(CHESTS.filter(([id]) => id !== SHARES));
+            const [other, spare] = [thingsOf(rom, 499)[0], thingsOf(rom, 118)[0]];
+            expect(other?.at).toEqual(spare?.at);
+            expect(isHiddenChest(rom, need(other, 'the hidden one').event)).toBe(true);
+            const number = firstChestOf(rom, 499);
+            expect(CHESTS.find(([id]) => id === SHARES)).toEqual([
+                SHARES,
+                true,
+                'chestsFull',
+                number >> 3,
+                1 << (number & 7),
+                null,
+            ]);
+        });
+
+        it('SMRPG-18: a chest of a room with several states is ticked by what every opening of it empties', () => {
+            const rom = new Cartridge(read(), hirom);
+            for (const [id, [room, thing]] of TICKED_BY) {
+                const [own, at] = id.split('-').slice(1).map(Number);
+                const spot = need(thingsOf(rom, need(own, id))[need(at, id)], id);
+                const states = need(floorWith(room), id).floor.rooms.flatMap(r =>
+                    thingsOf(rom, r).flatMap((t, i) =>
+                        t.kind === 'chest' && JSON.stringify(t.at) === JSON.stringify(spot.at) ? [{ r, i, t }] : [],
+                    ),
+                );
+                expect(states.length, id).toBeGreaterThan(1);
+                for (const { r, i, t } of states) {
+                    if (r === room && i === thing) continue;
+                    expect(chestsEmptiedBy(rom, t.event), `${id} in ${r}`).toContainEqual({ room, thing });
+                }
+            }
+        });
     });
 
     it('SMRPG-31: everybody in a room he can talk to has a name, and no name is for nobody', () => {

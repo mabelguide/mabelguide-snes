@@ -13,6 +13,7 @@ import { DRY_BONES, fileOf, MACK, madeUpCartridge, SHIRT, SPIKEY } from './cartr
 import { superMarioRpgExtractor } from './extractor.js';
 import { BOSSES, MET_IN } from './foe-places.js';
 import { FOES_REFERENCE, marksSince, TOLD } from './foes.js';
+import { LISTS } from './lists.js';
 import { pack } from './pack.js';
 import { floorWith, PLACES } from './places.js';
 import { FakeGame } from './running.fixtures.js';
@@ -231,7 +232,8 @@ describe('what the things and moves do', () => {
         const cards = pack.catalogue.inventoryLayouts.flatMap(l =>
             l.kind === 'counters' ? l.counters : [],
         );
-        for (const { counter } of pack.catalogue.collectibles) expect(cards).toContain(counter);
+        expect(LISTS.length).toBeGreaterThan(0);
+        for (const { counter } of LISTS) expect(cards).toContain(counter);
     });
 
     it('SMRPG-26: is told of what he has, in the bag or on somebody', () => {

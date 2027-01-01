@@ -8,6 +8,7 @@ import { TRACKED, type EvidenceGroup } from './evidence.js';
 import { CHESTS_SET, GAME_ID, STORY_SET, US_BUILD, WORN_SET } from './game-id.js';
 import { memberCounter, STRENGTHS, withHim, WORN } from './members.js';
 import { MOVES_OF } from './moves.js';
+import { nextLevel } from './levels.js';
 import { momentOf, type Field, type Moment } from './moment.js';
 import { ELSEWHERE, floorWith, MENUS, toWorld, WORLD } from './places.js';
 import { THING_NAMES, wornPlace } from './things.js';
@@ -21,6 +22,10 @@ type Tracked = ReadonlySet<EvidenceGroup>;
 type InPlay = Exclude<Moment, { kind: 'title' | 'between' }>;
 
 const PIXEL = 16;
+/** what Mario still needs for a level, and how much it takes in all */
+export const TO_NEXT = 'toNextLevel';
+export const LEVEL_STEP = 'levelStep';
+const MARIO = 0;
 /* a bit for each number a byte can have */
 const WORN_BYTES = 32;
 
@@ -99,13 +104,20 @@ function against(fight: Extract<InPlay, { kind: 'fighting' }>['fight']): number 
     return boss === undefined ? 0 : leadOf(boss);
 }
 
+function levelOf({ who, carried }: InPlay): Record<string, number> {
+    if (!who.includes(MARIO)) return {};
+    const { level, experience } = need(carried.members[MARIO], 'a member');
+    const { toNext, step } = nextLevel(level, experience);
+    return { [TO_NEXT]: toNext, ...(step === undefined ? {} : { [LEVEL_STEP]: step }) };
+}
+
 function countersOf(moment: InPlay, tracked: Tracked): Record<string, number> {
     const { coins, fp, maxFp, frogCoins } = moment.carried;
     const inFight = moment.kind === 'fighting' ? moment.fight : null;
     return {
         ...(tracked.has('foes') ? { [AGAINST]: against(inFight) } : {}),
         ...partyOf(moment, tracked),
-        ...(tracked.has('party') ? { movesKnown: movesKnown(moment) } : {}),
+        ...(tracked.has('party') ? { movesKnown: movesKnown(moment), ...levelOf(moment) } : {}),
         ...(tracked.has('bag') && tracked.has('gear') ? { thingsHeld: thingsHeld(moment) } : {}),
         ...(tracked.has('coins') ? { coins, fp: inFight?.fp ?? fp, maxFp } : {}),
         ...(tracked.has('frogCoins') ? { frogCoins } : {}),

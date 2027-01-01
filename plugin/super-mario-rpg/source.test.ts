@@ -260,6 +260,9 @@ describe('what he has', () => {
         game.member(0, { level: 2, hp: 300, maxHp: 301, worn: [5, 0xff, 74] });
         game.member(4, { level: 1, hp: 9, maxHp: 20 });
         game.member(1, { level: 9, hp: 99, maxHp: 99 });
+        /* what each was given in all: 48 makes the third */
+        game.word(0x7ff800 + 10, 30);
+        game.word(0x7ff800 + 20 + 10, 700);
         game.word(0x7ff8af, 999);
         game.put(0x7ff8b1, 7, 12);
         game.word(0x7ff8b3, 300);
@@ -286,6 +289,8 @@ describe('what he has', () => {
             hiddenFound: 3,
             thingsHeld: 2,
             movesKnown: 2,
+            toNextLevel: 18,
+            levelStep: 32,
         });
     });
 
@@ -460,6 +465,7 @@ describe('what is shown', () => {
             'Frog Coins',
             'Toadstool, Bowser and Geno',
             'A level above 2',
+            'Shops past Bandit’s Way, and when each opens',
             'Things kept for later',
             'Three of the eight ways he can face',
             'Enemies and people past Bandit’s Way',

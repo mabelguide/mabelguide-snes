@@ -6,6 +6,8 @@ export const PIN_CATEGORIES = {
     hidden: 'hidden',
     saves: 'saves',
     bosses: 'bosses',
+    shops: 'shops',
+    inns: 'inns',
 } as const;
 
 export const CATEGORY_LIST: PinCategory[] = [
@@ -26,5 +28,7 @@ export const CATEGORY_LIST: PinCategory[] = [
         doneWord: 'Opened',
     },
     { id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' },
+    { id: PIN_CATEGORIES.shops, label: 'Shops', shownByDefault: true, icon: 'npc' },
+    { id: PIN_CATEGORIES.inns, label: 'Inns', shownByDefault: true, icon: 'npc' },
     { id: PIN_CATEGORIES.saves, label: 'Save blocks', shownByDefault: true, icon: 'start' },
 ];

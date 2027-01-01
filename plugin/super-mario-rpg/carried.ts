@@ -19,6 +19,8 @@ export interface Member {
     readonly level: number;
     readonly hp: number;
     readonly maxHp: number;
+    /** all he was ever given */
+    readonly experience: number;
     readonly weapon: number | null;
     readonly armour: number | null;
     readonly accessory: number | null;
@@ -44,6 +46,7 @@ export function readCarried(bytes: Bytes): Carried {
             level: bytes.readUInt8(at),
             hp: bytes.readUInt16LE(at + 1),
             maxHp: bytes.readUInt16LE(at + 3),
+            experience: bytes.readUInt16LE(at + 10),
             weapon: thingIn(bytes.readUInt8(at + 12)),
             armour: thingIn(bytes.readUInt8(at + 13)),
             accessory: thingIn(bytes.readUInt8(at + 14)),

@@ -1,0 +1,205 @@
+import {
+    createEvaluationContext,
+    evaluate,
+    resolveNamedConditions,
+    type Condition,
+    type GameState,
+} from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { need } from '../console/need.js';
+import { CHESTS } from './chest-numbers.js';
+import { ITEM_GUIDE } from './item-guide.js';
+import { LEVELS_AT, nextLevel } from './levels.js';
+import { type Mark } from './marks.js';
+import { pack } from './pack.js';
+import { MAY_SAY, moments, stateWith } from './story.fixtures.js';
+import { STEPS, type Step } from './steps.js';
+import { THING_NAMES } from './things.js';
+
+/* as the app does before it asks anything of it */
+const catalogue = resolveNamedConditions(pack.catalogue);
+const isMet = (when: Condition, state: GameState): boolean =>
+    evaluate(when, state, createEvaluationContext(catalogue, state)) === 'met';
+const guide = need(catalogue.itemGuide, 'no item guide');
+const entryOf = (name: string) =>
+    need(
+        guide.find(e => e.title === name),
+        name,
+    );
+const rowsOf = (name: string, state: GameState): string[] =>
+    (entryOf(name).rows ?? [])
+        .filter(r => r.revealWhen === undefined || isMet(r.revealWhen, state))
+        .map(r => `${r.label}: ${r.detail}`);
+const pinsOf = (name: string, state: GameState): string[] =>
+    (entryOf(name).pins ?? []).flatMap(p => (p.when && isMet(p.when, state) ? [p.pinId] : []));
+
+const CHEST_BYTES = 32;
+/** As he comes to a step, every chest closed but these. */
+function at(step: Step['id'], more: readonly Mark[] = [], open: readonly string[] = []): GameState {
+    const { marks } = need(
+        moments().find(m => m.step.id === step),
+        step,
+    );
+    const chests = new Array<number>(CHEST_BYTES).fill(0xff);
+    for (const [pin, , set, index, mask] of CHESTS)
+        if (set === 'chestsFull' && open.includes(pin)) chests[index] = need(chests[index], pin) & ~mask;
+    const state = stateWith([...marks, ...more]);
+    return { ...state, flagSets: { ...state.flagSets, chestsFull: chests } };
+}
+
+describe('where another is to be had', () => {
+    it('SMRPG-38: a shop is named once the story has led him there, and is the thing’s mark on the Map', () => {
+        expect(rowsOf('Pick Me Up', at('step-chancellor'))).toEqual([]);
+        expect(pinsOf('Pick Me Up', at('step-chancellor'))).toEqual([]);
+        expect(rowsOf('Pick Me Up', at('step-robbed'))).toEqual(['Mushroom Kingdom: Item shop']);
+        expect(pinsOf('Pick Me Up', at('step-robbed'))).toEqual(['shop-47-338']);
+        expect(rowsOf('Pick Me Up', at('step-maze'))).toEqual([
+            'Mushroom Kingdom: Item shop',
+            'Rose Town: Item shop',
+        ]);
+    });
+
+    it('SMRPG-38: a keeper who is only there for a while is told of for as long', () => {
+        const strange = 'Seaside Town: Item shop';
+        expect(rowsOf('Bad Mushroom', at('step-elder'))).toEqual([]);
+        expect(rowsOf('Bad Mushroom', at('step-dive'))).toEqual([strange]);
+        expect(rowsOf('Bad Mushroom', at('step-shed'))).toEqual([]);
+    });
+
+    it('SMRPG-38: what a card of the pond’s songs brings is told of with the card', () => {
+        const bar = 'Tadpole Pond: Juice bar';
+        expect(rowsOf('FroggieDrink', at('step-maze'))).toEqual([bar]);
+        expect(rowsOf('Elixir', at('step-maze'))).toEqual([]);
+        expect(rowsOf('Elixir', at('step-maze', ['7051.4']))).toEqual([bar]);
+        expect(rowsOf('Megalixir', at('step-maze', ['7051.4']))).toEqual([]);
+        expect(rowsOf('Megalixir', at('step-maze', ['7054.5']))).toEqual([bar]);
+    });
+
+    it('SMRPG-38: what is sold once isn’t told of after', () => {
+        expect(rowsOf('Lucky Jewel', at('step-beach'))).toEqual([]);
+        expect(rowsOf('Lucky Jewel', at('step-shed'))).toEqual(['Moleville: Sold once, for 100 coins']);
+        expect(rowsOf('Lucky Jewel', at('step-shed', ['7088.1']))).toEqual([]);
+        expect(rowsOf('Frying Pan', at('step-shed'))).toEqual([]);
+    });
+
+    it('SMRPG-38: a chest left closed is told of once he is through its place, and never once opened', () => {
+        const shoes = 'Zoom Shoes';
+        expect(rowsOf(shoes, at('step-tower'))).toEqual([]);
+        expect(rowsOf(shoes, at('step-hill'))).toEqual(['Booster Tower: A chest you left closed']);
+        expect(pinsOf(shoes, at('step-hill'))).toEqual(['chest-48-0']);
+        expect(rowsOf(shoes, at('step-hill', [], ['chest-48-0']))).toEqual([]);
+        expect(pinsOf(shoes, at('step-hill', [], ['chest-48-0']))).toEqual([]);
+    });
+
+    it('SMRPG-38: a hidden chest is told of by its place alone, and has the story’s mark or its own', () => {
+        const hidden = 'Booster Tower: A hidden chest you haven’t found';
+        expect(rowsOf('Goodie Bag', at('step-tower'))).toEqual([]);
+        expect(rowsOf('Goodie Bag', at('step-hill'))).toEqual([hidden]);
+        /* 8, 2 of the story's marks */
+        expect(rowsOf('Goodie Bag', at('step-hill', ['7048.1']))).toEqual([]);
+    });
+
+    it('SMRPG-38: a side quest that gives it is told of with the quest, until it is done or lost', () => {
+        const pin = 'Mushroom Kingdom: Side quest: Look into the castle’s guest room';
+        expect(rowsOf('Wake Up Pin', at('step-thief'))).toEqual([]);
+        expect(rowsOf('Wake Up Pin', at('step-siege'))).toEqual([pin]);
+        expect(pinsOf('Wake Up Pin', at('step-siege'))).toEqual(['side-guest-room']);
+        expect(rowsOf('Wake Up Pin', at('step-siege', ['7083.0']))).toEqual([]);
+        expect(rowsOf('Wake Up Pin', at('step-advice'))).toEqual([]);
+    });
+
+    it('SMRPG-38: what is had once is told of for as long as it can be had', () => {
+        const masher = 'Booster Tower: The chest above the seesaw, once the seesaw throws you up to it';
+        expect(rowsOf('Masher', at('step-tower'))).toEqual([]);
+        expect(rowsOf('Masher', at('step-hill'))).toEqual([masher]);
+        expect(rowsOf('Masher', at('step-hill', ['7048.0']))).toEqual([]);
+        const prize = 'Bowser’s Keep, Farther In: A prize for each way through the six doors';
+        expect(rowsOf('Star Gun', at('step-bus'))).toEqual([]);
+        expect(rowsOf('Star Gun', at('step-doors'))).toEqual([prize]);
+        expect(rowsOf('Star Gun', at('step-roof'))).toEqual([]);
+        /* what a quest is about, and not its prize */
+        expect(pinsOf('Greaper Flag', at('step-cliff'))).toEqual(['side-three-flags']);
+    });
+
+    it('SMRPG-37: every thing says how one comes by it, in a line that names no place', () => {
+        expect(guide.map(e => e.item)).toEqual(catalogue.items.map(({ id }) => id));
+        const places = new Set(ITEM_GUIDE.flatMap(({ rows = [] }) => rows.map(({ label }) => label)));
+        expect(places.size).toBeGreaterThan(10);
+        for (const { where, title } of guide) {
+            expect(where, title).toMatch(/^[A-Z].*\.$/);
+            expect([...places].filter(place => where?.includes(place)), title).toEqual([]);
+            expect(where, title).not.toMatch(/\b(?:Mallow|Geno|Toadstool|Bowser|Booster|Smithy|Croco)\b/);
+        }
+    });
+
+    it('SMRPG-38: no row names anybody, or a place, before he may know it', () => {
+        const order = STEPS.map(({ id }) => id);
+        const steps = moments();
+        const bag = catalogue.items.map(({ id }) => id);
+        expect(steps.length).toBe(order.length);
+        const slips = steps.flatMap(({ step, marks }) => {
+            const state = { ...stateWith(marks), inventory: bag };
+            return [...THING_NAMES.values()].flatMap(name =>
+                rowsOf(name, state).flatMap(row =>
+                    MAY_SAY.filter(
+                        ([word, may]) =>
+                            word.test(row) &&
+                            (may === null || order.indexOf(step.id) < order.indexOf(may)),
+                    ).map(([word]) => `${step.id}: ${row} (${word.source})`),
+                ),
+            );
+        });
+        expect([...new Set(slips)]).toEqual([]);
+    });
+});
+
+describe('the hidden chests', () => {
+    const list = need(
+        catalogue.collectibles.find(({ id }) => id === 'hidden-chests'),
+        'no list of them',
+    );
+    const entries = need(list.entries, 'no rows');
+    const told = (state: GameState): string[] =>
+        entries.filter(e => e.revealWhen && isMet(e.revealWhen, state)).map(e => `${e.locationName}: ${e.name}`);
+
+    it('SMRPG-39: each is told by its room once he is through the place, with its mark on the Map', () => {
+        expect(told(at('step-thief'))).toEqual([]);
+        expect(told(at('step-siege'))).toEqual(['Bandit’s Way: The Two Mounds']);
+        expect(told(at('step-mines'))).toContain('Forest Maze: Under the Seven Stumps (3)');
+        for (const { pinId, locationId } of entries) {
+            expect(pinId).toMatch(/^(?:chest|hidden)-\d+-\d+$/);
+            expect(locationId).toBeTruthy();
+        }
+        expect(new Set(entries.map(e => `${e.locationName} ${e.name}`)).size).toBe(entries.length);
+    });
+
+    it('SMRPG-39: one is ticked by what its own opening changes', () => {
+        const done = (state: GameState): string[] =>
+            entries.filter(e => e.collectedBy && isMet(e.collectedBy, state)).map(({ id }) => id);
+        expect(done(at('step-siege'))).toEqual([]);
+        expect(done(at('step-siege', [], ['chest-207-9']))).toEqual(['chest-207-9']);
+        expect(done(at('step-mines', ['708D.0']))).toEqual(['hidden-224-2']);
+    });
+
+    it('SMRPG-39: the title says how many of them it has', () => {
+        expect(list.title).toBe(`Hidden chests: ${entries.length} of the 39`);
+    });
+});
+
+describe('the next level', () => {
+    it('SMRPG-40: counts from what he was given in all, and ends at the last', () => {
+        expect(nextLevel(1, 0)).toEqual({ toNext: 16, step: 16 });
+        expect(nextLevel(2, 30)).toEqual({ toNext: 18, step: 32 });
+        expect(nextLevel(29, 9_500)).toEqual({ toNext: 499, step: 684 });
+        expect(nextLevel(30, 9_999)).toEqual({ toNext: 0 });
+        expect(LEVELS_AT).toHaveLength(29);
+    });
+
+    it('SMRPG-40: is Mario’s, and named as the level the page already shows', () => {
+        expect(catalogue.levelProgress).toEqual({
+            level: 'member0_level',
+            toNext: 'toNextLevel',
+            step: 'levelStep',
+        });
+    });
+});

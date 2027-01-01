@@ -28,7 +28,8 @@ offers it.
   mark of the story, which ticks it.
 - **SMRPG-18** A chest is ticked once its own mark says it was opened. One with several coins is ticked at the first: the rest are
   gone once he leaves the room. The game numbers its chests from room to room and keeps a mark for each.
-  One that is there again in a later state of its room has several, and is never ticked.
+  One that is there again in a later state of its room has several. It is ticked where every one of its openings empties the same one of them,
+  by the cartridge's scripts, and else never.
 - **SMRPG-08** Save blocks are marked where they stand.
 - **SMRPG-10** Where a way's end depends on the ways he took before, as at a crossroads one can walk round in, the mark says just that and
   names no place. A spot that only starts the same room again, as a race’s end does, is no way out and has no mark; in a room where
@@ -95,6 +96,19 @@ Read, and shown group by group (SMRPG-17).
 
 - **SMRPG-36** The list of enemies can be kept to a place, and opens on the one he is in, or to the bosses. An enemy is under every place whose
   rooms send it into a fight. A place is a choice once he is there or somebody of it is told of.
+
+## Shops, things and the hidden
+
+- **SMRPG-41** The Map marks who sells something and where he can sleep, in the place they stand, with what is sold by name or in a line. The lists are
+  the cartridge's own. Whoever only comes once he does something says so.
+- **SMRPG-37** Every thing says how one comes by it, in a line that names no place and nobody: in shops, in chests, from enemies, from side
+  quests, or else what it is. Where nothing was found that gives it, the line says only what the cartridge shows: nobody sells or leaves it.
+- **SMRPG-38** A shop that sells a thing, a chest with it and a side quest that gives it are rows of their own and open its mark on the Map: the shop
+  once the story has led him there and while it sells it, a chest once he is through its place and until it is opened, a quest while it can be done.
+- **SMRPG-39** The hidden chests known by room are a list, each told of by its room and place once he is through the place, or has found it, and
+  ticked by what its own opening changes. The title says how many of the game's 39 it has.
+- **SMRPG-40** How much experience Mario still needs for the next level is told beside his level, from the cartridge's own table, and nothing
+  once he is at the last.
 
 ## Who is about
 

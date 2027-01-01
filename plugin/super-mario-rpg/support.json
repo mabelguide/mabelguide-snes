@@ -130,8 +130,8 @@
       "state": "no"
     },
     "map.pointsOfInterest": {
-      "state": "partial",
-      "note": "Save blocks; shops and inns aren't marked"
+      "state": "yes",
+      "seen": "Held by named tests on the player's own cartridge: “each keeper opens the lists told of him, and nobody is left out” and “each stands in his room, and has a mark on the Map”. Not yet beside the running game"
     },
     "map.clearsFound": {
       "state": "yes",
@@ -165,8 +165,8 @@
       "seen": "Our own save states, on the gaming PC, 2026-12-31: HP of Mario and Mallow in and out of a fight, and FP"
     },
     "items.level": {
-      "state": "partial",
-      "note": "The level, not what the next one needs"
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2027-01-01: the game's own status page says 29 and 19 to go, as the reader and the table do"
     },
     "items.gamePictures": {
       "state": "no"
@@ -176,10 +176,12 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "items.whereToFind": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests on the player's own cartridge: “what an enemy leaves is told so, and what nobody sells or leaves isn’t” and “each chest told of is where the cartridge has it, and none is left out”. Not yet beside the running game"
     },
     "items.showOnMap": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests on the player's own cartridge: “each stands in his room, and has a mark on the Map” and “what is had once is given by an event of its own, and has a mark on the Map”. Not yet beside the running game"
     },
     "missions.main": {
       "state": "partial",
@@ -203,7 +205,7 @@
     },
     "missions.collectibles": {
       "state": "partial",
-      "note": "Things held and moves learned have lists; the hidden chests are only a number"
+      "note": "34 of the 39 hidden chests have a list; five haven't been found in the cartridge"
     },
     "missions.showOnMap": {
       "state": "yes",
