@@ -1,6 +1,7 @@
 import {
     createEvaluationContext,
     evaluate,
+    layoutSlotViews,
     resolveNamedConditions,
     type Condition,
     type GameState,
@@ -13,6 +14,7 @@ import { LEVELS_AT, nextLevel } from './levels.js';
 import { type Mark } from './marks.js';
 import { pack } from './pack.js';
 import { MAY_SAY, moments, stateWith } from './story.fixtures.js';
+import { STANDS } from './shops.js';
 import { STEPS, type Step } from './steps.js';
 import { THING_NAMES } from './things.js';
 
@@ -21,15 +23,29 @@ const catalogue = resolveNamedConditions(pack.catalogue);
 const isMet = (when: Condition, state: GameState): boolean =>
     evaluate(when, state, createEvaluationContext(catalogue, state)) === 'met';
 const guide = need(catalogue.itemGuide, 'no item guide');
+/** The things drawn in Items, by name: what a tap can open at all. */
+const drawn = (state: GameState): string[] =>
+    catalogue.inventoryLayouts.flatMap(layout =>
+        layout.kind === 'slotGrid'
+            ? layoutSlotViews(layout, state, createEvaluationContext(catalogue, state)).map(({ id }) =>
+                  need(catalogue.items.find(item => item.id === id)?.label, id),
+              )
+            : [],
+    );
+const idOf = (name: string): string => need(catalogue.items.find(item => item.label === name)?.id, name);
 const entryOf = (name: string) =>
     need(
         guide.find(e => e.title === name),
         name,
     );
-const rowsOf = (name: string, state: GameState): string[] =>
-    (entryOf(name).rows ?? [])
+/** What a tap on a thing he holds tells, through the slot he taps. */
+const rowsOf = (name: string, before: GameState): string[] => {
+    const state = { ...before, inventory: [...(before.inventory ?? []), idOf(name)] };
+    expect(drawn(state)).toContain(name);
+    return (entryOf(name).rows ?? [])
         .filter(r => r.revealWhen === undefined || isMet(r.revealWhen, state))
         .map(r => `${r.label}: ${r.detail}`);
+};
 const pinsOf = (name: string, state: GameState): string[] =>
     (entryOf(name).pins ?? []).flatMap(p => (p.when && isMet(p.when, state) ? [p.pinId] : []));
 
@@ -48,14 +64,58 @@ function at(step: Step['id'], more: readonly Mark[] = [], open: readonly string[
 }
 
 describe('where another is to be had', () => {
+    it('SMRPG-37: only a thing he holds is there to be tapped, so a lone one left in a chest is told by the Map alone', () => {
+        const state = at('step-hill');
+        expect(rowsOf('Zoom Shoes', state)).toEqual(['Booster Tower: A chest you left closed']);
+        expect(drawn(state)).toEqual([]);
+        expect(drawn({ ...state, inventory: [idOf('Mushroom')] })).toEqual(['Mushroom']);
+    });
+
+    it('SMRPG-37: README’s count of the things whose place only he who has them could look up', () => {
+        /* an enemy leaves it too, or he can have some before he goes for these */
+        const MORE = ['Yoshi Cookie', 'Cricket Jam', 'Big Boo Flag', 'DryBonesFlag', 'Greaper Flag'];
+        const lone = ITEM_GUIDE.filter(
+            ({ title, where, pins = [] }) =>
+                pins.length === 1 &&
+                !pins[0]?.pinId.startsWith('shop-') &&
+                !where?.includes('enemies') &&
+                !MORE.includes(title),
+        );
+        /* and the pie, had of a shopkeeper for a coin */
+        expect(lone.length + 1).toBe(25);
+    });
+
+    it('SMRPG-38: “Show on map” opens what is there once before a shop, and the newest shop first', () => {
+        const mid = pinsOf('Mid Mushroom', at('step-star-hill'));
+        const kinds = mid.map(pin => pin.split('-')[0]);
+        expect(kinds).toContain('shop');
+        expect(kinds.lastIndexOf('chest')).toBeLessThan(kinds.indexOf('shop'));
+        expect(pinsOf('Pick Me Up', at('step-maze'))).toEqual(['shop-87-525', 'shop-47-338']);
+    });
+
+    it('SMRPG-41: a keeper’s mark on the Map and his row in Items go by the same marks', () => {
+        const opensAt = (id: string, state: GameState): boolean => {
+            const { isOpen } = need(
+                STANDS.find(stand => stand.id === id),
+                id,
+            );
+            return isOpen === undefined || isMet(isOpen, state);
+        };
+        expect(opensAt('shop-310-1173', at('step-shed'))).toBe(false);
+        expect(opensAt('shop-310-1173', at('step-true-elder'))).toBe(true);
+        expect(rowsOf('Troopa Shell', at('step-shed'))).toEqual([]);
+        expect(rowsOf('Troopa Shell', at('step-true-elder'))).toContain('Seaside Town: Weapon shop');
+        for (const { context } of STANDS) expect(context).not.toMatch(/\blater\b.*\bBeetle/i);
+    });
+
     it('SMRPG-38: a shop is named once the story has led him there, and is the thing’s mark on the Map', () => {
         expect(rowsOf('Pick Me Up', at('step-chancellor'))).toEqual([]);
         expect(pinsOf('Pick Me Up', at('step-chancellor'))).toEqual([]);
         expect(rowsOf('Pick Me Up', at('step-robbed'))).toEqual(['Mushroom Kingdom: Item shop']);
         expect(pinsOf('Pick Me Up', at('step-robbed'))).toEqual(['shop-47-338']);
         expect(rowsOf('Pick Me Up', at('step-maze'))).toEqual([
-            'Mushroom Kingdom: Item shop',
             'Rose Town: Item shop',
+            'Mushroom Kingdom: Item shop',
         ]);
     });
 
@@ -63,7 +123,8 @@ describe('where another is to be had', () => {
         const strange = 'Seaside Town: Item shop';
         expect(rowsOf('Bad Mushroom', at('step-elder'))).toEqual([]);
         expect(rowsOf('Bad Mushroom', at('step-dive'))).toEqual([strange]);
-        expect(rowsOf('Bad Mushroom', at('step-shed'))).toEqual([]);
+        /* they are gone as soon as the way to the beach is */
+        expect(rowsOf('Bad Mushroom', at('step-beach', ['7086.1']))).toEqual([]);
     });
 
     it('SMRPG-38: what a card of the pond’s songs brings is told of with the card', () => {
@@ -76,9 +137,11 @@ describe('where another is to be had', () => {
     });
 
     it('SMRPG-38: what is sold once isn’t told of after', () => {
-        expect(rowsOf('Lucky Jewel', at('step-beach'))).toEqual([]);
-        expect(rowsOf('Lucky Jewel', at('step-shed'))).toEqual(['Moleville: Sold once, for 100 coins']);
-        expect(rowsOf('Lucky Jewel', at('step-shed', ['7088.1']))).toEqual([]);
+        expect(rowsOf('Lucky Jewel', at('step-cart'))).toEqual([]);
+        expect(rowsOf('Lucky Jewel', at('step-door'))).toEqual(['Moleville: Sold once, for 100 coins']);
+        expect(rowsOf('Lucky Jewel', at('step-door', ['7088.1']))).toEqual([]);
+        expect(rowsOf('Mystery Egg', at('step-beach'))).toEqual([]);
+        expect(rowsOf('Mystery Egg', at('step-shed'))).toEqual(['Moleville: Sold once, for 200 coins']);
         expect(rowsOf('Frying Pan', at('step-shed'))).toEqual([]);
     });
 
@@ -116,7 +179,13 @@ describe('where another is to be had', () => {
         const prize = 'Bowser’s Keep, Farther In: A prize for each way through the six doors';
         expect(rowsOf('Star Gun', at('step-bus'))).toEqual([]);
         expect(rowsOf('Star Gun', at('step-doors'))).toEqual([prize]);
-        expect(rowsOf('Star Gun', at('step-roof'))).toEqual([]);
+        /* the doors open anew whenever he comes back, and each prize is had once */
+        expect(rowsOf('Star Gun', at('step-clerk'))).toEqual([prize]);
+        expect(rowsOf('Star Gun', at('step-clerk', ['7080.3']))).toEqual([]);
+        expect(rowsOf('Cricket Pie', at('step-siege'))).toEqual([]);
+        expect(rowsOf('Cricket Pie', at('step-advice'))).toHaveLength(1);
+        expect(rowsOf('Cricket Jam', at('step-pipe'))).toEqual([]);
+        expect(rowsOf('Cricket Jam', at('step-landlady'))).toHaveLength(1);
         /* what a quest is about, and not its prize */
         expect(pinsOf('Greaper Flag', at('step-cliff'))).toEqual(['side-three-flags']);
     });

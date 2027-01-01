@@ -8,7 +8,7 @@ import { happened } from './marks.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import type { Part } from './part.js';
 import { floorId, floorWith, RIDES, toWorld, type FloorPlan, type PlacePlan } from './places.js';
-import { firstChestOf, floorsOf, roomOf, thingsOf, waysOf, type Spot } from './rooms.js';
+import { firstChestOf, floorsOf, roomOf, thingsOf, waysOf, type Spot, type Thing } from './rooms.js';
 import { bossesIn, tipAt } from './boss-pins.js';
 import { goalPin } from './guide.js';
 import { STANDS } from './shops.js';
@@ -183,20 +183,24 @@ function hiddenPin(rom: Cartridge, { found, gives }: HiddenThing): Pick<MapLandm
 
 function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
     const seen = new Set<string>();
+    /* a hidden one may hang where another did in an earlier state: that is a chest of its own */
+    const chestKey = ({ at, event }: Thing): string =>
+        `${spotKey(at)}${isHiddenChest(rom, event) ? ':hidden' : ''}`;
     const chests = rooms
         .flatMap(room => thingsOf(rom, room))
         .filter(({ kind }) => kind === 'chest')
-        .map(({ at }) => spotKey(at));
+        .map(chestKey);
     /* one that is there again in a later state has a bit for each, and which one goes out isn't known */
-    const isOnce = (at: Spot): boolean =>
-        chests.filter(key => key === spotKey(at)).length === 1;
+    const isOnce = (chest: Thing): boolean =>
+        chests.filter(key => key === chestKey(chest)).length === 1;
     return rooms.flatMap(room =>
         thingsOf(rom, room).flatMap((thing, i): MapLandmark[] => {
             const isLikeOne = thing.kind === 'thing' && thing.event === LIKE_A_CHEST.event;
             const isSave = thing.kind === 'thing' && thing.event === SAVES;
             const hidden = thing.kind === 'thing' ? hiddenThingOf(rom, thing.event) : null;
             /* a room in another state has the same things again, and one spot may hold two after each other */
-            const key = hidden ? `${thing.event}` : spotKey(thing.at);
+            const own = thing.kind === 'chest' ? chestKey(thing) : spotKey(thing.at);
+            const key = hidden ? `${thing.event}` : own;
             if ((thing.kind !== 'chest' && !isSave && !hidden && !isLikeOne) || seen.has(key)) return [];
             seen.add(key);
             const { x, y } = pixelOf(thing.at);
@@ -226,7 +230,7 @@ function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
                 ];
             const holds = heldBy(rom, thing);
             const id = `chest-${room}-${i}`;
-            const ticks = TICKED_BY.get(id) ?? (isOnce(thing.at) ? [room, i] : undefined);
+            const ticks = TICKED_BY.get(id) ?? (isOnce(thing) ? [room, i] : undefined);
             const isHidden = isHiddenChest(rom, thing.event);
             return [
                 {
@@ -248,10 +252,17 @@ function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
 /** Who sells something, and where one can sleep. That each is in his room is `cartridge.test.ts`'s to say. */
 function standPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
     return STANDS.filter(({ room }) => rooms.includes(room)).flatMap(
-        ({ id, room, event, label, isInn, context }): MapLandmark[] => {
+        ({ id, room, event, label, isInn, context, isOpen }): MapLandmark[] => {
             const spot = goalSpot(rom, { room, event });
             if (!spot) return [];
-            const pin = { id, label, world: toWorld(spot.x, spot.y), kind: 'npc', context } as const;
+            const pin = {
+                id,
+                label,
+                world: toWorld(spot.x, spot.y),
+                kind: 'npc',
+                context,
+                ...(isOpen ? { hiddenWhen: { not: isOpen } } : {}),
+            } as const;
             return [
                 isInn
                     ? { ...pin, category: PIN_CATEGORIES.inns }

@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (3), wayfind UI |
 
-**3.5 stars: 71%**
+**3.5 stars: 70%**
 
-Map 20 of 30, Items 8 of 9, Missions 4 of 7, Manual 8 of 14, Chat 1 of 3
+Map 20 of 30, Items 7 of 9, Missions 4 of 7, Manual 8 of 14, Chat 1 of 3
 
 Not in this game: 3D tilt (Each room is one painting); Other floors shown faintly (No room lies over another); Timeline or best results (The game keeps no timetable)
 
@@ -58,11 +58,12 @@ reads both is needed, which sdk 0.61.0 stands for, so that is the plugin's `minS
   the pixel are one floor; the town under attack differs only in its picture's details, and is drawn as it is in peace.
 - **Render** is the game's own drawing. **Outline** is where one can get to from the room's ways in, with the walls that stop one.
 - **Pins:** ways out, treasure chests, hidden chests (off at first) and save blocks. A chest is hidden when its script counts it for the
-  man in Monstro Town who says how many are left. He counts to 39, and 33 are marked: some of those are no chests to the game but have a mark
-  of the story for their own. A 34th hangs where another chest did, in a later state of a hall. The other five haven't been found in the scripts.
-- **Shops and inns** are marked where whoever keeps them stands: 26 keepers and sellers, and six places to sleep. A shop's card says what it sells. The two of
-  Tadpole Pond only come once he talks to a tadpole, and the one in the Factory once a scene brings him; until then each is marked where the
-  cartridge has him wait.
+  man in Monstro Town who says how many are left. He counts to 39, and 34 are marked: some of those are no chests to the game but have a mark
+  of the story for their own. The scripts don't tell which the other five are: no other event that can be reached was found to count one.
+- **Shops and inns** are marked where whoever keeps them stands: 26 keepers and sellers, and six places to sleep. A shop's card says what it sells. One
+  is marked only while it is open. That goes by the marks by which the scripts choose the state of the room he comes into, or hide whoever keeps it there: in Seaside
+  Town those who came back from the shed, in Moleville three who trade once the mine cart has run. The two of
+  Tadpole Pond only come once he talks to a tadpole, and are marked where the cartridge has them wait.
 - **Heights:** the cartridge gives a spot's height in steps of 16 pixels, as it does the ground's. Where a way sets him down agrees with the
   ground there nearly everywhere, and each chest hangs three steps or more over the shadow drawn for it. A picture goes up as far as
   its highest chest.
@@ -96,8 +97,10 @@ card there opens what each thing does, and one the special moves learned.
   elder is home, the guard at the hot springs for the queen's fall, the bus for the king's word. One did come too soon: the Chancellor marks the
   pond as well as the sewers, so the river ends by the paths its landing opens.
 - **Where to find a thing:** each of the 157 says how one comes by it in a line that names no place. For 128 of them rows name the shops, chests,
-  sellers and side quests once he has been there, and open the mark on the Map. The lists of the shops, the things in the chests and what enemies leave are the
-  cartridge's, and a test holds each to it. When a shop is open to him goes by the step that leads there.
+  sellers and side quests once he has been there. "Show on map" opens one of them: what is there once before a shop, and the shop the story led him to last before the
+  others. Items draws only what he holds, so this tells where *another* is to be had. What there is only one of, 25 things, can't be looked up
+  before he has it: its chest or quest is told by the Map and Missions alone. The lists of the shops, the things in the chests and what enemies leave are the
+  cartridge's, and a test holds each to it. A row goes by the step that leads there and by the same marks as the shop on the Map.
 - **Hidden chests:** a list of 34 by room, in Missions, each told once he is through its place. Journey in Items has the game's own count.
 - **The next level:** what Mario still needs is from the cartridge's table and the experience he was given in all. The game's own status page said 29 and 19 to go,
   as this does, in the emulator's core alone on a laptop (2027-01-01).
@@ -150,7 +153,7 @@ cartridge's own scripts write it. [Limitations](#limitations) has the rest, and 
   again until the queen is beaten too.
 - **Not tracked:** when the boss at the forge, the chest that bites in Bean Valley, and the second of the Factory's two bosses in a row are beaten. The last is ticked with the
   boss after him, the other two never.
-- **Not tracked:** 17 of the 162 chests marked. Each is there again in a later state of its room, with a mark of its own in the game for each.
+- **Not tracked:** 16 of the 163 chests marked. Each is there again in a later state of its room, with a mark of its own in the game for each.
 - **Not shown:** the river itself in Midas River, and Booster Hill: they are ridden and run down. The ways there say "Down Midas River" and
   "To Booster Hill" and open nothing.
 - **Not shown:** the way back up out of the Forest Maze's burrows, where a script and not a spot takes him out.
@@ -158,9 +161,10 @@ cartridge's own scripts write it. [Limitations](#limitations) has the rest, and 
 - **Not shown:** the way from one room to the next by a tap. A mark of a way opens only another place.
 - **Not shown:** how many of a thing are in the bag.
 - **Not shown:** what is in 11 chests whose own script decides it, among them those that bite and the prizes behind the six doors.
+- **Not shown:** where to find a thing he doesn't hold. 25 things there is only one of are in no list of Items until he has them.
 - **Not shown:** where to find 29 things on the Map. They are the prizes of games, what the story hands over, and a few nothing was found to give.
 - **Not shown:** what the other members need for their next level.
-- **Not shown:** five of the 39 hidden chests.
+- **Not shown:** five of the 39 hidden chests. The scripts don't tell which.
 - **Can be wrong:** outside the Casino and in Nimbus Castle's Left Hall one looks like another than comes, and is called what it looks like.
 - **Can be wrong:** the mother and her son in Mushroom Kingdom. Free him first and she still gives her present, but the game keeps no mark of it, so
   the side quest stays open.

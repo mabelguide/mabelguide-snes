@@ -100,11 +100,13 @@ Read, and shown group by group (SMRPG-17).
 ## Shops, things and the hidden
 
 - **SMRPG-41** The Map marks who sells something and where he can sleep, in the place they stand, with what is sold by name or in a line. The lists are
-  the cartridge's own. Whoever only comes once he does something says so.
-- **SMRPG-37** Every thing says how one comes by it, in a line that names no place and nobody: in shops, in chests, from enemies, from side
+  the cartridge's own. Whoever only comes once he does something says so. One is marked only while the scripts have them there and selling, and says nothing
+  of what they sell later.
+- **SMRPG-37** Every thing he holds says how one comes by another, in a line that names no place and nobody: in shops, in chests, from enemies, from side
   quests, or else what it is. Where nothing was found that gives it, the line says only what the cartridge shows: nobody sells or leaves it.
-- **SMRPG-38** A shop that sells a thing, a chest with it and a side quest that gives it are rows of their own and open its mark on the Map: the shop
-  once the story has led him there and while it sells it, a chest once he is through its place and until it is opened, a quest while it can be done.
+- **SMRPG-38** A shop that sells such a thing, a chest with it and a side quest that gives it are rows of their own: the shop once the story has led him
+  there and while its mark is on the Map, a chest once he is through its place and until it is opened, a quest while it can be done. "Show on map" opens
+  one of them: a chest or a quest before a shop, and the newest shop first.
 - **SMRPG-39** The hidden chests known by room are a list, each told of by its room and place once he is through the place, or has found it, and
   ticked by what its own opening changes. The title says how many of the game's 39 it has.
 - **SMRPG-40** How much experience Mario still needs for the next level is told beside his level, from the cartridge's own table, and nothing

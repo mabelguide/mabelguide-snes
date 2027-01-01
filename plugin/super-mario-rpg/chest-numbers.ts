@@ -55,9 +55,9 @@ export const CHESTS: readonly ChestRow[] = [
     ['hidden-349-8', true, STORY, 77, 64, 108],
     ['chest-344-0', true, CHEST, 15, 4, null],
     ['chest-372-2', false, CHEST, 16, 2, 82],
+    /* in the hall's later state, at the very spot of another chest of the earlier one */
+    ['chest-499-0', true, CHEST, 22, 128, null],
     ['chest-410-1', true, CHEST, 17, 32, null],
-    /* the hall's other state has another chest at the very spot of the first one's */
-    ['chest-118-0', true, CHEST, 22, 128, null],
     ['chest-114-1', true, CHEST, 22, 64, null],
     ['chest-322-4', false, CHEST, 14, 1, 144],
     ['chest-322-5', false, CHEST, 14, 2, 101],

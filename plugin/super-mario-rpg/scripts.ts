@@ -79,14 +79,20 @@ function addressOf(rom: Cartridge, event: number): { at: number; end: number } {
     throw new Error(`no event ${event}`);
 }
 
-/** The orders of an event one after the other, whatever they jump over. */
-export function* ordersOf(rom: Cartridge, event: number): Generator<Order> {
+/** One for somebody of the room, by the scripts' number for him: a script of his own, or one order. */
+export interface OrderForOne extends Order {
+    readonly who: number;
+}
+
+/** Every order of an event one after the other, those for somebody of the room too. */
+export function* allOrdersOf(rom: Cartridge, event: number): Generator<Order | OrderForOne> {
     const { at: first, end } = addressOf(rom, event);
     let at = first;
     while (at < end) {
         const code = rom.byte(at);
         if (code < FIRST_ORDER) {
             const what = rom.byte(at + 1);
+            yield { code: what, at: at + 2, who: code };
             if (what < OWN_SCRIPT_AFTER) at += 2 + (what & 0x7f);
             else if (what < FIRST_FOR_SOMEBODY) at += 3 + (rom.byte(at + 2) & 0x7f);
             else at += what <= LAST_WITH_WORD ? 4 : 2;
@@ -101,6 +107,11 @@ export function* ordersOf(rom: Cartridge, event: number): Generator<Order> {
         const isLong = code === LONG_ORDER && (rom.byte(at) & LONG_BITS) === LONG_IS;
         at += follow + (isLong ? 1 : 0);
     }
+}
+
+/** The orders of an event one after the other, whatever they jump over. */
+export function* ordersOf(rom: Cartridge, event: number): Generator<Order> {
+    for (const order of allOrdersOf(rom, event)) if (!('who' in order)) yield order;
 }
 
 export interface Leads {

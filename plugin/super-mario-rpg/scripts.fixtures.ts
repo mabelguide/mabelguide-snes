@@ -1,6 +1,6 @@
 import type { Cartridge } from '../console/rom.js';
 import { ROM } from './addresses.js';
-import { marksSetBy, ordersOf, type StoryMark } from './scripts.js';
+import { allOrdersOf, marksSetBy, ordersOf, type StoryMark } from './scripts.js';
 
 /* What the cartridge's own events do, as far as the tests hold the pack's marks against it. */
 
@@ -90,4 +90,67 @@ export const packsSentBy = (rom: Cartridge, event: number): number[] =>
     [...ordersOf(rom, event)].flatMap(({ code, at }) => {
         if (code === FIGHT_PACK) return [rom.word(at)];
         return code === KEEP_WORD && rom.byte(at) === PACK_KEPT ? [rom.word(at + 1)] : [];
+    });
+
+const IF_SET = 0xd8;
+const IF_NOT_SET = 0xdc;
+const GO_TO_ROOM = 0x68;
+const HIDE = 0xf9;
+const THERE_OR_NOT = 0xf2;
+const ROOM_BITS = 0x1ff;
+
+/** What an event does while these marks are set, in order: of anything else it asks, it goes on with the next order. */
+export interface Run {
+    /** the rooms it takes him to */
+    readonly rooms: readonly number[];
+    /** whom of the room it hides, by the scripts' number */
+    readonly hides: readonly number[];
+    /** the things it gives, or keeps for the event that hands them over */
+    readonly gives: readonly number[];
+}
+export function runOf(rom: Cartridge, event: number, isSet: (mark: StoryMark) => boolean): Run {
+    const run: Record<keyof Run, number[]> = { rooms: [], hides: [], gives: [] };
+    const done = new Set<string>();
+    const go = (e: number): void => {
+        const orders = [...allOrdersOf(rom, e)];
+        const startOf = (order: (typeof orders)[number]): number =>
+            order.at - ('who' in order || order.code > 0xff ? 2 : 1);
+        const indexAt = (word: number): number => orders.findIndex(o => (startOf(o) & 0xffff) === word);
+        for (let i = 0; i >= 0 && i < orders.length; ) {
+            const order = orders[i];
+            if (!order || done.has(`${e}:${i}`)) return;
+            done.add(`${e}:${i}`);
+            i += 1;
+            const { code, at } = order;
+            if ('who' in order) {
+                if (code === HIDE) run.hides.push(order.who);
+                continue;
+            }
+            if (BACK.includes(code)) return;
+            if (code === GO_TO_ROOM) run.rooms.push(rom.word(at) & ROOM_BITS);
+            if (code === GIVE) run.gives.push(rom.byte(at));
+            if (code === KEEP_BYTE && rom.byte(at) === THING_KEPT) run.gives.push(rom.byte(at + 1));
+            if (code === CALL) go(rom.word(at) & 0xfff);
+            if (code === GO_ON_WITH) return go(rom.word(at) & 0xfff);
+            if (code === GO_ON_AT) i = indexAt(rom.word(at));
+            const asks = [IF_SET, IF_NOT_SET].find(first => code >= first && code < first + MARK_BANKS);
+            if (asks === undefined) continue;
+            const which = rom.byte(at);
+            const mark = { index: (code - asks) * 32 + (which >> 3), mask: 1 << (which & 7) };
+            if (isSet(mark) === (asks === IF_SET)) i = indexAt(rom.word(at + 1));
+        }
+    };
+    go(event);
+    return run;
+}
+
+/** Whom an event puts in a room, or takes out of it, from then on. */
+export const puttings = (
+    rom: Cartridge,
+    event: number,
+): Array<{ readonly room: number; readonly who: number; readonly isThere: boolean }> =>
+    [...ordersOf(rom, event)].flatMap(({ code, at }) => {
+        if (code !== THERE_OR_NOT) return [];
+        const word = rom.word(at);
+        return [{ room: word & ROOM_BITS, who: (word >> 9) & 0x3f, isThere: (word & 0x8000) !== 0 }];
     });

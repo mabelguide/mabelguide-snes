@@ -177,11 +177,11 @@
     },
     "items.whereToFind": {
       "state": "yes",
-      "seen": "Held by named tests on the player's own cartridge: “what an enemy leaves is told so, and what nobody sells or leaves isn’t” and “each chest told of is where the cartridge has it, and none is left out”. Not yet beside the running game"
+      "seen": "Held by named tests on the player's own cartridge: “only a thing he holds is there to be tapped, so a lone one left in a chest is told by the Map alone”, “what an enemy leaves is told so, and what nobody sells or leaves isn’t” and “each chest told of is where the cartridge has it, and none is left out”. Not yet beside the running game"
     },
     "items.showOnMap": {
-      "state": "yes",
-      "seen": "Held by named tests on the player's own cartridge: “each stands in his room, and has a mark on the Map” and “what is had once is given by an event of its own, and has a mark on the Map”. Not yet beside the running game"
+      "state": "partial",
+      "note": "103 of the 128 that lie or are sold somewhere; a thing there is only one of isn't in Items before he has it"
     },
     "missions.main": {
       "state": "partial",
@@ -205,7 +205,7 @@
     },
     "missions.collectibles": {
       "state": "partial",
-      "note": "34 of the 39 hidden chests have a list; five haven't been found in the cartridge"
+      "note": "34 of the 39 hidden chests have a list; the scripts don't tell which the other five are"
     },
     "missions.showOnMap": {
       "state": "yes",

@@ -3,7 +3,7 @@ import { need } from '../console/need.js';
 import { happened, type Mark } from './marks.js';
 import { floorWith } from './places.js';
 import { overStep } from './side-quests.js';
-import type { Step } from './steps.js';
+import { STEPS, type Step } from './steps.js';
 import { THING_NAMES } from './things.js';
 
 /*
@@ -48,15 +48,16 @@ interface Stand {
     /** the room he stands in, and the event of his */
     readonly room: number;
     readonly event: number;
+    /** the marks between which this one is there and sells, by which state of the room the scripts take him
+     *  into and whom they hide in it; always without. The mark on the Map goes by it, and the row in Items */
+    readonly open?: { readonly from?: Mark; readonly to?: Mark };
 }
 export interface Keeper extends Stand {
     /** what he is called on the Map, and in a thing's list of places */
     readonly kind: string;
     readonly opens: readonly Opened[];
-    /** his shop is open to him, and its place known, once this step is over, or once this is set */
-    readonly since: Step['id'] | { readonly mark: Mark };
-    /** and somebody else is there from when this one is */
-    readonly until?: Step['id'];
+    /** the story has led him there once this step is over */
+    readonly since: Step['id'];
     /** in place of the plain list, or after it */
     readonly says?: string;
     readonly adds?: string;
@@ -64,6 +65,10 @@ export interface Keeper extends Stand {
 
 const MEMBER: readonly Mark[] = ['7051.4', '7054.5', '7054.6'];
 const ITEMS = 'Item shop';
+/* whoever was shut in the shed of Seaside Town is back behind the counter */
+const SHED_OPEN = { from: '7086.6' } as const;
+/* Moleville, once the mine cart has run */
+const CART_RUN = { from: '7057.4' } as const;
 
 export const SHOPS: readonly Keeper[] = [
     { room: 47, event: 338, kind: ITEMS, opens: [[0]], since: 'step-chancellor' },
@@ -96,13 +101,13 @@ export const SHOPS: readonly Keeper[] = [
         kind: ITEMS,
         opens: [[8]],
         since: 'step-elder',
-        until: 'step-beach',
-        says: 'Sells bombs and mushrooms, only while the town is so strange. Later the keeper sells a Beetle Box and buys beetles.',
+        open: { to: '7086.1' },
+        says: 'Sells bombs and mushrooms, only while the town is so strange.',
     },
-    { room: 310, event: 1173, kind: 'Weapon shop', opens: [[13]], since: 'step-true-elder' },
-    { room: 310, event: 1174, kind: 'Armor shop', opens: [[14]], since: 'step-true-elder' },
-    { room: 313, event: 1171, kind: 'Accessory shop', opens: [[15]], since: 'step-true-elder' },
-    { room: 311, event: 1170, kind: ITEMS, opens: [[16]], since: 'step-true-elder' },
+    { room: 310, event: 1173, kind: 'Weapon shop', opens: [[13]], since: 'step-shed', open: SHED_OPEN },
+    { room: 310, event: 1174, kind: 'Armor shop', opens: [[14]], since: 'step-shed', open: SHED_OPEN },
+    { room: 313, event: 1171, kind: 'Accessory shop', opens: [[15]], since: 'step-shed', open: SHED_OPEN },
+    { room: 311, event: 1170, kind: ITEMS, opens: [[16]], since: 'step-shed', open: SHED_OPEN },
     { room: 398, event: 2054, kind: ITEMS, opens: [[17], [20, ['7088.7']]], since: 'step-landlady' },
     {
         room: 353,
@@ -114,7 +119,7 @@ export const SHOPS: readonly Keeper[] = [
     { room: 344, event: 3643, kind: ITEMS, opens: [[21]], since: 'step-statue-maker' },
     { room: 452, event: 1862, kind: ITEMS, opens: [[22]], since: 'step-doors' },
     { room: 450, event: 1863, kind: ITEMS, opens: [[23]], since: 'step-roof' },
-    { room: 406, event: 2643, kind: ITEMS, opens: [[24]], since: { mark: '7059.5' } },
+    { room: 406, event: 2643, kind: ITEMS, opens: [[24]], since: 'step-roof', open: { from: '7059.5' } },
 ];
 
 /** Who sells a thing or two outright, with no list: each thing with the mark it is sold under, or none
@@ -132,11 +137,12 @@ export const SELLERS: readonly Seller[] = [
         room: 336,
         event: 2272,
         kind: 'Seller of finds',
-        since: 'step-beach',
+        since: 'step-cart',
+        open: CART_RUN,
         says: 'Sells old things, each of them once, and has more later on.',
         sells: [
             [148, 'Sold once, for 100 coins', '7088.1'],
-            [145, 'Sold once, for 200 coins', '7088.0'],
+            [145, 'Sold once, for 200 coins', '7088.0', 'step-beach'],
             [34, 'Sold once, for 300 coins, by the name of Metal Plate', '7088.2', 'step-five'],
         ],
     },
@@ -144,7 +150,8 @@ export const SELLERS: readonly Seller[] = [
         room: 336,
         event: 1626,
         kind: 'Trader',
-        since: 'step-landlady',
+        since: 'step-cart',
+        open: CART_RUN,
         says: 'Trades a Carbo Cookie for a Shiny Stone.',
         sells: [[137, 'Traded for a Shiny Stone in the item shop']],
     },
@@ -152,7 +159,8 @@ export const SELLERS: readonly Seller[] = [
         room: 108,
         event: 1643,
         kind: 'Trader',
-        since: 'step-mines',
+        since: 'step-cart',
+        open: CART_RUN,
         says: 'Trades a Shiny Stone for Fireworks.',
         sells: [[138, 'Traded for Fireworks by a girl in the town']],
     },
@@ -160,7 +168,8 @@ export const SELLERS: readonly Seller[] = [
         room: 339,
         event: 1872,
         kind: 'Fireworks',
-        since: 'step-mines',
+        since: 'step-cart',
+        open: CART_RUN,
         says: 'Sells Fireworks for 500 coins.',
         sells: [[172, 'Sold for 500 coins']],
     },
@@ -168,7 +177,8 @@ export const SELLERS: readonly Seller[] = [
         room: 309,
         event: 1169,
         kind: 'Beetles',
-        since: 'step-true-elder',
+        since: 'step-shed',
+        open: SHED_OPEN,
         says: 'Sells a Beetle Box, and buys the beetles you catch in it.',
         sells: [[146, 'Sold for 50 coins, and 100 more the first time']],
     },
@@ -179,10 +189,21 @@ export const INNS: readonly Stand[] = [
     { room: 49, event: 289 },
     { room: 85, event: 289 },
     { room: 337, event: 1633 },
-    { room: 305, event: 1168 },
+    { room: 305, event: 1168, open: SHED_OPEN },
     { room: 399, event: 2081 },
     { room: 343, event: 3644 },
 ];
+
+function both(all: readonly Condition[]): Condition {
+    const [only] = all;
+    return only && all.length === 1 ? only : { all: [...all] };
+}
+function openOf({ open = {} }: Stand): Condition[] {
+    return [
+        ...(open.from ? [happened(open.from)] : []),
+        ...(open.to ? [{ not: happened(open.to) }] : []),
+    ];
+}
 
 const nameOf = (thing: number): string => need(THING_NAMES.get(thing), `no thing has the number ${thing}`);
 const stockOf = (stock: number): readonly number[] => need(STOCKS[stock], `no list ${stock}`);
@@ -199,6 +220,8 @@ export interface StandPin extends Stand {
     readonly label: string;
     readonly isInn: boolean;
     readonly context: string;
+    /** while this one is there and sells; always without */
+    readonly isOpen?: Condition;
 }
 
 const pinId = (what: string, { room, event }: Stand): string => `${what}-${room}-${event}`;
@@ -223,8 +246,10 @@ export const STANDS: readonly StandPin[] = [
         context: SLEEPS,
     })),
 ];
-function pinned(what: string, { room, event }: Stand): Pick<StandPin, 'id' | 'room' | 'event'> {
-    return { id: pinId(what, { room, event }), room, event };
+function pinned(what: string, stand: Stand): Pick<StandPin, 'id' | 'room' | 'event' | 'isOpen'> {
+    const { room, event } = stand;
+    const marks = openOf(stand);
+    return { id: pinId(what, stand), room, event, ...(marks.length > 0 ? { isOpen: both(marks) } : {}) };
 }
 
 /** One place a thing is sold: what it says there, and when that holds. */
@@ -235,19 +260,12 @@ export interface Sold {
     readonly pin: { readonly pinId: string; readonly locationId: string };
 }
 
-const both = (all: readonly Condition[]): Condition => {
-    const [only] = all;
-    return only && all.length === 1 ? only : { all: [...all] };
-};
-const sinceOf = (since: Keeper['since']): Condition =>
-    typeof since === 'string' ? overStep(since) : happened(since.mark);
-
 function soldAt(stand: Stand, says: string, when: readonly Condition[]): Sold {
     const { place } = need(floorWith(stand.room), `room ${stand.room} is in no place`);
     return {
         place: place.name,
         says,
-        when: both(when),
+        when: both([...openOf(stand), ...when]),
         pin: { pinId: pinId('shop', stand), locationId: place.id },
     };
 }
@@ -258,20 +276,26 @@ interface Once {
     readonly room: number;
     readonly pin: string;
     readonly says: string;
-    /** it can be had from the end of this step on, to the end of that one, and until one of these is set */
+    /** it can be had from the end of this step on, and until one of these is set */
     readonly since: Step['id'];
-    readonly until?: Step['id'];
     readonly had?: readonly Mark[];
 }
+/* all six are shut again behind him as he comes in from the map of the world, so those left can be had later
+ * too: each prize has a mark of its own, by its number */
 const DOORS = {
     room: 144,
     pin: 'chest-144-0',
     says: 'A prize for each way through the six doors',
     since: 'step-bus',
-    until: 'step-doors',
 } as const;
+const PRIZES: ReadonlyArray<readonly [thing: number, had: Mark]> = [
+    [32, '7080.0'],
+    [29, '7080.1'],
+    [30, '7080.2'],
+    [31, '7080.3'],
+];
 export const ONCE: readonly Once[] = [
-    ...[29, 30, 31, 32].map(thing => ({ thing, ...DOORS })),
+    ...PRIZES.map(([thing, had]) => ({ thing, ...DOORS, had: [had] })),
     {
         thing: 12,
         room: 197,
@@ -285,7 +309,7 @@ export const ONCE: readonly Once[] = [
         room: 47,
         pin: 'shop-47-338',
         says: 'The item shop trades it for the rare coin',
-        since: 'step-thief',
+        since: 'step-siege',
         had: ['7083.4'],
     },
     {
@@ -293,19 +317,18 @@ export const ONCE: readonly Once[] = [
         room: 301,
         pin: 'chest-301-1',
         says: 'The chest that hangs out of reach at first',
-        since: 'step-sewers',
+        since: 'step-pipe',
         had: ['7055.4'],
     },
 ];
 export function hadOnce(thing: number): Sold[] {
-    return ONCE.filter(once => once.thing === thing).map(({ room, pin, says, since, until, had = [] }) => {
+    return ONCE.filter(once => once.thing === thing).map(({ room, pin, says, since, had = [] }) => {
         const { place } = need(floorWith(room), `room ${room} is in no place`);
         return {
             place: place.name,
             says,
             when: both([
                 overStep(since),
-                ...(until ? [{ not: overStep(until) }] : []),
                 ...had.map(mark => ({ not: happened(mark) })),
             ]),
             pin: { pinId: pin, locationId: place.id },
@@ -313,30 +336,31 @@ export function hadOnce(thing: number): Sold[] {
     });
 }
 
+const STORY: readonly string[] = STEPS.map(({ id }) => id);
+
+/** Who sells it, the one the story led him to last first. */
 export function soldBy(thing: number): Sold[] {
-    return [
-        ...SHOPS.flatMap(keeper => {
-            const has = keeper.opens.filter(([stock]) => stockOf(stock).includes(thing));
-            if (has.length === 0) return [];
-            const isAlways = has.some(([, marks]) => marks === undefined);
-            const marks = has.flatMap(([, any = []]) => any);
-            return [
-                soldAt(keeper, keeper.kind, [
-                    sinceOf(keeper.since),
-                    ...(keeper.until ? [{ not: overStep(keeper.until) }] : []),
-                    ...(isAlways ? [] : [{ any: [...new Set(marks)].map(happened) }]),
-                ]),
-            ];
-        }),
-        ...SELLERS.flatMap(seller =>
-            seller.sells
-                .filter(([sold]) => sold === thing)
-                .map(([, says, sold, since]) =>
-                    soldAt(seller, says, [
-                        overStep(since ?? seller.since),
-                        ...(sold ? [{ not: happened(sold) }] : []),
-                    ]),
-                ),
-        ),
-    ];
+    const shops = SHOPS.flatMap(keeper => {
+        const has = keeper.opens.filter(([stock]) => stockOf(stock).includes(thing));
+        if (has.length === 0) return [];
+        const isAlways = has.some(([, marks]) => marks === undefined);
+        const marks = has.flatMap(([, any = []]) => any);
+        const { since } = keeper;
+        const sold = soldAt(keeper, keeper.kind, [
+            overStep(since),
+            ...(isAlways ? [] : [{ any: [...new Set(marks)].map(happened) }]),
+        ]);
+        return [{ since, sold }];
+    });
+    const sellers = SELLERS.flatMap(seller =>
+        seller.sells
+            .filter(([its]) => its === thing)
+            .map(([, says, once, since = seller.since]) => ({
+                since,
+                sold: soldAt(seller, says, [overStep(since), ...(once ? [{ not: happened(once) }] : [])]),
+            })),
+    );
+    return [...shops, ...sellers]
+        .sort((a, b) => STORY.indexOf(b.since) - STORY.indexOf(a.since))
+        .map(({ sold }) => sold);
 }

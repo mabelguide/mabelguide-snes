@@ -203,11 +203,12 @@ function rowsOf(had: readonly Sold[]): NonNullable<Entry['rows']> {
 
 function entryOf([thing, title]: readonly [number, string]): Entry {
     const had = [
-        ...soldBy(thing),
+        /* "Show on map" opens the first that holds: what is there once comes before what is always sold */
         ...inChests(thing),
         ...hadOnce(thing),
         ...bySides(thing),
         ...bySides(thing, FOR_SIDES),
+        ...soldBy(thing),
     ];
     return {
         id: `where-${thing}`,
