@@ -6,7 +6,7 @@ import { isPast, isPastByMarks } from './guide.js';
 import { happened } from './marks.js';
 import { HEALS_INTRO, KINDS, MENDS, THING_NOTES, type Kind, type Note } from './thing-notes.js';
 import { canReach, isShutForGood } from './reach.js';
-import { GIVERS, type Giver, KEEPER_TIMES, KEEPERS, openedMark, PRESENTS, type Times, townOf } from './thing-places.js';
+import { GIVERS, type Giver, type Keeper, KEEPER_TIMES, KEEPERS, openedMark, PRESENTS, type Times, townOf } from './thing-places.js';
 import { THING_NAMES } from './things.js';
 import { PEOPLE } from './save.js';
 import type { Step } from './steps.js';
@@ -58,6 +58,16 @@ export function givesByMarks(giver: Giver): { readonly told: Condition; readonly
     const told = tellsWhen(giver, isPastByMarks);
     return { told, waits: both([told, ...notYet(giver)]) };
 }
+
+/**
+ * He stands in the shop and the keeper is there: what they sell may be read on their card. The mark that he has been
+ * in the town can come later, or only once all that happens there is over.
+ */
+const standsAt = ({ place }: Pick<Keeper, 'place'>, times: Times = {}): Condition => both([{ at: place }, ...atTimes(times)]);
+const mayReadOf = (thing: number): Condition[] => [
+    ...KEEPERS.filter(({ sells }) => sells.includes(thing)).map(k => standsAt(k, KEEPER_TIMES.get(k.id))),
+    ...GIVERS.filter(giver => giver.sells && giver.thing === thing).map(giver => standsAt(giver, giver)),
+];
 
 function inPresents(thing: number): Had[] {
     return PRESENTS.flatMap(({ area, place, presents }) => {
@@ -155,13 +165,16 @@ const NAMED: ReadonlyMap<number, string> = new Map([
     [167, 'tony'],
     [249, 'saturn'],
 ]);
+const hadOf = (thing: number): Had[] => [...inPresents(thing), ...sold(thing), ...given(thing)];
 const KIND = 'kind';
 function entryOf(thing: number, note: Note): ReferenceEntry {
-    const had = [...inPresents(thing), ...sold(thing), ...given(thing)];
+    const had = hadOf(thing);
     const rows = [...usedBy(note), ...rowsOf(had)];
     const pins = pinsOfThing(had);
     const notes = notesOf(thing);
     const named = NAMED.get(thing);
+    /* some have one name between them: whoever is told of one has read it */
+    const alike = [...THING_NAMES.keys()].filter(other => THING_NAMES[other] === THING_NAMES[thing]);
     return {
         id: `about-${thing}`,
         title: nameOf(thing),
@@ -172,7 +185,11 @@ function entryOf(thing: number, note: Note): ReferenceEntry {
         ...(pins ? { pins } : {}),
         filters: { [KIND]: [note.kind] },
         revealWhen: (named === undefined ? null : metSomebody(named)) ?? {
-            any: [{ has: `thing_${thing}` }, ...new Set(had.map(h => h.when))],
+            any: alike.flatMap(other => [
+                { has: `thing_${other}` },
+                ...new Set(hadOf(other).map(h => h.when)),
+                ...mayReadOf(other),
+            ]),
         },
     };
 }

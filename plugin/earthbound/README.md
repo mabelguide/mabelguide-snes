@@ -92,6 +92,8 @@ numbered, what each thing does and where it is had, who is who with the game's o
 - **Can be wrong:** the order of the steps comes from the cartridge's scripts. In both saves the steps done fitted where they stood, and a new
   game had none, but no step was seen to tick in play. Where the game leaves
   the order open, the steps have one. A melody passed by is next until its chapter is over, then only a side quest.
+- **Can be wrong:** a shop's card can stay back when a thing there has another's name inside its own ("Thick fry pan") and no place that sells or
+  holds the other has been visited. In the usual order of the towns that doesn't happen.
 - **Can be wrong:** a present in a place the story has shut for good stays a present not opened.
 - **Not supported:** the Japanese cartridge, translations and randomizers; other cores than Snes9x, and Windows.
 
