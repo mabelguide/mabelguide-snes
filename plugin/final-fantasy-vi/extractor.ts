@@ -4,8 +4,10 @@ import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { foeNotes, FOES_ASSET } from './foes.js';
 import { Gazetteer } from './gazetteer.js';
 import { listsOf } from './lists.js';
+import { onScreenPicture } from './on-screen-picture.js';
 import { foePictures, iconsOf } from './pictures.js';
 import { WORLD_IDS } from './places.js';
+import { DRAWN_FOES } from './manual.js';
 import { Rom } from './rom.js';
 import { roomOutputs } from './room-map.js';
 import { BOSSES } from './story-pins.js';
@@ -25,7 +27,7 @@ const isOurs = (file: InputFile): boolean => {
 };
 
 /* one of each fight stands for it */
-const BOSS_PICTURES = [...new Set(BOSSES.flatMap(({ foes }) => foes.slice(-1)))];
+const BOSS_PICTURES = [...new Set([...BOSSES.flatMap(({ foes }) => foes.slice(-1)), ...DRAWN_FOES])];
 
 const MAP_PART = /^map-(\d+)$/;
 /* a few at a time, so that no one job takes long */
@@ -79,7 +81,7 @@ export function finalFantasyViExtractor(): AssetExtractor {
             const { rom, gazetteer } = cartridgeIn(file);
             if (id === WORLD_IDS[0]) return worldOutputs(rom, 0, gazetteer);
             if (id === WORLD_IDS[1]) return worldOutputs(rom, 1, gazetteer);
-            if (id === 'icons') return iconsOf(rom, BOSS_PICTURES);
+            if (id === 'icons') return [...iconsOf(rom, BOSS_PICTURES), onScreenPicture(rom)];
             if (id === 'lists') return [listsOf(rom)];
             if (id === 'foes')
                 return [

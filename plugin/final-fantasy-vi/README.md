@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Final Fantasy VI](README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (4) |
+| [Final Fantasy VI](README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9) |
 
-**2.5 stars: 45%**
+**2.5 stars: 54%**
 
-Map 11 of 32, Items 7 of 9, Missions 4 of 8, Manual 7 of 14, Chat 1 of 3
+Map 14 of 32, Items 7 of 9, Missions 4 of 8, Manual 10 of 14, Chat 1 of 3
 
 <!-- mabel:game-support:end -->
 
@@ -58,8 +58,9 @@ with the game's signs and in its own words, read from the player's cartridge.
 Missions is the story in 14 chapters of short steps. While the party is in three, Next follows whoever is led. Where the
 game leaves the order to the player, Next says so, and who and where is under Side Quests.
 
-Ref has How to Play, what each person can do (Blitz presses in words, SwdTech, Tools, Slot, Dance), the story's fights by the step
-they are in, and the enemies already fought.
+Ref is a short manual: the story, which grows as the save does; who is who, with their faces, once he has met them; the buttons;
+a fight's windows explained on a picture made from the cartridge; how to play; what each person can do; the Blitz presses; the
+story's fights by the step they are in; and the enemies already fought.
 
 ## Limitations
 

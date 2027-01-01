@@ -47,6 +47,9 @@ export const stateWith = ({
 /** Names a page may say though the pack keeps a thing of that name back: a thing's name tells
  * nothing, and a step and its fight share a title. That no page names who can join is a test of its own. */
 export const TOLD_NAMES: readonly string[] = [
+    /* the story so far names these two: only once he has met them, by manual.test.ts */
+    'Kefka',
+    'General Leo',
     ...[...EVERYBODY.values()].map(({ name }) => name),
     ...ITEM_NAMES,
     ...STEPS.filter(s => s.fights).map(s => s.title),

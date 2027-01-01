@@ -1,35 +1,12 @@
 import type { ReferenceSection } from '@mabelguide/sdk';
 import { FIRST_ESPERS, happened } from './flags.js';
 
-/* How the game is played, on the console's own pad as the game sets it. */
+/* How the game is played. Which button does what is a page of its own (controls.ts). */
 export const HOW_TO_PLAY: ReferenceSection = {
     id: 'how-to-play',
     title: 'How to Play',
     defaultOpen: false,
     entries: [
-        {
-            id: 'how-buttons',
-            title: 'Buttons',
-            rows: [
-                { label: 'D-pad', detail: 'Walk' },
-                { label: 'A', detail: 'Talk, open, choose' },
-                { label: 'B', detail: 'Back' },
-                { label: 'X', detail: 'The menu' },
-                { label: 'Y', detail: 'The next party, where you lead more than one' },
-                { label: 'Start', detail: 'On the World Map: hide or show the small map' },
-            ],
-        },
-        {
-            id: 'how-battle-buttons',
-            title: 'Buttons in Battle',
-            rows: [
-                { label: 'L and R', detail: 'Hold both to run away' },
-                { label: 'X', detail: 'Let somebody else who is ready go first' },
-                { label: 'Left', detail: 'In the list of commands: change to the other row' },
-                { label: 'Right', detail: 'In the list of commands: defend' },
-                { label: 'Start', detail: 'Pause' },
-            ],
-        },
         {
             id: 'how-battle',
             title: 'Battle',
@@ -63,19 +40,6 @@ export const HOW_TO_PLAY: ReferenceSection = {
                 'Give each person one under Skills. The points won in a fight teach them its spells: a spell marked ×10 comes ten times as fast as one marked ×1. Once at 100% it is theirs for good, so pass the esper on.',
                 'Some give a bonus too, but only if they are worn at the moment a level is gained. Change them just before.',
                 'In a fight, whoever wears one can call it once.',
-            ],
-        },
-        {
-            id: 'how-airship',
-            title: 'Flying',
-            revealWhen: happened(0x05e),
-            rows: [
-                { label: 'A', detail: 'Forward' },
-                { label: 'Left and Right', detail: 'Turn. With L or R as well: turn sharply' },
-                { label: 'Up and Down', detail: 'Lower and higher' },
-                { label: 'Y with a direction', detail: 'Slide that way without turning' },
-                { label: 'B', detail: 'Land' },
-                { label: 'X', detail: 'Go below, to change the party or save' },
             ],
         },
     ],

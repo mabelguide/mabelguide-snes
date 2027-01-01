@@ -64,6 +64,7 @@ const WAYS_OFF = 0x0f;
 export const isGround = ([first, second]: readonly [number, number]): boolean =>
     (first & COUNTER) !== COUNTER && (second & WAYS_OFF) !== 0;
 
+const OFF_THE_SHEET = -2;
 const AROUND = [-1, 0, 1].flatMap(y => [-1, 0, 1].map(x => [x, y] as const));
 
 export function roomsOf(sheet: Sheet): Rooms {
@@ -97,6 +98,43 @@ export function roomsOf(sheet: Sheet): Rooms {
         rooms.push({ left, top, across: right - left + 1, down: bottom - top + 1 });
     }
     return { rooms, of, across, down };
+}
+
+const BESIDE = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+] as const;
+
+/**
+ * What lies in the middle of one room and is none of it, by the room's place in `rooms`; -1 for all
+ * else. On some sheets the tile taken for the dark is a piece of the ground's edge.
+ */
+export function holesOf({ of, across, down }: Rooms): Int16Array {
+    const holes = new Int16Array(of.length).fill(-1);
+    const seen = new Uint8Array(of.length);
+    for (let start = 0; start < of.length; start++) {
+        if (of[start] !== -1 || seen[start]) continue;
+        const tiles = [start];
+        seen[start] = 1;
+        const beside = new Set<number>();
+        for (const at of tiles)
+            for (const [dx, dy] of BESIDE) {
+                const [nx, ny] = [(at % across) + dx, Math.floor(at / across) + dy];
+                const isOnSheet = nx >= 0 && ny >= 0 && nx < across && ny < down;
+                const next = ny * across + nx;
+                const number = isOnSheet ? (of[next] ?? -1) : OFF_THE_SHEET;
+                if (number !== -1) beside.add(number);
+                else if (!seen[next]) {
+                    seen[next] = 1;
+                    tiles.push(next);
+                }
+            }
+        const [only = -1] = beside;
+        if (beside.size === 1 && only !== OFF_THE_SHEET) for (const at of tiles) holes[at] = only;
+    }
+    return holes;
 }
 
 /* he stands in a doorway or on a dark stair a step or two out of the room */

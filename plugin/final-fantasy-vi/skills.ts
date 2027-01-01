@@ -25,7 +25,8 @@ const skill = (
     ...more,
 });
 
-const [TERRA, LOCKE, CYAN, SHADOW, EDGAR, SABIN, CELES] = [0, 1, 2, 3, 4, 5, 6];
+export const SABIN = 5;
+const [TERRA, LOCKE, CYAN, SHADOW, EDGAR, CELES] = [0, 1, 2, 3, 4, 6];
 const [STRAGO, RELM, SETZER, MOG, GAU, GOGO, UMARO] = [7, 8, 9, 10, 11, 12, 13];
 
 export const SKILLS: readonly ReferenceSection[] = [
@@ -60,28 +61,7 @@ export const SKILLS: readonly ReferenceSection[] = [
             skill(
                 SABIN,
                 'Blitz',
-                'Choose Blitz, let go, press these one after the other, then A. Take your time: it waits. A slanted direction can be pressed as two at once. He learns one at each level given.',
-                {
-                    rows: rows([
-                        ['Pummel (level 1)', 'Left, right, left'],
-                        ['AuraBolt (6)', 'Down, down-left, left'],
-                        ['Suplex (10)', 'X, Y, down, up'],
-                        ['Fire Dance (15)', 'Left, down-left, down, down-right, right'],
-                        ['Mantra (23)', 'R, L, R, L, X, Y'],
-                        [
-                            'Air Blade (30)',
-                            'Up, up-right, right, down-right, down, down-left, left',
-                        ],
-                        ['Spiraler (42)', 'R, L, X, Y, right, left'],
-                        [
-                            'Bum Rush (70)',
-                            'Left, up-left, up, up-right, right, down-right, down, down-left, left',
-                        ],
-                    ]),
-                    notes: [
-                        'Mantra heals the others, and Spiraler heals all but takes him out of the fight.',
-                    ],
-                },
+                'Choose Blitz, let go, press the buttons one after the other, then A. Take your time: it waits. A slanted direction can be pressed as two at once. He learns one at each level given on the page Blitz.',
             ),
             skill(
                 CYAN,
@@ -173,3 +153,42 @@ export const SKILLS: readonly ReferenceSection[] = [
         ],
     },
 ];
+
+type Press = 'up' | 'down' | 'left' | 'right' | '↖' | '↗' | '↙' | '↘' | 'L' | 'R' | 'X' | 'Y';
+const PRESSED: ReadonlyArray<
+    readonly [name: string, level: number, does: string, presses: readonly Press[]]
+> = [
+    ['Pummel', 1, 'Blows on one enemy.', ['left', 'right', 'left']],
+    ['AuraBolt', 6, 'Pearl on one enemy.', ['down', '↙', 'left']],
+    ['Suplex', 10, 'Throws one enemy. The biggest can’t be thrown.', ['X', 'Y', 'down', 'up']],
+    ['Fire Dance', 15, 'Fire on every enemy.', ['left', '↙', 'down', '↘', 'right']],
+    ['Mantra', 23, 'Heals the others.', ['R', 'L', 'R', 'L', 'X', 'Y']],
+    ['Air Blade', 30, 'Wind on every enemy.', ['up', '↗', 'right', '↘', 'down', '↙', 'left']],
+    [
+        'Spiraler',
+        42,
+        'Heals the others fully, but he leaves the fight.',
+        ['R', 'L', 'X', 'Y', 'right', 'left'],
+    ],
+    [
+        'Bum Rush',
+        70,
+        'The strongest of them, on one enemy.',
+        ['left', '↖', 'up', '↗', 'right', '↘', 'down', '↙', 'left'],
+    ],
+];
+
+/** What he presses, a move to an entry, and A to end it. */
+export const BLITZ: ReferenceSection = {
+    id: 'blitz-moves',
+    title: 'Blitz',
+    intro: 'Choose Blitz, let go, press these one after the other, then A.',
+    defaultOpen: false,
+    entries: PRESSED.map(([name, level, does, presses]) => ({
+        id: `blitz-${name.toLowerCase().replaceAll(' ', '-')}`,
+        title: name,
+        summary: `From level ${level}. ${does}`,
+        sequence: [...presses, 'a'],
+        revealWhen: everJoined(SABIN),
+    })),
+};

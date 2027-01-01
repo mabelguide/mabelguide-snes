@@ -26,8 +26,13 @@
   ],
   "icons": "rom",
   "reference": [
+    "backstory",
+    "so-far",
+    "people",
+    "controls",
     "how-to-play",
     "skills",
+    "blitz-moves",
     "story-fights",
     "enemies"
   ],
@@ -97,13 +102,16 @@
       "state": "no"
     },
     "map.bosses": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a named test on the player's own cartridge, and drawn in the app on a made-up state: not yet beside the running game"
     },
     "map.bossTips": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests, and drawn in the app on a made-up state: not yet beside the running game"
     },
     "map.people": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a named test on the player's own cartridge, and drawn in the app on states kept from our own runs: not yet beside the running game"
     },
     "map.rivals": {
       "state": "no"
@@ -129,7 +137,7 @@
     },
     "map.nextMarked": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by a named test on the player's own cartridge, and drawn in the app on states kept from our own runs: not yet beside the running game"
     },
     "map.routes": {
       "state": "no"
@@ -176,7 +184,7 @@
     },
     "missions.walkthrough": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by a named test on the player's own cartridge, and drawn in the app on states kept from our own runs: not yet beside the running game"
     },
     "missions.side": {
       "state": "yes",
@@ -194,19 +202,21 @@
     },
     "missions.showOnMap": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by a named test on the player's own cartridge, and drawn in the app on states kept from our own runs: not yet beside the running game"
     },
     "missions.timeline": {
       "state": "no"
     },
     "ref.controls": {
-      "state": "no"
+      "state": "partial",
+      "note": "What each button does, in words; no picture of the pad yet"
     },
     "ref.controllerPicture": {
       "state": "no"
     },
     "ref.onScreen": {
-      "state": "no"
+      "state": "partial",
+      "note": "The two windows of a fight, explained on a picture of them; the menus aren’t"
     },
     "ref.howToPlay": {
       "state": "yes",
@@ -218,7 +228,7 @@
     },
     "ref.moveButtons": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by a named test on the player's own cartridge, and drawn in the app on states kept from our own runs: not yet beside the running game"
     },
     "ref.enemies": {
       "state": "yes",
@@ -236,13 +246,16 @@
       "state": "no"
     },
     "ref.storySoFar": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests, and drawn in the app on states kept from our own runs: not yet beside the running game"
     },
     "ref.backstory": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests, and drawn in the app on states kept from our own runs: not yet beside the running game"
     },
     "ref.people": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a named test on the player's own cartridge, and drawn in the app on states kept from our own runs: not yet beside the running game"
     },
     "ref.fillsInAsYouPlay": {
       "state": "yes",

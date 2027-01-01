@@ -17,6 +17,7 @@ import { pack } from './pack.js';
 import { Gazetteer } from './gazetteer.js';
 import { Rom } from './rom.js';
 import { roomId } from './places.js';
+import { paintRoom } from './room-map.js';
 import { Scripts, type Cause } from './scripts.fixtures.js';
 import { BOSSES } from './story-pins.js';
 import { STEPS, type Spot } from './steps.js';
@@ -78,6 +79,19 @@ describe.runIf(ROM)('the real cartridge', () => {
             expect(wearable(who, place)[String(item)], `${who} ${place}`).toBe(ITEM_NAMES[item]);
     });
 
+    it('FFVI-67: each Blitz is pressed as the cartridge wants it, and learnt at its level', () => {
+        const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
+        const [presses, levels, aMove] = [0xc47a40, 0xe6f498, 12];
+        const NAMED = ['', 'a', '', 'X', 'Y', 'L', 'R', '↙', 'down', '↘', 'right', '↗', 'up', '↖', 'left'];
+        const moves = pack.catalogue.reference.find(s => s.id === 'blitz-moves')?.entries ?? [];
+        expect(moves).toHaveLength(8);
+        moves.forEach(({ title, sequence, summary }, i) => {
+            const wanted = [...rom.part(presses + i * aMove, aMove - 1)].filter(code => code > 0);
+            expect(sequence, title).toEqual(wanted.map(code => NAMED[code]));
+            expect(summary, title).toContain(`From level ${rom.byte(levels + i)}.`);
+        });
+    });
+
     it('FFVI-44, FFVI-58: what shuts a friend, an errand and the clock is in the cartridge', () => {
         const file = fs.readFileSync(need(ROM, 'no cartridge'));
         const rom = new Rom(new Uint8Array(file));
@@ -91,6 +105,19 @@ describe.runIf(ROM)('the real cartridge', () => {
         expect(from).toEqual([true, false]);
         const clock = chestsOf(rom, 225).find(c => c.bit === 73);
         expect(clock?.holds).toBe('Chain Saw');
+    });
+
+    it('FFVI-02: scenery made of the tile the dark is filled with is drawn with its room', () => {
+        const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
+        const map = need(new Gazetteer(rom).maps.get(98), 'no mountain');
+        const { room } = need(map.places[0], 'no room');
+        const { width, pixels } = paintRoom(rom, map, room);
+        /* five pieces of a ledge, one a step down from the next */
+        const ledge = Array.from({ length: 5 }, (_, i) => [13 + 2 * i, 32 + i] as const);
+        for (const [x, y] of ledge) {
+            const at = ((y - room.top) * 16 + 8) * width + (x - room.left) * 16 + 8;
+            expect(pixels[at * 4 + 3], `${x},${y}`).toBe(255);
+        }
     });
 
     describe('by its own scripts', () => {
@@ -195,7 +222,9 @@ describe.runIf(ROM)('the real cartridge', () => {
             }
             /* FFVI-61 to FFVI-63: and so is every mark a page or a fight has in a room */
             const sent = [
-                ...STEPS.filter(s => s.spot).map(s => s.id),
+                ...(pack.catalogue.walkthrough?.chapters ?? []).flatMap(c =>
+                    c.steps.flatMap(s => s.pinId ?? []),
+                ),
                 ...BOSSES.map(b => b.id),
                 ...(pack.catalogue.missions ?? []).flatMap(m => (m.pins ?? []).map(p => p.pinId)),
             ];
@@ -209,6 +238,16 @@ describe.runIf(ROM)('the real cartridge', () => {
             const drawnBosses = pack.catalogue.pinRules.flatMap(r => r.icon ?? []);
             expect(drawnBosses.length).toBeGreaterThan(40);
             expect(drawnBosses.filter(id => !pictures.has(id))).toEqual([]);
+
+            /* FFVI-66, FFVI-68: and so is whoever the manual shows, and the screen it explains */
+            const shown = [
+                ...pack.catalogue.reference.flatMap(s => s.entries.flatMap(e => e.icon ?? [])),
+                ...(pack.catalogue.manual?.sections ?? []).flatMap(s =>
+                    'picture' in s ? [s.picture] : [],
+                ),
+            ];
+            expect(shown.length).toBeGreaterThan(PEOPLE.length);
+            expect(shown.filter(id => !pictures.has(id))).toEqual([]);
 
             /* FFVI-47, FFVI-49: every enemy it lists has a picture, but the one that is scenery */
             const { actors } = ActorNotesFileSchema.parse(notes.get('enemies'));

@@ -1,8 +1,7 @@
 import type { Catalogue, Condition, ReferenceSection, Walkthrough } from '@mabelguide/sdk';
 import { happened, isLed } from './flags.js';
-import { HOW_TO_PLAY } from './how-to.js';
+import { manualWith, MANUAL_PAGES } from './manual.js';
 import { SIDE_QUESTS } from './side-quests.js';
-import { SKILLS } from './skills.js';
 import { APART, CHAPTERS, type Chapter, type Step } from './steps.js';
 import { waysOver } from './step-marks.js';
 
@@ -84,6 +83,28 @@ export function reached(chapter: Chapter, step: Step): Condition | undefined {
     return last && past(last)[0];
 }
 
+/** The mark of the step's fight with this place among them. */
+export const fightPin = ({ id }: Pick<Step, 'id'>, i: number): string =>
+    `boss-${id.slice('step-'.length)}-${i + 1}`;
+
+/** Which of the step's fights is at the very spot where it ends: one mark is enough for both. */
+export function fightAt({
+    place,
+    spot,
+    fights = [],
+}: Pick<Step, 'place' | 'spot' | 'fights'>): number | undefined {
+    if (!spot) return undefined;
+    const i = fights.findIndex(
+        f => f.place === place && f.spot?.[0] === spot[0] && f.spot[1] === spot[1],
+    );
+    return i < 0 ? undefined : i;
+}
+
+const pinOf = (step: Step): string | undefined => {
+    const fight = fightAt(step);
+    return step.pin ?? (fight === undefined ? step.spot && step.id : fightPin(step, fight));
+};
+
 const walkthrough: Walkthrough = {
     chapters: CHAPTERS.map(chapter => {
         const { id, title, steps } = chapter;
@@ -99,7 +120,7 @@ const walkthrough: Walkthrough = {
                 const done = doneOf(step);
                 /* what lies ahead is counted, not read out */
                 const told = done ?? reached(chapter, step);
-                const pinId = step.pin ?? (step.spot && step.id);
+                const pinId = pinOf(step);
                 return {
                     id: step.id,
                     title: step.title,
@@ -139,10 +160,11 @@ const fights: ReferenceSection = {
 
 export const GUIDE: Pick<
     Catalogue,
-    'conditions' | 'missions' | 'missionSections' | 'walkthrough' | 'reference'
+    'conditions' | 'missions' | 'missionSections' | 'walkthrough' | 'reference' | 'manual'
 > = {
     conditions: CONDITIONS,
     ...SIDE_QUESTS,
     walkthrough,
-    reference: [HOW_TO_PLAY, ...SKILLS, fights],
+    reference: [...MANUAL_PAGES, fights],
+    manual: manualWith(fights.id),
 };

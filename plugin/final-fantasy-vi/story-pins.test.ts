@@ -44,11 +44,19 @@ describe('what the story marks in a room', () => {
             'step-three-ways',
         ]);
         for (const { id, spot, place } of STEPS)
-            if (spot)
-                expect(
-                    storyPinsIn(place).find(p => p.pin.id === id),
-                    id,
-                ).toMatchObject({ spot, pin: { goal: { locationId: place, pinId: id } } });
+            if (spot) {
+                const pinId = need(steps.find(s => s.id === id)?.pinId, id);
+                const pin = storyPinsIn(place).find(p => p.pin.id === pinId);
+                expect(pin, id).toMatchObject({ spot });
+                if (pinId === id)
+                    expect(pin?.pin.goal, id).toEqual({ locationId: place, pinId: id });
+                /* one mark to a spot: where he fights there, it is the fight’s own, with its picture */
+                else expect(pin?.pin.category, id).toBe('bosses');
+                const atSpot = storyPinsIn(place).filter(p => p.spot.join() === spot.join());
+                expect(atSpot.filter(p => p.pin.id.startsWith('step-')).length, id).toBe(
+                    pinId === id ? 1 : 0,
+                );
+            }
     });
 
     it('FFVI-62: a fight isn’t marked before he has come to its step, and is beaten after it', () => {

@@ -133,6 +133,17 @@ export const foePictures = (rom: Rom, first: number, count: number): AssetOutput
         return picture ? [output(foePictureId(foe), 'actor', picture)] : [];
     });
 
+/** Each pixel as a square of `times` by `times`. */
+export function enlarged(small: Picture, times: number): Picture {
+    const picture = blankPicture(small.width * times, small.height * times);
+    for (let y = 0; y < picture.height; y++)
+        for (let x = 0; x < picture.width; x++) {
+            const from = (Math.floor(y / times) * small.width + Math.floor(x / times)) * 4;
+            picture.pixels.set(small.pixels.subarray(from, from + 4), (y * picture.width + x) * 4);
+        }
+    return picture;
+}
+
 /* a letter of the menus in four greys, each of its lines two bytes; drawn larger, or it is a dot */
 const LETTER_BYTES = 16;
 const GREYS = [0, 0x39ce, 0x5ef7, 0x7fff] as const;
@@ -144,13 +155,7 @@ function signPicture(rom: Rom, sign: number): Picture {
     tile.set(letter);
     const small = blankPicture(TILE_PX, TILE_PX);
     drawTile(small, tile, [0, 0], colour => GREYS[colour] ?? 0);
-    const picture = blankPicture(TILE_PX * TIMES, TILE_PX * TIMES);
-    for (let y = 0; y < picture.height; y++)
-        for (let x = 0; x < picture.width; x++) {
-            const from = (Math.floor(y / TIMES) * TILE_PX + Math.floor(x / TIMES)) * 4;
-            picture.pixels.set(small.pixels.subarray(from, from + 4), (y * picture.width + x) * 4);
-        }
-    return picture;
+    return enlarged(small, TIMES);
 }
 
 const FACES = new Set([...EVERYBODY.values()].flatMap(({ face }) => face ?? []));

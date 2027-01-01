@@ -72,6 +72,11 @@ export const ROM = {
     bonusWords: { pointers: 0xedffd0, base: 0xedfe00, pointerBytes: 2 },
     /** the letters of the menus, with the little picture before each thing's name among them */
     letters: 0xc47fc0,
+    /** the tiles of a window's ground and frame, 32 bytes each, and their 16 colours */
+    windows: 0xed0000,
+    windowColours: 0xed1c00,
+    /** six letters for each person */
+    peopleNames: 0xc478c0,
 } as const;
 
 export const MAPS = 415;

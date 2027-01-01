@@ -1,5 +1,5 @@
 import type { Condition, MapLandmark, PinRule } from '@mabelguide/sdk';
-import { doneOf, reached } from './guide.js';
+import { doneOf, fightAt, fightPin, reached } from './guide.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { bossPictureId } from './pictures.js';
 import { sidePin, SIDES } from './side-quests.js';
@@ -36,7 +36,7 @@ const storyBosses: readonly Boss[] = CHAPTERS.flatMap(chapter =>
                 ? []
                 : [
                       {
-                          id: `boss-${step.id.slice('step-'.length)}-${i + 1}`,
+                          id: fightPin(step, i),
                           place,
                           spot,
                           label: name,
@@ -64,8 +64,9 @@ const ERRANDS = SIDES.filter(
 );
 
 const goalPins: ReadonlyArray<SpotPin & { place: string }> = STEPS.flatMap(
-    ({ id, title, place, spot }) =>
-        spot === undefined
+    ({ id, title, place, spot, fights }) =>
+        /* where he fights at that very spot, the fight is the mark (guide.ts) */
+        spot === undefined || fightAt({ place, spot, fights }) !== undefined
             ? []
             : [
                   {

@@ -1,0 +1,119 @@
+import {
+    createEvaluationContext,
+    evaluate,
+    resolveNamedConditions,
+    type GameState,
+} from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { need } from '../console/need.js';
+import { PEOPLE } from './names.js';
+import { pack } from './pack.js';
+import { moments, stateWith } from './story.fixtures.js';
+
+/* as the app does before it asks anything of it */
+const catalogue = resolveNamedConditions(pack.catalogue);
+const manual = need(catalogue.manual, 'no manual');
+const entriesOf = (id: string) =>
+    need(
+        catalogue.reference.find(s => s.id === id),
+        `no ${id}`,
+    ).entries;
+const told = (id: string, state: GameState): string[] =>
+    entriesOf(id)
+        .filter(
+            ({ revealWhen }) =>
+                !revealWhen ||
+                evaluate(revealWhen, state, createEvaluationContext(catalogue, state)) === 'met',
+        )
+        .map(e => e.id);
+/** As he comes to this step. */
+const upTo = (step: string): GameState => {
+    const all = moments();
+    const at = all.findIndex(m => m.step.id === step);
+    return stateWith(need(all[at], step));
+};
+
+describe('the manual', () => {
+    it('FFVI-65: has every page of Ref on it', () => {
+        const shown = manual.sections.flatMap(s =>
+            'ref' in s ? [s.ref, ...('soFar' in s && s.soFar ? [s.soFar] : [])] : [],
+        );
+        const pages = [...catalogue.reference.map(s => s.id), 'enemies'];
+        expect([...shown].sort()).toEqual(pages.sort());
+    });
+
+    it('FFVI-65: a new game tells what came before, the first page, and nobody else’s', () => {
+        const start = stateWith({ marks: [] });
+        expect(told('backstory', start)).toHaveLength(entriesOf('backstory').length);
+        expect(told('so-far', start)).toEqual(['so-far-mine']);
+        expect(told('people', start)).toEqual([]);
+        expect(told('blitz-moves', start)).toEqual([]);
+    });
+
+    it('FFVI-65: the story grows step by step, and never loses a page', () => {
+        let before: string[] = [];
+        const grown = moments().map(moment => {
+            const now = told('so-far', stateWith(moment));
+            expect(now, moment.step.id).toEqual(expect.arrayContaining(before));
+            /* one thing at a time: nothing is told of what lies further on */
+            if (!moment.step.id.startsWith('step-east'))
+                expect(now.length - before.length, moment.step.id).toBeLessThanOrEqual(1);
+            before = now;
+            return now.length;
+        });
+        expect(grown[0]).toBe(1);
+        expect(grown.at(-1)).toBe(entriesOf('so-far').length);
+    });
+
+    /* whoever a page names has been met by then: the step each is met in, by the walkthrough */
+    it.each([
+        ['Kefka', 'step-castle-talk'],
+        ['Figaro', 'step-castle'],
+        ['Ramuh', 'step-tower'],
+        ['Leo', 'step-east-camp'],
+        ['Celes', 'step-town-clock'],
+        ['Setzer', 'step-gambler'],
+        ['Terra', 'step-ice'],
+        ['Thamasa', 'step-village'],
+    ])('FFVI-65: %s is in no page before %s', (name, met) => {
+        const state = upTo(met);
+        for (const page of ['backstory', 'so-far'])
+            for (const { id, title, summary } of entriesOf(page).filter(e =>
+                told(page, state).includes(e.id),
+            ))
+                expect(`${title} ${summary}`, id).not.toContain(name);
+        expect(JSON.stringify(entriesOf('so-far'))).toContain(name);
+    });
+
+    it('FFVI-66: each person is there once they have joined, with their face', () => {
+        const own = entriesOf('people').slice(0, PEOPLE.length);
+        expect(own.map(e => e.title)).toEqual([...PEOPLE]);
+        expect(own.filter(e => !e.icon || !e.summary).map(e => e.id)).toEqual([]);
+        PEOPLE.forEach((name, who) => {
+            const seen = told('people', stateWith({ marks: [0x2e0 + who] }));
+            expect(seen).toEqual([`who-${name.toLowerCase()}`]);
+        });
+    });
+
+    it.each([
+        ['who-kefka', 'step-castle-talk'],
+        ['who-leo', 'step-east-camp'],
+        ['who-banon', 'step-answer'],
+        ['who-cid', 'step-lab'],
+        ['who-gestahl', 'step-return'],
+    ])('FFVI-66: %s is there once %s is over, not before', (who, step) => {
+        const all = moments();
+        const at = all.findIndex(m => m.step.id === step);
+        expect(told('people', stateWith(need(all[at], step)))).not.toContain(who);
+        expect(told('people', stateWith(need(all[at + 1], step)))).toContain(who);
+    });
+
+    it('FFVI-67: each Blitz says its presses, and the last is A', () => {
+        const moves = entriesOf('blitz-moves');
+        expect(moves).toHaveLength(8);
+        for (const { title, sequence } of moves) {
+            expect(sequence?.length, title).toBeGreaterThan(3);
+            expect(sequence?.indexOf('a'), title).toBe((sequence?.length ?? 0) - 1);
+        }
+    });
+});

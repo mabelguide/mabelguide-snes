@@ -143,7 +143,9 @@ describe('the story', () => {
     });
 
     it('FFVI-42: no step, errand or page names anybody who can join', () => {
-        const pages = catalogue.reference.filter(s => !['skills', 'story-fights'].includes(s.id));
+        /* but for the pages that wait until each is met (manual.test.ts) */
+        const waiting = ['skills', 'story-fights', 'so-far', 'people'];
+        const pages = catalogue.reference.filter(s => !waiting.includes(s.id));
         const texts = [
             ...walkthrough.chapters.map(c => c.title),
             ...drawn.map(s => `${s.title} ${s.text}`),

@@ -29,13 +29,23 @@ proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
   in the place of, is marked only as it now is.
 - **FFVI-61** Each step of the story that ends in one spot has its mark there, ringed while it is next, in the room or on the
   World Map that Next opens. The spot is one the cartridge's own scripts use: somebody stands there, or stepping there
-  does something. A step with no one spot has no mark.
+  does something. A step with no one spot has no mark, and where he fights at that very spot, the fight's mark is the step's.
 - **FFVI-62** Whoever the story or an errand fights is marked where the fight begins, with their own picture and how to beat
   them, from when he comes to it. Before that nothing says a fight is there. Once won it is ticked.
 - **FFVI-63** What the story never asks for is marked where it ends, from when it can be done. Missions opens the place on the
   World Map while he is out there, and the spot itself once he is not.
 - **FFVI-64** Whoever has something to say is marked where the game first stands them, while they are there. The layer is off
   until he asks for it.
+
+## The manual
+
+- **FFVI-65** Ref opens as a short manual. What came before is told from the start; the story so far gains a page each time
+  something has happened, by the save's own marks, and no page names anybody he hasn't met.
+- **FFVI-66** Who is who shows each person with their face once they have joined, and five others once the story has shown them.
+- **FFVI-67** Each Blitz is drawn as its presses, from the first to the A that ends it, with the level it comes at, once he who
+  knows them has joined. The buttons of the pad are a page of their own.
+- **FFVI-68** What a fight draws at the foot of the screen is explained on a picture of it, put together from the player's
+  cartridge: whom he fights, the party, their HP and their bars.
 
 ## What is read
 

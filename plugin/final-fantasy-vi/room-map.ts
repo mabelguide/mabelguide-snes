@@ -7,7 +7,7 @@ import { ENCODING, Painter } from './paint.js';
 import { toWorld } from './places.js';
 import { fullName, pinsOf } from './room-pins.js';
 import type { Rom } from './rom.js';
-import { isGround, type Room, type Rooms } from './rooms.js';
+import { holesOf, isGround, type Room, type Rooms } from './rooms.js';
 
 /*
  * A room as the app's Map has it: the game's own tiles from the player's cartridge, all its layers
@@ -16,6 +16,7 @@ import { isGround, type Room, type Rooms } from './rooms.js';
 
 const HYSTERESIS_MS = 200;
 const RGBA = 4;
+const RGB = 0xffffff;
 export const UNITS_A_PX = UNITS_A_TILE / TILE_PX;
 
 const KEEPS_TO_THE_GROUND = 16;
@@ -62,13 +63,17 @@ export function paintRoom(rom: Rom, { field, rooms }: MapOnFile, room: Room) {
     const width = room.across * TILE_PX;
     const height = room.down * TILE_PX;
     const whole = new Uint32Array(width * height);
+    const holes = holesOf(rooms);
+    const number = rooms.rooms.indexOf(room);
     eachTile(rooms, room, (x, y, isMine) => {
-        if (!isMine) return;
+        if (!isMine && holes[y * rooms.across + x] !== number) return;
         const tile = painter.tile(
             tileAt(first, x, y),
             tileAt(second, x + secondBy[0], y + secondBy[1]),
             isThirdLeftOut ? 0 : tileAt(third, x + thirdBy[0], y + thirdBy[1]),
         );
+        /* real dark inside a room stays empty, as it is around it */
+        if (!isMine && tile.every(pixel => (pixel & RGB) === 0)) return;
         const at = ((y - room.top) * width + x - room.left) * TILE_PX;
         for (let line = 0; line < TILE_PX; line++)
             whole.set(tile.subarray(line * TILE_PX, (line + 1) * TILE_PX), at + line * width);
