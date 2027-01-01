@@ -25,6 +25,17 @@ export interface FakeHero {
     spells?: readonly number[];
 }
 
+export interface FakeOther {
+    kind: number;
+    x?: number;
+    y?: number;
+    facing?: number;
+    left?: number;
+    full?: number;
+    /** what speaking to them sets off: none for one that no entry of the map stands for */
+    event?: number;
+}
+
 export class FakeGame {
     readonly ram = new Uint8Array(0x20000);
     readonly reads: number[] = [];
@@ -94,8 +105,32 @@ export class FakeGame {
         this.ram.set(has.spells ?? [0, 0, 0, 0, 0, 0, 0, 0], at + 0x1c8);
         this.ram[at + 0x1e4] = has.weapon ?? 1;
     }
+    /** somebody near, in one of the nine records behind the heroes' */
+    near(place: number, has: FakeOther): void {
+        const record = (3 + place) * HERO_BYTES;
+        const at = HEROES + record;
+        this.ram[at] = 1;
+        this.ram[at + 0x180] = has.kind;
+        this.word(at + 2, has.x ?? 100);
+        this.word(at + 4, has.y ?? 100);
+        this.ram[at + 0x10] = has.facing ?? 1;
+        this.word(at + 0x182, has.left ?? 20);
+        this.word(at + 0x184, has.full ?? 20);
+        const entry = 0xc800 + place * 16;
+        this.word(at + 0x34, place * 16);
+        this.ram[entry] = has.event === undefined ? 1 : 0x81;
+        this.word(entry + 2, record);
+        this.word(entry + 14, 0x4000 | (has.event ?? 0));
+    }
+    /** what the player typed, in the game's letters */
+    called(who: number, name: string): void {
+        const letters = [...name].map(c => (c === ' ' ? 0x80 : c.charCodeAt(0) - 65 + 0x9b));
+        this.ram.fill(0, 0xcc00 + (who - 1) * 12, 0xcc00 + who * 12);
+        this.ram.set(letters, 0xcc00 + (who - 1) * 12);
+    }
+    /** as the game's own order for it does: nothing but the state is changed */
     leave(who: number): void {
-        this.ram[HEROES + (who - 1) * HERO_BYTES] = 0;
+        this.ram[HEROES + (who - 1) * HERO_BYTES] = 0x80;
     }
     money(amount: number): void {
         this.ram.set([amount & 0xff, (amount >> 8) & 0xff, amount >> 16], 0xcc6a);

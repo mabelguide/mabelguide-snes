@@ -16,6 +16,8 @@ export const EVIDENCE_GROUPS = [
     'spells',
     /* the marks of the story: steps, seeds, chests, and how many orbs of each kind were found */
     'story',
+    /* who is near: enemies with their HP, people, and the two the player doesn't lead */
+    'around',
 ] as const;
 
 export type EvidenceGroup = (typeof EVIDENCE_GROUPS)[number];

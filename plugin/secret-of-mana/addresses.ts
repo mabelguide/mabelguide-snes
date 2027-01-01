@@ -41,6 +41,24 @@ export const ROM = {
     worldColours: 0xc67e00,
     worldBanks: 0xc67fc0,
     worldRows: 0xc68000,
+    /** somebody's or something's looks: 16 bytes for each kind, and its fifteen colours */
+    kinds: 0xd00000,
+    kindColours: 0xc81000,
+    /** the tiles begin in this bank, and the formations of enemies and of people in these */
+    kindTiles: 0xd50000,
+    foeFormations: 0xd30000,
+    peopleFormations: 0xd20000,
+    movementsOf: 0xd10000,
+    /** a word: the one list of frames all people share */
+    peopleFrames: 0xd0fff0,
+    /** 12 bytes for each weapon, the enemies' own behind the heroes' */
+    foeWeapons: 0xd01000,
+    /** 29 bytes for each kind of enemy, and five of what it leaves */
+    foes: 0xd01c00,
+    foeDrops: 0xd03a50,
+    /** words into their bank: the names of the things, and of the enemies */
+    thingNames: 0xca0864,
+    foeNames: 0xca099e,
 } as const;
 
 export const MAPS = 512;
@@ -59,6 +77,8 @@ export const RAM = {
     flight: 0x00e3,
     /** 1 to 15 while anything is seen, and more than that while it is off */
     brightness: 0x00e6,
+    /** top bit: the map has room for three others only, and something else lies behind them */
+    fewOthers: 0x00ed,
     frames: 0x00f4,
     heading: 0x00f6,
     worldX: 0x00fa,
@@ -67,10 +87,14 @@ export const RAM = {
     leaving: 0x00ff,
     /** what each of the eight kinds of weapon is: how often it was forged, and who has it in hand */
     weapons: 0xcc54,
+    /** what the player calls the three, 12 letters each */
+    names: 0xcc00,
     money: 0xcc6a,
     /** 256 numbers in the low halves of as many bytes: what the save remembers of the story */
     marks: 0xcf00,
-    /** three records, one behind the other */
+    /** what stands on the map, by the game's list of it: 48 entries */
+    placed: 0xc800,
+    /** three heroes' records, and nine behind them for whoever else is near */
     heroes: 0xe000,
 } as const;
 export const MOMENT_BYTES = RAM.leaving + 1 - RAM.moment;
@@ -78,8 +102,9 @@ export const MOMENT_BYTES = RAM.leaving + 1 - RAM.moment;
 /** In a hero's record, from its start. */
 export const HERO = {
     bytes: 0x200,
-    /** 0 while somebody isn't there */
+    /** 0 while somebody isn't there yet, and this bit once the story has them leave */
     state: 0x00,
+    gone: 0x80,
     x: 0x02,
     y: 0x04,
     facing: 0x10,
@@ -93,4 +118,23 @@ export const HERO = {
     /** a byte for each of the eight spirits */
     spells: 0x1c8,
     weaponKind: 0x1e4,
+} as const;
+
+/** In anybody's record, from its start: a hero's is one of them. */
+export const OTHER = {
+    /** drawn or not, in the top bit */
+    look: 0x0e,
+    /** which entry of `RAM.placed` it came from, in bytes */
+    placed: 0x34,
+} as const;
+export const RECORDS = { heroes: 3, others: 9, few: 3 } as const;
+
+/** In an entry of what stands on the map. */
+export const PLACED = {
+    entries: 48,
+    bytes: 16,
+    /** top bit: it is in play, in the record the word behind says */
+    state: 0x00,
+    record: 0x02,
+    event: 0x0e,
 } as const;

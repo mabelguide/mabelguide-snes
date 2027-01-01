@@ -26,8 +26,10 @@ describe('a sample', () => {
     it('MANA-20: is nothing at all when any of it cannot be read', () => {
         const whole = new FakeGame();
         stateOf(whole);
-        /* the clock; the screen, the moment, the heroes, weapons, marks, money; the clock again */
-        expect(whole.reads).toEqual([0xf4, 0x29, 0xd4, 0xe000, 0xcc54, 0xcf00, 0xcc6a, 0xf4]);
+        /* the clock; the screen, the moment, the heroes and who is near, the list of the map, names, weapons, marks, money; the clock again */
+        expect(whole.reads).toEqual([
+            0xf4, 0x29, 0xd4, 0xe000, 0xc800, 0xcc00, 0xcc54, 0xcf00, 0xcc6a, 0xf4,
+        ]);
         for (const failing of whole.reads.slice(1).keys()) {
             const game = new FakeGame();
             game.failing = failing;
@@ -103,6 +105,8 @@ describe('a sample', () => {
             'Weapon orbs but the sword’s first',
             'The story after the first village',
             'Chests but the elder’s',
+            'Names of people',
+            'A boss in his fight',
             'Ways out that come and go with the story',
         ]);
         /* each is of something that ships, and no bullet there goes without the word */
@@ -253,6 +257,20 @@ describe('what they have', () => {
         const left = Object.keys(stateOf(game).counters ?? {});
         expect(left.filter(key => key.startsWith('hero2'))).toEqual([]);
         expect(left).toContain('hero3_hp');
+    });
+
+    it('MANA-63: one the story has leave is gone from the top line and Chat, though the HP stays', () => {
+        const game = new FakeGame();
+        game.join(2, { hp: 33, maxHp: 45 });
+        const told = () => {
+            const state = stateOf(game);
+            return [pack.ui?.statusStrip?.(state)?.detail, ...(pack.describeState?.(state) ?? [])];
+        };
+        expect(told().join()).toContain('33/45');
+        game.leave(2);
+        /* as the order for it leaves her: every number as it was */
+        expect(game.ram[0xe382]).toBe(33);
+        expect(told().join()).not.toContain('33/45');
     });
 
     it('MANA-31: a weapon is told of once it is found: the sword is in the pack from the start', () => {

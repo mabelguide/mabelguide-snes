@@ -2,13 +2,18 @@ import { guardNotNull, isCoreInput, type AssetList, type InputFile } from '@mabe
 import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { need } from '../console/need.js';
+import { foeNotes, FOES_ASSET } from './foes.js';
 import { GAZETTEER, WORLD } from './gazetteer.js';
 import { Maps } from './maps.js';
+import { foePictures, peoplePictures } from './pictures.js';
 import { placeOutputs, worldOutputs, type Read } from './place-map.js';
 import { entriesOf } from './way-back.js';
 import { walkedLayers } from './ways.js';
 
 /* What the player's cartridge gives: every place of the game, each with its maps as floors. */
+
+const FOE_PICTURES = 'enemy-pictures';
+const PEOPLE_PICTURES = 'people-pictures';
 
 /* what the cartridge calls itself, its checksum, and which pressing it is */
 const TITLE = 'Secret of MANA';
@@ -43,7 +48,13 @@ export function secretOfManaExtractor(): AssetExtractor {
                 locations: [id],
             }));
             return {
-                assets: [...places, { id: WORLD, label: 'The world', locations: [WORLD] }],
+                assets: [
+                    ...places,
+                    { id: WORLD, label: 'The world', locations: [WORLD] },
+                    { id: FOES_ASSET, label: 'Enemies' },
+                    { id: FOE_PICTURES, label: 'Pictures of the enemies' },
+                    { id: PEOPLE_PICTURES, label: 'Pictures of the people' },
+                ],
                 notes: [],
             };
         },
@@ -52,6 +63,11 @@ export function secretOfManaExtractor(): AssetExtractor {
             guardNotNull(file, 'no cartridge of Secret of Mana in the chosen files');
             const read = cartridgeIn(file);
             if (id === WORLD) return worldOutputs(read.maps);
+            const { rom } = read.maps;
+            if (id === FOES_ASSET)
+                return [{ kind: 'notes', id: FOES_ASSET, json: JSON.stringify(foeNotes(rom)) }];
+            if (id === FOE_PICTURES) return foePictures(rom);
+            if (id === PEOPLE_PICTURES) return peoplePictures(rom);
             const place = GAZETTEER.find(p => p.id === id);
             return placeOutputs(read, need(place, `no part called ${id}`));
         },

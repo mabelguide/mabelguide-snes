@@ -1,12 +1,15 @@
 import type { Bytes, GameState } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
-import { HERO, MAPS, MOMENT_BYTES, RAM } from './addresses.js';
+import { need } from '../console/need.js';
+import { HERO, MAPS, MOMENT_BYTES, PLACED, RAM, RECORDS } from './addresses.js';
+import { aroundThem, othersIn, type Other } from './around.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
 import { GAME_ID, US_BUILD } from './game-id.js';
 import { partOf, WORLD } from './gazetteer.js';
-import { MARKS, ORB_MARKS, STORY_SET, storyBytes } from './marks.js';
+import { MARKS, ORB_MARKS, STORY_SET, storyBytes, type Stretch } from './marks.js';
 import { GIRL, HEROES, SPELLS, SPIRITS, SPRITE, WEAPONS } from './names.js';
 import { flightHeading, headingOf, MENUS, toWorld, WORLD_ROOM } from './places.js';
+import { givenName } from './text.js';
 
 /* The running game, read from the console's work RAM. Any read failing gives no sample. */
 
@@ -15,6 +18,8 @@ type Tracked = ReadonlySet<EvidenceGroup>;
 const WORK_RAM = 0x7e0000n;
 const HERO_KIND = 0x80;
 const LEAVING = 0xc0;
+const FEW = 0x80;
+const NAME_BYTES = 12;
 const FULL_BRIGHTNESS = 15;
 const NO_WEAPON = 0xff;
 const FORGED = 0x3f;
@@ -45,6 +50,10 @@ interface Hero {
     readonly maxMp: number;
     readonly weaponKind: number;
     readonly spells: readonly number[];
+    readonly x: number;
+    readonly y: number;
+    readonly facing: number;
+    readonly name: string;
 }
 
 interface Raw {
@@ -60,8 +69,12 @@ interface Raw {
     readonly x: number;
     readonly y: number;
     readonly facing: number;
+    /** the number of the one the player leads, from one */
+    readonly led: number;
     /** null while no game is on */
     readonly party: readonly Hero[] | null;
+    readonly others: readonly Other[];
+    readonly isIn: (stretch: Stretch) => boolean;
     readonly money: number;
     /** for each kind how often it was forged, null before it is found */
     readonly weapons: readonly (number | null)[];
@@ -71,9 +84,11 @@ interface Raw {
     readonly story: readonly number[];
 }
 
-function heroAt(heroes: Bytes, index: number): Hero | null {
+function heroAt(heroes: Bytes, names: Bytes, index: number): Hero | null {
     const at = index * HERO.bytes;
-    if (heroes.readUInt8(at + HERO.state) === 0) return null;
+    const state = heroes.readUInt8(at + HERO.state);
+    /* one who leaves keeps their HP and everything else: only the state says so */
+    if (state === 0 || (state & HERO.gone) !== 0) return null;
     return {
         who: index + 1,
         level: heroes.readUInt8(at + HERO.level) + 1,
@@ -83,16 +98,25 @@ function heroAt(heroes: Bytes, index: number): Hero | null {
         maxMp: heroes.readUInt8(at + HERO.maxMp),
         weaponKind: heroes.readUInt8(at + HERO.weaponKind) & WEAPON_KIND,
         spells: SPIRITS.map((_, spirit) => heroes.readUInt8(at + HERO.spells + spirit)),
+        x: heroes.readUInt16LE(at + HERO.x),
+        y: heroes.readUInt16LE(at + HERO.y),
+        facing: heroes.readUInt8(at + HERO.facing),
+        name:
+            givenName(
+                Array.from({ length: NAME_BYTES }, (_, i) =>
+                    names.readUInt8(index * NAME_BYTES + i),
+                ),
+            ) ?? need(HEROES[index], `no hero ${index}`),
     };
 }
 
 /** The console is filled with one byte before a game is begun, and the list of saves has nobody with
  * any HP: the first hero has to be himself, and able to stand. */
-function partyIn(heroes: Bytes): readonly Hero[] | null {
+function partyIn(heroes: Bytes, names: Bytes): readonly Hero[] | null {
     const isBegun =
         heroes.readUInt8(HERO.kind) === HERO_KIND && heroes.readUInt16LE(HERO.maxHp) > 0;
     if (!isBegun) return null;
-    return HEROES.map((_, i) => heroAt(heroes, i)).filter(hero => hero !== null);
+    return HEROES.map((_, i) => heroAt(heroes, names, i)).filter(hero => hero !== null);
 }
 
 function readRaw(memory: GameMemory): Raw | null {
@@ -100,11 +124,14 @@ function readRaw(memory: GameMemory): Raw | null {
         memory.read(WORK_RAM + BigInt(offset), length);
     const screen = at(RAM.screen, 1);
     const moment = at(RAM.moment, MOMENT_BYTES);
-    const heroes = at(RAM.heroes, HEROES.length * HERO.bytes);
+    const heroes = at(RAM.heroes, (RECORDS.heroes + RECORDS.others) * HERO.bytes);
+    const placed = at(RAM.placed, PLACED.entries * PLACED.bytes);
+    const names = at(RAM.names, HEROES.length * NAME_BYTES);
     const weapons = at(RAM.weapons, WEAPONS.length);
     const marks = at(RAM.marks, MARKS);
     const money = at(RAM.money, 3);
-    if (!screen || !moment || !heroes || !weapons || !marks || !money) return null;
+    if (!screen || !moment || !heroes || !placed) return null;
+    if (!names || !weapons || !marks || !money) return null;
     const word = (offset: number): number => moment.readUInt16LE(offset - RAM.moment);
     const byte = (offset: number): number => moment.readUInt8(offset - RAM.moment);
     /* the led one's record, or the first's where the word is none of the three */
@@ -124,7 +151,10 @@ function readRaw(memory: GameMemory): Raw | null {
         x: heroes.readUInt16LE(record + HERO.x),
         y: heroes.readUInt16LE(record + HERO.y),
         facing: heroes.readUInt8(record + HERO.facing),
-        party: partyIn(heroes),
+        led: led + 1,
+        party: partyIn(heroes, names),
+        others: othersIn(heroes, placed, (byte(RAM.fewOthers) & FEW) !== 0),
+        isIn: ({ mark: number, least, most }) => mark(number) >= least && mark(number) <= most,
         money: money.readUInt16LE(0) + (money.readUInt8(2) << 16),
         weapons: WEAPONS.map((_, kind) => {
             /* the sword is in the pack from the start: it is found once an orb may be had for it */
@@ -208,6 +238,10 @@ function stateOf(raw: Raw, party: readonly Hero[], asOf: number, tracked: Tracke
         provenance: { source: 'ram', asOf },
         locationId,
         position: tracked.has('position') ? position : null,
+        /* in flight, and where nobody walks, there is nobody about */
+        ...(tracked.has('around') && position !== null && !raw.isInFlight
+            ? aroundThem({ ...raw, party })
+            : {}),
         objectives: {},
         flags: {},
         ...spells,

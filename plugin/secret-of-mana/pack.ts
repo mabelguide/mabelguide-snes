@@ -7,6 +7,7 @@ import {
     type PackViewContext,
     type StatusStripView,
 } from '@mabelguide/sdk';
+import { FOES_FILE, FOES_REFERENCE } from './foes.js';
 import { GAME_ID } from './game-id.js';
 import { GUIDE } from './guide.js';
 import { COUNTERS, ITEMS, LAYOUTS } from './held.js';
@@ -26,6 +27,7 @@ const catalogue: Catalogue = {
     inventoryLayouts: LAYOUTS,
     ...GUIDE,
     reference: [],
+    actorNotes: { file: FOES_FILE, reference: FOES_REFERENCE },
     collectibles: [],
     chips: [],
     pinRules: [],

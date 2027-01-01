@@ -4,18 +4,20 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom | player (heading+room) | exits, items, objectives, auto-hide, notes | items (full); missions (side) | — |
+| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, auto-hide, wayfind, notes | items (partial); missions (main+side) | ref (1), wayfind UI |
 
-**1.5 stars: 31%**
+**2 stars: 44%**
 
-Map 11 of 32, Items 4 of 9, Missions 3 of 8, Manual 0 of 14, Chat 1 of 3
+Map 14 of 29, Items 1 of 9, Missions 3 of 7, Manual 4 of 14, Chat 0 of 3
+
+Not in this game: 3D tilt (Each place is one painting); Other floors shown faintly (No floor lies over another); Rivals and other players (No races and no rivals); Timeline or best results (The game keeps no timetable)
 
 <!-- mabel:game-support:end -->
 
 **The Map, Missions and the reader. Run once on a gaming PC, for five minutes on the first map, and never played with Mabel beside it.** On that map
 his place and heading were set beside the game's own screen; HP and money read as a new game has them, with neither on the screen. The rest was set beside the
 screen in the emulator's core alone, from a new game to the way out of the first village ("What the runs proved", below). Every step after the
-first four is from the cartridge's own events, and unseen in play. There is no manual yet.
+first four is from the cartridge's own events, and unseen in play. Of a manual there is only the list of enemies.
 
 ## Builds & Asset Extraction
 
@@ -42,7 +44,7 @@ that they are the same program.
 | rickparrish/SecretOfManaSaveEditor | None | Facts only: how a save is laid out, a second time |
 | black-sliver/som-apworld | EPL-2.0 | Facts only: marks |
 | Cyb3RGER/SoM-Open-Mode-Tracker | MIT | Facts only: marks |
-| Ch1nguya/SecretOfMana_tools | MIT | Facts only: how text and lists are packed |
+| Ch1nguya/SecretOfMana_tools | MIT | How text and lists are packed; `sprites.ts` puts an enemy's or a person's drawing together as its tools do (`THIRD_PARTY_NOTICES.md`) |
 
 No player's guide was read.
 
@@ -59,6 +61,9 @@ No player's guide was read.
   the floor. A way out the story moves, opens or shuts (21 maps) is marked only while the save says it is there.
 - **Chests:** 12 with a mark of their own, ticked once opened, and what is in them. **Weapon orbs:** 21 chests, marked while they stand ("What can be missed", below).
   **Mana Seeds:** where each rests, ticked once at rest. Three people with a gift.
+- **Who is near:** enemies with their HP and the way they face, people, and the two heroes the player doesn't lead. Each has the game's own drawing on the card, and an enemy a way to
+  beat it. A live mark shows at every spoiler level, so people are called by what one sees ("Knight") until the story has told their name, and a boss is marked only
+  once hurt: the game puts him in his room, with his HP, as it loads.
 - **The World from Above** is drawn from the tiles the flight shows, with a sign where one comes down at each place.
 - **Our own names:** the game names 31 places on its screen. The others (a cave between two towns, a scene's own map) have a plain name of ours.
 
@@ -76,7 +81,9 @@ throne room, which shuts the Empire's castle, ends the five steps that led there
 with a step that needs all of it the story still asks for. The walk counts too much rather than too little: it lets every spell and whip post be had. Beside it are the seven Mana Seeds one seals, and two favours that end in a gift. Nobody of the story is
 named. No player's guide was read: the steps are from the game's own events.
 
-There is no Ref yet.
+**Ref** lists the 84 enemies that are no bosses, from the cartridge: HP, level, strength and defenses, what hurts them twice as much, what they leave and how often, where they are met first, and a tip of ours.
+Each is named once one has been where it is met; one that stands there for a part of the story only, from then on, and the one at Tasnica once its king is safe. The list opens on where the player is, and can be kept to a place or a weakness. Two stand on no map: another enemy calls the one or turns into the other.
+Bosses come later.
 
 ### What can be missed
 
@@ -105,6 +112,8 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Weapon orbs but the sword’s first (untested):** no run found another.
 - **The story after the first village (untested):** each step, Mana Seed and favour is ticked by a mark the cartridge's events set, and no run saw one of those set.
 - **Chests but the elder’s (untested):** each is ticked by the mark its own event sets.
+- **Names of people (untested):** each waits for a mark the cartridge's events set. No run was there as one was told, so all were seen without.
+- **A boss in his fight (untested):** he is marked once his HP is down. No run read one being hurt.
 - **Ways out that come and go with the story (untested):** no run stood by one as it moved.
 
 ## Limitations
@@ -112,8 +121,9 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Not tracked:** which weapon orbs were found: the save has a count for each kind and nothing else. A marked orb chest that is gone was opened, or shut by another orb.
 - **Not tracked:** the eighth Mana Seed, which nobody can seal, and the last fight: the game saves nothing of it, so the last step stays open.
 - **Not shown:** orbs that bosses leave behind or people give, what is worn and carried, how good each is with a weapon or a spirit, a weapon's own name (its
-  kind and its level are), enemies, people and shops.
-- **Not shown:** the names the player gave. The three are Hero, Girl and Sprite.
+  kind and its level are), shops, and anything on a boss but the live mark.
+- **Not shown:** pictures of the heroes' three doubles, which the cartridge has no frames for of their own.
+- **Not shown:** the names the player gave, but for the other two heroes' marks on the Map. In the top line and Items the three are Hero, Girl and Sprite.
 - **Can be wrong:** 81 of the 365 maps change with the story, and are drawn as the story first finds them. A wall that has opened since is still drawn shut, in
   Outline too. The ways out on them do follow the save, one mark of the story at a time.
 - **Can be wrong:** what ends a step past the first village is read from the cartridge's events and was seen in no run, and so are the seeds and the favours.
@@ -122,6 +132,8 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Can be wrong:** a sign on the world is where the game's table puts a landing; no landing was seen.
 - **Can be wrong:** one way out, in the Pure Land's Temple 3, says only "A way on": it leads to two places, by the story.
 - **Can be wrong:** a few doors come out on ground the Outline has as solid, some thirty of a thousand: there the story lays a piece later.
+- **Can be wrong:** an enemy's card names the first place it is met in by our order of the story. Where the order is free, that can be a place they haven't been to.
+- **Can be wrong:** what an enemy leaves is the cartridge's chance for a chest, times that for the thing in it. No run counted any.
 - **Not supported:** the Japanese and European cartridges, translations and randomizers; the collections that hold this game; other cores than Snes9x, and
   Windows.
 
@@ -173,6 +185,8 @@ This reader was run over the console's memory, kept every fifteenth of a second 
 - `three`: the other two brought in and their spells given, by the game's own orders, which we had it follow out of turn. No value counts
   for having been put there; what it did next does.
 - `flight`: a flight asked for by us, then flown.
+- `maps`: the maps loaded one after another by the game's own doors, for the pictures ("Verification", above), with what the console had in memory at each: 309 moments in which the hero stands on a map.
+- `names`: the other two brought in by the game's own orders, twice, and named on its own screen each time (2027-01-01).
 - `pc`: on the gaming PC, in RetroArch, silent and without a screen: a new game, the opening, and the stream. The reader ran beside it for 2,727 looks, a
   thousandth of a second at most each. Four of them told nothing. The pictures show where
   he stands and which way he faces; HP, level and money were on none of them, so they prove nothing of those.
@@ -186,6 +200,8 @@ The presses and the pictures stay on the laptop they were made on, for they show
 | `home` | `fight` | `onward.py`, `onward2.py`, `pit.py`, `chest.py`, `chest3.py`, `elder.py`, `out.py` | `onward1`, `onward2`, `pit1`, `chest2`, `chest3`, `elder1`, `out1` |
 | `three` | `fight`; two heroes, six weapons and the spells put in by the game's orders | `party2.py`, `spells.py`, `spells2.py`, `bits.py` | `party4`, `spells1`, `spells2`, `bits1` |
 | `flight` | `three`; the flight itself asked for by us | `fly.py`, `fly3.py` | `fly1`, `snap-fly`, `snap-fly2`, `fly-ram` |
+| `maps` | `new`; each map asked for by us, through a door of the game's own | `sweep.py` | `sweep4` |
+| `names` | `fight` | `names.py` | `names1`, `names2` |
 | `pc` | the console switched on, no save | `verify/secret-of-mana-first.steps` | `pc1` |
 
 `status.py` (`status1`) opened the status page after `new`, `fight` and `home`, for the money.
@@ -195,6 +211,7 @@ The presses and the pictures stay on the laptop they were made on, for they show
 | `place` | all | The title, the list of names and the opening's scenes told as no play; the fallen log, the stream, the way home; the world in a flight |
 | `position` | `new`, `fight`, `flight`, `pc` | He stands where the picture has him, facing his way; the way out was where its mark is; in the flight three spots, over the river, at sea and by the desert's coast, are where our world has them, and the game's compass agreed on the heading at each |
 | `party` | `new`, `fight`, `three` | HP 50, then 46 and 42 after two hits, as the meter and the status page said; level 1. With three, HP 50, 45 and 40, and MP 8 and 8. The Girl's Stone Saber took hers from 8 to 4, and the ring said so |
+| `around` | `fight`, `home`, `three`, `maps`, `names` | On the 27 pictures of `maps` that show two kinds or more, each mark is at the feet of the one it names: enemies, villagers, soldiers, the king. In `fight` a Rabite had 20 of 20, and was told of no more once beaten; in `three` one that had been struck had 2 of 20, and the Girl and the Sprite stood by him. In `home` the boss of the pit was in memory with 150 of 150 before his fight, and nobody was told of. In `names` the Girl was typed in as DAFNE, then as ZOE, and the Sprite as LUX, then as KIP; each name was read as the screen had it |
 | `money` | `new`, `fight`, `home` | 0, then 2 GP once an enemy was beaten, then 152 after the pit and the chest, as the status page had it each time |
 | `weapons` | `new`, `three` | No sword told of before it was pulled out, though the pack has it; then the sword. Six more, given by the game's orders, by their kinds on the ring |
 | `story` | `new`, `fight`, `home` | The first four steps, each next in its turn: the sword (mark 16 at 1), a bush cut (2), the first enemy (3), the pit (6), its fight won (7 to 10), sent away (11). The orb the boss left made the sword's count 1. The chest gave 50 GP and set its mark |
