@@ -17,6 +17,7 @@ import { EVERYBODY } from './names.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS } from './places.js';
 import { personCounter, WHO_COUNTERS } from './source.js';
+import { STORY_PIN_RULES } from './story-pins.js';
 
 const LOW = 0.25;
 const NAMES = Object.fromEntries([...EVERYBODY].map(([who, { name }]) => [String(who), name]));
@@ -50,7 +51,7 @@ const catalogue: Catalogue = {
     conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS },
     collectibles: [...LISTS],
     chips: [],
-    pinRules: [],
+    pinRules: STORY_PIN_RULES,
     pinCategories: CATEGORY_LIST,
     actorNotes: { file: FOES_FILE, reference: FOES_REFERENCE },
 };

@@ -155,6 +155,16 @@ describe('what is marked', () => {
         expect(shop).toMatchObject({ label: 'Item shop', context: 'Sells Tonic, Dirk.' });
     });
 
+    it('FFVI-64: who has something to say is marked while they are there, and nobody else', () => {
+        const people = pinsOf('map-3', 'map-3-8-2').filter(p => p.category === 'people');
+        expect(people).toHaveLength(1);
+        expect(people[0]).toMatchObject({
+            label: 'Somebody to talk to',
+            world: [10.5 * 16, 0, -3.5 * 16],
+            hiddenWhen: { not: { bit: { set: 'events', index: 0x60, mask: 0x20 } } },
+        });
+    });
+
     it('FFVI-13: a save point is marked, and no other trigger is', () => {
         const saves = pinsOf('map-4', 'map-4-0-0').filter(p => p.category === 'saves');
         expect(saves.map(p => p.world)).toEqual([[7.5 * 16, 0, -7.5 * 16]]);

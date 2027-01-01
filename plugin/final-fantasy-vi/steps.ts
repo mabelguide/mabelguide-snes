@@ -6,8 +6,14 @@ import { WORLD_IDS } from './places.js';
  * marks is in the save's own list of events (`over`), or all of them where it takes all.
  */
 
+/** A tile of a room, as the game counts them: who stands there, or what is set off there. */
+export type Spot = readonly [x: number, y: number];
+
 export interface Fight {
     readonly name: string;
+    /** The room it begins in, and where; none where the game has no one spot for it. */
+    readonly place?: string;
+    readonly spot?: Spot;
     readonly tip: string;
     /** Their numbers in the cartridge, for the list of enemies. */
     readonly foes?: readonly number[];
@@ -21,6 +27,8 @@ export interface Step {
     /** The room it is done in, or the world; with the pin there that it is done at. */
     readonly place: string;
     readonly pin?: string;
+    /** In a room: the spot he is sent to, which the Map marks while the step is next. */
+    readonly spot?: Spot;
     /** Any of these marks. A step with none is never told as done: the game doesn't save it. */
     readonly over: readonly number[];
     readonly takesAll?: true;
@@ -58,18 +66,22 @@ const BEFORE: readonly Chapter[] = [
                 id: 'step-town',
                 title: 'Walk through the town to the mine',
                 place: 'map-19-0-0',
+                pin: 'way-map-19-0-0-1',
                 over: [0x12c],
                 text: 'Go north through the streets and into the mine. The town’s guards can hardly scratch the machines you ride, and one of their own commands mends them.',
             },
             {
                 id: 'step-mine',
                 title: 'Go on to the end of the mine',
-                place: 'map-41-54-4',
+                place: 'map-41-27-1',
+                spot: [42, 5],
                 over: [0x135],
                 text: 'There is one way through. Save at the first shining spot you see: that is how the game is saved in a place like this.',
                 fights: [
                     {
                         name: 'Whelk',
+                        place: 'map-41-27-1',
+                        spot: [42, 5],
                         tip: 'Hit the head only. While it is drawn in, hold back: the shell pays every blow back with lightning.',
                         foes: [256, 308],
                     },
@@ -79,13 +91,15 @@ const BEFORE: readonly Chapter[] = [
                 id: 'step-ice',
                 title: 'See what lies in the ice',
                 place: 'map-42-77-2',
+                spot: [87, 12],
                 over: [0x001],
                 text: 'Walk up to it.',
             },
             {
                 id: 'step-back-door',
                 title: 'Leave the old man’s house by the back',
-                place: 'map-30-52-24',
+                place: 'map-20-0-0',
+                spot: [38, 8],
                 over: [0x12d],
                 text: 'The front is watched. Go out at the other door, over the bridges and into the mine.',
             },
@@ -93,13 +107,17 @@ const BEFORE: readonly Chapter[] = [
                 id: 'step-stand',
                 title: 'Hold the cave with three parties',
                 place: 'map-51-4-4',
+                spot: [15, 40],
                 over: [0x003],
                 stillThere: 0x631,
                 text: 'Put a party in each way up, so that nobody gets past, and change between them with Y. It is over once their leader is beaten, so send your best against him and leave the others where they stand.',
                 fights: [
                     {
                         name: 'Marshal',
+                        place: 'map-51-4-4',
+                        spot: [15, 40],
                         tip: 'He brings two wolves. Beat them first, and heal your party in the menu before you walk into him.',
+                        foes: [100],
                     },
                 ],
             },
@@ -121,6 +139,7 @@ const BEFORE: readonly Chapter[] = [
                 id: 'step-castle-talk',
                 title: 'Look round the castle, then go back to the king',
                 place: 'map-58-95-36',
+                spot: [101, 42],
                 over: [0x006],
                 text: 'Speak to the people in both towers. One of them tells of the king’s brother. Then return to the throne.',
             },
@@ -144,11 +163,14 @@ const BEFORE: readonly Chapter[] = [
                 id: 'step-ridge',
                 title: 'Find the way over the top',
                 place: 'map-98-0-0',
+                spot: [23, 32],
                 over: [0x010],
                 text: 'Somebody is always just ahead of you. Paths that seem to end go on through the caves.',
                 fights: [
                     {
                         name: 'Vargas',
+                        place: 'map-98-0-0',
+                        spot: [23, 32],
                         tip: 'Beat his two bears first. When he is left alone with one of you, only a Blitz ends it: choose Blitz, then press left, right, left and A.',
                         foes: [259, 333],
                     },
@@ -165,7 +187,8 @@ const BEFORE: readonly Chapter[] = [
             {
                 id: 'step-answer',
                 title: 'Give their leader an answer',
-                place: 'map-109-3-6',
+                place: 'map-108-0-0',
+                spot: [14, 49],
                 over: [0x017, 0x018, 0x019],
                 text: 'He waits outside, past the big room. Yes brings a Gauntlet. Refuse him three times instead and somebody gives you a Genji Glove, which lets one of you hold two weapons.',
             },
@@ -173,11 +196,14 @@ const BEFORE: readonly Chapter[] = [
                 id: 'step-raft',
                 title: 'Take the raft down the river',
                 place: 'map-113-0-0',
+                spot: [31, 51],
                 over: [APART],
                 text: 'The raft goes by itself but for the forks. The old man must not fall, or the game is over: put him in the back row, and let him heal, which costs him nothing.',
                 fights: [
                     {
                         name: 'Ultros',
+                        place: 'map-114-0-0',
+                        spot: [6, 15],
                         tip: 'Weak to fire and lightning, and at home in water. He is after whoever is weakest, so keep everybody’s HP up.',
                         foes: [300],
                     },
@@ -199,18 +225,12 @@ const BEFORE: readonly Chapter[] = [
                 text: 'The guards at the gate don’t know you. Try the wall by the way you once left the town: something there opens.',
             },
             {
-                id: 'step-river-light',
-                title: 'Cross the floor where the light went',
-                place: 'map-49-101-7',
-                over: [0x2d8],
-                text: 'Watch the light all the way before you take a step, then walk just as it went. A wrong step costs you.',
-            },
-            {
                 id: 'step-river-house',
-                title: 'Go down to the old man’s house',
+                title: 'Go through the mine to the old man’s house',
                 place: 'map-30-52-24',
+                spot: [66, 35],
                 over: [0x021],
-                text: 'The mine leads out behind it.',
+                text: 'On the way a light shows you how to cross a floor. Watch it to the end before you take a step, then walk just as it went. The mine leads out behind the house.',
             },
         ],
     },
@@ -222,21 +242,24 @@ const BEFORE: readonly Chapter[] = [
             {
                 id: 'step-town-clothes',
                 title: 'Find a way under the rich man’s house',
-                place: 'map-78-21-34',
+                place: 'map-83-16-2',
+                spot: [35, 14],
                 over: [0x01c, 0x01d],
                 text: 'Clothes let you pass here, and you can steal them in a fight: a merchant’s, and a soldier’s. Bring the old man behind the shops the drink he wants, dressed as a merchant. The boy on his stairs then asks for a password: it is Courage.',
             },
             {
                 id: 'step-town-clock',
                 title: 'Wind the clock down in the cellar',
-                place: 'map-84-18-21',
+                place: 'map-84-4-43',
+                spot: [18, 49],
                 over: [0x10d],
                 text: 'The guard who sleeps by the cell has the key for it. Look before you leave him.',
             },
             {
                 id: 'step-town-tunnel',
                 title: 'Follow the tunnel out of the town',
-                place: 'map-87-18-21',
+                place: 'map-86-47-25',
+                spot: [52, 29],
                 over: [0x01b],
                 text: 'Several walls in here are open though they don’t look it, and there are chests behind them.',
             },
@@ -250,6 +273,8 @@ const BEFORE: readonly Chapter[] = [
                 fights: [
                     {
                         name: 'TunnelArmr',
+                        place: 'map-70-0-0',
+                        spot: [47, 38],
                         tip: 'Weak to lightning and water. Runic takes in its spells: use it each turn, and let the other one strike.',
                         foes: [260],
                     },
@@ -280,14 +305,16 @@ const BEFORE: readonly Chapter[] = [
             {
                 id: 'step-east-castle',
                 title: 'Look for anyone left in the castle',
-                place: 'map-123-1-22',
+                place: 'map-124-26-24',
+                spot: [28, 36],
                 over: [0x032],
                 text: 'Go to the king first, then to the knight’s own rooms.',
             },
             {
                 id: 'step-east-escape',
                 title: 'Break out of the camp',
-                place: 'map-117-0-0',
+                place: 'map-119-0-0',
+                spot: [36, 14],
                 over: [0x037],
                 text: 'Help the knight, then take what stands about there and make for the way out. Healing costs nothing while you ride.',
             },
@@ -302,12 +329,15 @@ const BEFORE: readonly Chapter[] = [
             {
                 id: 'step-east-train',
                 title: 'Get to the engine at the front',
-                place: 'map-140-0-0',
+                place: 'map-141-0-0',
+                spot: [32, 7],
                 over: [0x03b],
                 text: 'You can’t get off again, so go through the cars. When you are followed over the roofs, let the cars behind you go. Then stop it at the front.',
                 fights: [
                     {
                         name: 'GhostTrain',
+                        place: 'map-141-0-0',
+                        spot: [32, 7],
                         tip: 'It is undead: one Fenix Down ends it. Fire, lightning and pearl hurt it too.',
                         foes: [262],
                     },
@@ -323,6 +353,8 @@ const BEFORE: readonly Chapter[] = [
                 fights: [
                     {
                         name: 'Rizopas',
+                        place: 'map-156-0-0',
+                        spot: [13, 10],
                         tip: 'On the way down small fish come first, then this one. It is weak to lightning.',
                         foes: [340, 341],
                     },
@@ -361,11 +393,14 @@ const BEFORE: readonly Chapter[] = [
                 id: 'step-cliffs',
                 title: 'Hold the cliffs with three parties',
                 place: 'map-22-0-0',
+                spot: [19, 37],
                 over: [0x046],
                 text: 'As in the cave: a party in each way, Y to change. Give each of them somebody who can heal. It ends when the one at the back is beaten.',
                 fights: [
                     {
                         name: 'Kefka',
+                        place: 'map-22-0-0',
+                        spot: [19, 37],
                         tip: 'Runic takes in his spells. He carries an Elixir and an Ether to steal, and runs once he has had enough.',
                         foes: [330],
                     },
@@ -381,7 +416,8 @@ const BEFORE: readonly Chapter[] = [
             {
                 id: 'step-west',
                 title: 'Take the castle to the other side of the mountains',
-                place: 'map-64-22-1',
+                place: 'map-61-1-26',
+                spot: [6, 33],
                 over: [0x10c],
                 text: 'Speak to the old man by the engines, down in the castle.',
             },
@@ -395,6 +431,8 @@ const BEFORE: readonly Chapter[] = [
                 fights: [
                     {
                         name: 'Dadaluma',
+                        place: 'map-221-0-0',
+                        spot: [30, 14],
                         tip: 'Weak to poison. He heals himself and calls helpers late in the fight. He has a Jewel Ring or a Sneak Ring to steal.',
                         foes: [263],
                     },
@@ -426,6 +464,7 @@ const BEFORE: readonly Chapter[] = [
                 id: 'step-aria',
                 title: 'Learn the words, then go on stage',
                 place: 'map-238-96-1',
+                spot: [97, 7],
                 over: [0x056],
                 text: 'Read the pages in the dressing room more than once: on stage you choose the next line yourself. Too many wrong ones and you start the evening over.',
             },
@@ -433,12 +472,15 @@ const BEFORE: readonly Chapter[] = [
                 id: 'step-rafters',
                 title: 'Get up above the stage in time',
                 place: 'map-235-0-0',
+                spot: [15, 7],
                 over: [0x111],
                 stillThere: 0x34b,
                 text: 'You have five minutes, once you have told the man in charge about the letter. Ask by the switches at the right end of the hall, and pull the one farthest right. Rats on the beams cost time, so go round them.',
                 fights: [
                     {
                         name: 'Ultros',
+                        place: 'map-235-0-0',
+                        spot: [15, 7],
                         tip: 'As on the river: fire and lightning. He turns some of you into imps; Green Cherry undoes it.',
                         foes: [301],
                     },
@@ -447,7 +489,8 @@ const BEFORE: readonly Chapter[] = [
             {
                 id: 'step-gambler',
                 title: 'Talk the owner of the airship round',
-                place: 'map-7-3-28',
+                place: 'map-7-7-1',
+                spot: [12, 8],
                 over: [0x05d, 0x05e],
                 text: 'Look about on board before you go on.',
             },
@@ -467,6 +510,8 @@ const BEFORE: readonly Chapter[] = [
                 fights: [
                     {
                         name: 'Ifrit and Shiva',
+                        place: 'map-264-1-1',
+                        spot: [3, 8],
                         tip: 'They change places. Ifrit is weak to ice and drinks fire, Shiva the other way round. Plain blows are safe on both.',
                         foes: [264, 265],
                     },
@@ -475,12 +520,15 @@ const BEFORE: readonly Chapter[] = [
             {
                 id: 'step-lab',
                 title: 'Go through to the end of the laboratory',
-                place: 'map-273-22-46',
+                place: 'map-272-2-45',
+                spot: [9, 51],
                 over: [0x069],
                 text: 'Save before the last room, and be ready for more than one fight after it: the way out is a ride.',
                 fights: [
                     {
                         name: 'Number 024',
+                        place: 'map-273-22-46',
+                        spot: [25, 51],
                         tip: 'What it is weak to keeps changing. Strike with what has no element. It has a Rune Edge or a Drainer to steal.',
                         foes: [266],
                     },
@@ -501,6 +549,8 @@ const BEFORE: readonly Chapter[] = [
                 fights: [
                     {
                         name: 'The two Cranes',
+                        place: 'map-240-1-0',
+                        spot: [52, 40],
                         tip: 'One takes in fire and the other lightning. Water hurts both; with fire or lightning, mind which one you aim at.',
                         foes: [269, 270],
                     },
@@ -547,7 +597,8 @@ const BEFORE: readonly Chapter[] = [
             {
                 id: 'step-dinner',
                 title: 'Sit down to dinner',
-                place: 'map-250-7-7',
+                place: 'map-251-70-7',
+                spot: [80, 20],
                 over: [0x07d],
                 text: 'Be polite, stay on the matter, and remember which question you asked first: you will be asked. What you get at the end depends on the soldiers and on your answers.',
             },
@@ -576,12 +627,15 @@ const BEFORE: readonly Chapter[] = [
             {
                 id: 'step-fire',
                 title: 'Stay at the inn, then go into the burning house',
-                place: 'map-351-0-22',
+                place: 'map-351-39-36',
+                spot: [46, 53],
                 over: [0x090],
                 text: 'The flames walk about, and each is a fight you can go round. They fear ice. Several doors lead nowhere good.',
                 fights: [
                     {
                         name: 'FlameEater',
+                        place: 'map-351-39-36',
+                        spot: [46, 53],
                         tip: 'Weak to ice, and it takes in fire. An Ice Rod used as an item in the fight does a great deal; the village sells them.',
                         foes: [278],
                     },
@@ -597,6 +651,8 @@ const BEFORE: readonly Chapter[] = [
                 fights: [
                     {
                         name: 'Ultros',
+                        place: 'map-371-0-0',
+                        spot: [15, 22],
                         tip: 'Fire and lightning, as before, but he has far more HP by now.',
                         foes: [302],
                     },
@@ -625,11 +681,15 @@ const BEFORE: readonly Chapter[] = [
                 fights: [
                     {
                         name: 'Ultros and Chupon',
+                        place: 'map-10-0-0',
+                        spot: [22, 6],
                         tip: 'Ultros is weak to fire, which Chupon takes in. Chupon ends the fight by himself.',
                         foes: [303, 360],
                     },
                     {
                         name: 'Air Force',
+                        place: 'map-10-0-0',
+                        spot: [22, 6],
                         tip: 'All of it is weak to lightning and water. Break the two guns first. While the small Speck floats there it swallows spells, so use none.',
                         foes: [275, 325, 326, 327],
                     },
@@ -639,16 +699,21 @@ const BEFORE: readonly Chapter[] = [
                 id: 'step-sky',
                 title: 'Reach the middle, and get back in time',
                 place: 'map-394-0-0',
+                spot: [60, 15],
                 over: [TURNED],
                 text: 'The ground shifts as you step, and there are ways back to the ship until near the end. When the clock runs, get to the edge by the ship and wait there until it shows five seconds: somebody is still on the way.',
                 fights: [
                     {
                         name: 'AtmaWeapon',
+                        place: 'map-394-0-0',
+                        spot: [60, 15],
                         tip: 'It lives by its MP too: Rasp and Osmose can end it. It has a Ribbon or an Elixir to steal.',
                         foes: [279],
                     },
                     {
                         name: 'Nerapa',
+                        place: 'map-393-0-0',
+                        spot: [108, 15],
                         tip: 'It starts by counting your party down. Weak to ice, lightning and pearl.',
                         foes: [280],
                     },
@@ -666,7 +731,8 @@ const AFTER: readonly Chapter[] = [
             {
                 id: 'step-fish',
                 title: 'Look after the old man',
-                place: 'map-396-0-0',
+                place: 'map-397-83-32',
+                spot: [100, 38],
                 over: [0x0b3, 0x0b4],
                 text: 'He needs fish from the beach. The quick ones do him good and the slow ones harm, so leave those. Give him one after the other, without long waits.',
             },
@@ -696,6 +762,8 @@ const AFTER: readonly Chapter[] = [
                 fights: [
                     {
                         name: 'Phunbaba',
+                        place: 'map-154-39-37',
+                        spot: [52, 58],
                         tip: 'Weak to poison, and he takes in lightning. This fight need not be won.',
                         foes: [362],
                     },
@@ -721,11 +789,14 @@ const AFTER: readonly Chapter[] = [
                 id: 'step-engine',
                 title: 'Free the engine under the castle',
                 place: 'map-64-22-1',
+                spot: [29, 16],
                 over: [0x0c6],
                 text: 'Go down from the cells to the engine room, and heal before the last door.',
                 fights: [
                     {
                         name: 'Tentacles',
+                        place: 'map-64-22-1',
+                        spot: [29, 16],
                         tip: 'Four of them, and no two take the same spells: one takes in fire, one ice, one lightning and one earth. They grab whoever is slow, so haste helps.',
                         foes: [283, 316, 317, 318],
                     },
@@ -749,6 +820,8 @@ const AFTER: readonly Chapter[] = [
                 fights: [
                     {
                         name: 'Dullahan',
+                        place: 'map-299-89-4',
+                        spot: [100, 14],
                         tip: 'Weak to fire, and he takes in ice. He has a Genji Glove to steal.',
                         foes: [284],
                     },
@@ -783,6 +856,8 @@ const AFTER: readonly Chapter[] = [
                 fights: [
                     {
                         name: 'Inferno',
+                        place: 'map-410-22-8',
+                        spot: [31, 18],
                         tip: 'Weak to lightning, and it takes in fire. The arms come back, so strike the body.',
                         foes: [268, 321, 322],
                     },
@@ -793,16 +868,22 @@ const AFTER: readonly Chapter[] = [
                     },
                     {
                         name: 'Doom',
+                        place: 'map-355-57-1',
+                        spot: [64, 12],
                         tip: 'Weak to pearl. It takes in ice and poison.',
                         foes: [295],
                     },
                     {
                         name: 'Goddess',
+                        place: 'map-354-5-25',
+                        spot: [12, 32],
                         tip: 'She takes in lightning and pearl, and can turn your own people on each other.',
                         foes: [296],
                     },
                     {
                         name: 'Poltrgeist',
+                        place: 'map-334-0-0',
+                        spot: [30, 16],
                         tip: 'Weak to poison. It takes in fire and wind.',
                         foes: [297],
                     },
@@ -812,11 +893,14 @@ const AFTER: readonly Chapter[] = [
                 id: 'step-top',
                 title: 'Go up to the top',
                 place: 'map-337-0-0',
+                spot: [8, 6],
                 over: [],
                 text: 'Choose the order everybody fights in, strongest first: whoever has fallen when a part ends is replaced by the next in the line. The game doesn’t save after this.',
                 fights: [
                     {
                         name: 'Kefka',
+                        place: 'map-337-0-0',
+                        spot: [8, 6],
                         tip: 'Three parts come before him, and each is weak to something else. He himself is weak to nothing, and can bring everybody down to 1 HP: heal all at once after it.',
                     },
                 ],

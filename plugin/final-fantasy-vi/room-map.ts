@@ -3,7 +3,7 @@ import { shapeOf, UNITS_A_TILE } from '../console/outline.js';
 import { OUTLINE } from './colours.js';
 import { sheetOf, TILE_PX, tileAt, type FieldMap, type Layer } from './field.js';
 import type { MapOnFile, Place } from './gazetteer.js';
-import { Painter } from './paint.js';
+import { ENCODING, Painter } from './paint.js';
 import { toWorld } from './places.js';
 import { fullName, pinsOf } from './room-pins.js';
 import type { Rom } from './rom.js';
@@ -16,7 +16,6 @@ import { isGround, type Room, type Rooms } from './rooms.js';
 
 const HYSTERESIS_MS = 200;
 const RGBA = 4;
-export const ENCODING = { format: 'webp', lossless: true } as const;
 export const UNITS_A_PX = UNITS_A_TILE / TILE_PX;
 
 const KEEPS_TO_THE_GROUND = 16;

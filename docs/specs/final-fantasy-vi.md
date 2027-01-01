@@ -27,6 +27,15 @@ proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
 - **FFVI-13** A save point is marked.
 - **FFVI-14** On a world, each place to go into is marked. One the story moves, or puts another map
   in the place of, is marked only as it now is.
+- **FFVI-61** Each step of the story that ends in one spot has its mark there, ringed while it is next, in the room or on the
+  World Map that Next opens. The spot is one the cartridge's own scripts use: somebody stands there, or stepping there
+  does something. A step with no one spot has no mark.
+- **FFVI-62** Whoever the story or an errand fights is marked where the fight begins, with their own picture and how to beat
+  them, from when he comes to it. Before that nothing says a fight is there. Once won it is ticked.
+- **FFVI-63** What the story never asks for is marked where it ends, from when it can be done. Missions opens the place on the
+  World Map while he is out there, and the spot itself once he is not.
+- **FFVI-64** Whoever has something to say is marked where the game first stands them, while they are there. The layer is off
+  until he asks for it.
 
 ## What is read
 

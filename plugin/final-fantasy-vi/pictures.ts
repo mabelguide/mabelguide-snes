@@ -4,7 +4,7 @@ import { ROM } from './addresses.js';
 import { ALL_SIGNS, signPictureId } from './kinds.js';
 import { ESPER_NAMES, EVERYBODY } from './names.js';
 import type { Rom } from './rom.js';
-import { ENCODING } from './room-map.js';
+import { ENCODING } from './paint.js';
 
 /*
  * The game's own drawings of enemies, espers and faces, from the player's cartridge. An enemy or an
@@ -114,6 +114,8 @@ function faceOf(rom: Rom, face: number): Picture {
 }
 
 export const foePictureId = (foe: number): string => `foe-${foe}`;
+/** The same one as a mark on the Map. */
+export const bossPictureId = (foe: number): string => `boss-${foe}`;
 export const esperPictureId = (esper: number): string => `esper-${esper}`;
 export const facePictureId = (face: number): string => `face-${face}`;
 
@@ -153,8 +155,12 @@ function signPicture(rom: Rom, sign: number): Picture {
 
 const FACES = new Set([...EVERYBODY.values()].flatMap(({ face }) => face ?? []));
 
-/** The faces of those who can be in the party, the espers, and the little pictures of the kinds of things. */
-export const iconsOf = (rom: Rom): AssetOutput[] => [
+/** The faces of those who can be in the party, the espers, whom the story fights, and the little pictures of the kinds of things. */
+export const iconsOf = (rom: Rom, bosses: readonly number[]): AssetOutput[] => [
+    ...bosses.flatMap(foe => {
+        const picture = standing(rom, foe);
+        return picture ? [output(bossPictureId(foe), 'icon', picture)] : [];
+    }),
     ...[...FACES].map(face => output(facePictureId(face), 'icon', faceOf(rom, face))),
     ...ESPER_NAMES.flatMap((_, esper) => {
         const picture = standing(rom, FOES + esper);

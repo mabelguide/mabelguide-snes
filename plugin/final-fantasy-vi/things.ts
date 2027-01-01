@@ -211,6 +211,38 @@ export function shopsOf(rom: Rom, map: number): Shop[] {
     });
 }
 
+export interface Talker extends Spot {
+    /** their place in the map's list */
+    readonly number: number;
+    /** the game has a mark for each: they stand there while it is set */
+    readonly hereWhen: Condition;
+}
+
+/* an order that shows words: and stops for them to be read, or goes on */
+const SAYS: ReadonlySet<number> = new Set([0x48, 0x4b]);
+/* marks of who is there come after those of the story */
+const FIRST_WHO = 0x300;
+/* drawings past these are of things, not of people */
+const DRAWN_PEOPLE = 0x40;
+
+/** Everybody who has something to say, but who sells. */
+export function talkersOf(rom: Rom, map: number): Talker[] {
+    return [...recordsOf(rom, ROM.people, map, PERSON_BYTES)].flatMap((at, number) => {
+        const script = rom.long(at) & 0x3ffff;
+        let first = ROM.scripts + script;
+        while (rom.byte(first) === IF) first += IF_BYTES;
+        if (!SAYS.has(rom.byte(first)) || rom.byte(at + 6) >= DRAWN_PEOPLE) return [];
+        return [
+            {
+                number,
+                x: rom.byte(at + 4) & 0x7f,
+                y: rom.byte(at + 5) & 0x3f,
+                hereWhen: isMarked(EVENTS_SET, FIRST_WHO + ((rom.word(at + 2) >> 6) & 0x3ff)),
+            },
+        ];
+    });
+}
+
 /** Everyone the game stands on a map at some time: a room with one of them in it is used. */
 export const peopleOf = (rom: Rom, map: number): Spot[] =>
     [...recordsOf(rom, ROM.people, map, PERSON_BYTES)].map(at => ({

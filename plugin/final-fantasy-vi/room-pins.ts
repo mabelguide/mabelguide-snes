@@ -7,7 +7,8 @@ import { PIN_CATEGORIES } from './pin-categories.js';
 import { toWorld, WORLD_IDS } from './places.js';
 import type { Rom } from './rom.js';
 import { roomAt } from './rooms.js';
-import { chestsOf, shopsOf, triggersOf } from './things.js';
+import { STEP_WAYS, storyPinsIn } from './story-pins.js';
+import { chestsOf, shopsOf, talkersOf, triggersOf } from './things.js';
 
 /* What a room's map marks: the ways out of it, its chests, its shops and where one can save. */
 
@@ -68,13 +69,19 @@ function exitPins(place: Place): MapLandmark[] {
         if (group) group.doors.push(door);
         else groups.push({ key: way.key, way, doors: [door] });
     }
-    return groups.map(({ way: { key: _key, ...way }, doors }, i) => ({
-        id: `way-${place.id}-${i + 1}`,
-        ...way,
-        world: middleOfDoors(doors),
-        kind: 'exit',
-        category: PIN_CATEGORIES.ways,
-    }));
+    return groups.map(({ way: { key: _key, ...way }, doors }, i) => {
+        const id = `way-${place.id}-${i + 1}`;
+        return {
+            id,
+            ...way,
+            world: middleOfDoors(doors),
+            kind: 'exit',
+            category: PIN_CATEGORIES.ways,
+            ...(STEP_WAYS.has(id)
+                ? { goal: { locationId: place.id, pinId: id, always: true } }
+                : {}),
+        };
+    });
 }
 
 /* a doorway is this many tiles deep at the most: what is more goes round a place */
@@ -102,7 +109,21 @@ export function pinsOf(rom: Rom, { field, rooms }: MapOnFile, place: Place): Map
     const isHere = ({ x, y }: { x: number; y: number }): boolean =>
         roomAt(rooms, x, y) === place.room;
     const { map } = place;
+    const story = storyPinsIn(place.id);
+    const isTold = ({ x, y }: { x: number; y: number }): boolean =>
+        story.some(({ spot }) => spot[0] === x && spot[1] === y);
     return [
+        ...story.map(({ spot: [x, y], pin }): MapLandmark => ({ ...pin, world: middleOf(x, y) })),
+        ...talkersOf(rom, map)
+            .filter(who => isHere(who) && !isTold(who))
+            .map(({ x, y, number, hereWhen }): MapLandmark => ({
+                id: `person-${map}-${number}`,
+                label: 'Somebody to talk to',
+                world: middleOf(x, y),
+                kind: 'npc',
+                category: PIN_CATEGORIES.people,
+                hiddenWhen: { not: hereWhen },
+            })),
         ...exitPins(place),
         ...chestsOf(rom, map)
             .filter(isHere)

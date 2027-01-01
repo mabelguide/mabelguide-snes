@@ -43,6 +43,9 @@ the same program.
   in the way, and the doors.
 - **World Map**: each world, 4096 by 4096 pixels from straight above.
 - **Pins:** ways out, chests, save points, shops. A castle that moves is marked where it is.
+- **The story's pins:** where the next step ends; whoever is fought, with their picture and how to beat them, once he has come to
+  it; and each errand, lost friend and dragon, once it can be done. Each spot is one the cartridge's own scripts use.
+- **People** who have something to say, where the game first stands them. This layer is off until he turns it on.
 - **Our own names:** 190 rooms have none in the game (the airship, places only the story leads to). `areas.ts` names their
   maps by what they are part of, from the doors, scripts and people in them.
 
@@ -62,9 +65,11 @@ they are in, and the enemies already fought.
 
 - **Not shown:** the current between the worlds, and ways in the story opens by other scripts than the usual one.
 - **Not shown:** mist, clouds and branches that go by in front of a place: they would hide it. Moving water and lights stand still.
-- **Not shown:** where people and story enemies stand, how far a spell is learned, who knows which, the names the player gave.
+- **Not shown:** where somebody has walked to since, how far a spell is learned, who knows which, the names the player gave.
 - **Not shown:** about 30 enemies the save keeps no mark for and no step tells of, those of the last fights among them: they
   aren't listed.
+- **Not shown:** a mark for six steps with no one spot (the three roads, the last tower with three parties), two of the story's fights, and two
+  errands that are met by chance.
 - **Can be wrong:** an enemy met only on the way to an ending the save doesn't keep (the last fights) stays unnamed.
 - **Can be wrong:** at the very end the game doesn't save, so its last step never ticks.
 - **Can be wrong:** two of the story's fights, both up in the air, come seconds after the only
@@ -94,7 +99,7 @@ What is known, and how:
 | Maps, layers, colours, tile behaviours, packing | The cartridge: all 415 maps unpack, and every picture was looked at | Good |
 | Doors, chests, people, triggers, shops, names of places | The cartridge: every chest lies in a room, and all but 3 of the doors between rooms lead to one | Good |
 | Names, pictures and numbers of enemies, espers, things and spells; who comes where | The cartridge: 424 pictures looked at, none of them noise | Good |
-| The story's marks and their order | The disassembly alone: which script sets each | Fair |
+| The story's marks and their order | The cartridge: its scripts followed from everybody and every spot that starts one. Each step but the last, which the game never saves, has a mark that something in play sets | Good; the order not yet on a whole playthrough |
 | Which script leaves a friend behind for good | The cartridge: one place in it alone sets that mark | Good |
 | Guests' names and faces | The cartridge's own list of names; the faces of two of them beside the game's menu | Good |
 | What the running game says | "What the runs proved" | Good |

@@ -248,7 +248,17 @@ export function madeUpCartridge(): Uint8Array {
     /* into the cave while the mark 0x10b is clear, else into the town */
     put(0xca0500, [0xb0, ...word(0x010b), ...long(0x900), 0xd2, ...word(TOWN), 10, 4]);
     put(0xca0900, [0xd2, ...word(CAVE), 5, 5]);
-    records(0xc41a10, 0xc41a10, { [TOWN]: [...long(0x700), 0, 11, 3, 0, 0, 0] });
+    records(0xc41a10, 0xc41a10, {
+        [TOWN]: [
+            ...[...long(0x700), 0, 11, 3, 0, 0, 0],
+            /* one who talks while the mark 0x305 is set, one who says nothing, and a thing that does */
+            ...[...long(0x780 | (1 << 22)), 1, 10, 3, 0, 0, 0],
+            ...[...long(0x700 - 1), 0, 9, 3, 0, 0, 0],
+            ...[...long(0x780), 0, 9, 4, 101, 0, 0],
+        ],
+    });
+    put(0xca06ff, [0xfe]);
+    put(0xca0780, [0x4b, 1, 0, 0xfe]);
     /* a keeper who says something else once the mark 5 is set */
     put(0xca0700, [0xc0, ...word(0x8005), ...long(0x800), 0x9b, 2]);
     put(0xc47ac0 + 2 * 9, [3, 232, 0, ...new Array<number>(6).fill(0xff)]);

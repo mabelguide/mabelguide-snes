@@ -415,7 +415,7 @@ describe('what he has', () => {
     });
 
     it('FFVI-60: what the core waits for as it loads the plugin stays small', () => {
-        const MOST_LETTERS = 290 * 1024;
+        const MOST_LETTERS = 330 * 1024;
         expect(JSON.stringify(pack.catalogue).length).toBeLessThan(MOST_LETTERS);
     });
 

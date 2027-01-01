@@ -3,6 +3,8 @@ import { ROM } from './addresses.js';
 import { TILE_PX, type FieldMap } from './field.js';
 import type { Rom } from './rom.js';
 
+export const ENCODING = { format: 'webp', lossless: true } as const;
+
 /*
  * A map's tiles as the picture chip puts them on the screen: three layers, each tile of them in front
  * or behind by its own bit, and some of them added to what is under them (glass, light, mist).

@@ -2,14 +2,14 @@ import type { Catalogue, CatalogueMission, Condition } from '@mabelguide/sdk';
 import { FIRST_ESPERS, happened, isOpened, isWithHim, isWorn } from './flags.js';
 import { ITEM_NAMES } from './names.js';
 import { WORLD_IDS } from './places.js';
-import { SHIP_AGAIN, TURNED } from './steps.js';
+import { SHIP_AGAIN, TURNED, type Spot } from './steps.js';
 
 /*
  * What the story never asks for, and which mark in the save says it is done. A title names a place
  * people talk of, never who is there: that is told by finding them.
  */
 
-interface Side {
+export interface Side {
     /** Never changes once released. */
     readonly id: string;
     readonly title: string;
@@ -25,8 +25,13 @@ interface Side {
     readonly lost?: Condition;
     /** Its pin on World Map 1 or 2. */
     readonly pin?: string;
+    /** The room it is done in, and who or what is there to go to. */
+    readonly place?: string;
+    readonly spot?: Spot;
     /** Whom it is fought against: their numbers in the cartridge. */
     readonly foes?: readonly number[];
+    /** The spot is of whom he looks for, past the fight: that one is by chance, or nowhere. */
+    readonly fightIsElsewhere?: true;
 }
 
 /* in the bag, or on somebody: what is worn isn't in the bag */
@@ -71,6 +76,8 @@ const errands: readonly Side[] = [
         from: FALLS,
         lost: GONE,
         pin: 'place-0-157-220-115',
+        place: 'map-165-7-8',
+        spot: [15, 14],
     },
     {
         id: 'clock',
@@ -81,6 +88,7 @@ const errands: readonly Side[] = [
         detail: 'Everybody in that town lies about the time, so each hour they name is wrong. What nobody names is right: 6:10:50.',
         done: isOpened(CLOCK),
         from: THIEVES,
+        pin: 'place-0-221-21-92',
     },
     {
         id: 'thief',
@@ -105,6 +113,9 @@ const errands: readonly Side[] = [
         detail: 'What is offered changes each time. Leave and come in again until a stone comes up, and let the toys go.',
         done: { all: [happened(0x16c), happened(0x16d)] },
         from: AIRSHIP,
+        pin: 'place-0-198-27-130',
+        place: 'map-200-7-7',
+        spot: [19, 24],
     },
     {
         id: 'tzen-stone',
@@ -115,6 +126,9 @@ const errands: readonly Side[] = [
         detail: 'He is hard to see. Walk along the trees and press A.',
         done: happened(0x27c),
         from: AIRSHIP,
+        pin: 'place-0-306-119-149',
+        place: 'map-306-0-0',
+        spot: [29, 3],
     },
 ];
 
@@ -128,6 +142,8 @@ const others: readonly Side[] = [
         done: foundAgain(5),
         from: AFTER,
         pin: 'place-1-305-130-179',
+        place: 'map-305-0-0',
+        spot: [15, 8],
     },
     {
         id: 'broken-village',
@@ -139,6 +155,8 @@ const others: readonly Side[] = [
         done: foundAgain(0),
         from: AFTER,
         pin: 'place-1-158-237-135',
+        place: 'map-154-39-37',
+        spot: [52, 58],
     },
     {
         id: 'letters-from-zozo',
@@ -150,6 +168,8 @@ const others: readonly Side[] = [
         done: foundAgain(2),
         from: AFTER,
         pin: 'place-1-221-43-130',
+        place: 'map-180-33-50',
+        spot: [44, 55],
     },
     {
         id: 'cave-on-the-plain',
@@ -161,6 +181,8 @@ const others: readonly Side[] = [
         done: happened(CAVE),
         from: AFTER,
         pin: 'place-1-353-207-89',
+        place: 'map-353-36-4',
+        spot: [59, 18],
     },
     {
         id: 'striker',
@@ -173,6 +195,8 @@ const others: readonly Side[] = [
         lost: DIED,
         from: MOVED_ON,
         pin: 'place-1-413-50-17',
+        place: 'map-413-16-0',
+        spot: [23, 4],
     },
     {
         id: 'painter',
@@ -185,6 +209,8 @@ const others: readonly Side[] = [
         /* she lay in the cave herself if he died: till she has moved on, the pictures are only pictures */
         from: { all: [AFTER, { any: [{ not: DIED }, MOVED_ON] }] },
         pin: 'place-1-198-34-156',
+        place: 'map-208-68-6',
+        spot: [75, 14],
     },
     {
         id: 'marching',
@@ -196,6 +222,8 @@ const others: readonly Side[] = [
         done: foundAgain(7),
         from: AFTER,
         pin: 'place-1-362-160-126',
+        place: 'map-362-0-0',
+        spot: [8, 12],
     },
     {
         id: 'star-mountains',
@@ -206,6 +234,8 @@ const others: readonly Side[] = [
         detail: 'Fly in and put two parties together. They open the way for each other by standing on switches. A red dragon in here fears ice and water.',
         done: foundAgain(1),
         from: AFTER,
+        place: 'map-313-0-5',
+        spot: [6, 53],
     },
     {
         id: 'wild-again',
@@ -226,6 +256,8 @@ const others: readonly Side[] = [
         done: foundAgain(10),
         from: AFTER,
         pin: 'place-1-32-115-33',
+        place: 'map-44-95-40',
+        spot: [121, 46],
     },
     {
         id: 'white-cave',
@@ -238,16 +270,21 @@ const others: readonly Side[] = [
         done: foundAgain(13),
         from: foundAgain(10),
         pin: 'place-1-32-115-33',
+        place: 'map-283-49-4',
+        spot: [57, 15],
     },
     {
         id: 'swallowed',
         foes: [369],
+        fightIsElsewhere: true,
         title: 'Let yourself be swallowed',
         section: OTHERS,
         where: 'A small island in the north-east',
         detail: 'Fight there and let the big worm take everybody, one after the other. Inside, time your steps under the falling roof.',
         done: foundAgain(12),
         from: AFTER,
+        place: 'map-278-2-1',
+        spot: [8, 5],
     },
 ];
 
@@ -263,6 +300,8 @@ const deeper: readonly Side[] = [
         done: happened(0x2af),
         from: AFTER,
         pin: 'place-1-127-140-20',
+        place: 'map-127-0-0',
+        spot: [7, 11],
     },
     {
         id: 'locked-houses',
@@ -275,6 +314,8 @@ const deeper: readonly Side[] = [
         done: happened(0x0b6),
         from: AFTER,
         pin: 'place-1-32-115-33',
+        place: 'map-24-42-43',
+        spot: [43, 50],
     },
     {
         id: 'frozen',
@@ -287,6 +328,8 @@ const deeper: readonly Side[] = [
         done: happened(0x29e),
         from: AFTER,
         pin: 'place-1-32-115-33',
+        place: 'map-35-0-0',
+        spot: [9, 14],
     },
     {
         id: 'castle-dream',
@@ -300,6 +343,8 @@ const deeper: readonly Side[] = [
         done: happened(0x0da),
         from: foundAgain(2),
         pin: 'place-1-285-171-75',
+        place: 'map-126-19-1',
+        spot: [25, 11],
     },
     {
         id: 'rising-rock',
@@ -313,6 +358,8 @@ const deeper: readonly Side[] = [
         done: happened(0x19c),
         from: foundAgain(7),
         pin: 'place-1-405-249-223',
+        place: 'map-405-16-1',
+        spot: [23, 5],
     },
     {
         id: 'halfway',
@@ -323,6 +370,8 @@ const deeper: readonly Side[] = [
         detail: 'Take the castle from one side to the other until it stops halfway and you are asked. The way leads to a castle much older than this one.',
         done: happened(0x0c8),
         from: AFTER,
+        place: 'map-406-23-5',
+        spot: [33, 11],
     },
     {
         id: 'queen',
@@ -333,6 +382,8 @@ const deeper: readonly Side[] = [
         detail: 'Stand before the right-hand throne, take five steps down and press A. The stairs that open are somewhere else in the castle.',
         done: happened(0x2dd),
         from: happened(0x0c8),
+        place: 'map-408-44-36',
+        spot: [52, 41],
     },
     {
         id: 'magic-tower',
@@ -345,6 +396,8 @@ const deeper: readonly Side[] = [
         done: happened(0x2db),
         from: AFTER,
         pin: 'place-1-362-160-126',
+        place: 'map-364-0-0',
+        spot: [8, 8],
     },
     {
         id: 'sky-hunter',
@@ -371,89 +424,130 @@ const deeper: readonly Side[] = [
     },
 ];
 
-/* each is there until it is beaten: the game hides it by a mark of its own, once it can be met */
-const dragon = (
-    id: string,
-    where: string,
-    there: number,
-    standing: number,
-    foe: number,
-    detail: string,
-    from: Condition = AFTER,
-): Side => ({
+interface Dragon extends Pick<Side, 'detail' | 'pin' | 'place' | 'spot'> {
+    readonly id: string;
+    readonly where: string;
+    readonly foe: number;
+    /** a mark that it can be met, and the one the game hides it by once it is beaten */
+    readonly there: number;
+    readonly standing: number;
+    readonly from?: Condition;
+}
+const dragon = ({ id, where, foe, there, standing, from = AFTER, ...told }: Dragon): Side => ({
     id: `dragon-${id}`,
     title: `The dragon in ${where}`,
     foes: [foe],
     section: DRAGONS,
     where,
-    detail,
+    ...told,
     done: { all: [happened(there), { not: happened(standing) }] },
     from,
 });
 const dragons: readonly Side[] = [
-    dragon(
-        'narshe',
-        'Narshe',
-        TURNED,
-        0x695,
-        329,
-        'On the cliffs. Weak to fire, and it takes in ice.',
-    ),
-    dragon('zozo', 'Mt. Zozo', 0x29a, 0x686, 331, 'Weak to lightning, and it takes in wind.'),
-    dragon(
-        'opera',
-        'the Opera House',
-        SHIP_AGAIN,
-        0x387,
-        332,
-        'On the stage. Weak to wind and water.',
-    ),
-    dragon(
-        'fanatics',
-        'Fanatics’ Tower',
-        TURNED,
-        0x694,
-        36,
-        'Only magic works there. It uses pearl.',
-    ),
-    dragon(
-        'phoenix',
-        'Phoenix Cave',
-        0x2d0,
-        0x69c,
-        339,
-        'Weak to ice and water, and it takes in fire.',
-    ),
-    dragon(
-        'ancient',
-        'the Ancient Castle',
-        0x2df,
-        0x6a1,
-        338,
-        'Weak to lightning, and it takes in water.',
-        happened(0x2df),
-    ),
-    dragon(
-        'tower-gold',
-        'the Tower, on one way',
-        TURNED,
-        0x6b3,
-        336,
-        'Weak to water, and it takes in lightning.',
-        happened(0x2be),
-    ),
-    dragon(
-        'tower-skull',
-        'the Tower, on another way',
-        TURNED,
-        0x6b4,
-        337,
-        'Weak to fire and pearl. It is undead.',
-        happened(0x2be),
-    ),
+    dragon({
+        id: 'narshe',
+        where: 'Narshe',
+        foe: 329,
+        detail: 'On the cliffs. Weak to fire, and it takes in ice.',
+        there: TURNED,
+        standing: 0x695,
+        pin: 'place-1-32-115-33',
+        place: 'map-34-0-0',
+        spot: [22, 20],
+    }),
+    dragon({
+        id: 'zozo',
+        where: 'Mt. Zozo',
+        foe: 331,
+        detail: 'Weak to lightning, and it takes in wind.',
+        there: 0x29a,
+        standing: 0x686,
+        pin: 'place-1-221-43-130',
+        place: 'map-179-35-1',
+        spot: [47, 6],
+    }),
+    dragon({
+        id: 'opera',
+        where: 'the Opera House',
+        foe: 332,
+        detail: 'On the stage. Weak to wind and water.',
+        there: SHIP_AGAIN,
+        standing: 0x387,
+        pin: 'place-1-237-31-183',
+        place: 'map-232-112-23',
+        spot: [118, 27],
+    }),
+    dragon({
+        id: 'fanatics',
+        where: 'Fanatics’ Tower',
+        foe: 36,
+        detail: 'Only magic works there. It uses pearl.',
+        there: TURNED,
+        standing: 0x694,
+        pin: 'place-1-362-160-126',
+        place: 'map-368-3-1',
+        spot: [5, 9],
+    }),
+    dragon({
+        id: 'phoenix',
+        where: 'Phoenix Cave',
+        foe: 339,
+        detail: 'Weak to ice and water, and it takes in fire.',
+        there: 0x2d0,
+        standing: 0x69c,
+        place: 'map-315-0-2',
+        spot: [20, 46],
+    }),
+    dragon({
+        id: 'ancient',
+        where: 'the Ancient Castle',
+        foe: 338,
+        detail: 'Weak to lightning, and it takes in water.',
+        there: 0x2df,
+        standing: 0x6a1,
+        from: happened(0x2df),
+        place: 'map-408-44-36',
+        spot: [52, 49],
+    }),
+    dragon({
+        id: 'tower-gold',
+        where: 'the Tower, on one way',
+        foe: 336,
+        detail: 'Weak to water, and it takes in lightning.',
+        there: TURNED,
+        standing: 0x6b3,
+        from: happened(0x2be),
+        place: 'map-335-76-28',
+        spot: [82, 33],
+    }),
+    dragon({
+        id: 'tower-skull',
+        where: 'the Tower, on another way',
+        foe: 337,
+        detail: 'Weak to fire and pearl. It is undead.',
+        there: TURNED,
+        standing: 0x6b4,
+        from: happened(0x2be),
+        place: 'map-354-76-28',
+        spot: [82, 33],
+    }),
 ];
 
 export const SIDES: readonly Side[] = [...errands, ...others, ...deeper, ...dragons];
+
+/** Its mark in the room it is done in. */
+export const sidePin = ({ id }: Side): string => `side-${id}`;
+
+/* out in the world, the place on it; in the place, the spot itself */
+function marksOf(side: Side): NonNullable<CatalogueMission['pins']> {
+    const world = side.pin && {
+        locationId: WORLD_IDS[side.pin.startsWith('place-0') ? 0 : 1],
+        pinId: side.pin,
+    };
+    const room = side.place && { locationId: side.place, pinId: sidePin(side) };
+    if (world && room) return [{ ...world, when: { at: world.locationId } }, room];
+    return [world, room].flatMap(pin => pin || []);
+}
 
 const missionOf = (side: Side): CatalogueMission => ({
     id: `side-${side.id}`,
@@ -467,16 +561,7 @@ const missionOf = (side: Side): CatalogueMission => ({
     ...(side.needs === undefined ? {} : { needsText: side.needs }),
     ...(side.reward === undefined ? {} : { reward: side.reward }),
     ...(side.lost === undefined ? {} : { failed: side.lost }),
-    ...(side.pin === undefined
-        ? {}
-        : {
-              pins: [
-                  {
-                      locationId: WORLD_IDS[side.pin.startsWith('place-0') ? 0 : 1],
-                      pinId: side.pin,
-                  },
-              ],
-          }),
+    ...(marksOf(side).length > 0 ? { pins: marksOf(side) } : {}),
 });
 
 export const SIDE_QUESTS: Pick<Catalogue, 'missions' | 'missionSections'> = {

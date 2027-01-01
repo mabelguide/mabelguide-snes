@@ -8,6 +8,7 @@ import { foePictures, iconsOf } from './pictures.js';
 import { WORLD_IDS } from './places.js';
 import { Rom } from './rom.js';
 import { roomOutputs } from './room-map.js';
+import { BOSSES } from './story-pins.js';
 import { worldOutputs } from './world-map.js';
 
 /* What the player's cartridge gives: every room the game uses, map by map, and the two worlds. */
@@ -22,6 +23,9 @@ const isOurs = (file: InputFile): boolean => {
     const name = cartridgeNameOf(file, 'hirom');
     return name?.title === TITLE && name.checksum === CHECKSUM && name.version === VERSION;
 };
+
+/* one of each fight stands for it */
+const BOSS_PICTURES = [...new Set(BOSSES.flatMap(({ foes }) => foes.slice(-1)))];
 
 const MAP_PART = /^map-(\d+)$/;
 /* a few at a time, so that no one job takes long */
@@ -75,7 +79,7 @@ export function finalFantasyViExtractor(): AssetExtractor {
             const { rom, gazetteer } = cartridgeIn(file);
             if (id === WORLD_IDS[0]) return worldOutputs(rom, 0, gazetteer);
             if (id === WORLD_IDS[1]) return worldOutputs(rom, 1, gazetteer);
-            if (id === 'icons') return iconsOf(rom);
+            if (id === 'icons') return iconsOf(rom, BOSS_PICTURES);
             if (id === 'lists') return [listsOf(rom)];
             if (id === 'foes')
                 return [

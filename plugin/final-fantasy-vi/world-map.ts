@@ -7,8 +7,9 @@ import type { Gazetteer, Place } from './gazetteer.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { toWorld, WORLD_IDS } from './places.js';
 import type { Rom } from './rom.js';
-import { STEPS } from './steps.js';
-import { cornersOf, ENCODING, UNITS_A_PX } from './room-map.js';
+import { STEP_WAYS } from './story-pins.js';
+import { ENCODING } from './paint.js';
+import { cornersOf, UNITS_A_PX } from './room-map.js';
 import { fullName } from './room-pins.js';
 import { doorsOf } from './things.js';
 
@@ -121,12 +122,10 @@ function placePins(rom: Rom, map: 0 | 1, gazetteer: Gazetteer): MapLandmark[] {
             opensPlace: into.id,
             ...(shutWhen ? { hiddenWhen: shutWhen } : {}),
             /* always there, and ringed while the story sends him to it */
-            ...(STEP_PINS.has(pinId) ? { goal: { locationId, pinId, always: true } } : {}),
+            ...(STEP_WAYS.has(pinId) ? { goal: { locationId, pinId, always: true } } : {}),
         };
     });
 }
-
-const STEP_PINS = new Set(STEPS.flatMap(({ pin }) => (pin === undefined ? [] : [pin])));
 
 /* the same for both: that there is a second is the story's to tell */
 export const WORLD_NAME = 'World Map';

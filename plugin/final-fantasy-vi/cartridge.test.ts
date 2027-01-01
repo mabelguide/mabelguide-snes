@@ -14,11 +14,16 @@ import { US_BUILD } from './game-id.js';
 import { wearable } from './held.js';
 import { GUESTS, ITEM_NAMES, PEOPLE } from './names.js';
 import { pack } from './pack.js';
+import { Gazetteer } from './gazetteer.js';
 import { Rom } from './rom.js';
+import { roomId } from './places.js';
+import { Scripts, type Cause } from './scripts.fixtures.js';
+import { BOSSES } from './story-pins.js';
+import { STEPS, type Spot } from './steps.js';
 import { SIDES } from './side-quests.js';
 import { moments, stateWith } from './story.fixtures.js';
 import { pageLetters } from './text.js';
-import { chestsOf, doorsOf } from './things.js';
+import { chestsOf, doorsOf, peopleOf, triggersOf } from './things.js';
 
 /* Every map from your own cartridge, where it is at hand (.env.local.example). */
 
@@ -88,6 +93,68 @@ describe.runIf(ROM)('the real cartridge', () => {
         expect(clock?.holds).toBe('Chain Saw');
     });
 
+    describe('by its own scripts', () => {
+        const open = () => {
+            const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
+            const gazetteer = new Gazetteer(rom);
+            return { rom, gazetteer, scripts: new Scripts(rom, gazetteer) };
+        };
+        const isAt = (place: string, [x, y]: Spot) => (cause: Cause) =>
+            place.startsWith(`map-${cause.map}-`) && cause.x === x && cause.y === y;
+
+        it('FFVI-40: every step has an end that something in play sets', () => {
+            const { scripts } = open();
+            const never = STEPS.filter(s => !s.over.some(mark => scripts.marking(mark).length > 0));
+            expect(never.map(s => s.id)).toEqual(['step-top']);
+        });
+
+        it('FFVI-61: each step’s spot is where its mark is set, but for those where that comes later', () => {
+            const { gazetteer, scripts } = open();
+            const elsewhere = STEPS.flatMap(({ id, place, spot, over }) => {
+                if (!spot) return [];
+                const [, map] = place.split('-');
+                const room = gazetteer.placeAt(Number(map), ...spot)?.room;
+                expect(room && roomId(Number(map), room), id).toBe(place);
+                const isSet = over.some(mark => scripts.marking(mark).some(isAt(place, spot)));
+                return isSet ? [] : [id];
+            });
+            /* he speaks or steps there first, and the mark comes later; the last one has none */
+            expect(elsewhere).toEqual([
+                'step-ice',
+                'step-stand',
+                'step-castle-talk',
+                'step-raft',
+                'step-aria',
+                'step-rafters',
+                'step-sky',
+                'step-top',
+            ]);
+        });
+
+        it('FFVI-62: each fight is marked where a script begins it', () => {
+            const { scripts } = open();
+            const elsewhere = BOSSES.filter(
+                ({ place, spot, foes }) =>
+                    !foes.some(foe => scripts.fighting(foe).some(isAt(place, spot))),
+            );
+            /* the last one of all begins by an order of its own */
+            expect(elsewhere.map(b => b.id)).toEqual(['boss-top-1']);
+            expect(scripts.strayed).toHaveLength(2);
+        });
+
+        it('FFVI-61, FFVI-63: every spot has somebody at it, or does something', () => {
+            const { rom } = open();
+            const nothing = [...STEPS, ...SIDES].filter(({ place, spot }) => {
+                if (place === undefined || spot === undefined) return false;
+                const map = Number(place.split('-')[1]);
+                return ![...peopleOf(rom, map), ...triggersOf(rom, map)].some(
+                    ({ x, y }) => x === spot[0] && y === spot[1],
+                );
+            });
+            expect(nothing.map(s => s.id)).toEqual([]);
+        });
+    });
+
     it(
         'FFVI-01, FFVI-05, FFVI-10, FFVI-11: every map builds, and every way in leads to one that is drawn',
         () => {
@@ -126,12 +193,22 @@ describe.runIf(ROM)('the real cartridge', () => {
                     evaluate(pin.hiddenWhen, state, createEvaluationContext(pack.catalogue, state));
                 expect(isHidden, step.id).not.toBe('met');
             }
-            expect(SIDES.filter(s => s.pin !== undefined && !marked.has(s.pin))).toEqual([]);
+            /* FFVI-61 to FFVI-63: and so is every mark a page or a fight has in a room */
+            const sent = [
+                ...STEPS.filter(s => s.spot).map(s => s.id),
+                ...BOSSES.map(b => b.id),
+                ...(pack.catalogue.missions ?? []).flatMap(m => (m.pins ?? []).map(p => p.pinId)),
+            ];
+            expect(sent.filter(id => !marked.has(id))).toEqual([]);
+            expect(pins.filter(p => p.category === 'people').length).toBeGreaterThan(400);
 
             /* FFVI-49, FFVI-55: every face and esper that Items draws is built */
             const icons = pack.catalogue.items.flatMap(i => i.icon ?? []);
             expect(icons.length).toBeGreaterThan(PEOPLE.length + GUESTS.size);
             expect(icons.filter(id => !pictures.has(id))).toEqual([]);
+            const drawnBosses = pack.catalogue.pinRules.flatMap(r => r.icon ?? []);
+            expect(drawnBosses.length).toBeGreaterThan(40);
+            expect(drawnBosses.filter(id => !pictures.has(id))).toEqual([]);
 
             /* FFVI-47, FFVI-49: every enemy it lists has a picture, but the one that is scenery */
             const { actors } = ActorNotesFileSchema.parse(notes.get('enemies'));

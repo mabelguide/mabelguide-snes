@@ -43,7 +43,7 @@ const CHAPTER_CONDITIONS: Record<string, Condition> = Object.fromEntries(
 
 const overName = ({ id }: Step): string => `over-${id.slice('step-'.length)}`;
 /** The step is behind him; none for one the game never saves. Many ask, so it is written once. */
-const doneOf = (step: Step): Condition | undefined =>
+export const doneOf = (step: Step): Condition | undefined =>
     step.over.length === 0 ? undefined : { ref: overName(step) };
 /* listed whole: the sdk takes a chain of 16 names at most, too few to go from step to step */
 function waysPast(chapter: Chapter, step: Step): Condition {
@@ -75,7 +75,7 @@ const whenOf = ({ road }: Chapter): Condition | undefined =>
     };
 
 /** Holds once he has come to this step: the one before it is over. */
-function reached(chapter: Chapter, step: Step): Condition | undefined {
+export function reached(chapter: Chapter, step: Step): Condition | undefined {
     const before = chapter.steps[chapter.steps.indexOf(step) - 1];
     if (before) return doneOf(before);
     if (chapter.road) return whenOf(chapter);
@@ -99,12 +99,13 @@ const walkthrough: Walkthrough = {
                 const done = doneOf(step);
                 /* what lies ahead is counted, not read out */
                 const told = done ?? reached(chapter, step);
+                const pinId = step.pin ?? (step.spot && step.id);
                 return {
                     id: step.id,
                     title: step.title,
                     text: step.text,
                     locationId: step.place,
-                    ...(step.pin === undefined ? {} : { pinId: step.pin }),
+                    ...(pinId === undefined ? {} : { pinId }),
                     ...(done ? { done } : {}),
                     ...(told ? { revealWhen: told } : {}),
                 };
