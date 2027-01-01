@@ -1,4 +1,6 @@
 import { ENEMIES_REFERENCE } from './enemy-reference.js';
+import { MOVES } from './moves.js';
+import { ON_SCREEN } from './on-screen.js';
 import type { Catalogue, Manual, ReferenceEntry } from '@mabelguide/sdk';
 import { DARK_WORLD_SEEN } from './flags.js';
 import { BOTTLE_ENTRIES, TOOL_ENTRIES, WORN_ENTRIES } from './item-notes.js';
@@ -182,6 +184,7 @@ export const REFERENCE: Section[] = [
     BACKSTORY,
     SO_FAR,
     HOW_TO_PLAY,
+    MOVES,
     PEOPLE,
     { id: 'tools', title: 'Things to use', entries: TOOL_ENTRIES },
     { id: 'worn', title: 'Worn and carried', entries: WORN_ENTRIES },
@@ -192,6 +195,8 @@ export const MANUAL: Manual = {
     sections: [
         { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: 'so-far' },
         { id: 'play', title: 'How to play', kind: 'people', ref: 'how-to-play' },
+        { id: 'moves', title: 'Moves', kind: 'people', ref: 'moves' },
+        ON_SCREEN,
         { id: 'who', title: 'People', kind: 'people', ref: 'people' },
         { id: 'use', title: 'Items', kind: 'items', ref: 'tools' },
         { id: 'wear', title: 'Equipment', kind: 'items', ref: 'worn' },

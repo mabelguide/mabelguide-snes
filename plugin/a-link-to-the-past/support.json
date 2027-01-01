@@ -29,6 +29,7 @@
     "backstory",
     "so-far",
     "how-to-play",
+    "moves",
     "people",
     "tools",
     "worn",
@@ -233,17 +234,20 @@
       "state": "no"
     },
     "ref.onScreen": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2026-12-31: “is laid out as a recorded game had it, from the same save”"
     },
     "ref.howToPlay": {
       "state": "yes",
       "seen": "Held by a test, run 2026-12-31: “how to play and what came before are told from the start”"
     },
     "ref.moves": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2026-12-31: “a move is told of once he can make it, with its buttons”"
     },
     "ref.moveButtons": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “a move is told of once he can make it, with its buttons” and “each thing he holds says which button works it, but for what works by itself”"
     },
     "ref.enemies": {
       "state": "yes",

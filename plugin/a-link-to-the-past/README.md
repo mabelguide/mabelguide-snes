@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [A Link to the Past](README.md) | `SNES-THE-LEGEND-OF-ZELDA.AF0D.v0` (unit) | 2D surfaces · multi-floor | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (8), chips, wayfind UI |
+| [A Link to the Past](README.md) | `SNES-THE-LEGEND-OF-ZELDA.AF0D.v0` (unit) | 2D surfaces · multi-floor | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), chips, wayfind UI |
 
-**4 stars: 81%**
+**4 stars: 84%**
 
-Map 21 of 29, Items 8 of 8, Missions 5 of 6, Manual 9 of 14, Chat 2 of 3
+Map 21 of 29, Items 8 of 8, Missions 5 of 6, Manual 12 of 14, Chat 2 of 3
 
 Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); Level and experience (There are no levels); Optional bosses (Every boss is on the way to the end); Timeline or best results (The game has no timetable, and no table of best results)
 
@@ -61,7 +61,8 @@ place of the step you are on. Only the chapter you are in, and those behind you,
 beside the story: 18 things to trade for, find or make better, and all 24 heart pieces, each ticked by your save and
 named once you have met who or what it is about.
 
-Ref is a short manual in our own words: the story as far as you are, how to play, who you have met, and what each
+Ref is a short manual in our own words: the story as far as you are, how to play, the moves you can make
+and their buttons, what each part of the screen says, who you have met, and what each
 thing you hold is for and where it is had, with a button that shows the place on the Map. It lists every enemy, 79 kinds,
 by the place it lives in: its picture, its health, how hard its touch hits, what hurts it and what doesn't, from your cartridge.
 

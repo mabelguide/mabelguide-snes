@@ -26,6 +26,8 @@ describe('the manual', () => {
         expect(MANUAL.sections.map(s => s.title)).toEqual([
             'Story',
             'How to play',
+            'Moves',
+            'On screen',
             'People',
             'Items',
             'Equipment',
@@ -85,6 +87,31 @@ describe('the manual', () => {
         for (const { label, detail } of buttons?.rows ?? []) expect(detail, label).toBeTruthy();
         /* from the start: nobody has to earn it */
         expect(named('how-to-play', {})).toContain('buttons');
+    });
+
+    it('ALTTP-93: a move is told of once he can make it, with its buttons', () => {
+        const START = ['move-throw', 'move-pull'];
+        expect(named('moves', {})).toEqual(START);
+        expect(named('moves', { save: { 0x359: 1 } })).toEqual([...START, 'move-spin', 'move-blade-out']);
+        expect(named('moves', { save: { 0x359: 2 } })).toContain('move-beam');
+        const all = section('moves').entries;
+        expect(named('moves', { save: { 0x359: 4, 0x355: 1, 0x356: 1 } })).toEqual(all.map(e => e.id));
+        for (const { id, rows } of all) expect(rows?.[0]?.label, id).toBe('Buttons');
+    });
+
+    it('ALTTP-93: each thing he holds says which button works it, but for what works by itself', () => {
+        const things = ['tools', 'worn', 'in-bottles'].flatMap(id => section(id).entries);
+        const byItself = things.filter(e => !e.rows?.some(r => r.label === 'Buttons')).map(e => e.item);
+        expect(byItself).toEqual([
+            'fighters_shield',
+            'red_shield',
+            'mirror_shield',
+            'green_mail',
+            'blue_mail',
+            'red_mail',
+            'flippers',
+            'moon_pearl',
+        ]);
     });
 
     it('ALTTP-64: how to play and what came before are told from the start', () => {

@@ -116,6 +116,10 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
 - **ALTTP-63** Ref says what each button of the pad does.
 - **ALTTP-64** How to play, and what came before, are told from the start, and give nothing of the story away.
 
+- **ALTTP-93** Ref tells of the moves beside the plain buttons, each with how it is made, once he can make it; and each thing he
+  holds says which button works it, but for what works by itself.
+- **ALTTP-94** Ref shows the game's own screen, made from the cartridge, and says what each part of the line at the top is.
+
 ## What he carries
 
 - **ALTTP-10** Items shows hearts, magic, rupees, bombs, arrows, heart pieces and, in a dungeon, small

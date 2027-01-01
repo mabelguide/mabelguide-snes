@@ -19,7 +19,7 @@ const WORD_BYTES = 2;
 const ACROSS = 2;
 const LEVEL_BYTES = ACROSS * ACROSS * WORD_BYTES;
 /* where the menus' tiles go in the picture chip's memory */
-const MENU_TILES_AT = 0xe000;
+export const MENU_TILES_AT = 0xe000;
 /* a heart with three of its four pieces: with fewer it reads as an empty one */
 const HEART_LEVEL = 3;
 const RGBA = 4;

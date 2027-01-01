@@ -41,6 +41,10 @@ export const RAM = {
     /** the top left corner of what is on the screen, a word each */
     screenX: 0xe2,
     screenY: 0xe8,
+    /** the thing Y does, by its place in the menu */
+    picked: 0x202,
+    /** the line at the top of the screen: a tilemap word each */
+    display: 0xc700,
     /** everybody near him (BEING) */
     beings: 0xd00,
     /** how hard each class of harm hits each kind, once unpacked: sixteen bytes a kind */
@@ -145,6 +149,8 @@ export const ROUTINE = {
     drawArea: 0x02eec5,
     /** the tiles of the menus, and with them the pictures of what he holds */
     loadMenuTiles: 0x00e2d0,
+    /** lays out the line at the top of the screen from the save (on-screen.ts) */
+    layDisplay: 0x0dfa70,
 
     /** the same for a room under a roof (palace-rooms.ts) */
     enter: 0x02d8b3,

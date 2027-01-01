@@ -32,7 +32,7 @@ const SHEET_SLOTS = [
 ] as const;
 const ANIMATED_BYTES = 0x400;
 const ANIMATED_IN_VRAM = 0x7800;
-const TILES_IN_VRAM = 0x4000;
+export const TILES_IN_VRAM = 0x4000;
 export const HEART_PIECE = 0xeb;
 const LIST_END = 0xff;
 

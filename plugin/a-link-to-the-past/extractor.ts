@@ -9,6 +9,8 @@ import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { outlineOf, VIEW_BOX, worldLocation } from './map.js';
 import { cavesOf } from './caves.js';
+import { ON_SCREEN_ICON } from './on-screen.js';
+import { onScreenPicture } from './on-screen-picture.js';
 import { ACTOR_NOTES } from './bosses.js';
 import { enemyOutputs } from './enemy-notes.js';
 import { lastFightPin } from './last-fight.js';
@@ -44,6 +46,7 @@ const PALACE_ASSETS = PALACES.map((palace, i) => ({
 }));
 
 const ENEMIES_ASSET = { id: ACTOR_NOTES, label: 'Enemies for Ref' };
+const ON_SCREEN_ASSET = { id: ON_SCREEN_ICON, label: 'The screen, for Ref' };
 const ITEM_ASSET = { id: 'item-pictures', label: 'Pictures for Items' };
 
 const isOurs = (file: InputFile): boolean => {
@@ -119,6 +122,7 @@ export function linkToThePastExtractor(): AssetExtractor {
                       assets: [
                           ITEM_ASSET,
                           ENEMIES_ASSET,
+                          ON_SCREEN_ASSET,
                           ...[...WORLD_ASSETS, ...PALACE_ASSETS].map(a => a.asset),
                       ],
                       notes: [],
@@ -129,6 +133,7 @@ export function linkToThePastExtractor(): AssetExtractor {
                   },
         buildAsset: (id, inputs): AssetOutput[] => {
             if (id === ENEMIES_ASSET.id) return enemyOutputs(cartridgeIn(inputs));
+            if (id === ON_SCREEN_ASSET.id) return [onScreenPicture(cartridgeIn(inputs))];
             if (id === ITEM_ASSET.id) return itemPictures(cartridgeIn(inputs));
             const world = WORLD_ASSETS.find(w => w.asset.id === id);
             if (world) return worldOutputs(cartridgeIn(inputs), world.place);

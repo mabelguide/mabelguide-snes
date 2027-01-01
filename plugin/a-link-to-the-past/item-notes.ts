@@ -1,4 +1,5 @@
 import type { ReferenceEntry } from '@mabelguide/sdk';
+import { pressed } from './moves.js';
 import { hadBy, ITEMS } from './items.js';
 import { need } from '../console/need.js';
 import { DARK_WORLD, LIGHT_WORLD } from './places.js';
@@ -14,6 +15,8 @@ interface Note {
     readonly use: string;
     readonly where?: string;
     readonly needs?: readonly string[];
+    /** how it is worked, where that isn't as the rest of its page */
+    readonly buttons?: string;
     /** its mark: one of spots.ts by its id, or a place and a pin on its map */
     readonly at?: string | readonly [place: string, pin: string];
 }
@@ -140,22 +143,26 @@ const TOOLS: Readonly<Record<string, Note>> = {
 
 const WORN: Readonly<Record<string, Note>> = {
     fighters_sword: {
+        buttons: 'B',
         use: 'Enough to begin with. It never throws a beam.',
         where: 'Your uncle’s.',
         at: [LIGHT_WORLD.id, 'indoors_125'],
     },
     master_sword: {
+        buttons: 'B',
         use: 'Twice as strong, and it breaks the light across the castle tower’s door. With full hearts it throws a beam.',
         where: 'A grove beyond the Lost Woods, for the bearer of three pendants.',
         at: 'sword-grove',
     },
     tempered_sword: {
+        buttons: 'B',
         use: 'Twice as strong again.',
         where: 'The two smiths east of Kakariko, once both are home, for 10 rupees.',
         needs: ['titans_mitt'],
         at: 'smiths',
     },
     golden_sword: {
+        buttons: 'B',
         use: 'The strongest there is.',
         where: 'Throw the tempered sword into the pool behind the pyramid’s cracked wall.',
         at: 'crack-pool',
@@ -179,12 +186,14 @@ const WORN: Readonly<Record<string, Note>> = {
         at: ['dungeon-14', 'chest0-140'],
     },
     pegasus_boots: {
+        buttons: 'A held',
         use: 'Hold A to run: into trees, shelves and rocks to shake things down, or sword first into enemies.',
         where: 'The elder Sahasrahla, for showing him the Pendant of Courage.',
         at: 'elder',
     },
-    power_glove: { use: 'Lifts the light stones.', where: 'The big chest of the Desert Palace.', at: ['dungeon-4', 'chest0-115'] },
+    power_glove: { buttons: 'A', use: 'Lifts the light stones.', where: 'The big chest of the Desert Palace.', at: ['dungeon-4', 'chest0-115'] },
     titans_mitt: {
+        buttons: 'A',
         use: 'Lifts the dark stones as well.',
         where: 'The big chest of Thieves’ Town.',
         at: ['dungeon-12', 'chest0-68'],
@@ -245,18 +254,22 @@ const pinOf = (at: NonNullable<Note['at']>) => {
     return { locationId, pinId };
 };
 
-const entriesOf = (notes: Readonly<Record<string, Note>>): ReferenceEntry[] =>
-    Object.entries(notes).map(([id, { use, where, needs, at }]) => ({
+/* what is picked in the menu is worked by one button, whatever it is */
+const PICKED = 'Y, once you picked it in the menu (Start)';
+
+const entriesOf = (notes: Readonly<Record<string, Note>>, worked?: string): ReferenceEntry[] =>
+    Object.entries(notes).map(([id, { use, where, needs, at, buttons = worked }]) => ({
         id: `about-${id.replaceAll('_', '-')}`,
         title: labelOf(id),
         item: id,
         summary: use,
+        ...(buttons === undefined ? {} : pressed(buttons)),
         done: { any: hadBy(id).map(has => ({ has })) },
         ...(where === undefined ? {} : { where }),
         ...(needs === undefined ? {} : { needs: [...needs] }),
         ...(at === undefined ? {} : pinOf(at)),
     }));
 
-export const TOOL_ENTRIES = entriesOf(TOOLS);
+export const TOOL_ENTRIES = entriesOf(TOOLS, PICKED);
 export const WORN_ENTRIES = entriesOf(WORN);
-export const BOTTLE_ENTRIES = entriesOf(BOTTLES);
+export const BOTTLE_ENTRIES = entriesOf(BOTTLES, PICKED);
