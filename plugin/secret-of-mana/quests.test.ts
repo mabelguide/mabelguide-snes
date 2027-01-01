@@ -7,6 +7,7 @@ import { raisedBy } from './events.js';
 import { FIGHTS } from './boss-fights.js';
 import { GAZETTEER, partOf } from './gazetteer.js';
 import { GIFTS, GIVEN } from './givers.js';
+import { STANDS } from './keepers.js';
 import { SEALS } from './guide.js';
 import { Maps } from './maps.js';
 import { within } from './marks.js';
@@ -14,12 +15,14 @@ import { SPELLS, SPIRITS, WEAPONS } from './names.js';
 import { OBSTACLES } from './obstacles.js';
 import { pack } from './pack.js';
 import { SHEET } from './pieces.js';
+import { PEOPLE } from './people.js';
 import { toWorld } from './places.js';
 import { isWay, STEPS } from './steps.js';
 import { moments, stateWith, type Marks } from './story.fixtures.js';
 import { goodId, weaponId, WEAPON_FORMS } from './things.js';
 import { thingPins } from './thing-pins.js';
 import { Events, WALKED } from './ticked-by.fixtures.js';
+import { ORB, ORBS, struckOn } from './usables.js';
 import { walkedLayers, waysOf } from './ways.js';
 
 /* What each quest gives, where each step is done, and where each thing had once was given. */
@@ -154,6 +157,28 @@ describe('the quests', () => {
         expect(elsewhere).toEqual(Object.keys(ASIDE));
     });
 });
+
+/* who gives something and is neither: by map and event */
+const OF_THE_STORY: Readonly<Record<string, string>> = {
+    '139 13d': 'the word that ends the step of the seed',
+    '142 130': 'the same woman in a scene, before they have been to her',
+    '290 1d3': 'the sprite, who comes along',
+    '290 1d4': 'the same scene, from the one beside them',
+    '38 1da': 'the girl, who comes along',
+    '89 2b4': 'the same gift as his king’s',
+    '100 532': 'who comes to fetch them after the fight on the bridge',
+    '51 2d6': 'the knight, who is in the words of the step',
+};
+
+/* each step that an orb of its place has to be answered for */
+const ORBS_OF_STEPS: readonly (readonly [step: string, place: string])[] = [
+    ['step-lava', 'dwarf-village'],
+    ['step-west', 'upper-land'],
+    ['step-cave', 'matango-cave'],
+    ['step-fire', 'fire-palace'],
+    ['step-moon', 'moon-palace'],
+    ['step-round', 'tree-palace'],
+];
 
 /* the events of the crystal orbs, a spirit each */
 const ORB_EVENTS = Array.from({ length: 8 }, (_, i) => 0x350 + i);
@@ -344,6 +369,102 @@ describe.runIf(ROM)('the quests, by the real cartridge', () => {
         },
         ALL_MS,
     );
+
+    it('MANA-102: whoever gives a thing or an orb for a weapon does it in the story, or is a favour or a mark of its own', () => {
+        const ORB_MARK = [0xb8, 0xc7] as const;
+        const GIVES = new Set([GIVE_THING, 0x29]);
+        const CHEST = 235;
+        const keepers = new Set(STANDS.map(({ map, event }) => `${map} ${event}`));
+        const fights = new Set(FIGHTS.flatMap(({ kind, isFrom }) => [kind, isFrom ?? kind]));
+        const givers = GAZETTEER.flatMap(({ parts }) => parts).flatMap(({ map }) =>
+            maps
+                .things(map)
+                .filter(({ kind, event }) => {
+                    const by = event & EVENT;
+                    if (kind === CHEST || fights.has(kind) || keepers.has(`${map} ${by}`))
+                        return false;
+                    return events
+                        .ordersOf(by, GIVES)
+                        .some(
+                            ([order, one = 0]) =>
+                                order === GIVE_THING || (one >= ORB_MARK[0] && one <= ORB_MARK[1]),
+                        );
+                })
+                .map(({ event }) => `${map} ${(event & EVENT).toString(16)}`),
+        );
+        const marked = new Set(GIFTS.map(({ map, event }) => `${map} ${event.toString(16)}`));
+        const steps = new Set(
+            STEPS.flatMap(({ goal }) =>
+                goal && !isWay(goal) ? [`${goal.map} ${goal.event.toString(16)}`] : [],
+            ),
+        );
+        const left = [...new Set(givers)].filter(one => !marked.has(one) && !steps.has(one));
+        expect(left.sort()).toEqual(Object.keys(OF_THE_STORY).sort());
+    });
+
+    it('MANA-103: each step’s spot has a name, and it tells nobody’s before the story does', () => {
+        const spots = GAZETTEER.flatMap(({ parts }) => parts)
+            .flatMap(part => thingPins(maps, part))
+            .filter(({ kind }) => kind === 'objective');
+        expect(spots.length).toBeGreaterThan(STEPS.length / 2);
+        const secret = PEOPLE.flatMap(({ name, since }) =>
+            name !== undefined && since !== undefined ? [name] : [],
+        );
+        const wrong = spots.filter(
+            ({ label }) =>
+                /^(here|man|woman)?$/i.test(label) || secret.some(name => label.includes(name)),
+        );
+        expect(wrong.map(({ id, label }) => `${id} ${label}`)).toEqual([]);
+        /* the app draws "Next" alone where the name has a place's in it that they haven't been to */
+        const places = GAZETTEER.map(({ name }) => name.replace(/^The /, '').toLowerCase());
+        const held = spots.filter(({ label }) =>
+            places.some(place => label.toLowerCase().includes(place)),
+        );
+        expect(held.map(({ id, label }) => `${id} ${label}`)).toEqual([]);
+    });
+
+    it('MANA-101: a step says to take the whip where there are posts, and nowhere else', () => {
+        const walked = walkedLayers(maps);
+        const withPosts = GAZETTEER.filter(({ parts }) =>
+            parts.some(({ map }) =>
+                struckOn(maps, map, walked.get(map) ?? 0).some(({ event }) => event === POST),
+            ),
+        ).map(({ id }) => id);
+        const says = STEPS.filter(({ text }) => /\bwhip\b/.test(text)).map(({ id }) => id);
+        const wants = STEPS.filter(({ place }) => withPosts.includes(place)).map(({ id }) => id);
+        /* found here */
+        const FOUND_AT = 'step-witch';
+        /* before they have it, and by the door at the top */
+        const WITHOUT = ['step-forest', 'step-tree'];
+        expect(says.filter(id => id !== FOUND_AT)).toEqual(
+            wants.filter(id => !WITHOUT.includes(id)),
+        );
+    });
+
+    it('MANA-101: a step needs each spell that an orb of its place asks for', () => {
+        const first = new Map(ORBS_OF_STEPS);
+        const orbs = GAZETTEER.flatMap(({ id, parts }) =>
+            parts.flatMap(({ map }) =>
+                maps
+                    .things(map)
+                    .filter(({ kind }) => kind === ORB)
+                    .map(({ event }) => [id, ORBS.get(event & EVENT)] as const),
+            ),
+        );
+        const asked = [...first].map(([step, place]) => [
+            step,
+            [...new Set(orbs.filter(([at]) => at === place).map(([, spirit]) => spirit))].sort(),
+        ]);
+        const told = [...first].map(([step]) => [
+            step,
+            (STEPS.find(({ id }) => id === step)?.needs ?? [])
+                .map(spell => SPELLS.find(({ id }) => id === spell)?.spirit)
+                .sort(),
+        ]);
+        expect(told).toEqual(asked);
+        /* and no orb is left that no step is done by */
+        expect(orbs.filter(([at]) => ![...first.values()].includes(at))).toEqual([]);
+    });
 
     it('MANA-98: a blow does to each field what is said, and each crystal orb answers to one spirit', () => {
         const LOOKS = 0xd01000;

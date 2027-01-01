@@ -45,14 +45,15 @@ const STUCK: ReadonlyArray<
     readonly [step: Step['id'], label: string, asks: string, places?: readonly string[]]
 > = [
     [
-        'step-falls',
+        'step-earth',
         'How do I get over the gaps?',
         'There are gaps I can’t step over in here. What do I need, and where must I stand?',
     ],
     [
-        'step-earth',
+        'step-fire',
         'What do I do with the crystal orbs?',
         'Crystal orbs bar the way here. How do I find out which magic each of them wants, and how do I save MP on the way?',
+        ['fire-palace'],
     ],
     [
         'step-seasons',

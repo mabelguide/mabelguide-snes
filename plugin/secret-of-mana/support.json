@@ -406,7 +406,7 @@
     },
     "map.people": {
       "state": "partial",
-      "note": "These stand still. The others are marked as you come near, which this count doesn’t see",
+      "note": "These stand still. 31 of 31 people a scene names are marked as you come near, which this count doesn’t see",
       "count": {
         "have": 5
       }
@@ -518,7 +518,22 @@
       }
     },
     "map.lockedDoors": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: each orb by the spirit it asks for, and what else waits for a thing or a word",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/usables.test.ts",
+        "name": "MANA-99: what bars a way until one has the right thing is marked, and nothing else",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 18,
+        "of": 18,
+        "from": "What lets one by only for a spell, a thing, a word or the Axe, on the maps of the cartridge"
+      }
     },
     "map.pointsOfInterest": {
       "state": "yes",
@@ -539,13 +554,13 @@
       "state": "yes",
       "seen": "Held by tests on the player’s own cartridge: each kind of mark has its name and its switch",
       "count": {
-        "have": 41,
-        "of": 41
+        "have": 57,
+        "of": 57
       }
     },
     "map.clearsFound": {
-      "state": "partial",
-      "note": "A chest with a weapon orb has no mark of its own in the save",
+      "state": "yes",
+      "note": "A chest with a weapon orb has no mark in the save: it gets no tick, and leaves the Map once the game takes it away",
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: the same chest, ticked by the save once opened",
       "proof": {
         "kind": "test",
@@ -553,35 +568,12 @@
         "name": "MANA-81: are what the cartridge has",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
-          "pluginVersion": "0.8.0"
+          "pluginVersion": "0.10.0"
         }
       },
       "count": {
-        "have": 19,
-        "of": 40,
-        "missing": [
-          "Weapon orb, Pandora Castle: Treasury",
-          "Weapon orb, Pandora Castle: Treasury (2)",
-          "Weapon orb, The Iron Ship: Inside 1",
-          "Weapon orb, Moogle Village: Village 1",
-          "Weapon orb, Moogle Village: Village 1 (2)",
-          "Weapon orb, Matango: Bedroom",
-          "Weapon orb, Fire Palace: Stair",
-          "Weapon orb, The House in the Snow: Inside",
-          "Weapon orb, Ice Castle: Room 2",
-          "Weapon orb, Northtown Ruins: Outside",
-          "Weapon orb, Northtown Ruins: Outside (2)",
-          "Weapon orb, Northtown Ruins: Corridors 2",
-          "Weapon orb, Empire Castle: Room 1",
-          "Weapon orb, Empire Castle: Room 1 (2)",
-          "Weapon orb, The Golden Tower: Floor 1",
-          "Weapon orb, The Golden Tower: Floor 2",
-          "Weapon orb, Palace in the Mountains: Side room 1",
-          "Weapon orb, Lost Continent: Ruins 1",
-          "Weapon orb, Lost Continent: Tunnels 2",
-          "Weapon orb, Lost Continent: Tunnels 2 (2)",
-          "Weapon orb, Tree Palace: Hall 3"
-        ]
+        "have": 40,
+        "of": 40
       }
     },
     "map.nextMarked": {
@@ -602,8 +594,17 @@
       }
     },
     "map.routes": {
-      "state": "no",
-      "note": "A straight line points to where you go; no way one can walk is drawn"
+      "state": "partial",
+      "note": "A straight line to the pin, not a way he can walk",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 370,
+        "of": 370
+      }
     },
     "items.carried": {
       "state": "yes",
@@ -802,18 +803,43 @@
       }
     },
     "missions.side": {
-      "state": "partial",
-      "note": "Seven seeds and two favours. Whether the game has more was not looked for yet",
-      "seen": "In tests only: the marks come from the cartridge. No Mana Seed was sealed and no favour done in a run yet",
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: whoever there gives something does it in the story, or is one of these. None was done in a run",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/quests.test.ts",
+        "name": "MANA-102: whoever gives a thing or an orb for a weapon does it in the story, or is a favour or a mark of its own",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
       "count": {
-        "have": 9
+        "have": 10,
+        "of": 10,
+        "from": "The seeds, and whoever on the maps gives something beside the story"
       }
     },
     "missions.optionalBosses": {
       "state": "no"
     },
     "missions.requirements": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: the spell each orb on the way asks for, and the whip where there are posts",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/quests.test.ts",
+        "name": "MANA-101: a step needs each spell that an orb of its place asks for",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 21,
+        "of": 21,
+        "from": "The steps that ask for GP, a spell, the whip, the axe, a rope, a key or a number"
+      }
     },
     "missions.progress": {
       "state": "partial",
@@ -835,8 +861,8 @@
         }
       },
       "count": {
-        "have": 9,
-        "of": 9
+        "have": 10,
+        "of": 10
       }
     },
     "missions.collectibles": {
@@ -875,16 +901,16 @@
         }
       },
       "count": {
-        "have": 62,
-        "of": 62
+        "have": 63,
+        "of": 63
       }
     },
     "missions.hiddenUntilReached": {
       "state": "yes",
       "seen": "Held by tests: a chapter, a step and a seed are told once the story has come to them",
       "count": {
-        "have": 69,
-        "of": 69
+        "have": 70,
+        "of": 70
       }
     },
     "missions.timeline": {
@@ -1209,7 +1235,52 @@
       }
     },
     "chat.roomThings": {
-      "state": "no"
+      "state": "partial",
+      "note": "Crystal orbs, posts, figures and switches one strikes. Floors that move something aren’t told of",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 38,
+        "of": 66,
+        "from": "The maps with an orb, a field that answers to a blow, or a floor that moves a piece of the room",
+        "missing": [
+          "Water Palace: The seed’s chamber 1",
+          "Water Palace: The seed’s chamber 2",
+          "Water Palace: The seed’s chamber 3",
+          "Water Palace: Below",
+          "Pandora Castle: Rooms 1",
+          "Pandora Castle: Rooms 2",
+          "Underground Palace: Hall",
+          "Underground Palace: Round room 1",
+          "Witch’s Castle: Entrance",
+          "Witch’s Castle: Hall 1",
+          "Witch’s Castle: Hall 2",
+          "Witch’s Castle: Hall 4",
+          "Fire Palace: Hall 1",
+          "Ice Castle: Entrance",
+          "Ice Castle: Room 3",
+          "Ice Castle: Hall 2",
+          "Ice Castle: Hall 4",
+          "Northtown Ruins: Corridors 2",
+          "Northtown Ruins: Corridors 3",
+          "Empire Castle: Cellars 3",
+          "Empire Castle: Entrance",
+          "Empire Castle: Council room",
+          "The Golden Tower: Floor 1",
+          "The Golden Tower: Floor 2",
+          "Palace in the Mountains: Hall 1",
+          "Palace in the Mountains: Hall 4",
+          "Lost Continent: Tunnels 1",
+          "Tree Palace: Upper hall"
+        ]
+      }
     },
     "chat.suggestions": {
       "state": "yes",

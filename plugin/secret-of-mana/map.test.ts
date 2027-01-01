@@ -259,7 +259,7 @@ describe('the ways out', () => {
                 opensPlace: undefined,
             },
             /* where the first step is done */
-            { label: 'Here', at: [504, -952], area: undefined, opensPlace: undefined },
+            { label: 'The old sword', at: [504, -952], area: undefined, opensPlace: undefined },
         ]);
     });
 

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { parseSupportFile } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
-import { BOSSES, ofCartridge, ofPack, share } from './counted.fixtures.js';
+import { BOSSES, namedOnMaps, ofCartridge, ofPack, share } from './counted.fixtures.js';
 import { Maps } from './maps.js';
 import { PASSED_BY, WALKED } from './ticked-by.fixtures.js';
 
@@ -44,5 +44,11 @@ describe('the counts of the support record', () => {
         const met = new Set(all.flatMap(map => maps.things(map).map(({ kind }) => kind)));
         const BITING_LIZARD = 122;
         expect(BOSSES.filter(kind => !met.has(kind))).toEqual([BITING_LIZARD]);
+    });
+
+    it.runIf(ROM !== undefined)('MANA-81: everybody a scene names stands on a map', () => {
+        const { have, of, missing } = namedOnMaps(new Maps(fs.readFileSync(ROM ?? '')));
+        expect(missing).toBeUndefined();
+        expect(features['map.people']?.note).toContain(`${have} of ${of}`);
     });
 });

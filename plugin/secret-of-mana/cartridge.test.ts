@@ -77,6 +77,25 @@ const UNTOUCHED = (): number => 0;
  * the fight or is the step itself, or it comes later in the story. By the game's own numbers.
  */
 const TICKED_BY: Readonly<Record<string, string>> = {
+    'favour-knight': '212',
+    'figures-29': '1e5',
+    'gift-139-530': '212',
+    'gift-51-725': '50a',
+    'keeper-114': '3aa arrival, 559',
+    'orb-240-1742': '6c7',
+    'orb-291-569': '1d4, 22e, 236 arrival, 38',
+    'orb-307-638': '27c, 282, 532',
+    'orb-345-1739': '6ca',
+    'orb-348-712': '2c9, 2ca, 63e arrival',
+    'orb-35-708': '2c5',
+    'orb-41-602': '25b',
+    'orb-420-1392': '570',
+    'orb-421-1393': '571',
+    'orb-422-1394': '572',
+    'orb-423-1395': '573',
+    'orb-424-1396': '574',
+    'orb-425-1397': '575',
+    'orb-426-1398': '576',
     'step-sword': '103, 105 arrival, 10c, 112, 4e6 arrival',
     'step-home': '10c, 112, 4e6 arrival',
     'step-pit': '112, 4e6 arrival',
@@ -189,6 +208,7 @@ const BY_ITSELF: Readonly<Record<string, string>> = {
     '236 arrival': 'the palace, past the lava',
     '4b3 arrival': 'the Tree Palace: the story is past every seed, and none can be sealed any more',
     '5f9 floor': 'the last temple, later still',
+    '63e arrival': 'the hall past the fire, which puts it out and takes its orb away',
     '84 floor': 'the seed is set down at home, and the fight that follows can’t be left',
     '259 arrival': 'the Upper Land, and flying there is the step',
     '259 floor': 'the same',
@@ -361,7 +381,7 @@ describe.runIf(ROM)('the real cartridge', () => {
             const of = (category: string) =>
                 all.flatMap(l => l.landmarks.filter(p => p.category === category));
             expect([of('chests'), of('orbs'), of('people')].map(p => p.length)).toEqual([
-                12, 21, 11,
+                12, 21, 13,
             ]);
             const standing = ['shops', 'inns', 'smiths', 'cannons'].map(what => of(what).length);
             expect(standing).toEqual([KEEPERS, INNS, SMITHS, CANNONS].map(all => all.length));

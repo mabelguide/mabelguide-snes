@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (9), chips, hints |
+| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (9), chips, hints, wayfind UI |
 
-**3.5 stars: 77%**
+**4 stars: 81%**
 
-Map 19 of 29, Items 7 of 9, Missions 2 of 7, Manual 13 of 14, Chat 3 of 3
+Map 20 of 29, Items 7 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
 
 Not in this game: 3D tilt (The game is flat, or each place is one painting); Other floors shown faintly (No place's floors lie over each other); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -61,6 +61,7 @@ No player's guide was read.
   the floor, and a tap opens the floor one comes out on, here or there. A way out the story moves, opens or shuts (21 maps) is marked only while the save says it is there.
 - **Chests:** 12 with a mark of their own, ticked once opened, and what is in them. **Weapon orbs:** 21 chests, marked while they stand ("What can be missed", below).
   **Mana Seeds:** where each rests, ticked once at rest. Three people with a gift.
+- **What bars the way:** 14 crystal orbs, the two horned figures, the man by the sewers, and two ways out that want a key or a rope, each with what opens it. Whose magic an orb wants waits for that spirit.
 - **Who sells, forges or has a bed, and the cannons:** 22 shops with what they sell and the price, 11 inns, 10 smiths and 7 cannons, each marked while it is there and at work.
 - **Who is near:** enemies with their HP and the way they face, people, and the two heroes the player doesn't lead. An enemy and a person are drawn as the game draws them, the two heroes by a plain mark with their drawing on the card, and an enemy has a way to
   beat it. A live mark shows at every spoiler level, so people are called by what one sees ("Knight") until the story has told their name, and a boss is marked only
@@ -86,7 +87,7 @@ How many orbs of each kind of weapon were found is counted, from the first on.
 in the middle can be done in any order. We walked all 512 maps with each step's mark held off, but one whose list is another's, the end of the table, and three that only replay scenes or are never come to, and found that nearly every later mark can be had with some step in front of
 it still to do: the rope's chest from the first visit, the wood's castle before the queen's. So a mark says nothing of the steps before it. Only the
 throne room, which shuts the Empire's castle, ends the six steps that led there. The app takes a chapter to be behind you with its last step, so each chapter ends
-with a step that needs all of it the story still asks for. The walk counts too much rather than too little: it lets every spell and whip post be had. Beside it are the seven Mana Seeds one seals, and two favours that end in a gift. Nobody of the story is
+with a step that needs all of it the story still asks for. The walk counts too much rather than too little: it lets every spell and whip post be had. Beside it are the seven Mana Seeds one seals, and three favours that end in a gift. Nobody of the story is
 named. No player's guide was read: the steps are from the game's own events.
 
 Each step has a small picture: the thing, or somebody it speaks of; and its spot on the Map, which for some is the way out to take. Each seed and each favour says what it gives.
@@ -142,7 +143,10 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Not tracked:** the eighth Mana Seed, which nobody can seal, and the last fight: the game saves nothing of it, so the last step stays open.
 - **Not tracked:** whether they have been to 18 of the 53 places (eight of them have a shop): no mark of the save is set there and nowhere else. On a new device such a place is
   named once they come to it again.
-- **Not shown:** orbs that people give, and how good each is with a weapon or a spirit.
+- **Not shown:** how good each is with a weapon or a spirit.
+- **Not shown:** floors that move a piece of their room, on 28 maps: the chat isn't told of them, nor are they marked.
+- **Not shown:** a way one can walk to a pin: the line to it is straight.
+- **Not shown:** the other players of a game for three: who leads which hero was read in no run.
 - **Not shown:** which bosses can be passed by. We followed the events and found five fights that shut a step and none that is free, but could not settle the rest.
 - **Not shown:** what the Lime Slime is weak to: he changes his element as he fights, and the card says so.
 - **Not shown:** what the game's program never comes to. A weapon has a kind of enemy it is made against, and a piece a bit for wisdom, and nothing reads either.

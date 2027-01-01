@@ -65,12 +65,12 @@ describe('the questions Chat offers', () => {
             ),
         );
         expect(own).toEqual([
-            ['step-falls', 'underground-cave', 'at-falls'],
             ['step-earth', 'underground-palace', 'at-earth'],
             ['step-seasons', 'upper-land', 'at-seasons'],
             ['step-ship', 'sandship', 'at-ship'],
             ['step-ice', 'frosty-forest', 'at-ice'],
             ['step-ice', 'ice-castle', 'at-ice'],
+            ['step-fire', 'fire-palace', 'at-fire'],
             ['step-number', 'southtown', 'at-number'],
             /* what the wings open is done in any order, so this one waits only for its own seed */
             ...['dark', 'gold', 'key', 'light', 'moon'].map(id => [

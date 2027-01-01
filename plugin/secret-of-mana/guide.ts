@@ -76,6 +76,7 @@ const walkthrough: Walkthrough = {
                     locationId: step.sets ?? step.place,
                     shows: [{ icon: lookOfStep(step.id) }],
                     ...(pinId === undefined ? {} : { pinId }),
+                    ...(step.needs ? { needs: [...step.needs] } : {}),
                     ...(done ? { done } : {}),
                     ...(told ? { revealWhen: told } : {}),
                 };
@@ -158,14 +159,24 @@ export const SEALS: readonly Seal[] = [
 export const ISLANDER = { map: 449, event: 0x2f9 } as const;
 export const KAKKARA_KING = { map: 89, event: 0x2b0 } as const;
 export const DWARF_ELDER = { map: 287, event: 0x366 } as const;
+/** He stands there from the seed's return until they fly on. */
+export const PALACE_KNIGHT = { map: 139, event: 0x212 } as const;
 export const giftPin = ({ map, event }: { map: number; event: number }): string =>
     `gift-${map}-${event}`;
 
 const TAIL = atLeast(0x29, 1);
 const BELT = atLeast(0x29, 2);
 const MALLET = atLeast(0x5c, 1);
+const PALACE_ORB = atLeast(0x59, 1);
+const SEED_IS_BACK = atLeast(0x1e, 5);
+const FLOWN_ON = atLeast(0x1e, 8);
 /** What each favour moves, once whoever gives it has given it. */
-export const GIFT_MARKS = { tail: TAIL, belt: BELT, mallet: MALLET } as const;
+export const GIFT_MARKS = {
+    tail: TAIL,
+    belt: BELT,
+    mallet: MALLET,
+    palaceOrb: PALACE_ORB,
+} as const;
 
 const missions: CatalogueMission[] = [
     ...SEALS.map(({ title, mark, place, pin, where, near, reward }, i): CatalogueMission => {
@@ -204,6 +215,20 @@ const missions: CatalogueMission[] = [
             },
             { locationId: 'kakkara', pinId: giftPin(KAKKARA_KING) },
         ],
+    },
+    {
+        id: 'favour-knight',
+        title: 'A word with the knight',
+        group: 'side',
+        section: FAVOURS,
+        where: 'Water Palace',
+        detail: 'He came after the fight for the seed, and is gone once you fly on by cannon.',
+        reward: 'An orb for the Whip.',
+        done: PALACE_ORB,
+        /* not had by then, it can't be had any more */
+        when: { any: [PALACE_ORB, { not: FLOWN_ON }] },
+        revealWhen: { any: [SEED_IS_BACK, PALACE_ORB] },
+        pins: [{ locationId: 'water-palace', pinId: giftPin(PALACE_KNIGHT) }],
     },
     {
         id: 'favour-mallet',

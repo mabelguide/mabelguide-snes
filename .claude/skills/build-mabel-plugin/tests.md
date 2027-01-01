@@ -249,7 +249,7 @@ Read before you write the plugin's tests.
 - **A player's position in a test stands on drawn ground,** or it proves a place no player can be in
   (Demon's Souls, 2026-12-27).
 - **A tracked test names no guide:** a count and the game's own function are evidence enough (2026-12-27).
-- **vitest's JSON reporter writes a `.vitest/` folder in the repo:** delete it before you commit (2026-12-27).
+- **`vitest run <path> --update=all`, never `-u <path>`:** `-u` takes the path as its own value and runs the whole repo (2027-01-01). Its JSON reporter writes `.vitest/` in the repo: delete that before you commit.
 - **Run `yarn support` with the tests, and `yarn support --write` after moving to a new sdk or editing a
   README:** 2,300 tests passed while the README named a page that had been removed, and a new sdk's
   wording stopped a release at its last step (2026-12-26).
@@ -380,7 +380,8 @@ Read before you write the plugin's tests.
   validate and open it in the core's demo daemon. Resident Evil 2's code was refused for its spread calls after eight commits, and it had no
   registry entry; a test now runs the build's own checks over the game's folder (2026-12-29).
 - **The gaming PC's check has no `node_modules` folder:** a test that needs a file of the sdk asks `createRequire(...).resolve` for it (2026-12-29).
-- **A mutation that passes may not have been made:** nine did, run from the wrong folder. Have the script stop when its text isn't found (2026-12-29).
+- **A check that skips kinds of row names them and counts them.** One passed over what it couldn't place, and widened it found a step whose mark was wrong
+  (Secret of Mana, 2027-01-01). Prove a test with a small input that should fail, never by breaking the code.
 - **A last step the save has no mark for needs a `done` that can't hold while its story is played,** where detours come after it in the list: with no
   `done` at all, Next loses it once a detour is done (Resident Evil 2, 2026-12-29).
 - **Tally keys against locks over recorded saves:** keys taken less doors opened must be the game's own count. It found a door

@@ -4,16 +4,18 @@ import { foeKey } from './actor-keys.js';
 import { FIGHTS } from './boss-fights.js';
 import { givenBy } from './events.js';
 import { FOE_NAMES } from './foe-names.js';
-import type { Part } from './gazetteer.js';
+import { partOf, type Part } from './gazetteer.js';
 import { GIFTS } from './givers.js';
 import { giftPin } from './guide.js';
 import { STANDS } from './keepers.js';
 import type { Maps, Thing } from './maps.js';
 import { atLeast, ORB_MARKS, SEED_MARKS, within } from './marks.js';
 import { WEAPONS } from './names.js';
+import { personName } from './people.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { toWorld } from './places.js';
-import { goalPin, isWay, sealed, STEPS } from './steps.js';
+import { goalPin, isWay, sealed, STEPS, type Goal, type WayGoal } from './steps.js';
+import { lockPins } from './usables.js';
 import { walkedLayers, waysOverTime } from './ways.js';
 
 /*
@@ -170,20 +172,35 @@ export function bossPins({ map }: Part, things: readonly Thing[]): MapLandmark[]
     });
 }
 
+/* "Cave" for "Cave 2" */
+const withoutNumber = (name: string): string => name.replace(/ \d+$/, '');
+/**
+ * What the spot of a step is called. Its mark is drawn at every spoiler level: somebody is called by how they look,
+ * and where a fight waits the room stands for it.
+ */
+function goalName(goal: Goal | WayGoal, here: Part, thing: Thing | undefined): string {
+    if (goal.called !== undefined) return goal.called;
+    const who = thing && personName(thing.kind, eventOf(thing), () => false);
+    const room = isWay(goal) ? need(partOf(goal.to), `map ${goal.to} is in no place`) : here;
+    return who ?? withoutNumber(room.name);
+}
+
 /** Where a step of the story is done: drawn for Next alone. */
-function goals(maps: Maps, { map, place }: Part, things: readonly Thing[]): MapLandmark[] {
-    const here = STEPS.flatMap(({ goal }) => (goal?.map === map ? [goal] : []));
-    const byId = new Map(here.map(goal => [goalPin(goal), goal]));
+function goals(maps: Maps, here: Part, things: readonly Thing[]): MapLandmark[] {
+    const { map, place } = here;
+    const all = STEPS.flatMap(({ goal }) => (goal?.map === map ? [goal] : []));
+    const byId = new Map(all.map(goal => [goalPin(goal), goal]));
     return [...byId].map(([id, goal]): MapLandmark => {
+        const thing = isWay(goal) ? undefined : things.find(one => eventOf(one) === goal.event);
         const target = isWay(goal)
             ? waysOverTime(maps, map, walkedLayers(maps).get(map) ?? 0).find(({ to }) =>
                   to.includes(goal.to),
               )
-            : things.find(thing => eventOf(thing) === goal.event);
+            : thing;
         guard(target !== undefined, () => `nothing on map ${map} is ${id}`);
         return {
             id,
-            label: 'Here',
+            label: goalName(goal, here, thing),
             /* a way's middle is counted from the corner of its field, and somebody stands in the middle of one */
             world: isWay(goal)
                 ? toWorld(target.x * FIELD_PX, target.y * FIELD_PX)
@@ -213,6 +230,7 @@ export function thingPins(maps: Maps, part: Part): MapLandmark[] {
     const once = pins.filter((pin, i) => pins.findIndex(p => p.id === pin.id) === i);
     return [
         ...once,
+        ...lockPins(maps, part, walkedLayers(maps).get(part.map) ?? 0),
         ...stands(part, things),
         ...bossPins(part, things),
         ...goals(maps, part, things),

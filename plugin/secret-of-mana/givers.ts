@@ -3,7 +3,14 @@ import { need } from '../console/need.js';
 import { both, mayName } from './been.js';
 import { FIGHTS } from './boss-fights.js';
 import { partOf, placeName } from './gazetteer.js';
-import { DWARF_ELDER, GIFT_MARKS, giftPin, ISLANDER, KAKKARA_KING } from './guide.js';
+import {
+    DWARF_ELDER,
+    GIFT_MARKS,
+    giftPin,
+    ISLANDER,
+    KAKKARA_KING,
+    PALACE_KNIGHT,
+} from './guide.js';
 import type { Had } from './keepers.js';
 import { atLeast, from, within } from './marks.js';
 import { SPELLS, SPIRITS } from './names.js';
@@ -30,11 +37,24 @@ const SPIRITS_AT: readonly (Goal & { mark: number })[] = [
 ];
 const given = (mark: number): Condition => atLeast(mark, HAS_GIVEN);
 
+/** Holds once a spirit has given its magic: by its place in the spirits' order. */
+export const spiritGave = (spirit: number): Condition =>
+    given(need(SPIRITS_AT[spirit], `no spirit ${spirit}`).mark);
+
+/** After the fight in his hall he has an orb for them. */
+export const TASNICA_KING = { map: 51, event: 0x2d5 } as const;
+
 /** Everybody marked as one with a gift: there from `from` on, and ticked once `over`. */
 export const GIFTS: readonly (Goal & { over: Condition; from?: Condition })[] = [
     { ...ISLANDER, over: GIFT_MARKS.tail },
     { ...KAKKARA_KING, over: GIFT_MARKS.belt, from: GIFT_MARKS.tail },
     { ...DWARF_ELDER, over: GIFT_MARKS.mallet, from: atLeast(0x1e, 5) },
+    {
+        ...PALACE_KNIGHT,
+        over: GIFT_MARKS.palaceOrb,
+        from: within({ mark: 0x1e, least: 5, most: 7 }),
+    },
+    { ...TASNICA_KING, over: atLeast(0x3c, 5), from: atLeast(0x3c, 4) },
     ...SPIRITS_AT.map(({ map, event, mark }, spirit) => ({
         map,
         event,

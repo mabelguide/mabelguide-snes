@@ -1,4 +1,4 @@
-import type { AssetOutput, LocationMeta, MapLandmark, MapLayer } from '@mabelguide/sdk';
+import type { AssetOutput, LocationMeta, MapLandmark, MapLayer, RoomThing } from '@mabelguide/sdk';
 import { shapeOf, UNITS_A_TILE } from '../console/outline.js';
 import type { Picture } from '../console/tiles.js';
 import { need } from '../console/need.js';
@@ -12,6 +12,7 @@ import { PIN_CATEGORIES } from './pin-categories.js';
 import { reachedWhen } from './reached.js';
 import { toWorld, WORLD_ROOM } from './places.js';
 import { thingPins } from './thing-pins.js';
+import { LOCKED_WAYS, roomThings } from './usables.js';
 import { cameFrom, type Entry } from './way-back.js';
 import { waysOf, waysOverTime, type TimedWay, type Way } from './ways.js';
 import {
@@ -48,6 +49,7 @@ interface Drawn {
     readonly picture: Picture;
     readonly outline: Outline;
     readonly pins: MapLandmark[];
+    readonly things: RoomThing[];
 }
 
 /** Three corners the app may measure a map by. */
@@ -81,6 +83,7 @@ const layerOf = (drawn: Drawn): MapLayer => ({
     headingOffsetDeg: 0,
     headingSign: 1,
     landmarks: [...drawn.pins, ...cornersOf(drawn)],
+    ...(drawn.things.length > 0 ? { things: drawn.things } : {}),
 });
 
 function outputsOf(id: string, name: string, floors: readonly Drawn[]): AssetOutput[] {
@@ -150,6 +153,12 @@ export function floorBeyond(
     return arrival && isSure && arrival.map !== here.map ? layerId(arrival.map) : null;
 }
 
+/** What a way out that is locked says. */
+function lockOf({ map }: Part, { to }: Pick<Way, 'to'>): Partial<MapLandmark> {
+    const lock = LOCKED_WAYS.find(one => one.map === map && to.includes(one.to));
+    return lock ? { context: lock.context, contextRevealWhen: lock.told } : {};
+}
+
 function wayPins(here: Part, ways: readonly TimedWay[]): MapLandmark[] {
     /* the app takes one pin of a floor as the way to a place; the others lead there all the same */
     const opened = new Set<string>([here.place]);
@@ -165,6 +174,7 @@ function wayPins(here: Part, ways: readonly TimedWay[]): MapLandmark[] {
             world: toWorld(way.x * BLOCK_PX, way.y * BLOCK_PX),
             kind: 'exit',
             category: PIN_CATEGORIES.ways,
+            ...lockOf(here, way),
             ...(place === null ? {} : { area: place }),
             ...(isFirst ? { opensPlace: place } : {}),
             ...(floor === null ? {} : { opensFloor: floor }),
@@ -217,6 +227,7 @@ function drawPart({ maps, walked, entries }: Read, part: Part): Drawn {
             ),
             ...thingPins(maps, part),
         ],
+        things: roomThings(maps, part, which),
     };
 }
 
@@ -288,6 +299,7 @@ export function worldOutputs({ rom }: Maps): AssetOutput[] {
             picture: paintWorld(rom, tiles),
             outline,
             pins: landingPins(squareMaps(rom)),
+            things: [],
         },
     ]);
 }

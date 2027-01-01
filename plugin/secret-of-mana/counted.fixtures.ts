@@ -15,6 +15,10 @@ import { foePictures } from './pictures.js';
 import { floorBeyond } from './place-map.js';
 import { thingPins } from './thing-pins.js';
 
+import { STEPS, type Step } from './steps.js';
+import { goodId } from './things.js';
+import { Events, WALKED } from './ticked-by.fixtures.js';
+import { FIGURES, LOCKED_WAYS, ORB, roomThings, SEWERS, struckOn } from './usables.js';
 import { walkedLayers, waysOverTime } from './ways.js';
 import { squareMaps } from './world.js';
 
@@ -91,12 +95,54 @@ const KEPT = [
     'Experience to the next level',
 ];
 
+const WHIP = /\bwhip\b/i;
+const GP = /\d GP\b/;
+/** Each step that can't be done without something, and what of it tells of that. */
+export const NEEDED: readonly (readonly [step: Step['id'], says: RegExp | string])[] = [
+    ['step-smith', GP],
+    ['step-show', GP],
+    ['step-axe', GP],
+    ['step-forest', /\baxe\b/i],
+    ['step-lava', 'spell-3-1-0'],
+    ['step-earth', WHIP],
+    ['step-thieves', goodId(6)],
+    ['step-upper', GP],
+    ['step-west', 'spell-3-3-0'],
+    ['step-cave', 'spell-3-0-0'],
+    ['step-cave', WHIP],
+    ['step-desert', GP],
+    ['step-ice', WHIP],
+    ['step-fire', 'spell-3-2-0'],
+    ['step-fire', 'spell-3-1-0'],
+    ['step-fire', WHIP],
+    ['step-number', GP],
+    ['step-southtown', /\bnumber\b/],
+    ['step-dark', WHIP],
+    ['step-light', /\bkey\b/],
+    ['step-moon', 'spell-2-7-1'],
+    ['step-sage', WHIP],
+    ['step-round', 'spell-3-6-0'],
+    ['step-round', 'spell-3-4-0'],
+    ['step-round', WHIP],
+    ['step-fortress', WHIP],
+];
+
+const stepOf = (id: Step['id']): Step =>
+    need(
+        STEPS.find(one => one.id === id),
+        id,
+    );
+const tellsOf = ({ needs, text }: Step, says: RegExp | string): boolean =>
+    typeof says === 'string' ? (needs?.includes(says) ?? false) : says.test(text);
+
 /** What the pack alone settles, by the feature of the support list. */
 export const ofPack = (): Record<string, RecordedCount> => ({
     'map.render': every(PARTS.length + 1),
     'map.outline': every(PARTS.length + 1),
     'map.closeUp': every(PARTS.length + 1),
     'map.rotate': every(PARTS.length + 1),
+    /* a straight line to the spot, on each: no way one can walk */
+    'map.routes': every(PARTS.length + 1),
     'map.floors': every(WITH_FLOORS.length),
     'map.floorNames': share(
         WITH_FLOORS.flatMap(({ name, parts }) => parts.map(part => ({ ...part, in: name }))),
@@ -150,6 +196,16 @@ export const ofPack = (): Record<string, RecordedCount> => ({
         has: ({ id }) => hasPin(id),
         name: one => one.label,
     }),
+    /* what it says is in its needs or its words; `quests.test.ts` asks the cartridge for the whip and the spells */
+    'missions.requirements': share([...new Set(NEEDED.map(([id]) => id))], {
+        has: id => NEEDED.every(([step, says]) => step !== id || tellsOf(stepOf(id), says)),
+        name: id => stepOf(id).title,
+        from: 'The steps that ask for GP, a spell, the whip, the axe, a rope, a key or a number',
+    }),
+    'missions.side': every(
+        pack.catalogue.missions.length,
+        'The seeds, and whoever on the maps gives something beside the story',
+    ),
     'missions.main': { have: pack.catalogue.walkthrough?.chapters.length ?? 0 },
     'missions.walkthrough': share(steps, {
         has: ({ done }) => done !== undefined,
@@ -277,6 +333,48 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
             from: 'The names of the 38 bosses on the cartridge, three of whom share one',
         });
     };
+    const events = new Events(maps);
+    const layerOf = (map: number): 0 | 1 => layers.get(map) ?? 0;
+    /* a floor that moves a piece of its own room, and isn't told of */
+    const moves = ({ map }: Part): boolean => {
+        const pieces = new Set(maps.list(map).map(({ flag }) => flag));
+        return [...events.movedByFloor(map)].some(mark => mark > 0 && pieces.has(mark));
+    };
+    const usable = drawn.filter(
+        part => roomThings(maps, part, layerOf(part.map)).length > 0 || moves(part),
+    );
+    const shuts = [
+        ...drawn.flatMap(part =>
+            maps
+                .things(part.map)
+                .filter(
+                    ({ kind, event }) =>
+                        kind === ORB ||
+                        (part.map === SEWERS.map && (event & 0x7ff) === SEWERS.event),
+                )
+                .map(({ x, y }) => ({ part, x, y })),
+        ),
+        ...drawn.flatMap(part =>
+            struckOn(maps, part.map, layerOf(part.map))
+                .filter(({ event }) => event === FIGURES)
+                .map(() => ({ part, x: -1, y: -1 })),
+        ),
+        ...LOCKED_WAYS.map(({ map }) => ({
+            part: need(
+                drawn.find(one => one.map === map),
+                `map ${map}`,
+            ),
+            x: -1,
+            y: -1,
+        })),
+    ];
+    const marksOn = (map: number): number =>
+        pins.filter(({ part, category }) => part.map === map && category === 'locks').length +
+        LOCKED_WAYS.filter(
+            one =>
+                one.map === map &&
+                ways.some(({ part, way }) => part.map === map && way.to.includes(one.to)),
+        ).length;
     const landed = new Set(squareMaps(maps.rom).map(placeOf));
     return {
         'map.overworld': share(GAZETTEER, {
@@ -284,12 +382,24 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
             name: ({ name }) => name,
             from: MAPS_TOLD,
         }),
+        'map.lockedDoors': share(shuts, {
+            has: ({ part }) =>
+                marksOn(part.map) === shuts.filter(other => other.part === part).length,
+            name: ({ part }) => `${part.in}: ${part.name}`,
+            from: 'What lets one by only for a spell, a thing, a word or the Axe, on the maps of the cartridge',
+        }),
+        'chat.roomThings': share(usable, {
+            has: part => roomThings(maps, part, layerOf(part.map)).length > 0,
+            name: part => `${part.in}: ${part.name}`,
+            from: 'The maps with an orb, a field that answers to a blow, or a floor that moves a piece of the room',
+        }),
         'map.items': every(
             picked.length,
             'The chests and the Mana Seeds that stand on the maps of the cartridge',
         ),
+        /* an orb's chest gets no tick, but it leaves the Map once nothing is left in it */
         'map.clearsFound': share(picked, {
-            has: pin => !('category' in pin) || pin.collectedBy !== undefined,
+            has: pin => !('category' in pin) || (pin.collectedBy ?? pin.hiddenWhen) !== undefined,
             name: pin =>
                 'part' in pin ? `${pin.label}, ${pin.part.in}: ${pin.part.name}` : pin.title,
         }),
@@ -310,4 +420,17 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
         'ref.bosses': ofBosses(kind => actors[foeKey(kind)]?.name !== undefined),
         'ref.bossPictures': ofBosses(kind => pictured.has(foeKey(kind))),
     };
+}
+
+/**
+ * Who of those a scene names stands on a map. The sdk counts the marks that stay where they are, and these are
+ * marked as they come near, so the record gives the number in words.
+ */
+export function namedOnMaps(maps: Maps): RecordedCount {
+    const stood = new Set(WALKED.flatMap(map => maps.things(map).map(({ kind }) => kind)));
+    const named = PEOPLE.filter(({ name }) => name !== undefined);
+    return share([...new Set(named.map(({ name }) => name ?? ''))], {
+        has: one => named.some(({ name, kind }) => name === one && stood.has(kind)),
+        name: one => one,
+    });
 }

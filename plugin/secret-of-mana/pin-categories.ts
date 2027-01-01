@@ -3,6 +3,7 @@ import type { PinCategory } from '@mabelguide/sdk';
 export const PIN_CATEGORIES = {
     ways: 'ways',
     places: 'places',
+    locks: 'locks',
     chests: 'chests',
     orbs: 'orbs',
     seeds: 'seeds',
@@ -18,6 +19,13 @@ export const PIN_CATEGORIES = {
 export const CATEGORY_LIST: PinCategory[] = [
     { id: PIN_CATEGORIES.ways, label: 'Ways out', shownByDefault: true, icon: 'exit' },
     { id: PIN_CATEGORIES.places, label: 'Where one can land', shownByDefault: true, icon: 'exit' },
+    {
+        id: PIN_CATEGORIES.locks,
+        label: 'What bars the way',
+        shownByDefault: true,
+        icon: 'switch',
+        doneWord: 'Unlocked',
+    },
     {
         id: PIN_CATEGORIES.chests,
         label: 'Chests',

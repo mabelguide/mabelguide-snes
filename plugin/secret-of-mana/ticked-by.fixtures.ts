@@ -258,6 +258,15 @@ export class Events {
         ].filter(({ event }) => event > 0 && event < EVENT);
     }
 
+    /** The marks that a step on the floor of a map moves, by hand as it were: no scene, no chest and nobody. */
+    movedByFloor(map: number): Set<number> {
+        const MOVES = new Set([UP, DOWN, SET]);
+        const floor = this.setOffBy(map, NO_MARK).filter(({ how }) => how === 'floor');
+        return new Set(
+            floor.flatMap(({ event }) => this.ordersOf(event, MOVES).map(([, mark = 0]) => mark)),
+        );
+    }
+
     /** Every event that can tick it: by number, and with how where a map sets it off by itself. */
     thatTick(condition: Condition, on: Iterable<number> = WALKED): string[] {
         const found = new Set<string>();

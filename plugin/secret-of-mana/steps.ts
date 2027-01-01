@@ -1,4 +1,5 @@
 import { asGuest, from, type Stretch } from './marks.js';
+import { goodId } from './things.js';
 
 /*
  * The story in short steps, in our own words: the place, and the one trick worth knowing. Nothing here
@@ -11,11 +12,14 @@ import { asGuest, from, type Stretch } from './marks.js';
 export interface Goal {
     readonly map: number;
     readonly event: number;
+    /** what its spot is called, where neither who stands there nor the room says it */
+    readonly called?: string;
 }
 /** A way out of a map that a step is done by: the one to that map. */
 export interface WayGoal {
     readonly map: number;
     readonly to: number;
+    readonly called?: string;
 }
 export const isWay = (goal: Goal | WayGoal): goal is WayGoal => 'to' in goal;
 export const goalPin = (goal: Goal | WayGoal): string =>
@@ -32,6 +36,8 @@ export interface Step {
     readonly goal?: Goal | WayGoal;
     /** a seed, a chest or somebody with a pin of their own */
     readonly pin?: string;
+    /** things of Items it can't be done without, each had for good with the others of its kind */
+    readonly needs?: readonly string[];
     /** None for the last, which the game never saves. */
     readonly over: Stretch | null;
     /** done in any order with its neighbours: told as soon as the first is */
@@ -49,6 +55,18 @@ export interface Chapter {
 /** A Mana Seed under the seal: before that its mark may be of one stolen, or not yet touched. */
 export const sealed = (mark: number): Stretch => ({ mark, least: 1, most: 2 });
 
+/* the first spell of each spirit that a crystal orb answers to: a spirit gives all of its magic at once */
+const ORB_SPELL = {
+    earth: 'spell-3-0-0',
+    water: 'spell-3-1-0',
+    wind: 'spell-3-3-0',
+    fire: 'spell-3-2-0',
+    light: 'spell-2-7-1',
+    dark: 'spell-3-6-0',
+    moon: 'spell-3-4-0',
+} as const;
+const ROPE = goodId(6);
+
 const SWORD: Chapter = {
     id: 'chapter-sword',
     title: 'The Old Sword',
@@ -58,7 +76,7 @@ const SWORD: Chapter = {
             title: 'Find a way out of the stream',
             text: 'There is no climbing back up. Follow the water to the old sword that stands in it, and pull.',
             place: 'below-the-falls',
-            goal: { map: 128, event: 0x103 },
+            goal: { map: 128, event: 0x103, called: 'The old sword' },
             over: from(0x10, 1),
         },
         {
@@ -82,7 +100,7 @@ const SWORD: Chapter = {
             title: 'Hear what the elder decides',
             text: 'Before you leave the village, open the chest downstairs in his house.',
             place: 'potos',
-            goal: { map: 131, event: 0x10b },
+            goal: { map: 131, event: 0x10b, called: 'Man near the way out' },
             over: from(0x10, 11),
         },
         {
@@ -151,9 +169,9 @@ const THREE: Chapter = {
         {
             id: 'step-forest',
             title: 'Find the castle in the Haunted Forest',
-            text: 'Go north from Gaia’s Navel. If the girl isn’t with you, look for her in the forest first.',
+            text: 'Go north from Gaia’s Navel. The axe clears away the two horned figures in the wood. If the girl isn’t with you, look for her in the forest first.',
             place: 'haunted-forest',
-            goal: { map: 31, to: 196 },
+            goal: { map: 31, to: 196, called: 'The castle' },
             over: from(0x17, 1),
         },
         {
@@ -167,9 +185,9 @@ const THREE: Chapter = {
         {
             id: 'step-falls',
             title: 'Look behind the waterfall',
-            text: 'The cave is beside the Water Palace. Have the whip in hand where a post stands across a gap. Whoever is freed there gives you magic.',
+            text: 'The cave is beside the Water Palace. Go in healed: a fight waits below. Whoever is freed there gives you magic.',
             place: 'underground-cave',
-            goal: { map: 277, event: 0x233 },
+            goal: { map: 277, event: 0x233, called: 'Deep in the cave' },
             over: from(0xa9, 1),
         },
     ],
@@ -184,13 +202,14 @@ const SEEDS: Chapter = {
             title: 'Cool the lava below the dwarves',
             text: 'Cast the water spirit’s magic on the crystal orb there: any spell of the sprite’s will do.',
             place: 'dwarf-village',
-            goal: { map: 291, event: 0x239 },
+            goal: { map: 291, event: 0x239, called: 'Crystal orb' },
+            needs: [ORB_SPELL.water],
             over: from(0x18, 2),
         },
         {
             id: 'step-earth',
             title: 'Reach the seed below the earth',
-            text: 'Other crystal orbs on the way each want one spirit’s magic. Bring MP to spare. At the end touch the seed.',
+            text: 'Have the whip in hand where a post stands across a gap. At the end touch the seed.',
             place: 'underground-palace',
             pin: 'seed-276',
             over: sealed(0x91),
@@ -217,6 +236,7 @@ const SEEDS: Chapter = {
             text: 'Climb down the hole in the Dwarf Village. A chest on their ship holds a weapon orb.',
             place: 'iron-ship',
             goal: { map: 317, event: 0x36a },
+            needs: [ROPE],
             over: from(0x1b, 5),
         },
         {
@@ -237,7 +257,7 @@ const UPPER: Chapter = {
         {
             id: 'step-upper',
             title: 'Fly to the Upper Land',
-            text: 'The cannon in Potos Field reaches that far now, for 50 GP.',
+            text: 'The cannon in Potos Field reaches that far now, for 50 GP. Before you go, speak to the knight in the Water Palace: he has a weapon orb for you, and is gone once you have flown.',
             place: 'potos-field',
             goal: { map: 159, event: 0xce },
             over: from(0x20, 1),
@@ -271,7 +291,8 @@ const UPPER: Chapter = {
             title: 'Open the way out of the wood',
             text: 'Cast the wind spirit’s magic on the crystal orb in the Upper Land.',
             place: 'upper-land',
-            goal: { map: 41, event: 0x25a },
+            goal: { map: 41, event: 0x25a, called: 'Crystal orb' },
+            needs: [ORB_SPELL.wind],
             over: from(0x20, 4),
         },
         {
@@ -279,15 +300,16 @@ const UPPER: Chapter = {
             title: 'Call on the king of Matango',
             text: 'He sends you to the cave behind the castle. The chest upstairs in his bedroom holds a weapon orb: open it now, for it is gone once you have found two of its kind.',
             place: 'matango',
-            goal: { map: 337, event: 0x261 },
+            goal: { map: 337, event: 0x261, called: 'The king' },
             over: from(0x24, 3),
         },
         {
             id: 'step-cave',
             title: 'Search the cave behind Matango',
-            text: 'Cast the earth spirit’s magic on the crystal orb in the side cave. Heal before you go into the hollow.',
+            text: 'Cast the earth spirit’s magic on the crystal orb in the side cave. The whip takes you over the gaps. Heal before you go into the hollow.',
             place: 'matango-cave',
-            goal: { map: 307, event: 0x27e },
+            goal: { map: 307, event: 0x27e, called: 'Crystal orb' },
+            needs: [ORB_SPELL.earth],
             over: from(0x24, 7),
         },
     ],
@@ -300,7 +322,7 @@ const SAND: Chapter = {
         {
             id: 'step-desert',
             title: 'Take the cannon to the desert',
-            text: 'The cannon in the north of the Upper Land flies there. Wherever you land, keep walking: you are picked up before long.',
+            text: 'The cannon in the north of the Upper Land flies there for 50 GP. Wherever you land, keep walking: you are picked up before long.',
             place: 'desert',
             sets: 'upper-land',
             pin: 'cannon-158-208',
@@ -325,7 +347,7 @@ const SAND: Chapter = {
         {
             id: 'step-ice',
             title: 'Climb the castle of ice',
-            text: 'The cat in the Frosty Forest is the last to save your game before it. In the pool all three have to be beaten before the way goes on.',
+            text: 'The cat in the Frosty Forest is the last to save your game before it. Inside, the whip takes you over the gaps. In the pool all three have to be beaten before the way goes on.',
             place: 'ice-castle',
             goal: { map: 364, event: 0x66d },
             over: from(0x26, 6),
@@ -333,9 +355,10 @@ const SAND: Chapter = {
         {
             id: 'step-fire',
             title: 'Take the seed back to the Fire Palace',
-            text: 'It is in the Kakkara Desert. The water spirit’s magic helps with the crystal orb among the pillars.',
+            text: 'It is in the Kakkara Desert. The water spirit’s magic helps with the crystal orb among the pillars, and the whip over the gaps.',
             place: 'fire-palace',
             pin: 'seed-349',
+            needs: [ORB_SPELL.water, ORB_SPELL.fire],
             over: sealed(0x93),
         },
     ],
@@ -351,9 +374,9 @@ const EMPIRE: Chapter = {
         {
             id: 'step-number',
             title: 'Ask around for a secret number',
-            text: 'The cannon in Kakkara flies to Southtown now. A woman in one of the houses knows a number.',
+            text: 'The cannon in Kakkara flies to Southtown now, for 50 GP. A woman in one of the houses knows a number.',
             place: 'southtown',
-            goal: { map: 124, event: 0x399 },
+            goal: { map: 124, event: 0x399, called: 'Woman in this house' },
             over: from(0x30, 2),
         },
         {
@@ -361,7 +384,7 @@ const EMPIRE: Chapter = {
             title: 'Slip into Northtown',
             text: 'Give the number to the man by the sewers in Southtown, and go through below.',
             place: 'southtown',
-            goal: { map: 114, event: 0x3a3 },
+            goal: { map: 114, event: 0x3a3, called: 'Man who wants a number' },
             over: from(0x32, 1),
         },
         {
@@ -377,7 +400,7 @@ const EMPIRE: Chapter = {
             title: 'Go back to those who hide in Northtown',
             text: 'Shop and have your weapons bettered before you follow them. The castle comes next, and you don’t choose when you leave it.',
             place: 'northtown',
-            goal: { map: 115, to: 123 },
+            goal: { map: 115, to: 123, called: 'One of the houses' },
             over: from(0x32, 3),
         },
         {
@@ -410,7 +433,7 @@ const EMPIRE: Chapter = {
             title: 'Take the king home to Matango',
             text: 'He tells you how to fly. After that every place on the world is open, in any order.',
             place: 'matango',
-            goal: { map: 224, event: 0x278 },
+            goal: { map: 224, event: 0x278, called: 'The king' },
             /* 15 from the rescue until he is home, and 10 from then on */
             over: { mark: 0x24, least: 10, most: 10 },
         },
@@ -424,7 +447,7 @@ const SKIES: Chapter = {
         {
             id: 'step-dark',
             title: 'Reach the seed in the mountains',
-            text: 'The palace opens from a cave on the ledges of the Mountain Road, near Mandala.',
+            text: 'The palace opens from a cave on the ledges of the Mountain Road, near Mandala. Have the whip with you for the gaps.',
             place: 'dark-palace',
             pin: 'seed-375',
             over: sealed(0x95),
@@ -444,14 +467,14 @@ const SKIES: Chapter = {
             title: 'Look for the tower’s key in Southtown',
             text: 'The woman who knew the number has found something among her husband’s things.',
             place: 'southtown',
-            goal: { map: 124, event: 0x399 },
+            goal: { map: 124, event: 0x399, called: 'Woman in this house' },
             over: from(0x37, 1),
             isFree: true,
         },
         {
             id: 'step-light',
             title: 'Climb the golden tower',
-            text: 'A fight waits in each of its two halls. Its two chests hold weapon orbs.',
+            text: 'The key from Southtown opens it. A fight waits in each of its two halls. Its two chests hold weapon orbs.',
             place: 'gold-tower',
             pin: 'seed-120',
             over: sealed(0x94),
@@ -463,6 +486,7 @@ const SKIES: Chapter = {
             text: 'It begins at the end of the Kakkara Desert. In the darkness of the palace, cast the light spirit’s magic on the crystal orb: the golden tower comes first.',
             place: 'moon-palace',
             pin: 'seed-351',
+            needs: [ORB_SPELL.light],
             over: sealed(0x96),
             isFree: true,
         },
@@ -478,7 +502,7 @@ const SKIES: Chapter = {
         {
             id: 'step-sage',
             title: 'Take the sage’s test',
-            text: 'He is home only once you have been to three palaces and to Tasnica. Rest first: those at the far end of his cave are your match in everything.',
+            text: 'He is home only once you have been to three palaces and to Tasnica. Rest first, and take the whip for the gaps: those at the far end of his cave are your match in everything.',
             place: 'sages-cave',
             goal: { map: 18, event: 0x3dc },
             over: from(0x3f, 6),
@@ -510,9 +534,10 @@ const SUNKEN: Chapter = {
         {
             id: 'step-round',
             title: 'Reach the round room',
-            text: 'More than one fight waits there. Go in with full HP and MP.',
+            text: 'Seven rooms on the way each have a crystal orb that wants another spirit’s magic, and there are gaps for the whip. More than one fight waits at the end. Go in with full HP and MP.',
             place: 'tree-palace',
             goal: { map: 418, event: 0x4a2 },
+            needs: Object.values(ORB_SPELL),
             over: from(0x41, 3),
         },
     ],
@@ -535,15 +560,15 @@ const CLOUDS: Chapter = {
             title: 'Walk on to the great tree',
             text: 'A guardian keeps each part of the way shut, and each leaves you a weapon orb. Offered to save on the way, say yes.',
             place: 'pure-land',
-            goal: { map: 235, to: 236 },
+            goal: { map: 235, to: 236, called: 'The tree' },
             over: from(0x46, 7),
         },
         {
             id: 'step-fortress',
             title: 'Go aboard the fortress',
-            text: 'The last way of all. Have every weapon bettered and your bags full before you land on it.',
+            text: 'The last way of all, with many gaps for the whip. Have every weapon bettered and your bags full before you land on it.',
             place: 'mana-fortress',
-            goal: { map: 255, to: 248 },
+            goal: { map: 255, to: 248, called: 'The way in' },
             over: null,
         },
     ],

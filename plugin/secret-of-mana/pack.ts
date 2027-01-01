@@ -24,6 +24,7 @@ import { HEROES, SPELLS } from './names.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS } from './places.js';
 import { goodCounter, heroCounter, spellSet } from './source.js';
+import { ROOM_THINGS } from './usables.js';
 import { ARMOR, GOODS, WEAPON_FORMS } from './things.js';
 
 const LOW = 0.25;
@@ -40,6 +41,7 @@ const catalogue: Catalogue = {
     conditions: { ...GUIDE.conditions, ...HAD_CONDITIONS, ...GIVEN_CONDITIONS },
     reference: [...MANUAL_PAGES],
     manual: MANUAL,
+    roomThings: [...ROOM_THINGS],
     actorNotes: { file: FOES_FILE, reference: FOES_REFERENCE },
     collectibles: [...LISTS],
     chips: [...CHIPS],
