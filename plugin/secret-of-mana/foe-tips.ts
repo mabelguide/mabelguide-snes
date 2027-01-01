@@ -79,9 +79,8 @@ export function wayToBeat(rom: Cartridge, at: number): string | undefined {
     const magicDefence = rom.word(at + OF_FOE.magicDefence);
     const ways: string[] = [];
     if (weak.length > 0)
-        ways.push(
-            `${weak.join(' and ')} magic hurts it twice as much, and so does a blow with it.`,
-        );
+        /* magic alone: the game asks the one struck, not the striker, what element a blow is of */
+        ways.push(`${weak.join(' and ')} magic hurts it twice as much.`);
     if (defence > 0 && magicDefence === 0) ways.push('It has no defense against magic.');
     if (defence === 0 && magicDefence > 0) ways.push('It has no defense against blows.');
     const hold = HOLDS.find(([bit]) => (guards & bit) === 0);

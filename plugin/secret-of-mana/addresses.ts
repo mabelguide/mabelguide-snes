@@ -102,8 +102,9 @@ export const MOMENT_BYTES = RAM.leaving + 1 - RAM.moment;
 /** In a hero's record, from its start. */
 export const HERO = {
     bytes: 0x200,
-    /** 0 while somebody isn't there */
+    /** 0 while somebody isn't there yet, and this bit once the story has them leave */
     state: 0x00,
+    gone: 0x80,
     x: 0x02,
     y: 0x04,
     facing: 0x10,

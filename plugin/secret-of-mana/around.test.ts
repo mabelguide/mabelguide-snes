@@ -227,7 +227,7 @@ describe('what the cartridge says of them', () => {
                 { item: '14 GP', chance: (8 * 57) / 4096 },
                 { item: 'B’', chance: (8 * 7) / 4096 },
             ],
-            tip: 'Water magic hurts it twice as much, and so does a blow with it. It has no defense against magic. Its blows can poison you.',
+            tip: 'Water magic hurts it twice as much. It has no defense against magic. Its blows can poison you.',
             filters: {
                 place: ['below-the-falls', 'potos-field', 'pandora-field', 'dwarf-village'],
                 weak: ['water'],

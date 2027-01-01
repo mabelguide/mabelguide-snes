@@ -4,7 +4,7 @@ import type { Cartridge } from '../console/rom.js';
 import { foeKey, personKey, pictureId } from './actor-keys.js';
 import { ROM } from './addresses.js';
 import { FOE_NAMES } from './foe-names.js';
-import { BEEN_THERE_BY, DOUBLES, HOMES, TOLD_FOES } from './foe-places.js';
+import { BEEN_THERE_BY, DOUBLES, HOMES, ONLY_DURING, TOLD_FOES } from './foe-places.js';
 import { ELEMENTS, elementsIn, FOE_BYTES, OF_FOE, tipFor, weakTo } from './foe-tips.js';
 import { placeName } from './gazetteer.js';
 import { within } from './marks.js';
@@ -59,20 +59,33 @@ export function dropsOf(rom: Cartridge, kind: number): ActorFacts['drops'] {
     return drops.length > 0 ? drops : undefined;
 }
 
+const isOver = (id: string): Condition[] =>
+    STEPS.filter(step => step.id === id).flatMap(({ over }) => (over ? [within(over)] : []));
 /** Holds once something of the story was done that can't be done without having been there. */
-function beenTo(place: string): Condition[] {
-    const by = BEEN_THERE_BY[place];
-    return STEPS.filter(step => step.place === place || step.id === by).flatMap(({ over }) =>
-        over === null ? [] : [within(over)],
+const beenTo = (place: string): Condition[] =>
+    STEPS.filter(step => step.place === place || step.id === BEEN_THERE_BY[place]).flatMap(
+        ({ id }) => isOver(id),
     );
+
+/** Once they are where it stands, and ever after. */
+function seenAt(kind: number, place: string): Condition[] {
+    const only = ONLY_DURING.find(one => one.place === place && one.foes.includes(kind));
+    /* the doubles are no sooner named than the fight with them is won */
+    if (!only) return [...(DOUBLES.includes(kind) ? [] : [{ at: place }]), ...beenTo(place)];
+    const there = only.isSprung ? [] : [{ all: [{ at: place }, within(only.during)] }];
+    return [...there, ...isOver(only.past)];
 }
-/** Once they are there, and ever after. */
-const seenIn = (places: readonly string[]): Condition => ({
-    any: places.flatMap(place => [{ at: place }, ...beenTo(place)]),
+const seenWhen = (kind: number, places: readonly string[]): Condition => ({
+    any: places.flatMap(place => seenAt(kind, place)),
 });
-/** The doubles are no sooner named than the fight with them is won. */
-const seenWhen = (kind: number, places: readonly string[]): Condition =>
-    DOUBLES.includes(kind) ? { any: places.flatMap(beenTo) } : seenIn(places);
+/** A place is offered once anybody of it is named, or may be met there. */
+function offered({ place, foes }: (typeof HOMES)[number]): Condition {
+    const late = ONLY_DURING.flatMap(one => (one.place === place ? one.foes : []));
+    const first = foes.find(kind => !late.includes(kind));
+    return first === undefined
+        ? { any: foes.slice(0, 1).flatMap(kind => seenAt(kind, place)) }
+        : { any: [{ at: place }, ...beenTo(place)] };
+}
 
 /** The list, which opens on whoever is where they are. */
 export const FOES_REFERENCE: ActorNotesReference = {
@@ -83,11 +96,11 @@ export const FOES_REFERENCE: ActorNotesReference = {
         {
             id: PLACE_FILTER,
             label: 'Place',
-            choices: HOMES.map(({ place }) => ({
-                id: place,
-                label: placeName(place) ?? place,
-                locationId: place,
-                revealWhen: seenIn([place]),
+            choices: HOMES.map(home => ({
+                id: home.place,
+                label: placeName(home.place) ?? home.place,
+                locationId: home.place,
+                revealWhen: offered(home),
             })),
             startsOnHere: true,
         },

@@ -259,6 +259,20 @@ describe('what they have', () => {
         expect(left).toContain('hero3_hp');
     });
 
+    it('MANA-63: one the story has leave is gone from the top line and Chat, though the HP stays', () => {
+        const game = new FakeGame();
+        game.join(2, { hp: 33, maxHp: 45 });
+        const told = () => {
+            const state = stateOf(game);
+            return [pack.ui?.statusStrip?.(state)?.detail, ...(pack.describeState?.(state) ?? [])];
+        };
+        expect(told().join()).toContain('33/45');
+        game.leave(2);
+        /* as the order for it leaves her: every number as it was */
+        expect(game.ram[0xe382]).toBe(33);
+        expect(told().join()).not.toContain('33/45');
+    });
+
     it('MANA-31: a weapon is told of once it is found: the sword is in the pack from the start', () => {
         const game = new FakeGame();
         game.weapon(1, 0, 0);

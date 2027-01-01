@@ -86,7 +86,9 @@ interface Raw {
 
 function heroAt(heroes: Bytes, names: Bytes, index: number): Hero | null {
     const at = index * HERO.bytes;
-    if (heroes.readUInt8(at + HERO.state) === 0) return null;
+    const state = heroes.readUInt8(at + HERO.state);
+    /* one who leaves keeps their HP and everything else: only the state says so */
+    if (state === 0 || (state & HERO.gone) !== 0) return null;
     return {
         who: index + 1,
         level: heroes.readUInt8(at + HERO.level) + 1,

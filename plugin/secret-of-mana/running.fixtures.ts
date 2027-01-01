@@ -128,8 +128,9 @@ export class FakeGame {
         this.ram.fill(0, 0xcc00 + (who - 1) * 12, 0xcc00 + who * 12);
         this.ram.set(letters, 0xcc00 + (who - 1) * 12);
     }
+    /** as the game's own order for it does: nothing but the state is changed */
     leave(who: number): void {
-        this.ram[HEROES + (who - 1) * HERO_BYTES] = 0;
+        this.ram[HEROES + (who - 1) * HERO_BYTES] = 0x80;
     }
     money(amount: number): void {
         this.ram.set([amount & 0xff, (amount >> 8) & 0xff, amount >> 16], 0xcc6a);

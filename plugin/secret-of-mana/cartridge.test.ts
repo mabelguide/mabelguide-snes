@@ -16,6 +16,7 @@ import {
     FIRST_HERO,
     HOMES,
     NO_FOES,
+    ONLY_DURING,
     TOLD_FOES,
 } from './foe-places.js';
 import { FOE_BYTES, wayToBeat } from './foe-tips.js';
@@ -345,6 +346,28 @@ describe.runIf(ROM)('the real cartridge', () => {
         const byPlace = (homes: typeof met | typeof HOMES) =>
             Object.fromEntries(homes.map(({ place, foes }) => [place, foes]));
         expect(byPlace(HOMES)).toEqual(byPlace(met));
+        /* and whoever isn't there from the first is told of with just the values they stand there at */
+        const late = met.flatMap(({ place, foes }) =>
+            foes.flatMap(foe => {
+                const theirs = all.filter(t => t.place === place && t.kind === foe);
+                const least = Math.min(...theirs.map(t => t.least));
+                const mark = need(theirs[0], `nobody ${foe}`).flag;
+                return least === 0
+                    ? []
+                    : [{ place, foe, mark, least, most: Math.max(...theirs.map(t => t.most)) }];
+            }),
+        );
+        const sortedRows = (rows: typeof late) =>
+            rows
+                .map(({ place, foe, ...of }) => [place, foe, of.mark, of.least, of.most].join())
+                .sort();
+        expect(sortedRows(late)).toEqual(
+            sortedRows(
+                ONLY_DURING.flatMap(({ place, foes, during }) =>
+                    foes.map(foe => ({ place, foe, ...during })),
+                ),
+            ),
+        );
         /* and every other enemy of the cartridge is called by one of them, or stands nowhere */
         const onMaps = sorted(met.flatMap(({ foes }) => foes));
         const others = Array.from({ length: FIRST_BOSS }, (_, kind) => kind).filter(

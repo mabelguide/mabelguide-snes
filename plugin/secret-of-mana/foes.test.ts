@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
 import { foeKey } from './actor-keys.js';
-import { DOUBLES, HOMES, TOLD_FOES } from './foe-places.js';
+import { BEEN_THERE_BY, DOUBLES, HOMES, ONLY_DURING, TOLD_FOES } from './foe-places.js';
 import { elementsIn, FOE_BYTES, OF_FOE, tipFor, wayToBeat, weakTo } from './foe-tips.js';
 import { dropsOf, foeNotes, FOES_REFERENCE } from './foes.js';
 import { madeUpCartridge, SOMEBODY } from './cartridge.fixtures.js';
@@ -47,9 +47,65 @@ describe('the list of enemies', () => {
             expect(where?.[0]?.endsWith(', and later places'), `${kind}`).toBe(places.length > 1);
             expect(filters?.place).toEqual(places);
             if (DOUBLES.includes(kind)) continue;
+            const late = ONLY_DURING.filter(one => one.foes.includes(kind)).map(o => o.place);
             for (const { id } of GAZETTEER)
-                expect(isSeen(seen, id, NONE), `${kind} in ${id}`).toBe(places.includes(id));
+                expect(isSeen(seen, id, NONE), `${kind} in ${id}`).toBe(
+                    places.includes(id) && !late.includes(id),
+                );
         }
+    });
+
+    it.each(ONLY_DURING)(
+        'MANA-64: who comes to $place late is named there only while they stand there',
+        ({ place, foes, during, past, isSprung }) => {
+            const { mark, least, most } = during;
+            const step = need(
+                STEPS.find(({ id }) => id === past),
+                `no step ${past}`,
+            );
+            const choice = need(
+                FOES_REFERENCE.filters?.[0]?.choices.find(({ id }) => id === place),
+                place,
+            );
+            const all = need(
+                HOMES.find(home => home.place === place),
+                place,
+            ).foes;
+            for (const kind of foes) {
+                const seen = need(facts(kind).seenWhen, 'always there');
+                const here = (value: number) => isSeen(seen, place, new Map([[mark, value]]));
+                expect(here(least - 1), `${kind} too soon`).toBe(false);
+                expect(here(least), `${kind}`).toBe(!isSprung);
+                expect(here(most), `${kind}`).toBe(!isSprung);
+                expect(isSeen(seen, 'nowhere', after(NONE, step)), `${kind} later`).toBe(true);
+            }
+            /* the place itself is offered no sooner, unless somebody else is met there */
+            expect(isSeen(need(choice.revealWhen, 'always'), place, NONE)).toBe(
+                all.length > foes.length,
+            );
+        },
+    );
+
+    it('MANA-64: a castle at peace names nobody of it: Tasnica, until its king is safe', () => {
+        const facing = facts(77).seenWhen;
+        for (const value of [0, 2, 3, 5])
+            expect(isSeen(need(facing, 'always'), 'tasnica', new Map([[0x3c, value]]))).toBe(false);
+        expect(isSeen(need(facing, 'always'), 'tasnica', new Map([[0x3c, 6]]))).toBe(true);
+    });
+
+    it('MANA-64: the places go in the order the steps first lead to them', () => {
+        const firstStep = ({ place, foes }: (typeof HOMES)[number]): number => {
+            const late = ONLY_DURING.find(o => o.place === place && o.foes.length === foes.length);
+            const by = late && !late.isSprung ? late.past : BEEN_THERE_BY[place];
+            return STEPS.findIndex(step => (by ? step.id === by : step.place === place));
+        };
+        const order = HOMES.map(firstStep);
+        expect(order.every(at => at >= 0)).toBe(true);
+        expect(HOMES.map(({ place }) => place)).toEqual(
+            HOMES.map((home, i) => ({ home, i }))
+                .sort((a, b) => need(order[a.i], 'a') - need(order[b.i], 'b') || a.i - b.i)
+                .map(({ home }) => home.place),
+        );
     });
 
     it('MANA-64: once named, an enemy stays so, wherever they are', () => {
@@ -83,7 +139,12 @@ describe('the list of enemies', () => {
             expect(locationId).toBe(id);
             const told = need(revealWhen, 'told from the start');
             expect(isSeen(told, 'nowhere', NONE)).toBe(false);
-            expect(isSeen(told, id, NONE)).toBe(true);
+            const isLate = HOMES.some(
+                ({ place, foes }) =>
+                    place === id &&
+                    ONLY_DURING.some(o => o.place === id && o.foes.length === foes.length),
+            );
+            expect(isSeen(told, id, NONE), id).toBe(!isLate);
         }
     });
 });
@@ -104,7 +165,8 @@ describe('what an enemy is told to be', () => {
     });
 
     it.each([
-        [{}, /hurts it twice as much.*no defense against magic/],
+        /* magic alone: a blow goes by the element of the one struck */
+        [{}, /hurts it twice as much\. It has no defense against magic/],
         [{ [OF_FOE.defence]: 0, [OF_FOE.magicDefence]: 5 }, /no defense against blows/],
         [{ [OF_FOE.elements]: 0 }, /Balloon, once you have it, holds it still/],
         [{ [OF_FOE.elements]: 0, [OF_FOE.guards + 1]: 1 }, /Sleep Flower, once you have it, puts/],

@@ -82,7 +82,7 @@ with a step that needs all of it the story still asks for. The walk counts too m
 named. No player's guide was read: the steps are from the game's own events.
 
 **Ref** lists the 84 enemies that are no bosses, from the cartridge: HP, level, strength and defenses, what hurts them twice as much, what they leave and how often, where they are met first, and a tip of ours.
-Each is named once one has been where it is met. The list opens on where the player is, and can be kept to a place or a weakness. Two stand on no map: another enemy calls the one or turns into the other.
+Each is named once one has been where it is met; one that stands there for a part of the story only, from then on, and the one at Tasnica once its king is safe. The list opens on where the player is, and can be kept to a place or a weakness. Two stand on no map: another enemy calls the one or turns into the other.
 Bosses come later.
 
 ### What can be missed

@@ -84,8 +84,10 @@ Asked for on 2027-01-01, as the first of the blocks that bring this game to four
 - **MANA-62** Everybody who stands about is marked and called by what one sees of them. Their name takes its place once the story has told it, at every spoiler level. Things
   that stand about are not marked.
 - **MANA-63** The two heroes the player doesn't lead are marked as people are, whichever two those are, by the names the player gave them. Whoever is led is the arrow alone. One who has fallen, or isn't along, has
-  no mark.
-- **MANA-64** Ref lists every enemy but bosses, with HP, the other numbers, the element that hurts it twice as much, what it leaves and how often, a place it is met in and how to beat it, all
-  from the player's own cartridge. One is named once they have been where it is met, and can be listed by place and by weakness. The list and the cartridge's maps agree, both ways.
+  no mark, and no HP in the top line or Chat; the game keeps the numbers of one who left, and only a bit says so.
+- **MANA-64** Ref lists every enemy but bosses, with HP, the other numbers, the element whose magic hurts it twice as much, what it leaves and how often, a place it is met in and how
+  to beat it, all from the player's own cartridge. No tip says that an element helps a blow: the game asks the one struck what element a blow is of. An enemy is named once they have been
+  where it is met; one that stands there for a part of the story only, just for that part and after it; and the one at Tasnica only once its king is safe. The list can be kept to a place,
+  in the order the steps lead there, and to a weakness. It and the cartridge's maps agree, both ways, on who stands where and for which part of the story.
 - **MANA-65** Each enemy and each person has the game's own drawing on the card, put together from the cartridge.
 - **MANA-66** No drawing is a mark on the Map itself yet: one switch holds that, and it is off.
