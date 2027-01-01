@@ -12,11 +12,12 @@ import { FOES_FILE, FOES_REFERENCE } from './foes.js';
 import { GAME_ID } from './game-id.js';
 import { HELD_CONDITIONS, HELD_COUNTERS, HELD_LAYOUTS, ITEMS } from './held.js';
 import { GUIDE } from './guide.js';
+import { ITEM_CONDITIONS, ITEM_GUIDE } from './item-guide.js';
 import { LISTS } from './lists.js';
 import { EVERYBODY } from './names.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS } from './places.js';
-import { personCounter, WHO_COUNTERS } from './source.js';
+import { LEVEL_COUNTERS, personCounter, WHO_COUNTERS } from './source.js';
 import { STORY_PIN_RULES } from './story-pins.js';
 
 const LOW = 0.25;
@@ -33,6 +34,9 @@ const catalogue: Catalogue = {
         })),
         { id: 'gil', label: 'GP', amount: true },
         { id: 'playtimeMs', label: 'Time', format: 'playtime' },
+        { id: LEVEL_COUNTERS.level, label: 'Level of whoever leads', amount: true },
+        { id: LEVEL_COUNTERS.toNext, label: 'Experience to the next level', amount: true },
+        { id: LEVEL_COUNTERS.step, label: 'Experience that level takes', amount: true },
         ...HELD_COUNTERS,
     ],
     flagSets: FLAG_SETS,
@@ -48,7 +52,9 @@ const catalogue: Catalogue = {
         },
     ],
     ...GUIDE,
-    conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS },
+    conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS, ...ITEM_CONDITIONS },
+    itemGuide: [...ITEM_GUIDE],
+    levelProgress: LEVEL_COUNTERS,
     collectibles: [...LISTS],
     chips: [],
     pinRules: STORY_PIN_RULES,

@@ -11,6 +11,8 @@ export const EVIDENCE_GROUPS = [
     'worldPosition',
     /* who is in the party: level, HP, MP */
     'party',
+    /** how far whoever leads is from the next level */
+    'experience',
     'gil',
     'playtime',
     'items',
@@ -36,6 +38,7 @@ export const TRACKED: ReadonlySet<EvidenceGroup> = new Set<EvidenceGroup>([
     'position',
     'worldPosition',
     'party',
+    'experience',
     'gil',
     'playtime',
     'items',

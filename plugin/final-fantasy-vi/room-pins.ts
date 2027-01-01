@@ -6,9 +6,10 @@ import type { MapOnFile, Place, RoomDoor } from './gazetteer.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { toWorld, WORLD_IDS } from './places.js';
 import type { Rom } from './rom.js';
+import { itemName } from './text.js';
 import { roomAt } from './rooms.js';
 import { STEP_WAYS, storyPinsIn } from './story-pins.js';
-import { chestsOf, shopsOf, talkersOf, triggersOf } from './things.js';
+import { allMarked, chestsOf, shopsOf, talkersOf, triggersOf } from './things.js';
 
 /* What a room's map marks: the ways out of it, its chests, its shops and where one can save. */
 
@@ -141,13 +142,14 @@ export function pinsOf(rom: Rom, { field, rooms }: MapOnFile, place: Place): Map
             }),
         ...shopsOf(rom, map)
             .filter(isHere)
-            .map(({ x, y, number, kind, sells }): MapLandmark => ({
+            .map(({ x, y, number, kind, sells, marks }): MapLandmark => ({
                 id: `shop-${map}-${number}`,
                 label: kind,
                 world: middleOf(x, y),
                 kind: 'npc',
                 category: PIN_CATEGORIES.shops,
-                context: `Sells ${sells.join(', ')}.`,
+                context: `Sells ${sells.map(item => itemName(rom, item)).join(', ')}.`,
+                hiddenWhen: { not: allMarked(marks) },
             })),
         ...triggersOf(rom, map)
             .filter(t => t.isSavePoint && isHere(t))

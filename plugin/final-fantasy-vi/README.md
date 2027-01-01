@@ -4,11 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Final Fantasy VI](README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9) |
+| [Final Fantasy VI](README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), wayfind UI |
 
-**3 stars: 60%**
+**3.5 stars: 76%**
 
-Map 18 of 32, Items 7 of 9, Missions 4 of 8, Manual 10 of 14, Chat 1 of 3
+Map 20 of 29, Items 8 of 9, Missions 5 of 7, Manual 11 of 14, Chat 1 of 3
+
+Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); Timeline or best results (The game has no timetable, and no table of best results)
 
 <!-- mabel:game-support:end -->
 
@@ -34,6 +36,9 @@ the same program.
 | ff6wc/WorldsCollide | MIT | Facts only, and it is for version 1.0: doors, chests and shops, a third time |
 | Saves of our own | | Made from the cartridge's starting values for the runs on the game: nobody's play is in them |
 
+Our own words (manual, steps, hints, what a thing does) were held against one guide, and share no run of six words with
+it. The check asks for three; the other two were not had. The facts in them come from the cartridge.
+
 ## Map
 
 - **Many rooms, one sheet.** The game lays a building's or cave's rooms side by side on one sheet, with the dark between. Each is
@@ -57,6 +62,12 @@ HP of whoever is led, at the top. Then the party with faces, level, HP, MP, gear
 thing by name. A tap on "What your things do", "Espers and what they teach" or "Spells learned" lists only what is held,
 with the game's signs and in its own words, read from the player's cartridge.
 
+A tap on a thing says what it is good for, in our words, with its power or defense; whether shops, chests or enemies have
+it; the towns that sell it now, of those he has been to; a chest left closed on the way; and, once bets can be made, what
+to bet for it. "Show on map" opens the shop or the chest. Every shop's goods are followed as the story changes them.
+
+The level bar says how much experience whoever leads needs for the next level.
+
 Missions is the story in 14 chapters of short steps. While the party is in three, Next follows whoever is led. Where the
 game leaves the order to the player, Next says so, and who and where is under Side Quests.
 
@@ -74,6 +85,8 @@ story's fights by the step they are in; and the enemies already fought.
 - **Not shown:** a mark for six steps with no one spot (the three roads, the last tower with three parties), three of the story's fights, and two
   errands that are met by chance.
 - **Not shown:** among the people to talk to, eight who stand where a step, a fight or an errand has its own mark.
+- **Not shown:** of what no shop sells, chests in places one can't go back to, and what somebody hands over. Who can steal it is on the enemy's card.
+- **Not shown:** a picture for each thing: the game has one for each kind, a sword or a ring, so Items has their names.
 - **Can be wrong:** an enemy's HP goes down up to a second before the game shows the number: it has done the sum by then.
 - **Can be wrong:** not seen in play, on the Map: a fight of the story, an enemy that joins or hides, one that turns into another, and an attack
   from behind. What the cartridge's own code does then is what the reader follows.
@@ -83,10 +96,10 @@ story's fights by the step they are in; and the enemies already fought.
 - **Can be wrong:** a far sky lies as it is seen from the middle of the room.
 - **Can be wrong:** scripts change the tiles of 126 maps. On 7 of them a change can join or cut a room, and the Map then has no
   picture for it until he leaves.
-- **Can be wrong:** a shop whose goods change with the story has the first list.
 - **Can be wrong:** somebody who knows no spell has MP here; the game's own menu leaves it out.
 - **Can be wrong:** HP and MP are left out for a second or two as a fight ends.
 - **Can be wrong:** a chest in a place the story has shut for good stays a chest not opened: a pin can't say it is missed.
+- **Can be wrong:** what an item is good for is our reading of its record on the cartridge, and was not tried in play.
 - **Not supported:** the Japanese cartridge, version 1.0, the PlayStation and later versions, translations and randomizers.
 - **Not supported:** other cores than Snes9x, and Windows.
 
@@ -104,7 +117,7 @@ What is known, and how:
 |---|---|---|
 | Maps, layers, colours, tile behaviours, packing | The cartridge: all 415 maps unpack, and every picture was looked at | Good |
 | Doors, chests, people, triggers, shops, names of places | The cartridge: every chest lies in a room, and all but 3 of the doors between rooms lead to one | Good |
-| Names, pictures and numbers of enemies, espers, things and spells; who comes where | The cartridge: 424 pictures looked at, none of them noise | Good |
+| Names, pictures and numbers of enemies, espers, things and spells; who comes where; what each shop sells and when | The cartridge: 424 pictures looked at, none of them noise | Good |
 | The story's marks and their order | The cartridge: its scripts followed from everybody and every spot that starts one. Each step but the last, which the game never saves, has a mark that something in play sets | Good; the order not yet on a whole playthrough |
 | Which script leaves a friend behind for good | The cartridge: one place in it alone sets that mark | Good |
 | Guests' names and faces | The cartridge's own list of names; the faces of two of them beside the game's menu | Good |
@@ -122,6 +135,7 @@ below was read as the game's screen showed it. The presses are in `verify/final-
 | `position` | `load-save`, `chocobo`, `second` | Walks in a town and by a chest, the arrow on his tile of the built map |
 | `worldPosition` | `load-save`, `fly`, `chocobo` | On foot, in the airship and on a chocobo: over the same ground, and the way he went, turns and the world's edge too |
 | `party` | `load-save`, `more`, `fight` | Who, level, HP, MP, two guests among them. In a fight, HP as the screen had it at each picture |
+| `experience` | `fight` | "Got 181 Exp. point(s)" on the screen, and 22,832 went to 23,013. The levels' steps are the cartridge's: all 45 people in our saves have a level that fits them. The game's own "to the next level" was not on a screen |
 | `gil` | `chocobo`, `fight` | A ride paid, a fight won |
 | `playtime` | all | The menu's hours and minutes |
 | `items` | `load-save`, `more` | The bag's page; one more out of a chest |

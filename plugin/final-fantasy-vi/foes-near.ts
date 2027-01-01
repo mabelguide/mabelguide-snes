@@ -2,6 +2,7 @@ import type { Bytes, GameState } from '@mabelguide/sdk';
 import { RAM } from './addresses.js';
 import { FOES_SET } from './flags.js';
 import { FOE_COUNT, FOE_KEYS } from './foe-names.js';
+import { WORLD_IDS } from './places.js';
 import { SIDES } from './side-quests.js';
 import { STEPS } from './steps.js';
 
@@ -46,17 +47,39 @@ export function fightersIn(numbers: Bytes, lists: Bytes): Fighter[] {
     );
 }
 
-const APART = 24;
-const BEFORE_HIM = 32;
+/* in the map's units. A world is drawn whole, some 4,000 of them across a phone: a row as tight as a
+ * room's would lie in a heap under his own arrow there */
+const IN_A_ROOM = { apart: 40, beforeHim: 48 } as const;
+const IN_A_WORLD = { apart: 240, beforeHim: 260 } as const;
+const isWorld = (id: string): boolean => WORLD_IDS.some(world => world === id);
+const WORLD_PX = 4096;
+
+/** The middle of their row, before him: on a world's map as near to that as keeps all of it on the map. */
+function rowFor(
+    count: number,
+    { x, z }: NonNullable<GameState['position']>,
+    locationId: string,
+): { readonly apart: number; readonly x: number; readonly z: number } {
+    if (!isWorld(locationId)) return { apart: IN_A_ROOM.apart, x, z: z + IN_A_ROOM.beforeHim };
+    const { apart, beforeHim } = IN_A_WORLD;
+    const half = (count * apart) / 2;
+    return {
+        apart,
+        x: Math.min(Math.max(x, half), WORLD_PX - half),
+        /* the north edge is at 0 */
+        z: z + beforeHim > -apart / 2 ? z - beforeHim : z + beforeHim,
+    };
+}
 
 /** Their marks on the Map, and who they are for the pages that wait until he has met them. */
 export function foesNear(
     fighters: readonly Fighter[],
-    position: GameState['position'],
+    { position, locationId }: Pick<GameState, 'position' | 'locationId'>,
 ): Pick<GameState, 'enemies' | 'flagSets'> {
     const seen = Array.from({ length: FOE_COUNT / 8 }, () => 0);
     for (const { foe } of fighters) seen[foe >> 3] = (seen[foe >> 3] ?? 0) | (1 << (foe & 7));
-    const enemies = position
+    const row = position && rowFor(fighters.length, position, locationId);
+    const enemies = position && row
         ? fighters.flatMap(({ place, foe, left, full }, i) => {
               const known = FOE_KEYS.get(foe);
               /* a part of a scene the game itself gives no name */
@@ -67,9 +90,9 @@ export function foesNear(
                       label: known.name,
                       notes: known.key,
                       ...(BOSSES.has(foe) ? { boss: true as const } : {}),
-                      x: position.x + (i - (fighters.length - 1) / 2) * APART,
+                      x: row.x + (i - (fighters.length - 1) / 2) * row.apart,
                       y: position.y,
-                      z: position.z + BEFORE_HIM,
+                      z: row.z,
                       health: { left, full },
                   },
               ];

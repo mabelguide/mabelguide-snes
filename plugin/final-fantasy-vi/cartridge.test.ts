@@ -19,14 +19,20 @@ import { Rom } from './rom.js';
 import { roomId } from './places.js';
 import { paintRoom } from './room-map.js';
 import { Scripts, standsAtFirst, type Cause } from './scripts.fixtures.js';
+import { KINDS } from './kinds.js';
 import { BOSSES } from './story-pins.js';
 import { STEPS, type Spot } from './steps.js';
 import { SIDES } from './side-quests.js';
 import { moments, stateWith } from './story.fixtures.js';
 import { pageLetters } from './text.js';
 import { foeCards, readFoe } from './foes.js';
+import { ITEM_GUIDE } from './item-guide.js';
+import { LEVEL_STEPS } from './levels.js';
+import { pinsOf } from './room-pins.js';
+import { roomAt } from './rooms.js';
+import { ADDS, BETS, CHESTS, DEFENSE, IN_CHESTS, ON_FOES, POWER, STOCKS } from './thing-numbers.js';
 import { FOE_KEYS } from './foe-names.js';
-import { chestsOf, doorsOf, peopleOf, triggersOf } from './things.js';
+import { chestsOf, doorsOf, peopleOf, shopsOf, triggersOf } from './things.js';
 
 /* Every map from your own cartridge, where it is at hand (.env.local.example). */
 
@@ -45,6 +51,11 @@ const LATE: readonly string[] = ['step-fly-up Ultros and Chupon', 'step-top Kefk
 const PEOPLE_NAMES = 0xc478c0;
 /* 22 bytes for each: from the 16th, what they come in */
 const PEOPLE_START = 0xed7ca0;
+/* 30 bytes for each thing; what is fought for each thing bet, and won; the steps of the levels */
+const THINGS = 0xd85000;
+const COLOSSEUM = 0xdfb600;
+const LEVELS = 0xed8220;
+const NO_THING = 0xff;
 
 describe.runIf(ROM)('the real cartridge', () => {
     it('FFVI-54: is called what the core calls it, by its own header', () => {
@@ -55,6 +66,97 @@ describe.runIf(ROM)('the real cartridge', () => {
             .replace(/^-|-$/g, '');
         const checksum = file.readUInt16LE(CHECKSUM_AT).toString(16).toUpperCase().padStart(4, '0');
         expect(US_BUILD).toBe(`SNES-${title}.${checksum}.v${file.readUInt8(VERSION_AT)}`);
+    });
+
+    it('FFVI-76: the numbers of things, shops, bets and levels are the cartridge’s own', () => {
+        const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
+        const gazetteer = new Gazetteer(rom);
+        const stocks = [...gazetteer.maps].flatMap(([map, { rooms, places }]) =>
+            shopsOf(rom, map).map(({ x, y, number, kind, marks, sells }) => {
+                const room = roomAt(rooms, x, y);
+                const place = need(
+                    places.find(p => p.room === room),
+                    `shop ${number}`,
+                );
+                return [number, place.id, place.names[0], kind, marks, sells];
+            }),
+        );
+        expect(STOCKS).toEqual(stocks);
+
+        const thing = (item: number, at: number): number => rom.byte(THINGS + item * 30 + at);
+        expect(POWER).toEqual(POWER.map((_, item) => thing(item, 20)));
+        expect(DEFENSE).toEqual(
+            DEFENSE.map((_, i) => [thing(POWER.length + i, 20), thing(POWER.length + i, 21)]),
+        );
+        /* three bits of each, and a fourth that takes it off */
+        const by = (bits: number): number => (bits & 8 ? -1 : 1) * (bits & 7) || 0;
+        const worn = KINDS.filter(({ id }) => !['tools', 'throws', 'items'].includes(id));
+        const adds = worn
+            .flatMap(({ things }) => things)
+            .map(item => {
+                const [one, two] = [thing(item, 16), thing(item, 17)];
+                return [item, by(one & 15), by(one >> 4), by(two & 15), by(two >> 4)];
+            });
+        expect(ADDS).toEqual(adds.filter(([, ...all]) => all.some(n => n !== 0)));
+        /* and a weapon or armor said to have nothing more to it has none of these either */
+        const special = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 22, 23, 24, 25];
+        const plain = ITEM_GUIDE.flatMap(({ summary, item = '' }) =>
+            summary?.endsWith('Nothing more to it.') ? [Number(item.slice('item_'.length))] : [],
+        );
+        expect(plain.length).toBeGreaterThan(30);
+        expect(
+            plain.filter(item => special.some(at => thing(item, at) !== 0) || thing(item, 27) >> 4),
+        ).toEqual([]);
+
+        const elixir = ITEM_NAMES.indexOf('Elixir');
+        const bets = Array.from({ length: NO_THING }, (_, bet) => ({
+            bet,
+            wins: rom.byte(COLOSSEUM + bet * 4 + 2),
+            isDark: rom.byte(COLOSSEUM + bet * 4 + 3) !== 0,
+        })).filter(({ wins, isDark }) => wins !== elixir && wins !== NO_THING && !isDark);
+        expect(BETS).toEqual(bets.map(({ bet, wins }) => [bet, wins]));
+        expect(LEVEL_STEPS).toEqual(LEVEL_STEPS.map((_, i) => rom.word(LEVELS + i * 2) * 8));
+
+        const carried = foeCards(rom, gazetteer).flatMap(({ facts: { drops = [], stats = [] } }) => [
+            ...drops.map(({ item }) => item),
+            ...(stats.find(({ label }) => label === 'Steal')?.value ?? '').split(/,? ?rarely |, /),
+        ]);
+        expect(ON_FOES.map(item => ITEM_NAMES[item])).toEqual(
+            ITEM_NAMES.filter(name => carried.includes(name)),
+        );
+    });
+
+    it('FFVI-74, FFVI-76: each shop and chest a thing opens is a mark on that map', () => {
+        const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
+        const gazetteer = new Gazetteer(rom);
+        const marks = new Map(
+            [...gazetteer.maps.values()].flatMap(file =>
+                file.places.flatMap(place =>
+                    pinsOf(rom, file, place).map(pin => [`${place.id} ${pin.id}`, { pin, place }] as const),
+                ),
+            ),
+        );
+        const opens = ITEM_GUIDE.flatMap(({ pins = [] }) => pins);
+        expect(opens.length).toBeGreaterThan(400);
+        expect(opens.filter(p => !marks.has(`${p.locationId} ${p.pinId}`))).toEqual([]);
+
+        for (const [item, bit, id, name, , isHidden] of CHESTS) {
+            const { pin, place } = need(marks.get(`${id} chest-${id.split('-')[1]}-${bit}`), id);
+            expect([pin.holds, place.names[0], pin.label === 'Something hidden']).toEqual([
+                ITEM_NAMES[item],
+                name,
+                isHidden,
+            ]);
+        }
+        const inChests = new Set([...marks.values()].map(({ pin }) => pin.holds));
+        expect(IN_CHESTS.map(item => ITEM_NAMES[item])).toEqual(
+            ITEM_NAMES.filter(name => inChests.has(name)),
+        );
+        /* of what lies in a fixed place, nearly all of it can be shown there */
+        const fixed = ITEM_GUIDE.filter(
+            ({ where = '' }) => where.includes('shops') || where.includes('hests'),
+        );
+        expect(fixed.filter(({ pins }) => pins).length / fixed.length).toBeGreaterThan(0.9);
     });
 
     it('FFVI-55: guests, and who joins, have the cartridge’s names, by the same numbers', () => {
@@ -264,6 +366,14 @@ describe.runIf(ROM)('the real cartridge', () => {
             const opened = pins.flatMap(p => (p.opensPlace === undefined ? [] : [p.opensPlace]));
             expect(opened.length).toBeGreaterThan(0);
             expect(opened.filter(id => !drawn.has(id))).toEqual([]);
+            /* each way in from a world is marked on it */
+            const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
+            for (const world of [0, 1]) {
+                const leads = doorsOf(rom, world).flatMap(({ to }) => (to === 'back' ? [] : [to]));
+                expect(new Set(leads).size).toBeGreaterThan(20);
+                const marked = pins.filter(pin => pin.id.startsWith(`place-${world}-`));
+                expect(leads.filter(to => !marked.some(pin => pin.opensPlace?.startsWith(`map-${to}-`)))).toEqual([]);
+            }
             expect(pins.some(p => p.category === 'chests')).toBe(true);
 
             /* FFVI-40, FFVI-44: where a step or an errand sends him is drawn, and its pin is there */

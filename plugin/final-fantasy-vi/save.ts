@@ -18,6 +18,8 @@ export interface Member {
     readonly maxHp: number;
     readonly mp: number;
     readonly maxMp: number;
+    /** all of it, since the first level */
+    readonly experience: number;
     /** what they wear, by its number, and the esper they have on: a place with nothing isn't there */
     readonly gear: Readonly<Partial<Record<GearPlace, number>>>;
 }
@@ -51,7 +53,7 @@ export interface Save {
 
 const RECORDS = 16;
 const RECORD_BYTES = 37;
-const OF_RECORD = { who: 0, level: 8, hp: 9, maxHp: 11, mp: 13, maxMp: 15, gear: 0x1e } as const;
+const OF_RECORD = { who: 0, level: 8, hp: 9, maxHp: 11, mp: 13, maxMp: 15, experience: 17, gear: 0x1e } as const;
 const PLACES_IN_BAG = 256;
 const NO_ITEM = 0xff;
 /* the first twelve can learn spells: how far each has come with each, or this once it is theirs */
@@ -86,6 +88,7 @@ function recordsIn(save: Bytes): Array<{ readonly standing: number; readonly mem
             maxHp: mostOf(word(at + OF_RECORD.maxHp), HIGHEST_HP),
             mp: word(at + OF_RECORD.mp),
             maxMp: mostOf(word(at + OF_RECORD.maxMp), HIGHEST_MP),
+            experience: word(at + OF_RECORD.experience) + (save.readUInt8(at + OF_RECORD.experience + 2) << 16),
             gear: Object.fromEntries(
                 GEAR_PLACES.map(
                     (place, n) => [place, save.readUInt8(at + OF_RECORD.gear + n)] as const,

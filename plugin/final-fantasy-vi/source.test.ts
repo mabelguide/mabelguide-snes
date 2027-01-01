@@ -6,6 +6,7 @@ import { fileOf, madeUpCartridge } from './cartridge.fixtures.js';
 import { finalFantasyViExtractor } from './extractor.js';
 import { TRACKED } from './evidence.js';
 import { FLAG_SETS } from './flags.js';
+import { foesNear } from './foes-near.js';
 import { wearable } from './held.js';
 import { KINDS } from './kinds.js';
 import { ESPER_NAMES, PEOPLE } from './names.js';
@@ -402,9 +403,25 @@ describe('whom he fights', () => {
             ['foe-3', 'Mind Candy', 'mind_candy-140', { left: 290, full: 290 }],
         ]);
         const at = enemies.map(({ x = 0 }) => x - need(position, 'no place').x);
-        expect(at).toEqual([-36, -12, 12, 36]);
-        expect(enemies.every(e => e.z === need(position, 'no place').z + 32)).toBe(true);
+        expect(at).toEqual([-60, -20, 20, 60]);
+        expect(enemies.every(e => e.z === need(position, 'no place').z + 48)).toBe(true);
         expect(enemies.some(e => e.boss)).toBe(false);
+    });
+
+    it.each<[string, { x: number; z: number }, { xs: number[]; z: number }]>([
+        ['in the open', { x: 2000, z: -2000 }, { xs: [1880, 2120], z: -1740 }],
+        ['by its west edge', { x: 10, z: -2000 }, { xs: [120, 360], z: -1740 }],
+        ['by its east edge', { x: 4090, z: -2000 }, { xs: [3736, 3976], z: -1740 }],
+        ['by its north edge', { x: 2000, z: -200 }, { xs: [1880, 2120], z: -460 }],
+    ])('FFVI-69: on a world’s map they stand far enough apart to be told apart, %s', (_, at, row) => {
+        const one = { foe: IRON_FIST, left: 1, full: 333 };
+        const fighters = [{ ...one, place: 0 }, { ...one, place: 1 }];
+        const { enemies = [] } = foesNear(fighters, {
+            position: { ...at, y: 0, headingDeg: 0 },
+            locationId: 'world-2',
+        });
+        expect(enemies.map(e => e.x)).toEqual(row.xs);
+        expect(enemies.map(e => e.z)).toEqual([row.z, row.z]);
     });
 
     it('FFVI-69: leave out the fallen, and who is not there yet', () => {
@@ -532,7 +549,8 @@ describe('what he has', () => {
     });
 
     it('FFVI-60: what the core waits for as it loads the plugin stays small', () => {
-        const MOST_LETTERS = 330 * 1024;
+        /* it loads in a tenth of the time the core gives it: 250 ms of 3 s, 2027-01-01 */
+        const MOST_LETTERS = 475 * 1024;
         expect(JSON.stringify(pack.catalogue).length).toBeLessThan(MOST_LETTERS);
     });
 
@@ -542,6 +560,21 @@ describe('what he has', () => {
         const { counters = {}, inventory } = stateOf(game);
         expect(Object.keys(counters).filter(k => /^(member3|person(13|41)_)/.test(k))).toEqual([]);
         expect(inventory).toEqual(['person_1', 'person_0']);
+    });
+
+    it('FFVI-77: how far whoever leads is from the next level', () => {
+        const game = withParty();
+        /* the second record leads: level 8 begins at 1,552, and the next takes 632 more */
+        game.word(0x1600 + 37 + 17, 2000);
+        expect(stateOf(game).counters).toMatchObject({
+            leaderLevel: 8,
+            toNextLevel: 184,
+            levelStep: 632,
+        });
+        game.ram[0x1600 + 37 + 8] = 99;
+        const { counters } = stateOf(game);
+        expect(counters).toMatchObject({ leaderLevel: 99, toNextLevel: 0 });
+        expect(counters).not.toHaveProperty('levelStep');
     });
 
     it('FFVI-31: the GP, the time, the bag and the espers', () => {

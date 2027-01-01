@@ -49,13 +49,14 @@
       "state": "no"
     },
     "map.tilt3d": {
-      "state": "no"
+      "state": "na"
     },
     "map.rotate": {
-      "state": "no"
+      "state": "partial",
+      "note": "Two fingers turn it, but a turned map is cut off at the edge of its own sheet"
     },
     "map.heightShading": {
-      "state": "no"
+      "state": "na"
     },
     "map.floors": {
       "state": "no"
@@ -67,10 +68,12 @@
       "state": "no"
     },
     "map.wholeMap": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a named test on the player's own cartridge: “every map builds, and every way in leads to one that is drawn”. Each world is one drawing, with every way in to a place marked on it"
     },
     "map.everyArea": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a named test on the player's own cartridge: “every map builds, and every way in leads to one that is drawn”, and so is wherever the story and the errands go"
     },
     "map.playerPosition": {
       "state": "yes",
@@ -118,7 +121,7 @@
       "seen": "Held by a named test on the player's own cartridge, and drawn in the app on states kept from our own runs: not yet beside the running game"
     },
     "map.rivals": {
-      "state": "no"
+      "state": "na"
     },
     "map.items": {
       "state": "yes",
@@ -144,7 +147,8 @@
       "seen": "Held by a named test on the player's own cartridge, and drawn in the app on states kept from our own runs: not yet beside the running game"
     },
     "map.routes": {
-      "state": "no"
+      "state": "partial",
+      "note": "A straight line to the pin"
     },
     "map.notes": {
       "state": "yes"
@@ -167,21 +171,23 @@
     },
     "items.level": {
       "state": "yes",
-      "seen": "Read in our own runs on the gaming PC, 2026-12-30, and drawn in the app afterwards beside pictures of the game: as on the game's menu"
+      "seen": "Our own run on the gaming PC, 2026-12-30: the level as on the game's menu, and the experience went up by the 181 the screen said. Held by the named tests “how far it is, on the way” and “the numbers of things, shops, bets and levels are the cartridge’s own”. Not seen: the game's own count to the next level"
     },
     "items.gamePictures": {
-      "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "state": "partial",
+      "note": "The espers and the people. The game draws things only by kind, and those signs are in the lists"
     },
     "items.details": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by the named test “each thing says what it is good for and how one comes by it”"
     },
     "items.whereToFind": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests, one on the player's own cartridge: “a town that sells it is named once he has been there, and its shop is on the Map” and “the numbers of things, shops, bets and levels are the cartridge’s own”"
     },
     "items.showOnMap": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a named test on the player's own cartridge: “each shop and chest a thing opens is a mark on that map”"
     },
     "missions.main": {
       "state": "no"
@@ -195,10 +201,12 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "missions.optionalBosses": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests, two on the player's own cartridge: “each fight’s spot sets what ticks it, or clears who stood there from the start” and “a dragon is beaten once it can be met and no longer stands there”"
     },
     "missions.requirements": {
-      "state": "no"
+      "state": "partial",
+      "note": "What an errand needs is said; what a step needs is in its words"
     },
     "missions.collectibles": {
       "state": "yes",
@@ -209,7 +217,7 @@
       "seen": "Held by a named test on the player's own cartridge, and drawn in the app on states kept from our own runs: not yet beside the running game"
     },
     "missions.timeline": {
-      "state": "no"
+      "state": "na"
     },
     "ref.controls": {
       "state": "partial",
@@ -247,7 +255,8 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "ref.enemyFilters": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by the named test “are named once fought, by the save’s own mark or the story’s”"
     },
     "ref.storySoFar": {
       "state": "yes",
@@ -275,5 +284,11 @@
     "chat.hints": {
       "state": "no"
     }
+  },
+  "notInGameReasons": {
+    "map.tilt3d": "The game is drawn flat, from above, so there is nothing to tilt",
+    "map.heightShading": "It is a flat game with no height in its data",
+    "map.rivals": "There are no races against anybody and no other players",
+    "missions.timeline": "The game has no timetable, and no table of best results"
   }
 }

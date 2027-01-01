@@ -1,6 +1,6 @@
 import type { Condition } from '@mabelguide/sdk';
 import { FIRST_FIELD, ROM } from './addresses.js';
-import { isMarked, EVENTS_SET } from './flags.js';
+import { EVENTS_SET, happened, isMarked } from './flags.js';
 import type { Rom, Table } from './rom.js';
 import { itemName } from './text.js';
 
@@ -33,7 +33,10 @@ export interface Shop {
     readonly y: number;
     readonly number: number;
     readonly kind: ShopKind;
-    readonly sells: readonly string[];
+    /** by the game's numbers */
+    readonly sells: readonly number[];
+    /** it is there, and sells this, while each of these marks of the story is as it says */
+    readonly marks: ReadonlyArray<readonly [mark: number, isSet: boolean]>;
 }
 
 export interface Spot {
@@ -167,16 +170,49 @@ export function chestsOf(rom: Rom, map: number): Chest[] {
 
 const PERSON_BYTES = 9;
 
-/* two orders of the game's scripts: go elsewhere if something is so, and open a shop */
+/* orders of the game's scripts: go elsewhere if a mark is as it says, open a shop, and those one may
+ * say first: words, and what somebody in the party makes of it */
 const IF = 0xc0;
 const IF_BYTES = 6;
+const SCRIPT_BITS = 0x3ffff;
+const IF_SET = 0x8000;
 const OPEN_SHOP = 0x9b;
+const SAY = 0x4b;
+const WHO_IS_HERE = 0xde;
+const FOR_WHOM = 0xbe;
 
-/** The shop a script opens before it does anything else, whatever else it may do if things change. */
-function shopOpenedBy(rom: Rom, script: number): number | null {
-    let at = ROM.scripts + script;
-    while (rom.byte(at) === IF) at += IF_BYTES;
-    return rom.byte(at) === OPEN_SHOP ? rom.byte(at + 1) : null;
+/** What a script does before it comes to a shop: nothing that could end it. */
+function pastWords(rom: Rom, from: number): number {
+    for (let at = from; ; ) {
+        const order = rom.byte(at);
+        if (order === SAY) at += 3;
+        else if (order === WHO_IS_HERE) at += 1;
+        else if (order === FOR_WHOM) at += 2 + 3 * rom.byte(at + 1);
+        else return at;
+    }
+}
+
+interface Opened {
+    readonly number: number;
+    /** the marks it is so by, and whether each has to be set */
+    readonly marks: ReadonlyArray<readonly [mark: number, isSet: boolean]>;
+}
+
+/** Each shop a script opens, as the story goes on: what it sells changes with the marks it asks for. */
+function shopsOpenedBy(rom: Rom, script: number): Opened[] {
+    const found: Opened[] = [];
+    const before: Array<readonly [number, boolean]> = [];
+    let at = pastWords(rom, ROM.scripts + script);
+    for (; rom.byte(at) === IF; at += IF_BYTES) {
+        const asks = rom.word(at + 1);
+        const [mark, isSet] = [asks & ~IF_SET, (asks & IF_SET) !== 0] as const;
+        const to = ROM.scripts + (rom.long(at + 3) & SCRIPT_BITS);
+        if (rom.byte(to) === OPEN_SHOP)
+            found.push({ number: rom.byte(to + 1), marks: [...before, [mark, isSet]] });
+        before.push([mark, !isSet]);
+    }
+    if (rom.byte(at) === OPEN_SHOP) found.push({ number: rom.byte(at + 1), marks: before });
+    return found;
 }
 
 const SHOP_BYTES = 9;
@@ -192,24 +228,30 @@ const SHOP_KINDS = [
 ] as const;
 export type ShopKind = (typeof SHOP_KINDS)[number];
 
+/** Each of these marks of the story is as it says. */
+export const allMarked = (marks: ReadonlyArray<readonly [mark: number, isSet: boolean]>): Condition => ({
+    all: marks.map(([mark, isSet]) => (isSet ? happened(mark) : { not: happened(mark) })),
+});
+
 export function shopsOf(rom: Rom, map: number): Shop[] {
-    return [...recordsOf(rom, ROM.people, map, PERSON_BYTES)].flatMap(at => {
-        const number = shopOpenedBy(rom, rom.long(at) & 0x3ffff);
-        if (number === null) return [];
-        const shop = ROM.shops + number * SHOP_BYTES;
-        return [
-            {
+    return [...recordsOf(rom, ROM.people, map, PERSON_BYTES)].flatMap(at =>
+        shopsOpenedBy(rom, rom.long(at) & SCRIPT_BITS).map(({ number, marks }) => {
+            const shop = ROM.shops + number * SHOP_BYTES;
+            return {
                 x: rom.byte(at + 4) & 0x7f,
                 y: rom.byte(at + 5) & 0x3f,
                 number,
                 kind: SHOP_KINDS[rom.byte(shop) & 7] ?? 'Shop',
-                sells: [...rom.part(shop + 1, SHOP_ITEMS)]
-                    .filter(item => item !== NO_ITEM)
-                    .map(item => itemName(rom, item)),
-            },
-        ];
-    });
+                sells: [...rom.part(shop + 1, SHOP_ITEMS)].filter(item => item !== NO_ITEM),
+                /* the keeper has a mark too, as everybody does */
+                marks: [[hereMark(rom, at), true], ...marks],
+            };
+        }),
+    );
 }
+
+/** The mark that somebody of a map's list stands there by. */
+const hereMark = (rom: Rom, at: number): number => FIRST_WHO + ((rom.word(at + 2) >> 6) & 0x3ff);
 
 export interface Talker extends Spot {
     /** their place in the map's list */
@@ -228,7 +270,7 @@ const DRAWN_PEOPLE = 0x40;
 /** Everybody who has something to say, but who sells. */
 export function talkersOf(rom: Rom, map: number): Talker[] {
     return [...recordsOf(rom, ROM.people, map, PERSON_BYTES)].flatMap((at, number) => {
-        const script = rom.long(at) & 0x3ffff;
+        const script = rom.long(at) & SCRIPT_BITS;
         let first = ROM.scripts + script;
         while (rom.byte(first) === IF) first += IF_BYTES;
         if (!SAYS.has(rom.byte(first)) || rom.byte(at + 6) >= DRAWN_PEOPLE) return [];
@@ -237,7 +279,7 @@ export function talkersOf(rom: Rom, map: number): Talker[] {
                 number,
                 x: rom.byte(at + 4) & 0x7f,
                 y: rom.byte(at + 5) & 0x3f,
-                hereWhen: isMarked(EVENTS_SET, FIRST_WHO + ((rom.word(at + 2) >> 6) & 0x3ff)),
+                hereWhen: isMarked(EVENTS_SET, hereMark(rom, at)),
             },
         ];
     });

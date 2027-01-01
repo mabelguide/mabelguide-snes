@@ -23,7 +23,7 @@ proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
 
 - **FFVI-10** Each way out says where it leads and opens that place's map. Where it leads waits until he has been there.
 - **FFVI-11** Each chest is marked, and ticks from its own mark in the save. What is in it waits for a tap.
-- **FFVI-12** A shop is marked where its keeper stands, with its kind and what it sells.
+- **FFVI-12** A shop is marked where its keeper stands, with its kind and what it sells now: goods change as the story does.
 - **FFVI-13** A save point is marked.
 - **FFVI-14** On a world, each place to go into is marked. One the story moves, or puts another map
   in the place of, is marked only as it now is.
@@ -71,6 +71,7 @@ proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
 - **FFVI-56** In a fight HP and MP are the fight's own. When the fight has none for somebody, none is given: never the ones from before.
 - **FFVI-69** In a fight, whoever is fought is on the Map before him, each by the game's name with the HP it has left. The fallen,
   whoever hasn't come in yet and, once it is over, all of them are not.
+  On a world's map, which is drawn whole, they stand far enough apart to be told apart, and all of them on it.
 - **FFVI-70** When a fight changes who is in it, the new ones are there with their own names and HP, and nothing of the old.
 - **FFVI-57** What anybody who ever joined has on counts as held, with him now or not, wherever a page asks whether he has it. A
   guest's doesn't.
@@ -101,6 +102,15 @@ proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
   it comes by chance, from the player's own cartridge.
 - **FFVI-48** An enemy is named once he has fought it, and while he fights it. One the save has no mark for is known only for
   as long as the fight lasts.
+- **FFVI-73** A tap on a thing names the towns that sell it now, of those he has been to, and opens a shop on the Map. A town past
+  the turn of the story waits until he has been there again.
+- **FFVI-74** It tells of a chest he left closed, in a place he has been through and can go back to, until it is opened; and what to
+  bet for the thing, and with it, once bets can be made.
+- **FFVI-75** It says what the thing is good for and whether shops, chests or enemies have it, in our own words. What is drawn from the
+  start of the game names no place and nobody.
+- **FFVI-76** What each shop sells and when, what each bet wins, how strong each thing is, where its chests lie and how much each level
+  takes are the cartridge's own.
+- **FFVI-77** How much experience whoever leads needs for the next level is shown, and that the last level is the last.
 - **FFVI-71** An enemy's card says how to beat it: the story's fights in our own words by hand, the rest from what the cartridge
   says it is weak to, healed by or held back by. It says nothing where the cartridge has nothing.
 - **FFVI-72** Whoever is fought has the cartridge's own name and its card, by the same numbers.

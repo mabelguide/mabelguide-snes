@@ -8,6 +8,7 @@ import { FOE_COUNT } from './foe-names.js';
 import { FOE_LIST_BYTES, FOES, fightersIn, foesNear, type Fighter } from './foes-near.js';
 import { GAME_ID, US_BUILD } from './game-id.js';
 import { EVERYBODY, ITEM_NAMES, SPELL_NAMES } from './names.js';
+import { nextLevel } from './levels.js';
 import { headingOf, MENUS, roomId, toWorld, WORLD_IDS } from './places.js';
 import { roomAt, roomsOf, type Rooms } from './rooms.js';
 import { readSave, type GearPlace, type Member } from './save.js';
@@ -38,6 +39,8 @@ const HIGHEST_HP = 9999;
 /** The parts of the game, by the bank of the console's memory each is in. */
 const PART = { field: 0xc0, battle: 0xc1, menu: 0xc3, world: 0xee } as const;
 
+/** how far whoever leads is from the next level */
+export const LEVEL_COUNTERS = { level: 'leaderLevel', toNext: 'toNextLevel', step: 'levelStep' } as const;
 export const WHO_COUNTERS = ['who', 'member2Who', 'member3Who', 'member4Who'] as const;
 export const PERSON_KEYS = ['level', 'hp', 'maxHp', 'mp', 'maxMp'] as const;
 /** A person's own counter, so that the page can say whose it is: a counter has one label. */
@@ -93,6 +96,13 @@ function countersOf(raw: Raw, tracked: Tracked): Record<string, number> {
             for (const [gearPlace, worn] of Object.entries(member.gear))
                 counters[`person${member.who}_${gearPlace}`] = worn;
         }
+    const [leader] = party;
+    if (tracked.has('experience') && leader && EVERYBODY.has(leader.who)) {
+        const { toNext, step } = nextLevel(leader.level, leader.experience);
+        counters[LEVEL_COUNTERS.level] = leader.level;
+        counters[LEVEL_COUNTERS.toNext] = toNext;
+        if (step !== undefined) counters[LEVEL_COUNTERS.step] = step;
+    }
     /* before the first there is nothing to tell of */
     if (tracked.has('espers') && espers.length > 0) counters.espersHeld = espers.length;
     if (tracked.has('spells')) counters.spellsKnown = spells.length;
@@ -292,7 +302,7 @@ class Session {
         this.last = fighting(this.last, raw, fight);
         if (!this.tracked.has('foes')) return { says: this.last };
         /* whom he fights is not kept: they are gone with the fight */
-        const { flagSets, ...near } = foesNear(fighters, this.last.position);
+        const { flagSets, ...near } = foesNear(fighters, this.last);
         return { says: { ...this.last, ...near, flagSets: { ...this.last.flagSets, ...flagSets } } };
     }
 
