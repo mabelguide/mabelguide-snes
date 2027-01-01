@@ -92,15 +92,19 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
 
 - **ALTTP-85** Who is near him is marked on the Map where it stands, by name, with the health it has left. A person, a
   thing, a trap or one that is gone has no such mark. One that nothing wears down has no health shown.
-- **ALTTP-86** What a soldier sends out to look for him, which nobody sees in the game, isn't an enemy.
+- **ALTTP-86** What an enemy throws, or a soldier sends out to look for him, isn't an enemy, though the game gives it an
+  enemy's number: a Medusa's fire isn't a Zora. Nor is a boss's image, flying head or fire the boss.
 - **ALTTP-87** In a dungeon only those in parts of the room he has been in are told of.
 - **ALTTP-88** A boss is one with its own mark. Its health is shown where one body has it, and not where there are several.
 - **ALTTP-89** An enemy is named, on its card and in Ref, once it has been on his screen since the title, or he has been in
-  a part of a room where it lives. The save keeps no word of whom he met in the open.
+  a part of a room where it lives. The save keeps no word of whom he met in the open. In the open, one he has never met
+  isn't marked until it has been on his screen; one he has met is, wherever it is.
 - **ALTTP-90** Ref lists every enemy and boss, and the list can be kept to a place, or to bosses. A place is named there
   once he has been in it.
 - **ALTTP-91** An enemy's card says what it can take, how many hits of the first sword that is, how much its touch hurts,
-  what ends it at once and what does nothing to it, all from the player's cartridge, and how to fight it in our words.
+  what ends it at once and what does nothing to it, each as the game's own hit has it, all from the player's cartridge, and how to fight it in our words.
+- **ALTTP-96** One that is still hidden, in the ground, the water or the grass, has no mark and isn't met by it.
+- **ALTTP-97** In a room with two levels, one on the other level than his is said to be above or below.
 - **ALTTP-92** Each enemy has its picture, as the cartridge's own routine draws it, in the colours it has where it lives.
 
 ## The manual

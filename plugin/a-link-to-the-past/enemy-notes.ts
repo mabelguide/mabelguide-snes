@@ -70,19 +70,20 @@ function heartsOf(eighths: number): string {
 
 const EVERY = ['Every weapon'];
 
-function hurtsOf(machine: Machine, { kinds, health, hasOwnRules }: Enemy) {
+function hurtsOf(machine: Machine, { kinds, health, oneHit, hasOwnRules }: Enemy) {
     if (hasOwnRules) return { weakTo: [], immuneTo: [], hits: [] };
     const harms = harmsOf(machine, kinds[0]);
-    const most = health.reduce((a, b) => Math.max(a, b), 0);
+    /* with no health left to take, the least harm ends it */
+    const most = oneHit ? 1 : health.reduce((a, b) => Math.max(a, b), 0);
     const of = (is: (harm: number) => boolean) =>
         WEAPONS.filter(([harm]) => is(harms[harm] ?? 0)).map(([, name]) => name);
     const sword = harms[SWORD] ?? 0;
     const weakTo = of(harm => ENDS_IT.has(harm) || (harm >= most && harm < FIRST_SIGN));
     return {
-        weakTo: health.length === 0 ? [] : weakTo.length === WEAPONS.length ? EVERY : weakTo,
+        weakTo: most === 0 ? [] : weakTo.length === WEAPONS.length ? EVERY : weakTo,
         /* one that only a better sword or a spell hurts isn't safe from everything */
         immuneTo: harms.every(harm => harm === 0) ? EVERY : of(harm => harm === 0),
-        hits: health.map(left => (sword === 0 || sword >= FIRST_SIGN ? 0 : Math.ceil(left / sword))),
+        hits: (oneHit ? [most] : health).map(left => (sword === 0 || sword >= FIRST_SIGN ? 0 : Math.ceil(left / sword))),
     };
 }
 

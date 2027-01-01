@@ -114,7 +114,7 @@
     },
     "map.enemyTips": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every enemy on the list lives somewhere, and has its card and picture” and “what it can take, its touch and what hurts it are the cartridge’s own”"
+      "seen": "Held by tests, run 2027-01-01: “each class of harm does to each enemy what the game’s own hit does” and “every enemy on the list lives somewhere, and has its card and picture”"
     },
     "map.bosses": {
       "state": "yes",
@@ -260,7 +260,7 @@
     },
     "ref.enemyWeaknesses": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “what it can take, its touch and what hurts it are the cartridge’s own”"
+      "seen": "Held by tests, run 2027-01-01: “each class of harm does to each enemy what the game’s own hit does” and “fire ends a Gibdo, and a Freezor that little else hurts; only arrows hurt a red Eyegore”"
     },
     "ref.enemyFilters": {
       "state": "yes",

@@ -192,7 +192,6 @@ const SIDE: readonly Told[] = [
         pin: { pinId: 'indoors_91', locationId: LIGHT_WORLD.id },
         /* through the dark stones, or from the other world: a gap to cross there, and the mirror back */
         met: { any: [has('titans_mitt'), { all: ['pegasus_boots', 'hookshot', 'magic_mirror'].map(id => has(id)) }] },
-        shows: 'titans_mitt',
     },
     {
         id: 'byrna',

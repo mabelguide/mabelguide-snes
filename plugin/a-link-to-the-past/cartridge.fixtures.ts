@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import type { InputFile } from '@mabelguide/sdk';
+import { need } from '../console/need.js';
 import { RAM, ROM, ROUTINE } from './addresses.js';
 
 /*
@@ -175,3 +177,10 @@ export const fileOf = (bytes: Uint8Array, name = 'game.sfc'): InputFile => ({
     size: bytes.length,
     read: (from, length) => bytes.slice(from, from + length),
 });
+
+/** The player's own cartridge, where .env.local.example's variable names it: a test on it is skipped without. */
+export const CARTRIDGE = process.env.ALTTP_ROM;
+export function realCartridge(): Uint8Array {
+    const input = fileOf(fs.readFileSync(need(CARTRIDGE, 'no cartridge')));
+    return input.read(input.size % 1024, input.size);
+}

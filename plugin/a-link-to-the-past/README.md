@@ -45,7 +45,9 @@ read for facts only (addresses, meanings, formats); no code was taken.
 - **People, shops, fairies, games and finds**, at every door that leads to them, each with what it is for. One is named
   once you have been there, or while you are near it in the open.
 - **Enemies** near you, where they stand, with the health they have left. Tap one for its picture, what hurts it and how
-  to fight it. In a dungeon only those in the parts of the room you have been in.
+  to fight it. In a dungeon only those in the parts of the room you have been in, and one on the room's other level says so.
+  In the open, one you haven't met is marked once it has been on your screen. What they throw has no mark, nor has one
+  that is still under the sand, the water or the floor.
 - **Every fight**, those met again in the last tower and the last of all too: tap one for how it is beaten.
 - The dark world isn't named or shown before you have been there.
 
@@ -63,7 +65,7 @@ named once you have met who or what it is about.
 
 Ref is a short manual in our own words: the story as far as you are, how to play, the moves you can make
 and their buttons, what each part of the screen says, who you have met, and what each
-thing you hold is for and where it is had, with a button that shows the place on the Map. It lists every enemy, 79 kinds,
+thing you hold is for and where it is had, with a button that shows the place on the Map. It lists every enemy, 80 kinds,
 by the place it lives in: its picture, its health, how hard its touch hits, what hurts it and what doesn't, from your cartridge.
 
 Chat offers a boss's room its question, and others that fit where you are.
@@ -73,6 +75,8 @@ Chat offers a boss's room its question, and others that fit where you are.
 - **Not shown:** houses and caves have no map: the arrow waits at the door you went in by. The far corners
   (the Master Sword's grove, the Zoras' waterfall and under the bridge) have none either, and there the arrow goes.
 - **Not shown:** traps and machines aren't enemies here. Villagers who only talk have no mark, nor have a few ways in with nothing to find.
+- **Not shown:** a Gibo's health, and its core once it is thrown out: the mark is on the jelly. Nor the pieces knocked off a
+  Hokku-Bokku, though they hurt.
 - **Not shown:** the last fight is never ticked: the game's save doesn't say it is won.
 - **Not shown:** the good bee is no goal in Missions, for once it is let out the save has no word of it.
 - **Not shown:** the view below Death Mountain, black here where the game draws distant ground behind it.
@@ -80,6 +84,7 @@ Chat offers a boss's room its question, and others that fit where you are.
 - **Not shown:** in Ref, a picture of the buttons: the app has no drawing of this console's pad.
 - **Not shown:** in Items, the big key, compass and map of a dungeon you aren't in.
 - **Not shown:** on the Map, where to wake the flute's bird: that step says it in words.
+- **Can be wrong:** a statue that hasn't woken, an Armos or an Eyegore, is marked as the enemy it is.
 - **Can be wrong:** someone in the open is named only while you are near, unless the save has something they gave: the
   game keeps no word of having met them.
 - **Can be wrong:** the library and the dark village's chest game are named too once you have been in the house beside
@@ -123,6 +128,10 @@ Chat offers a boss's room its question, and others that fit where you are.
   two a second): each one named is one the cartridge puts there, no more of them than it puts there, and none with more
   health than it has. In that run the soldiers by Link's house stood on the screen where the Map would have them.
 - Each kind's health against what the game itself gives it as it wakes, in every place it lives (2026-12-31).
+- What enemies throw, against the real cartridge's own routines (2027-01-01): each of eleven that throw was left to, and what
+  came out is never taken for an enemy. The red Goriya's fire, the red Stalfos' bone and what bosses send out didn't come
+  there: those rows are from reading the code alone.
+- What hurts whom: the game's own routine for a hit, asked about every enemy and class of harm (2027-01-01), agrees.
 - **Not yet seen:** an enemy's health going down, or an enemy leaving the Map as it is beaten: no hit landed in that run.
 - **Not yet seen:** a whole game played beside the app, and any item but the lamp as it is picked up: the rest were in
   saves edited by hand.

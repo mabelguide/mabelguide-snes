@@ -27,9 +27,9 @@ import { DARK_WORLD, LIGHT_WORLD, MENUS } from './places.js';
  */
 
 const WORK_RAM = 0x7e0000n;
-/* from the module to where the screen's corner is */
+/* from the module to which level he is on */
 const SCREEN_AT = RAM.module;
-const SCREEN_BYTES = RAM.screenY + 2 - SCREEN_AT;
+const SCREEN_BYTES = RAM.level + 1 - SCREEN_AT;
 const ROOM_AT = RAM.doorsOpened;
 const ROOM_BYTES = RAM.roomLoaded + 2 - ROOM_AT;
 const OUTSIDE_AT = RAM.outsideY;
@@ -59,8 +59,8 @@ const HEADINGS: ReadonlyMap<number, number> = new Map([
     [6, 90],
 ]);
 
-/* he walks about: in a room, in the open, or there with a message or the menu over it */
-const AMONG_THEM: ReadonlySet<number> = new Set([0x07, 0x09, 0x0e]);
+/* he walks about: in a room, in the open, in a far corner, or there with a message or the menu over it */
+const AMONG_THEM: ReadonlySet<number> = new Set([0x07, 0x09, 0x0b, 0x0e]);
 
 type Phase = GameState['phase'];
 
@@ -224,6 +224,8 @@ function aroundIn(raw: Raw, rooms: readonly number[], roomId: number): Around {
     const room = raw.word(RAM.room);
     return {
         roomId,
+        level: raw.byte(RAM.level),
+        isDark: (raw.byte(RAM.area) & DARK) !== 0,
         screen: { x: raw.word(RAM.screenX), y: raw.word(RAM.screenY) },
         ...(raw.byte(RAM.indoors) === 0
             ? {}
@@ -252,11 +254,12 @@ export function stateOf(raw: Raw, asOf: number, met: number[] = []): GameState {
     if (isAmongThem)
         for (const index of seenNow(raw.beings, around))
             met[index >> 3] = (met[index >> 3] ?? 0) | (1 << (index & 7));
+    const isMet = (index: number) => ((met[index >> 3] ?? 0) & (1 << (index & 7))) !== 0;
     const state: GameState = {
         phase,
         provenance: { source: 'ram', asOf },
         ...place,
-        enemies: isAmongThem && hasMap(raw) ? enemiesNear(raw.beings, around) : [],
+        enemies: isAmongThem && hasMap(raw) ? enemiesNear(raw.beings, around, isMet) : [],
         inventory: [...held, ...dungeonThingsOf(raw)],
         objectives: {},
         flags: {

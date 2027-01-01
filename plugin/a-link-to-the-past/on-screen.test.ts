@@ -32,8 +32,8 @@ describe('the page of what is on the screen', () => {
         if (picture?.kind !== 'image') throw new Error('no picture');
         expect(picture).toMatchObject({ ...SCREEN, id: ON_SCREEN.picture });
         const redAt = (x: number, y: number) => picture.pixels[(y * SCREEN.width + x) * 4] ?? 0;
-        expect([redAt(24, 8), redAt(31, 15)]).toEqual([255, 255]);
-        expect([redAt(23, 8), redAt(24, 17)]).toEqual([0, 0]);
+        expect([redAt(24, 24), redAt(31, 31)]).toEqual([255, 255]);
+        expect([redAt(23, 24), redAt(24, 23), redAt(24, 33)]).toEqual([0, 0, 0]);
     });
 
     it('ALTTP-94: names nothing he may still have to find, and puts each number on the picture', () => {
@@ -43,6 +43,32 @@ describe('the page of what is on the screen', () => {
                 expect(part).toBeGreaterThan(0);
                 expect(part).toBeLessThan(1);
             }
+        }
+    });
+
+    it('ALTTP-94: says the floor shows on the side where the game puts its number, under the hearts', () => {
+        const floor = need(ON_SCREEN.callouts.find(c => c.label === 'The floor'), 'no floor');
+        const life = need(ON_SCREEN.callouts.find(c => c.label === 'Life')?.at, 'no hearts');
+        for (const word of FLOOR) {
+            const [column, line] = [word % 32, Math.floor(word / 32)];
+            expect(Math.abs((column * 8) / SCREEN.width - life[0])).toBeLessThan(0.1);
+            expect(line).toBeGreaterThan(2);
+        }
+        expect(floor.text).toMatch(/at the right, under your hearts/);
+    });
+
+    it('ALTTP-94: no number lies over another, or over the line it points at, on a phone', () => {
+        /* the app's round numbers are 27 of the game's pixels wide where the page is narrowest */
+        const ACROSS = 27;
+        const LINE_ENDS = 34;
+        const marks = ON_SCREEN.callouts.flatMap(({ label, at: place }) =>
+            place ? [{ label, x: place[0] * SCREEN.width, y: place[1] * SCREEN.height }] : [],
+        );
+        expect(marks).toHaveLength(7);
+        for (const [i, { label, x, y }] of marks.entries()) {
+            expect(y - ACROSS / 2, label).toBeGreaterThan(LINE_ENDS);
+            for (const other of marks.slice(i + 1))
+                expect(Math.hypot(x - other.x, y - other.y), `${label} and ${other.label}`).toBeGreaterThanOrEqual(ACROSS);
         }
     });
 });

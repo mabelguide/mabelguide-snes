@@ -81,7 +81,8 @@ describe('side goals', () => {
         expect(isMet(mission('powder').done, brewing)).toBe(false);
         expect(named({ rooms: { 0x109: 0x70 } })).not.toContain('powder');
         expect(named({ rooms: { 0x114: 2 } })).toEqual(expect.arrayContaining(['boomerang', 'shield']));
-        /* the cape by either way there is to it */
+        /* the cape by either way there is to it: no picture, for the other way has things he may not know */
+        expect(MISSIONS.find(m => m.id === 'cape')).not.toHaveProperty('shows');
         expect(named(save(0x354, 2))).toContain('cape');
         expect(named({ save: { 0x342: 1, 0x353: 2, 0x355: 1 } })).toContain('cape');
         for (const lacking of [0x342, 0x353, 0x355])

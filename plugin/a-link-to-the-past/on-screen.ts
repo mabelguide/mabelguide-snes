@@ -14,14 +14,14 @@ interface Part {
 }
 
 const PARTS: readonly Part[] = [
-    { label: 'Magic', px: [28, 40], text: 'The green bar. The lamp drinks from it, and more things you find.' },
-    { label: 'What Y does', px: [48, 28], text: 'The thing you picked in the menu. Empty until you hold one.' },
-    { label: 'Rupees', px: [84, 30], text: 'What you have to spend.' },
-    { label: 'Bombs', px: [116, 30], text: 'How many you carry. Pick them in the menu to lay one with Y.' },
-    { label: 'Arrows', px: [140, 30], text: 'How many you carry. Without a bow they wait.' },
-    { label: 'Small keys', px: [156, 30], text: 'Only in a dungeon: how many you have left there.' },
-    { label: 'Life', px: [184, 34], text: 'Your hearts. An empty one is a heart lost; a half one is half gone. Low on them, it beeps.' },
-    { label: 'The floor', text: 'In a dungeon its number shows at the left for a moment as you change floors.' },
+    { label: 'Magic', px: [22, 68], text: 'The green bar. The lamp drinks from it, and more things you find.' },
+    { label: 'What Y does', px: [48, 58], text: 'The thing you picked in the menu. Empty until you hold one.' },
+    { label: 'Rupees', px: [76, 50], text: 'What you have to spend.' },
+    { label: 'Bombs', px: [104, 50], text: 'How many you carry. Pick them in the menu to lay one with Y.' },
+    { label: 'Arrows', px: [131, 50], text: 'How many you carry. Without a bow they wait.' },
+    { label: 'Small keys', px: [158, 50], text: 'Only in a dungeon: how many you have left there.' },
+    { label: 'Life', px: [188, 50], text: 'Your hearts. An empty one is a heart lost; a half one is half gone. Low on them, it beeps.' },
+    { label: 'The floor', text: 'In a dungeon its number shows at the right, under your hearts, for a moment as you change floors.' },
     { label: 'What isn’t there', text: 'How much an enemy has left. Mabel’s Map says that.' },
 ];
 

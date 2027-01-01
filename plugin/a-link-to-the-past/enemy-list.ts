@@ -19,8 +19,12 @@ export interface Enemy {
     readonly health: readonly number[];
     /** kinds the game uses for two enemies: which one it is goes by the room */
     readonly rooms?: { readonly in: readonly number[] } | { readonly notIn: readonly number[] };
+    /** kinds that are another enemy in the other world's open places */
+    readonly world?: 'light' | 'dark';
     /** the turn its picture is of, for one that isn't there to see at once */
     readonly look?: Look;
+    /** it has no health to wear down: the first hit that harms it ends it */
+    readonly oneHit?: true;
     /** its own rules, and not the cartridge's lists, say what hurts it: only the tip tells of that */
     readonly hasOwnRules?: true;
 }
@@ -41,7 +45,7 @@ type Row = readonly [
     kinds: Enemy['kinds'],
     health: Enemy['health'],
     tip: string,
-    more?: Pick<Enemy, 'rooms' | 'look' | 'hasOwnRules'>,
+    more?: Pick<Enemy, 'rooms' | 'world' | 'look' | 'oneHit' | 'hasOwnRules'>,
 ];
 
 const SOLDIER = 'Come at him from the side or from behind: his blade stops yours.';
@@ -59,8 +63,10 @@ const SOLDIERS: readonly Row[] = [
     ['spear-thrower-grass', 'Spear thrower, in the grass', [0x49], [8], `${GRASS} Come at him from the side.`, { look: { turn: 66 } }],
     ['bomb-soldier', 'Bomb thrower', [0x4a], [8], 'Stands up high and throws bombs down. Keep moving, or get right beside him.'],
     ['ball-and-chain', 'Ball and chain soldier', [0x6a], [16], 'He whirls the ball, then lets it fly. Strike as he pulls it back, or throw pots at him from across the room.'],
-    ['taros', 'Taros, blue', [0x44], [6], 'A soldier of the other world, with a fork for a spear. Step aside as he charges.'],
-    ['taros-red', 'Taros, red', [0x45], [8], 'Charges with his fork held out. Step out of his line and hit him from the side.'],
+    ['soldier-horned', 'Soldier, with a horned helmet', [0x44], [6], 'Runs at you with his long sword as soon as he sees you. Step aside as he comes.'],
+    /* one the villagers call has 4 */
+    ['soldier-hunting', 'Soldier, that hunts you', [0x45], [4, 8], 'Runs at you, spear in front, and doesn’t let go. Step out of his line and hit him from the side.', { world: 'light' }],
+    ['taros-red', 'Taros, red', [0x45], [8], 'Charges with his fork held out. Step out of his line and hit him from the side.', { world: 'dark' }],
     ['moblin', 'Moblin', [0x12], [4], 'Throws spears one at a time. Your shield stops them; two or three swings end him.'],
     ['hinox', 'Hinox', [0x11], [20], 'Throws bomb after bomb, and takes many hits. His own bombs hurt him too: stay close, on the far side of him.'],
     ['lynel', 'Lynel', [0xd0], [24], 'Spits fire when level with you, and very little hurts it. Best left alone: walk past, out of its line.'],
@@ -114,7 +120,7 @@ const INDOORS: readonly Row[] = [
     ['wallmaster', 'Wallmaster', [0x90], [8], 'A shadow, then a hand that carries you back to the way in. Keep moving, and step away when the shadow grows.', { look: { turn: 1, state: 1 } }],
     ['leever', 'Leever', [0x71], [4], 'Comes up out of the sand, runs at you and sinks. Meet it with your blade.', { look: { turn: 137 } }],
     ['devalant', 'Devalant', [0x64], [4], 'Opens a pit in the sand that pulls you in; the red one spits fire from it. Shoot it, or strike from the edge.', { look: { turn: 113, like: 0x63 } }],
-    ['kodongo', 'Kodongo', [0x86], [], 'Stops, then breathes fire straight ahead. Come from behind it.'],
+    ['kodongo', 'Kodongo', [0x86], [], 'Stops, then breathes fire straight ahead. Come from behind it: one hit ends it, but not a bomb.', { oneHit: true }],
     ['hardhat', 'Hardhat Beetle', [0x26], [6, 32], 'Its hard hat throws you back, and it is thrown too. Fight with your back to a wall, never to a drop.'],
     ['bari-blue', 'Bari, blue', [0x24], [2], 'Don’t touch it with a blade while it crackles. Wait until the sparks stop, or use something that flies.'],
     ['bari-red', 'Bari, red', [0x23], [2], 'As the blue one, and it splits in two when hit. Wait until the sparks stop.'],
@@ -129,7 +135,7 @@ const INDOORS: readonly Row[] = [
     ['zol', 'Zol', [0x8f], [4], 'Lies under the floor and jumps up when you come near. Take a step back and swing.', { look: { turn: 3, state: 3 } }],
     ['sluggula', 'Sluggula', [0x20], [8], 'Leaves bombs as it crawls, and bombs do nothing to it. Strike, and step away.'],
     ['pengator', 'Pengator', [0x99], [16], 'Slides at you on its belly over the ice. Step aside. Bombs or fire are quick.'],
-    ['freezor', 'Freezor', [0xa1], [16], 'Breaks out of the ice in the wall and comes for you. Only fire hurts it.'],
+    ['freezor', 'Freezor', [0xa1], [16], 'Breaks out of the ice in the wall and comes for you. Fire melts it; of blades only the very best hurt it.'],
     ['wizzrobe', 'Wizzrobe', [0x9b], [2], 'Appears, throws magic and fades. It can be hurt only while all of it is there: stand beside it, not in front.'],
     ['gibo', 'Gibo', [0xc3], [8], 'The jelly can’t be hurt, only the core, when it jumps out to a new place. Strike it there.'],
     ['hokku-bokku', 'Hokku-Bokku', [0xc7], [32], 'Each hit knocks a piece off the pile, which flies about the room. Hit, step out of the way, hit again.'],
@@ -147,13 +153,20 @@ const toEnemy = ([key, name, kinds, health, tip, more]: Row): Enemy => ({
 
 export const ENEMIES: readonly Enemy[] = [...SOLDIERS, ...FIELD, ...INDOORS].map(toEnemy);
 
-/** Whether the enemy of a kind is this one in a room; in the open there is no telling to do. */
-const isOneIn = ({ rooms }: Enemy, room: number | undefined): boolean => {
+/** A room, or the open of one world or the other. */
+export interface Where {
+    readonly room?: number | undefined;
+    readonly isDark: boolean;
+}
+
+/** Whether the enemy of a kind is this one there. */
+const isOneIn = ({ rooms, world }: Enemy, { room, isDark }: Where): boolean => {
+    if (world) return room === undefined && (world === 'dark') === isDark;
     if (!rooms) return true;
     if (room === undefined) return false;
     return 'in' in rooms ? rooms.in.includes(room) : !rooms.notIn.includes(room);
 };
 
-/** Who a kind is in a room, or in the open. */
-export const findEnemy = (kind: number, room?: number): Enemy | undefined =>
-    ENEMIES.find(enemy => enemy.kinds.includes(kind) && isOneIn(enemy, room));
+/** Who a kind is there. */
+export const findEnemy = (kind: number, where: Where): Enemy | undefined =>
+    ENEMIES.find(enemy => enemy.kinds.includes(kind) && isOneIn(enemy, where));

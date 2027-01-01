@@ -41,6 +41,8 @@ export const RAM = {
     /** the top left corner of what is on the screen, a word each */
     screenX: 0xe2,
     screenY: 0xe8,
+    /** which of a room's two levels he is on: 0 is the upper, 1 the one below it */
+    level: 0xee,
     /** the thing Y does, by its place in the menu */
     picked: 0x202,
     /** the line at the top of the screen: a tilemap word each */
@@ -83,12 +85,17 @@ export const BEING = {
     xHigh: 0xd30,
     /** how far its own routine is */
     mind: 0xd80,
-    /** for a soldier's eyes, whose they are; other kinds keep other things here */
-    sentBy: 0xdb0,
+    /** each kind keeps its own things in these (enemy-signs.ts) */
+    a: 0xd90,
+    b: 0xda0,
+    c: 0xdb0,
+    e: 0xe90,
+    clock: 0xec0,
     state: 0xdd0,
     kind: 0xe20,
     health: 0xe50,
-    floor: 0xf20,
+    /** which of a room's two levels it is on, as RAM.level */
+    level: 0xf20,
 } as const;
 /** the states of one that is there to be met: about its business, and stunned or frozen */
 export const LIVING: ReadonlySet<number> = new Set([9, 11]);

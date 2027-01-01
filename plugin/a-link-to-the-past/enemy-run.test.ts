@@ -4,13 +4,14 @@ import { ActorNotesFileSchema } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { Machine } from '../console/machine.js';
 import { need } from '../console/need.js';
-import { BEING, RAM, ROM as TABLES, ROUTINE } from './addresses.js';
+import { BEING, LIVING, RAM, ROM as TABLES, ROUTINE } from './addresses.js';
 import { BOSSES } from './bosses.js';
-import { fileOf } from './cartridge.fixtures.js';
+import { CARTRIDGE, realCartridge } from './cartridge.fixtures.js';
 import { ENEMIES, type Enemy } from './enemy-list.js';
 import { enemyOutputs } from './enemy-notes.js';
 import { pictureId } from './enemy-pictures.js';
 import { homesOf, type Home } from './enemy-places.js';
+import { isThere } from './enemy-signs.js';
 import { DARK } from './overworld-size.js';
 import { areasOf, loadArea } from './overworld.js';
 import { PALACES } from './palaces.js';
@@ -22,16 +23,11 @@ import { worldDoorsOf } from './world-doors.js';
  * the game as it ran (.env.local.example says how to make some).
  */
 
-const ROM = process.env.ALTTP_ROM;
 const SNAPSHOTS = process.env.ALTTP_SNAPSHOTS;
 const RUN = process.env.ALTTP_RUN;
 /* every enemy's place is loaded and drawn, or every file of a run read: no time budget is under test */
 const LONG_MS = 300_000;
 
-const cartridge = (): Uint8Array => {
-    const input = fileOf(fs.readFileSync(need(ROM, 'no cartridge')));
-    return input.read(input.size % 1024, input.size);
-};
 const filesIn = (dir: string) =>
     fs
         .readdirSync(dir)
@@ -64,11 +60,11 @@ function wakes(machine: Machine, { kind, at, x, y, enemy }: Home): number {
     return wram[BEING.health] ?? 0;
 }
 
-describe.runIf(ROM)('the enemies of the real cartridge', () => {
+describe.runIf(CARTRIDGE)('the enemies of the real cartridge', () => {
     it(
         'ALTTP-90, ALTTP-92: every enemy on the list lives somewhere, and has its card and picture',
         () => {
-            const rom = cartridge();
+            const rom = realCartridge();
             const outputs = enemyOutputs(rom);
             const pictures = outputs.flatMap(o => (o.kind === 'image' ? [o.id] : []));
             expect(pictures.sort()).toEqual(ENEMIES.map(e => pictureId(e.key)).sort());
@@ -85,7 +81,7 @@ describe.runIf(ROM)('the enemies of the real cartridge', () => {
     it(
         'ALTTP-85, ALTTP-88: what each can take is what the game gives it, wherever it lives',
         () => {
-            const rom = cartridge();
+            const rom = realCartridge();
             const machine = new Machine(rom);
             const given = new Map<Enemy, Set<number>>();
             const known = ENEMIES.filter(e => e.health.length > 0);
@@ -93,6 +89,8 @@ describe.runIf(ROM)('the enemies of the real cartridge', () => {
                 const all = given.get(home.enemy) ?? new Set<number>();
                 given.set(home.enemy, all.add(wakes(machine, home)));
             }
+            /* the guard a villager calls, whom no list of places has: the game's code gives him 4 */
+            given.get(need(ENEMIES.find(e => e.key === 'soldier-hunting'), 'no guard'))?.add(4);
             const said = (list: Iterable<number>) => [...list].sort((a, b) => a - b).join(' or ');
             const wrong = known
                 .map(e => [e.key, said(e.health), said(given.get(e) ?? [])])
@@ -105,7 +103,7 @@ describe.runIf(ROM)('the enemies of the real cartridge', () => {
     );
 
     it('ALTTP-90: a dungeon has been seen once he has been in a room its ways in lead to', () => {
-        const rom = cartridge();
+        const rom = realCartridge();
         const doors = ([0, DARK] as const).flatMap(world =>
             worldDoorsOf(new Machine(rom), areasOf(rom, world)),
         );
@@ -116,9 +114,9 @@ describe.runIf(ROM)('the enemies of the real cartridge', () => {
     });
 });
 
-describe.runIf(ROM && SNAPSHOTS)('the colours of the beings of an area', () => {
+describe.runIf(CARTRIDGE && SNAPSHOTS)('the colours of the beings of an area', () => {
     it('ALTTP-92: are those a recorded game had there', () => {
-        const rom = cartridge();
+        const rom = realCartridge();
         let compared = 0;
         for (const { name, ram } of filesIn(need(SNAPSHOTS, 'no snapshots'))) {
             const area = ram[RAM.area] ?? 0;
@@ -141,14 +139,17 @@ describe.runIf(ROM && SNAPSHOTS)('the colours of the beings of an area', () => {
     });
 });
 
-describe.runIf(ROM && RUN)('the real game as it ran', () => {
+describe.runIf(CARTRIDGE && RUN)('the real game as it ran', () => {
     it(
         'ALTTP-85, ALTTP-86: each enemy is one the cartridge puts there, no more of them, and none with more health than it has',
         () => {
-            const rom = cartridge();
+            const rom = realCartridge();
             const homes = homesOf(rom, new Machine(rom));
             const wrong: string[] = [];
+            const kinds = new Set(ENEMIES.flatMap(e => e.kinds));
             const met = new Set<string>();
+            /* what has an enemy's number and is none, or isn't to be seen */
+            const others = new Map<number, number>();
             for (const { name, ram } of filesIn(need(RUN, 'no run'))) {
                 const game = new FakeGame();
                 game.ram.set(ram);
@@ -159,6 +160,12 @@ describe.runIf(ROM && RUN)('the real game as it ran', () => {
                         ? !isIndoors && at.area.index === area
                         : isIndoors && at.room.id === room,
                 );
+                for (let slot = 0; slot < 16; slot++) {
+                    const byte = (offset: number) => ram[offset + slot] ?? 0;
+                    const kind = byte(BEING.kind);
+                    if (LIVING.has(byte(BEING.state)) && kinds.has(kind) && !isThere(kind, byte))
+                        others.set(kind, (others.get(kind) ?? 0) + 1);
+                }
                 const near = (game.state()?.enemies ?? []).filter(e => e.notes !== undefined);
                 for (const enemy of ENEMIES) {
                     const those = near.filter(e => e.notes === enemy.key);
@@ -175,6 +182,9 @@ describe.runIf(ROM && RUN)('the real game as it ran', () => {
             expect(wrong).toEqual([]);
             /* a run that met nobody would have shown nothing */
             expect(met.size).toBeGreaterThan(0);
+            /* the eyes of soldiers, in flight in many of them, and a Zol still under the floor */
+            expect(others.get(0x41)).toBeGreaterThan(10);
+            expect(others.get(0x8f)).toBeGreaterThan(0);
         },
         LONG_MS,
     );

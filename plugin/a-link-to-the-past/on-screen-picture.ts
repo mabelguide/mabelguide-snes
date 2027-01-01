@@ -15,6 +15,8 @@ import { areasOf, eachTile, loadArea, TILES_IN_VRAM } from './overworld.js';
 
 /** the display's own tilemap: five rows and a few words of 32 */
 export const DISPLAY = { across: 32, words: 165 } as const;
+/** the game leaves two rows empty over it */
+export const DISPLAY_TOP = 2 * TILE_PX;
 /* in front of his house */
 const PLACE = { area: 0x2c, left: 128, top: 200 } as const;
 /* the lamp, by its place in the menu: it lies in his own house */
@@ -60,7 +62,8 @@ export function onScreenPicture(rom: Uint8Array): AssetOutput {
     const letters = { vram: machine.vram, base: MENU_TILES_AT, colours, depth: 2 as const };
     const draw = tileDrawer(letters, picture);
     layDisplay(machine).forEach((word, i) => {
-        draw(word, (i % DISPLAY.across) * TILE_PX, Math.floor(i / DISPLAY.across) * TILE_PX);
+        const row = Math.floor(i / DISPLAY.across);
+        draw(word, (i % DISPLAY.across) * TILE_PX, DISPLAY_TOP + row * TILE_PX);
     });
     return {
         kind: 'image',

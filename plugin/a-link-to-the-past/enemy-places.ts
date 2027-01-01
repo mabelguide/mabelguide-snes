@@ -1,6 +1,6 @@
 import type { Machine } from '../console/machine.js';
 import { ROM } from './addresses.js';
-import { ENEMIES, findEnemy, type Enemy } from './enemy-list.js';
+import { ENEMIES, findEnemy, type Enemy, type Where } from './enemy-list.js';
 import { areasOf, thingsIn, type Area } from './overworld.js';
 import { DARK } from './overworld-size.js';
 import { cornerOf, floorsOf } from './palace-floors.js';
@@ -65,8 +65,8 @@ const KINDS: ReadonlySet<number> = new Set(
 );
 
 /** Who lives where one of a kind is placed. */
-function dwellers(kind: number, room?: number): Array<Pick<Home, 'enemy' | 'kind'>> {
-    const enemy = findEnemy(kind, room);
+function dwellers(kind: number, where: Where): Array<Pick<Home, 'enemy' | 'kind'>> {
+    const enemy = findEnemy(kind, where);
     return [
         ...(enemy ? [{ enemy, kind }] : []),
         ...madeBy(kind).map(made => ({ enemy: made, kind: made.kinds[0] })),
@@ -82,7 +82,7 @@ function homesInRoom(machine: Machine, room: Room): Home[] {
     return [...beingsOf(machine, room.id, KINDS), ...dropped].flatMap(({ kind, x, y }) => {
         const quarter = (y < ROOM_PX / 2 ? 0 : 2) + (x < ROOM_PX / 2 ? 0 : 1);
         const spot = { at: { room, quarter }, x: left + x, y: top + y };
-        return dwellers(kind, room.id).map(who => ({ ...who, ...spot }));
+        return dwellers(kind, { room: room.id, isDark: false }).map(who => ({ ...who, ...spot }));
     });
 }
 
@@ -92,7 +92,7 @@ export function homesOf(rom: Uint8Array, machine: Machine): Home[] {
         .flatMap(world => areasOf(rom, world))
         .flatMap(area =>
             thingsIn(machine, area).flatMap(({ kind, x, y }) =>
-                dwellers(kind).map(who => ({ ...who, at: { area }, x, y })),
+                dwellers(kind, { isDark: (area.index & DARK) !== 0 }).map(who => ({ ...who, at: { area }, x, y })),
             ),
         );
     return [...inOpen, ...roomsOf(machine).flatMap(room => homesInRoom(machine, room))];

@@ -4,6 +4,7 @@ import { need } from '../console/need.js';
 import { BEING, RAM, SAVE } from './addresses.js';
 import { BOSSES } from './bosses.js';
 import { ENEMIES } from './enemy-list.js';
+import { MET_SET } from './flags.js';
 import { ENEMIES_REFERENCE, seenOne } from './enemy-reference.js';
 import { FakeGame, type FakeGameOptions } from './running.fixtures.js';
 
@@ -20,25 +21,28 @@ interface Being {
     readonly y: number;
     readonly health?: number;
     readonly state?: number;
-    readonly sentBy?: number;
+    /** the bytes each kind keeps its own things in, by BEING's names */
+    readonly more?: Partial<Record<keyof typeof BEING, number>>;
 }
 
 function gameWith(beings: readonly Being[], options: FakeGameOptions = {}): FakeGame {
     const game = new FakeGame({ x: 600, y: 700, ...options });
     game.word(RAM.screenX, 500);
     game.word(RAM.screenY, 600);
-    beings.forEach(({ kind, x, y, health = 6, state = ALIVE, sentBy = 0 }, slot) => {
+    beings.forEach(({ kind, x, y, health = 6, state = ALIVE, more = {} }, slot) => {
         const put = (offset: number, value: number) => {
             game.ram[offset + slot] = value;
         };
         put(BEING.kind, kind);
         put(BEING.state, state);
-        put(BEING.sentBy, sentBy);
         put(BEING.health, health);
         put(BEING.xLow, x & 0xff);
         put(BEING.xHigh, x >> 8);
         put(BEING.yLow, y & 0xff);
         put(BEING.yHigh, y >> 8);
+        put(BEING.mind, 2);
+        for (const name of Object.keys(BEING) as Array<keyof typeof BEING>)
+            if (more[name] !== undefined) put(BEING[name], more[name]);
     });
     return game;
 }
@@ -85,7 +89,7 @@ describe('who is near him', () => {
     });
 
     it('ALTTP-86: isn’t what a soldier sends out to look for him, which has his own kind', () => {
-        const eyes = { kind: BLUE_SOLDIER, x: 592, y: 760, sentBy: 14 };
+        const eyes = { kind: BLUE_SOLDIER, x: 592, y: 760, more: { c: 14 } };
         expect(near([eyes])).toEqual([]);
         expect(near([eyes, { kind: BLUE_SOLDIER, x: 592, y: 700 }]).map(e => e.id)).toEqual(['enemy1']);
     });
@@ -122,7 +126,111 @@ describe('who is near him', () => {
     it('ALTTP-85: is nobody in a house, on the title, or as he goes from one place to another', () => {
         const one = [{ kind: BLUE_SOLDIER, x: 592, y: 760 }];
         expect(near(one, { module: 0x07, indoors: true, room: 0x104 })).toEqual([]);
-        for (const module of [0x00, 0x01, 0x08, 0x0b, 0x11]) expect(near(one, { module })).toEqual([]);
+        for (const module of [0x00, 0x01, 0x08, 0x11]) expect(near(one, { module })).toEqual([]);
+        /* a far corner is play, but no place of the Map */
+        expect(near(one, { module: 0x0b, area: 0x80 })).toEqual([]);
+    });
+
+    it('ALTTP-89: one he has never met isn’t marked until it has been on his screen', () => {
+        const crab = { kind: 0x58, x: 480, y: 760, health: 2 };
+        const game = gameWith([crab]);
+        const session = game.session();
+        const marks = () => need(session.poll(), 'nothing read').enemies ?? [];
+        expect(marks()).toEqual([]);
+        game.word(RAM.screenX, 400);
+        expect(marks()).toHaveLength(1);
+        game.word(RAM.screenX, 500);
+        expect(marks()).toHaveLength(1);
+    });
+
+    it('ALTTP-97: says of one on a room’s other level that it is, and only in a room', () => {
+        const one = (level: number) => ({ kind: BLUE_SOLDIER, x: column + 40, y: row + 40, more: { level } });
+        const label = (theirs: number, his: number) => {
+            const game = gameWith([one(theirs)], inRoom(0xf));
+            game.ram[RAM.level] = his;
+            return seen(game).enemies?.[0]?.label;
+        };
+        expect([label(0, 0), label(1, 1)]).toEqual(['Soldier, blue', 'Soldier, blue']);
+        expect(label(1, 0)).toBe('Soldier, blue (on the level below)');
+        expect(label(0, 1)).toBe('Soldier, blue (on the level above)');
+        const out = { kind: BLUE_SOLDIER, x: 592, y: 760, more: { level: 1 } };
+        expect(near([out])[0]?.label).toBe('Soldier, blue');
+    });
+
+    it('ALTTP-85: is another where the two worlds have two of a kind', () => {
+        const one = [{ kind: 0x45, x: 592, y: 760, health: 8 }];
+        expect(near(one, { area: 0x1b })[0]?.notes).toBe('soldier-hunting');
+        expect(near(one, { area: 0x5b })[0]?.notes).toBe('taros-red');
+    });
+});
+
+/* what each kind throws has its number too: the byte that says so, and what the game puts there */
+const THROWN: ReadonlyArray<readonly [what: string, kind: number, more: Being['more']]> = [
+    ['a soldier’s eyes', 0x41, { c: 14 }],
+    ['a bomb', 0x4a, { c: 1 }],
+    ['a bomb going off', 0x4a, { c: 2 }],
+    ['a Medusa’s fire', 0x55, { e: 1 }],
+    ['a beam', 0x61, { c: 1 }],
+    ['what a beam leaves as it hits', 0x61, { c: 2 }],
+    ['a Wizzrobe’s magic', 0x9b, { c: 1 }],
+    ['a red Goriya’s fire', 0xa5, { b: 0x21 }],
+    ['the same of the other number', 0xa6, { b: 0x21 }],
+    ['a bone', 0xa7, { a: 1 }],
+    ['a Zirro’s bomb', 0xa8, { a: 1 }],
+    ['the same of the blue one', 0xa9, { a: 1 }],
+    ['a Gibo’s core', 0xc3, { b: 1 }],
+    ['a piece of a Hokku-Bokku', 0xc7, { c: 1 }],
+    ['the bat after the tower’s fight', 0xc9, { clock: 1 }],
+    ['the last fight’s trident', 0xc9, { clock: 2 }],
+    ['the last fight’s bats of fire', 0xc9, { clock: 5 }],
+    ['a ripple', 0xcf, { mind: 0x80 }],
+];
+/* the kinds that hide, and how far their own routine is while nothing of them is drawn */
+const UNSEEN: ReadonlyArray<readonly [what: string, kind: number, more: Being['more']]> = [
+    ['an archer in the grass', 0x47, { mind: 0 }],
+    ['a spear thrower in the grass', 0x49, { mind: 0 }],
+    ['a Geldman under the sand', 0x4c, { mind: 0 }],
+    ['a Geldman as the sand stirs', 0x4c, { mind: 1 }],
+    ['a Toppo in the grass', 0x4d, { mind: 0 }],
+    ['a Zora under water', 0x55, { mind: 0 }],
+    ['a Zora that hasn’t leapt out', 0x56, { b: 0 }],
+    ['a Devalant under the sand', 0x64, { mind: 0 }],
+    ['a Leever under the sand', 0x71, { mind: 0 }],
+    ['a Zol under the floor', 0x8f, { mind: 0 }],
+    ['a Stalfos Knight that hasn’t dropped', 0x91, { mind: 0 }],
+    ['a Kyameron that has burst', 0x9a, { mind: 0 }],
+    ['a Wizzrobe that isn’t there', 0x9b, { mind: 0 }],
+    ['a Babasu in its hole', 0x9d, { mind: 1 }],
+    ['a Stalfos still to drop', 0xa7, { e: 1 }],
+    ['a Swamola in the bog', 0xcf, { mind: 0 }],
+];
+
+describe('what has an enemy’s number and isn’t it, or isn’t to be seen', () => {
+    const at = { x: 592, y: 760, health: 1 };
+    const metBy = (being: Being) =>
+        need(seen(gameWith([being])).flagSets?.[MET_SET], 'nobody is told of').some(byte => byte !== 0);
+
+    it.each(THROWN)('ALTTP-86: %s has no mark and isn’t met', (_, kind, more) => {
+        expect(near([{ kind, ...at, more }])).toEqual([]);
+        expect(metBy({ kind, ...at, more })).toBe(false);
+    });
+
+    it.each(UNSEEN)('ALTTP-96: %s has no mark and isn’t met', (_, kind, more) => {
+        expect(near([{ kind, ...at, more }])).toEqual([]);
+        expect(metBy({ kind, ...at, more })).toBe(false);
+    });
+
+    it('ALTTP-85, ALTTP-96: every one of those kinds is an enemy once it is there', () => {
+        /* the walking Zora says by another byte that it has leapt out */
+        const out = (kind: number) => (kind === 0x56 ? { b: 1 } : {});
+        for (const [what, kind] of [...THROWN, ...UNSEEN]) {
+            expect(near([{ kind, ...at, more: out(kind) }]), what).toHaveLength(1);
+            expect(metBy({ kind, ...at, more: out(kind) }), what).toBe(true);
+        }
+    });
+
+    it('ALTTP-85: no health is said of a Gibo’s jelly, whose core has it', () => {
+        expect(near([{ kind: 0xc3, ...at }])[0]).not.toHaveProperty('health');
     });
 });
 
@@ -160,6 +268,25 @@ describe('a boss', () => {
         expect(twice).toHaveLength(1);
         expect(twice[0]?.health).toBeUndefined();
     });
+
+    it('ALTTP-88: is himself, and not his image, his head or his fire', () => {
+        const false_ = [
+            ['Agahnim', { clock: 1 }],
+            ['Blind', { a: 2 }],
+            ['Blind', { a: 0x80 }],
+            ['Ganon', { mind: 0xff }],
+        ] as const;
+        for (const [name, more] of false_) {
+            const own = need(BOSSES.find(b => b.name.includes(name)), name);
+            const corner = { x: (own.room % 16) * 512, y: (own.room >> 4) * 512 };
+            const sent = { kind: own.kind, x: corner.x + 40, y: corner.y + 40, more };
+            const himself = { kind: own.kind, x: corner.x + 90, y: corner.y + 90 };
+            const actors = near([sent, himself], inRoom(0xf, own.room));
+            expect(actors, name).toHaveLength(1);
+            expect(actors[0]?.x, name).toBe(himself.x + 8);
+            expect(near([sent], inRoom(0xf, own.room)), name).toEqual([]);
+        }
+    });
 });
 
 describe('whom he has met', () => {
@@ -178,6 +305,10 @@ describe('whom he has met', () => {
         poll();
         game.ram[RAM.module] = 0x09;
         expect(isMet(name, poll())).toBe(false);
+    });
+
+    it('ALTTP-89: is whoever was there in a far corner too', () => {
+        expect(isMet(name, seen(gameWith([crab], { module: 0x0b, area: 0x80 })))).toBe(true);
     });
 
     it('ALTTP-89: isn’t one just off the screen', () => {
