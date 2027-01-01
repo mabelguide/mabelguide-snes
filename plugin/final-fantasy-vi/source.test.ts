@@ -409,10 +409,10 @@ describe('whom he fights', () => {
     });
 
     it.each<[string, { x: number; z: number }, { xs: number[]; z: number }]>([
-        ['in the open', { x: 2000, z: -2000 }, { xs: [1880, 2120], z: -1740 }],
-        ['by its west edge', { x: 10, z: -2000 }, { xs: [120, 360], z: -1740 }],
-        ['by its east edge', { x: 4090, z: -2000 }, { xs: [3736, 3976], z: -1740 }],
-        ['by its north edge', { x: 2000, z: -200 }, { xs: [1880, 2120], z: -460 }],
+        ['in the open', { x: 2000, z: -2000 }, { xs: [1820, 2180], z: -1700 }],
+        ['by its west edge', { x: 10, z: -2000 }, { xs: [180, 540], z: -1700 }],
+        ['by its east edge', { x: 4090, z: -2000 }, { xs: [3556, 3916], z: -1700 }],
+        ['by its north edge', { x: 2000, z: -200 }, { xs: [1820, 2180], z: -500 }],
     ])('FFVI-69: on a world’s map they stand far enough apart to be told apart, %s', (_, at, row) => {
         const one = { foe: IRON_FIST, left: 1, full: 333 };
         const fighters = [{ ...one, place: 0 }, { ...one, place: 1 }];

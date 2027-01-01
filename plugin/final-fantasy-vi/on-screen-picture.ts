@@ -20,8 +20,9 @@ const FIRST_LETTER = 0x80;
 const FOE_NAME_BYTES = 10;
 const PERSON_NAME_BYTES = 6;
 /* the two soldiers and her, and whom they meet first in the streets */
+const FULL_BAR = 32;
 const PARTY = [
-    { who: 'unknown', hp: 63, bar: 32, isChosen: true },
+    { who: 'unknown', hp: 63, bar: FULL_BAR, isChosen: true },
     { who: 32, hp: 58, bar: 21, isChosen: false },
     { who: 33, hp: 44, bar: 11, isChosen: false },
 ] as const;
@@ -39,7 +40,7 @@ const WINDOWS = [
 ] as const;
 
 /* what the game does to the ground line by line: light at the top, nearly black at the foot */
-const LIGHT = { top: 10, foot: -9 } as const;
+const LIGHT = { top: 8, foot: -13 } as const;
 const CHANNEL_MAX = 31;
 
 /* where the words start, and how far one line is from the next */
@@ -50,6 +51,10 @@ const BAR = { empty: 0xf0, full: 0xf8, leftEnd: 0xf9, rightEnd: 0xfa, tiles: 4 }
 /* dark, grey and white, as the game has its letters; yellow for whoever's turn it is */
 const WHITE = [0, 0, 0x5294, 0x7fff] as const;
 const YELLOW = [0, 0, 0x5294, 0x037f] as const;
+
+/* and the bars’: what isn’t filled is grey while it fills, and dark blue once it is full */
+const FILLING = [0, 0x4210, 0x5294, 0x7fff] as const;
+const FULL = [0, 0x4000, 0x5294, 0x037f] as const;
 
 type Picture = ReturnType<typeof blankPicture>;
 
@@ -135,7 +140,7 @@ export function onScreenPicture(rom: Rom): AssetOutput {
         drawLetters(rom, picture, name, [COLUMN.name, y], colours);
         const digits = [...String(hp)].map(d => DIGIT_ZERO + Number(d));
         drawLetters(rom, picture, digits, [COLUMN.hpEnds - digits.length * TILE_PX, y]);
-        drawLetters(rom, picture, barOf(bar), [COLUMN.bar, y], isChosen ? YELLOW : WHITE);
+        drawLetters(rom, picture, barOf(bar), [COLUMN.bar, y], bar === FULL_BAR ? FULL : FILLING);
     }
     return { kind: 'image', id: ON_SCREEN_ICON, purpose: 'icon', encoding: ENCODING, ...enlarged(picture, TIMES) };
 }

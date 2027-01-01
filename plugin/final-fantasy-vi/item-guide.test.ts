@@ -12,6 +12,7 @@ import { whereOf } from './item-guide.js';
 import { LEVEL_STEPS, nextLevel } from './levels.js';
 import { EVERYBODY, ITEM_NAMES, PEOPLE } from './names.js';
 import { pack } from './pack.js';
+import { SIDES } from './side-quests.js';
 import { STEPS, TURNED } from './steps.js';
 import { moments, stateWith } from './story.fixtures.js';
 import { STOCKS } from './thing-numbers.js';
@@ -45,8 +46,16 @@ const marksAt = (step: string): number[] => [
 const at = (step: string, more: readonly number[] = []): GameState =>
     stateWith({ marks: [...marksAt(step), ...KEEPERS, ...more] });
 
+/* every mark of the story that a condition asks to be set */
+function marksIn(when: Condition): number[] {
+    if ('all' in when) return when.all.flatMap(marksIn);
+    if ('any' in when) return when.any.flatMap(marksIn);
+    if (!('bit' in when) || when.bit.set !== 'events') return [];
+    return [when.bit.index * 8 + Math.log2(when.bit.mask)];
+}
+
 describe('where another is to be had', () => {
-    it('FFVI-73: a town that sells it is named once he has been there, and its shop is on the Map', () => {
+    it('FFVI-73: a town that sells it is named once the story lets him go there, and its shop is on the Map', () => {
         expect(rowsOf('Tonic', stateWith({ marks: KEEPERS }))).toEqual([]);
         expect(pinOf('Tonic', stateWith({ marks: KEEPERS }))).toBeUndefined();
         const early = at('mountain');
@@ -67,7 +76,7 @@ describe('where another is to be had', () => {
         expect(rowsOf('Buckler', at('three-ways'))).not.toContain('South Figaro: Armor shop');
     });
 
-    it('FFVI-73: a town past the turn waits until he is there again', () => {
+    it('FFVI-73: a town past the turn waits until he can go there again', () => {
         expect(rowsOf('Potion', at('leave-island'))).toEqual([]);
         expect(rowsOf('Potion', at('falling-house'))).toEqual(['Albrook: Item shop']);
     });
@@ -89,6 +98,38 @@ describe('where another is to be had', () => {
         expect(pinOf(coin, stateWith({ marks, opened: [bit] }))).toBeUndefined();
         /* and never once the way there is gone */
         expect(rowsOf(coin, stateWith({ marks: [...marks, TURNED] }))).toEqual([]);
+    });
+
+    it('FFVI-74: what an errand leaves closed is where that errand goes', () => {
+        const chestsAt = (state: GameState): string[] => [
+            ...new Set(
+                guide.flatMap(({ title }) =>
+                    rowsOf(title, state).filter(r => / left closed|, not found/.test(r)),
+                ).map(r => r.replace(/:.*/, '')),
+            ),
+        ].sort();
+        const without = new Set(chestsAt(at('three-ways')));
+        const told = Object.fromEntries(
+            SIDES.flatMap(({ id, done }) => {
+                const found = chestsAt(at('three-ways', marksIn(done))).filter(p => !without.has(p));
+                return found.length > 0 ? [[id, found]] : [];
+            }),
+        );
+        expect(told).toEqual({
+            'cave-on-the-plain': ['Cave in the Veldt'],
+            'letters-from-zozo': ['Mt. Zozo'],
+            'magic-tower': ['Fanatics’ Tower'],
+            painter: ['Jidoor'],
+            queen: ['Ancient Castle'],
+            'star-mountains': ['Phoenix Cave'],
+            swallowed: ['Inside the Zone Eater'],
+            'white-cave': ['Yeti’s Cave'],
+        });
+        /* and the first world’s errands tell of no place past the turn */
+        const early = SIDES.filter(({ id }) => ['letters', 'clock', 'thief', 'auction'].includes(id));
+        expect(chestsAt(at('plan', early.flatMap(({ done }) => marksIn(done))))).toEqual(
+            chestsAt(at('plan')),
+        );
     });
 
     it('FFVI-74: a bet is told of once he can go and make one, with what it wins', () => {

@@ -46,8 +46,8 @@ const before = (condition: Condition): Condition => ({
     all: [condition, { not: happened(TURNED) }],
 });
 
-/* the step that has brought him to each town, and the one that has once the world has turned: three
- * are no more by then */
+/* the step that has brought him to each town, or to where he can walk or fly to it, and the one that has
+ * once the world has turned: three are no more by then. The save doesn't say where he has been */
 const TOWNS: Readonly<Record<string, readonly [step: string, later?: string]>> = {
     Narshe: ['castle', 'tomb'],
     'Figaro Castle': ['castle-talk', 'engine'],
@@ -82,7 +82,7 @@ const BEEN: Readonly<Record<string, Condition>> = {
     fanatics: errand('magic-tower'),
     castle: errand('queen'),
     swallowed: errand('swallowed'),
-    phoenix: errand('thief'),
+    phoenix: errand('star-mountains'),
     'zozo-mountain': errand('letters-from-zozo'),
     painter: errand('painter'),
     'white-cave': errand('white-cave'),

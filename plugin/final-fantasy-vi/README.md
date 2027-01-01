@@ -63,7 +63,7 @@ thing by name. A tap on "What your things do", "Espers and what they teach" or "
 with the game's signs and in its own words, read from the player's cartridge.
 
 A tap on a thing says what it is good for, in our words, with its power or defense; whether shops, chests or enemies have
-it; the towns that sell it now, of those he has been to; a chest left closed on the way; and, once bets can be made, what
+it; the towns that sell it now, of those the story lets him go to; a chest left closed on the way; and, once bets can be made, what
 to bet for it. "Show on map" opens the shop or the chest. Every shop's goods are followed as the story changes them.
 
 The level bar says how much experience whoever leads needs for the next level.

@@ -102,8 +102,8 @@ proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
   it comes by chance, from the player's own cartridge.
 - **FFVI-48** An enemy is named once he has fought it, and while he fights it. One the save has no mark for is known only for
   as long as the fight lasts.
-- **FFVI-73** A tap on a thing names the towns that sell it now, of those he has been to, and opens a shop on the Map. A town past
-  the turn of the story waits until he has been there again.
+- **FFVI-73** A tap on a thing names the towns that sell it now, of those the story lets him go to, and opens a shop on the Map.
+  A town past the turn of the story waits until he can go there again. The save doesn't say which he has been to.
 - **FFVI-74** It tells of a chest he left closed, in a place he has been through and can go back to, until it is opened; and what to
   bet for the thing, and with it, once bets can be made.
 - **FFVI-75** It says what the thing is good for and whether shops, chests or enemies have it, in our own words. What is drawn from the

@@ -423,6 +423,16 @@ describe.runIf(ROM)('the real cartridge', () => {
             /* FFVI-47, FFVI-49: every enemy it lists has a picture, but the one that is scenery */
             const { actors } = ActorNotesFileSchema.parse(notes.get('enemies'));
             expect(Object.keys(actors).length).toBeGreaterThan(300);
+            /* and those of the story and the errands are found by its filter */
+            const isBoss = new Set(
+                [...STEPS.flatMap(s => s.fights ?? []), ...SIDES].flatMap(({ foes }) => foes ?? []),
+            );
+            const numbers = (ids: string[]) => ids.map(id => Number(id.split('-').pop()));
+            const found = Object.entries(actors).filter(([, a]) => a.filters?.kind?.includes('boss'));
+            expect(new Set(numbers(found.map(([id]) => id)))).toEqual(
+                new Set(numbers(Object.keys(actors)).filter(n => isBoss.has(n))),
+            );
+            expect(found.length).toBeGreaterThan(50);
             const promised = Object.values(actors).flatMap(a => a.picture ?? []);
             expect(promised).toHaveLength(Object.keys(actors).length - 1);
             expect(promised.filter(id => !pictures.has(id))).toEqual([]);

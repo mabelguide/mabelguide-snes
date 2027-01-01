@@ -50,7 +50,7 @@ export function fightersIn(numbers: Bytes, lists: Bytes): Fighter[] {
 /* in the map's units. A world is drawn whole, some 4,000 of them across a phone: a row as tight as a
  * room's would lie in a heap under his own arrow there */
 const IN_A_ROOM = { apart: 40, beforeHim: 48 } as const;
-const IN_A_WORLD = { apart: 240, beforeHim: 260 } as const;
+const IN_A_WORLD = { apart: 360, beforeHim: 300 } as const;
 const isWorld = (id: string): boolean => WORLD_IDS.some(world => world === id);
 const WORLD_PX = 4096;
 

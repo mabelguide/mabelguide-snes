@@ -98,7 +98,7 @@
     },
     "map.enemyPictures": {
       "state": "yes",
-      "seen": "Held by a named test on the player's own cartridge: “each enemy of a fight has the cartridge’s name, and nearly each a way to beat it”"
+      "seen": "Held by named tests on the player's own cartridge: “every map builds, and every way in leads to one that is drawn” has a picture of every enemy but one that is scenery, and “each enemy of a fight has the cartridge’s name, and nearly each a way to beat it”"
     },
     "map.enemyHealthBars": {
       "state": "yes",
@@ -183,7 +183,7 @@
     },
     "items.whereToFind": {
       "state": "yes",
-      "seen": "Held by named tests, one on the player's own cartridge: “a town that sells it is named once he has been there, and its shop is on the Map” and “the numbers of things, shops, bets and levels are the cartridge’s own”"
+      "seen": "Held by named tests, one on the player's own cartridge: “a town that sells it is named once the story lets him go there, and its shop is on the Map” and “the numbers of things, shops, bets and levels are the cartridge’s own”"
     },
     "items.showOnMap": {
       "state": "yes",
@@ -256,7 +256,7 @@
     },
     "ref.enemyFilters": {
       "state": "yes",
-      "seen": "Held by the named test “are named once fought, by the save’s own mark or the story’s”"
+      "seen": "Held by named tests: “are named once fought, by the save’s own mark or the story’s”, and on the player's own cartridge “every map builds, and every way in leads to one that is drawn”, which counts the bosses it finds"
     },
     "ref.storySoFar": {
       "state": "yes",
