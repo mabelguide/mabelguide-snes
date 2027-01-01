@@ -94,8 +94,9 @@ card there opens what each thing does, and one the special moves learned.
   scene that ends it. The words are ours.
 - **Why no step ends early:** a later step's mark puts all before it behind him, so each was asked "can this be set too soon?" The map of the world opens
   every place by a mark of the step before, and inside a place the scripts ask for one: the cliff for the landlady's help, the shed before the
-  elder is home, the guard at the hot springs for the queen's fall, the bus for the king's word. One did come too soon: the Chancellor marks the
-  pond as well as the sewers, so the river ends by the paths its landing opens.
+  elder is home, the guard at the hot springs for the queen's fall, the bus for the king's word. Two did come too soon: the Chancellor marks the
+  pond as well as the sewers, so the river ends by the paths its landing opens; and the mine cart's own mark is set as he gets in, so that step
+  ends by the path to Booster Pass, which the scene after the ride opens once all are home.
 - **Where to find a thing:** each of the 157 says how one comes by it in a line that names no place. For 128 of them rows name the shops, chests,
   sellers and side quests once he has been there. "Show on map" opens one of them: what is there once before a shop, and the shop the story led him to last before the
   others. Items draws only what he holds, so this tells where *another* is to be had. What there is only one of, 25 things, can't be looked up
@@ -114,8 +115,9 @@ card there opens what each thing does, and one the special moves learned.
 - **Pictures:** 194 of the 201 have the game's own drawing. Seven have none there: the Formless, the Mokura, the four crystals and
   the boss of Seaside Town.
 - **Things and moves:** the numbers and the game's own line for each. When a move is learned is the cartridge's.
-- **Where he has been** is known from the save too, so what names a place is told on a device that never saw him there. Yo'ster Isle, Vista Hill and the
-  Casino, which no step ends in, count only once he is seen there.
+- **Where he has been** is known from the save too, so what names a place is told on a device that never saw him there. Each counts by a mark that is set in it,
+  or in the one place it alone leads to. Pipe Vault, which he can walk past, Yo'ster Isle, Vista Hill and the Casino count only once he is seen there. The vault's
+  enemies, and the hidden chests there and on the isle, are told once he has gone down its last pipe.
 - **The story, and who is who,** are in our own words. What tells of the story waits until the save is past it, and a person until he has met them; the
   fifteen have the cartridge's drawings.
 - **The buttons** of walking, the menu and a fight were each pressed in the emulator's core alone on a laptop (2027-01-01). L, R, Select and Start do nothing by
@@ -123,6 +125,8 @@ card there opens what each thing does, and one the special moves learned.
 - **The picture of a fight** under On screen is put together from the cartridge's drawings, laid out as the first fights are. The ground and the numbers
   in it are ours.
 - **Chat** is told the party, the FP, the coins and, in a fight, who is there and how one of the story's is won. Each of the 53 steps has a written hint in three parts.
+  The AI gets a hint that names a place only once he has been there: at 16 steps the second or third part names one he is still on his way to, and the app then keeps the whole
+  hint back unless only its first part was asked for.
 - **Known from the game, not from the cartridge,** and to be seen in play: that turning the control pad helps Sleepy Time, Mute, Terrorize, Poison Gas and
   Snowy; that the bonus that jumps up and down at a new level is worth more; and several of the tips against a boss.
 

@@ -2,7 +2,8 @@ import { guardNotNull, type Catalogue, type CollectibleSet, type Condition } fro
 import { need } from '../console/need.js';
 import { CHESTS, type ChestRow } from './chest-numbers.js';
 import { CHESTS_SET } from './game-id.js';
-import { happened } from './marks.js';
+import { VAULT_PASSED } from './foe-places.js';
+import { happened, type Mark } from './marks.js';
 import { floorWith } from './places.js';
 import { hadOnce, soldBy, type Sold } from './shops.js';
 import { overStep, sidePin, SIDES, type Side } from './side-quests.js';
@@ -23,8 +24,6 @@ const THROUGH: Readonly<Record<string, Step['id']>> = {
     'bandits-way': 'step-thief',
     'rose-town': 'step-cart',
     'forest-maze': 'step-maze',
-    'pipe-vault': 'step-mines',
-    'yoster-isle': 'step-mines',
     'booster-pass': 'step-door',
     'booster-tower': 'step-tower',
     marrymore: 'step-chapel',
@@ -38,6 +37,14 @@ const THROUGH: Readonly<Record<string, Step['id']>> = {
     'bowsers-keep-inside': 'step-roof',
     'weapon-world': 'step-clerk',
 };
+
+/* the same for those he can walk past, by a mark set in the place itself */
+const PASSED: Readonly<Record<string, Mark>> = { 'pipe-vault': VAULT_PASSED, 'yoster-isle': VAULT_PASSED };
+
+function throughOf(placeId: string): Condition {
+    const mark = PASSED[placeId];
+    return mark ? happened(mark) : overStep(need(THROUGH[placeId], `no step leads through ${placeId}`));
+}
 
 interface Chest {
     readonly pin: string;
@@ -62,7 +69,7 @@ function chestOf([pin, isHidden, set, index, mask, thing]: ChestRow): Chest {
         placeId: place.id,
         room: floor.name,
         opened: set === CHESTS_SET ? { not: bit } : bit,
-        been: overStep(need(THROUGH[place.id], `no step leads through ${place.id}`)),
+        been: throughOf(place.id),
     };
 }
 const ALL_CHESTS: readonly Chest[] = CHESTS.map(chestOf);

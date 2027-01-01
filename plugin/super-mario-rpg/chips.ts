@@ -1,12 +1,12 @@
 import type { Catalogue, Condition } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
-import { onStep } from './guide.js';
+import { onStep, placeOfStep } from './guide.js';
 import { happened } from './marks.js';
 import { floorWith, MENUS } from './places.js';
 import { STANDS } from './shops.js';
 import { overStep, SIDES } from './side-quests.js';
 import { AGAINST, FIGHTING } from './source.js';
-import type { Step } from './steps.js';
+import { stepWith, type Step } from './steps.js';
 
 /* The questions Chat offers, each only while it fits. None names what he hasn't met: a name comes from what Chat is told. */
 
@@ -31,14 +31,16 @@ const WHERE_SOLD: Condition = {
         return isOpen ? { all: [at, isOpen] } : at;
     }),
 };
-/* a side quest that the next part of the story closes */
+/* where a side quest is that the next part of the story closes */
 const CAN_BE_MISSED: Condition = {
-    any: SIDES.flatMap(({ from, done, lostWith }) =>
-        lostWith ? [{ all: [overStep(from), { not: happened(done) }, { not: overStep(lostWith) }] }] : [],
-    ),
+    any: SIDES.flatMap(({ id, room, from, done, lostWith }): Condition[] => {
+        if (!lostWith) return [];
+        const at = { at: need(floorWith(room), id).place.id };
+        return [{ all: [at, overStep(from), { not: happened(done) }, { not: overStep(lostWith) }] }];
+    }),
 };
 
-/* where players get stuck: asked on that step alone */
+/* where players get stuck: asked on that step alone, and in its place */
 const STUCK: ReadonlyArray<readonly [step: Step['id'], label: string, asks: string]> = [
     [
         'step-maze',
@@ -91,7 +93,7 @@ export const CHIPS: readonly Chip[] = [
             id: `at-${step.slice('step-'.length)}`,
             label,
             prompt: `${GAME} ${asks}`,
-            when: walking(onStep(step)),
+            when: walking(onStep(step), { at: placeOfStep(stepWith(step)) }),
         }),
     ),
     {

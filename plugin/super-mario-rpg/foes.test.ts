@@ -91,6 +91,14 @@ describe('the enemies', () => {
         expect(isMet(seenWhen, stateWith(['7081.7']))).toBe(true);
     });
 
+    it('SMRPG-25: those of Pipe Vault are named there and once he went down its last pipe, for he can walk past it', () => {
+        const { seenWhen } = foe(7);
+        const end = need(moments().at(-1), 'no steps').marks;
+        expect(isMet(seenWhen, stateWith(end))).toBe(false);
+        expect(isMet(seenWhen, stateWith([...end, '706E.5']))).toBe(true);
+        expect(isMet(seenWhen, { ...stateWith(), locationId: 'pipe-vault' })).toBe(true);
+    });
+
     it('SMRPG-25: a boss is named while he is fought and after, and not in his room before', () => {
         const { seenWhen } = foe(MACK);
         const before = (foe?: number): GameState => {

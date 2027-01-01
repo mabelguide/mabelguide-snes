@@ -242,6 +242,11 @@ describe('the hidden chests', () => {
         expect(new Set(entries.map(e => `${e.locationName} ${e.name}`)).size).toBe(entries.length);
     });
 
+    it('SMRPG-39: those of a place he can walk past wait for its own mark, whatever the story says', () => {
+        const ofVault = (state: GameState): number => told(state).filter(row => /^(?:Pipe Vault|Yo’ster Isle): /.test(row)).length;
+        expect([ofVault(at('step-forge')), ofVault(at('step-forge', ['706E.5']))]).toEqual([0, 3]);
+    });
+
     it('SMRPG-39: one is ticked by what its own opening changes', () => {
         const done = (state: GameState): string[] =>
             entries.filter(e => e.collectedBy && isMet(e.collectedBy, state)).map(({ id }) => id);

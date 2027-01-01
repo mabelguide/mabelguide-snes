@@ -67,8 +67,8 @@ const MEMBER: readonly Mark[] = ['7051.4', '7054.5', '7054.6'];
 const ITEMS = 'Item shop';
 /* whoever was shut in the shed of Seaside Town is back behind the counter */
 const SHED_OPEN = { from: '7086.6' } as const;
-/* Moleville, once the mine cart has run */
-const CART_RUN = { from: '7057.4' } as const;
+/* Moleville, once the mine cart has run and all are home. The scripts ask for 7057.4, set as he gets in */
+const CART_RUN = { from: '706E.6' } as const;
 
 export const SHOPS: readonly Keeper[] = [
     { room: 47, event: 338, kind: ITEMS, opens: [[0]], since: 'step-chancellor' },

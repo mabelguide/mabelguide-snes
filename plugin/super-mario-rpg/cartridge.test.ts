@@ -9,7 +9,7 @@ import { fileOf } from './cartridge.fixtures.js';
 import { superMarioRpgExtractor } from './extractor.js';
 import { FIGHTS_AT_A_TOUCH, foeAt, FOE_SPRITES } from './around.js';
 import { FOE_NAMES } from './foe-names.js';
-import { BOSS_FOES, BOSSES, TOLD_FOES } from './foe-places.js';
+import { BOSS_FOES, BOSSES, TOLD_FOES, VAULT_PASSED } from './foe-places.js';
 import { foeName } from './foes.js';
 import { US_BUILD } from './game-id.js';
 import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
@@ -36,7 +36,9 @@ import { LEVELS_AT, nextLevel } from './levels.js';
 import { ONCE, SELLERS, SHOPS, STANDS, STOCKS, type StandPin } from './shops.js';
 import { pinsOf, TICKED_BY } from './room-pins.js';
 import {
+    eventOfPoint,
     eventOnEntry,
+    eventsIn,
     eventsFrom,
     fights,
     givenWith,
@@ -44,11 +46,12 @@ import {
     puttings,
     runOf,
     settersOf,
+    worldPaths,
 } from './scripts.fixtures.js';
 import { spritePicture } from './sprites.js';
 import { SIDES } from './side-quests.js';
-import { STEPS } from './steps.js';
-import { MAY_SAY, moments, stateWith } from './story.fixtures.js';
+import { STEPS, stepWith } from './steps.js';
+import { MAY_SAY, moments, SAVE_PLACES, stateWith } from './story.fixtures.js';
 import { nameAt, thingNameOf } from './text.js';
 import { THING_NAMES } from './things.js';
 
@@ -163,6 +166,115 @@ describe.runIf(ROM)('the real cartridge', () => {
         for (const { id, room, event } of [...STEPS, ...SIDES]) {
             if (event !== undefined) expect(goalSpot(rom, { room, event }), id).toBeDefined();
         }
+    });
+
+    describe('what says he has been in a place', () => {
+        const EVERY = Array.from({ length: EVENTS }, (_, event) => event).filter(event => event !== 1536);
+        const roomsOf = (id: string) => need(PLACES.find(p => p.id === id), id).floors.flatMap(({ rooms }) => rooms);
+        const setters = (rom: Cartridge, mark: Mark) => settersOf(rom, EVERY, placeOf(mark));
+
+        it('SMRPG-48: a place counts by marks set in it, and else only in one he comes to after it', () => {
+            const rom = new Cartridge(read(), hirom);
+            const inPlace = new Map(PLACES.map(({ id }) => [id, eventsIn(rom, roomsOf(id))]));
+            const elsewhere: unknown[] = [];
+            for (const { id } of PLACES) {
+                const step = STEPS.find(({ room }) => floorWith(room)?.place.id === id);
+                for (const mark of step?.over ?? []) {
+                    const own = need(inPlace.get(id), id);
+                    const by = setters(rom, mark);
+                    expect(by.some(event => own.has(event)), `${id}: ${mark}`).toBe(true);
+                    for (const event of by.filter(e => !own.has(e)))
+                        elsewhere.push([id, mark, [...inPlace].filter(([, events]) => events.has(event)).map(([other]) => other)]);
+                }
+            }
+            expect(elsewhere).toEqual([
+                ['bowsers-keep', '7065.1', ['marios-pad']],
+                ['tadpole-pond', '7066.1', ['rose-way']],
+                ['seaside-town', '7067.4', ['sunken-ship']],
+            ]);
+        });
+
+        /* the points of the map of the world that a path leads to one of a place from, each with the mark that opens it */
+        const pathsInto = (rom: Cartridge, id: string) => {
+            const placeAt = (point: number): string | undefined => {
+                const event = eventOfPoint(rom, point);
+                const [room] = event === undefined ? [] : leadsOf(rom, event).map(({ to }) => to.number);
+                return room === undefined ? undefined : floorWith(room)?.place.id;
+            };
+            return worldPaths(rom)
+                .filter(({ to }) => placeAt(to) === id)
+                .map(({ from, opens }) => [placeAt(from), opens] as const);
+        };
+
+        it('SMRPG-48: nobody comes to Rose Town or Booster Tower but by Rose Way and Booster Pass', () => {
+            const rom = new Cartridge(read(), hirom);
+            for (const [id, before, mark, others] of [
+                ['rose-town', 'rose-way', '706E.2', ['forest-maze', 'pipe-vault']],
+                ['booster-tower', 'booster-pass', '706E.7', [undefined]],
+            ] as const) {
+                const paths = pathsInto(rom, id);
+                expect(paths.filter(([from]) => from === before).map(([, opens]) => opens)).toEqual(
+                    paths.filter(([from]) => from === before).map(() => placeOf(mark)),
+                );
+                const own = eventsIn(rom, roomsOf(before));
+                expect(setters(rom, mark).length).toBeGreaterThan(0);
+                expect(setters(rom, mark).every(event => own.has(event)), mark).toBe(true);
+                /* and those from beyond it */
+                expect([...new Set(paths.map(([from]) => from).filter(from => from !== before))].sort()).toEqual(others);
+            }
+        });
+
+        it('SMRPG-48: nobody comes to the mines or the temple but by Moleville and Land’s End', () => {
+            const rom = new Cartridge(read(), hirom);
+            const into = (id: string) => [
+                ...new Set(
+                    Array.from({ length: LISTED }, (_, room) => room)
+                        .filter(room => waysOf(rom, room).some(({ to }) => to.kind === 'room' && roomsOf(id).includes(to.number)))
+                        .map(room => floorWith(room)?.place.id)
+                        .filter(from => from !== id),
+                ),
+            ];
+            expect([into('moleville-mines'), into('belome-temple')]).toEqual([['moleville'], ['lands-end']]);
+            expect([pathsInto(rom, 'moleville-mines'), pathsInto(rom, 'belome-temple')]).toEqual([[], []]);
+        });
+
+        it('SMRPG-48: he can walk past Pipe Vault, and its own mark is set in it alone', () => {
+            const rom = new Cartridge(read(), hirom);
+            /* the path to the vault and the one on from it are open by one mark, and the forest sets that */
+            const vault = pathsInto(rom, 'pipe-vault').find(([from]) => from === 'rose-town');
+            const point = need(worldPaths(rom).find(({ from }) => eventOfPoint(rom, from) === 3848), 'no vault').from;
+            const on = worldPaths(rom).filter(({ from, opens }) => from === point && opens.mask === placeOf('706E.4').mask);
+            expect(vault?.[1]).toEqual(placeOf('706E.4'));
+            expect(on.map(({ opens }) => opens)).toEqual([placeOf('706E.4'), placeOf('706E.4')]);
+            const forest = eventsIn(rom, roomsOf('forest-maze'));
+            expect(setters(rom, '706E.4').map(event => forest.has(event))).toEqual([true, true]);
+            const own = eventsIn(rom, roomsOf('pipe-vault'));
+            expect(setters(rom, VAULT_PASSED).map(event => own.has(event))).toEqual([true]);
+        });
+
+        it('SMRPG-28: the cart’s step ends as all are home, and not as the ride begins', () => {
+            const rom = new Cartridge(read(), hirom);
+            expect(stepWith('step-cart').over).toEqual(['706E.6']);
+            expect(setters(rom, '7057.4')).toEqual([3190]);
+            expect(setters(rom, '706E.6')).toEqual([1652]);
+            /* the last scene in Moleville starts only after the one in the house, which the ride leads to */
+            const startsHome = Array.from({ length: LISTED }, (_, room) => room).filter(room => eventsIn(rom, [room]).has(1652));
+            expect(startsHome.length).toBeGreaterThan(0);
+            expect(startsHome.every(room => floorWith(room)?.place.id === 'moleville')).toBe(true);
+            expect(setters(rom, '707B.2')).toEqual([1650]);
+            const asks = [...ordersOf(rom, 1649)].find(({ code, at }) => code === 0xd9 && rom.byte(at) === (((0x7b - 0x60) << 3) | 2));
+            expect(asks).toBeDefined();
+        });
+
+        it('SMRPG-47: the places with a block to save at', () => {
+            const rom = new Cartridge(read(), hirom);
+            const SAVES = 80;
+            expect(
+                PLACES.filter(({ id }) => roomsOf(id).some(room => thingsOf(rom, room).some(t => t.kind === 'thing' && t.event === SAVES))).map(
+                    ({ id }) => id,
+                ),
+            ).toEqual(SAVE_PLACES);
+        });
     });
 
     it('SMRPG-28: no scene ends a step and one after it, but where the later one is played', () => {
@@ -642,13 +754,18 @@ describe.runIf(ROM)('the real cartridge', () => {
             );
             /* as he comes to each step; those of the strange town are gone before he can go to the beach, and the
              * Factory's keeper comes in the middle of a step */
-            const GONE = '7086.1';
+            const GONE: Mark = '7086.1';
             const all: Array<{ readonly at: string; readonly marks: readonly Mark[] }> = moments().flatMap(
                 ({ step: { id }, marks }) => {
-                    const now: readonly Mark[] = marks.includes('7086.0') ? [...marks, GONE] : marks;
+                    /* the ride sets the one the scripts ask for, before all are home */
+                    const now: readonly Mark[] = [
+                        ...marks,
+                        ...(marks.includes('706E.6') ? (['7057.4'] as const) : []),
+                        ...(marks.includes('7086.0') ? [GONE] : []),
+                    ] as const;
                     const here = { at: id, marks: now };
                     if (id === 'step-beach')
-                        return [here, { at: 'the way to the beach', marks: [...marks, GONE] }];
+                        return [here, { at: 'the way to the beach', marks: [...now, GONE] }];
                     if (id === 'step-clerk')
                         return [here, { at: 'help comes', marks: [...now, '7059.4', '7059.5'] }];
                     return [here];

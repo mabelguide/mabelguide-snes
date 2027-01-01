@@ -9,10 +9,10 @@ import { STEPS, stepWith, type Step } from './steps.js';
  * middle of a game: a step that ends in it, or beyond it, is over. Without it the app keeps back whatever names the place.
  */
 
-/* no step ends in these, and the way to the one after leads through them */
+/* no step ends in these, and there is no other way to the one after: cartridge.test.ts asks for each. The way from Rose Town to
+ * Moleville leads past Pipe Vault, so that isn't one */
 const ON_THE_WAY: Readonly<Record<string, Step['id']>> = {
     'rose-way': 'step-rose-town',
-    'pipe-vault': 'step-mines',
     moleville: 'step-mines',
     'booster-pass': 'step-door',
     'lands-end': 'step-desert',

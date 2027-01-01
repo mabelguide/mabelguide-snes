@@ -49,7 +49,7 @@ const START: Chapter = {
         {
             id: 'step-way',
             title: 'Cross Mushroom Way',
-            text: 'Three clearings, one after the other. Somebody bars the last one: save before it, and press well when he strikes. Put on what he leaves behind, for it is your first weapon.',
+            text: 'Three clearings, one after the other. Save on Mario’s Pad first, for there is no block on the way. Somebody bars the last clearing: press well when he strikes. Put on what he leaves behind, for it is your first weapon.',
             room: 205,
             event: 2808,
             over: ['7052.6'],
@@ -167,7 +167,8 @@ const FOREST: Chapter = {
             text: 'A or Y brakes, B jumps, and X uses up a mushroom you caught for speed. Brake before the bends and jump where the track is broken.',
             room: 284,
             event: 3190,
-            over: ['7057.4'],
+            /* not 7057.4: that is set before the ride, and this as all of them are home */
+            over: ['706E.6'],
         },
     ],
 };
@@ -274,7 +275,7 @@ const SEA: Chapter = {
         {
             id: 'step-beach',
             title: 'Bring the star to Seaside Town',
-            text: 'Save before you walk in. Whatever you answer there, it ends on the beach. Thunder hurts the one you fight there, and when there are two of him only one is real.',
+            text: 'Save in the caves of the Sea before you walk in. Whatever you answer there, it ends on the beach. Thunder hurts the one you fight there, and when there are two of him only one is real.',
             room: 315,
             over: ['7086.0'],
         },
@@ -312,7 +313,7 @@ const CLIFFS: Chapter = {
         {
             id: 'step-pipe',
             title: 'Leave the temple by its last pipe',
-            text: 'Save before you go down it if you haven’t for a while.',
+            text: 'It is beyond the deepest room. Nobody there picks a fight with you, nor where it comes out.',
             room: 427,
             event: 1677,
             over: ['7067.7'],

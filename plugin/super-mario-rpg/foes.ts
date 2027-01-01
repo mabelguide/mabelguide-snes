@@ -107,8 +107,12 @@ const bossSeen = (boss: Boss): Condition => ({
         isFought(boss),
     ],
 });
-const meetingSeen = ({ place, since, isLater }: Meeting): Condition => ({
-    any: [...(isLater ? [] : [{ at: place }]), anyOf(marksSince(stepWith(since)))],
+const meetingSeen = ({ place, since, seenBy, isLater }: Meeting): Condition => ({
+    any: [
+        ...(isLater ? [] : [{ at: place }]),
+        ...(since ? [anyOf(marksSince(stepWith(since)))] : []),
+        ...(seenBy ? [happened(seenBy)] : []),
+    ],
 });
 
 interface Told {

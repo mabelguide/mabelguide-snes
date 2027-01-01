@@ -4,6 +4,7 @@ import {
     padButtonIds,
     resolveNamedConditions,
     spoilerView,
+    type Condition,
     type GameState,
 } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
@@ -14,6 +15,7 @@ import type { Mark } from './marks.js';
 import { AT, ON_SCREEN, ON_SCREEN_ICON, SCREEN } from './on-screen.js';
 import { pack } from './pack.js';
 import { PLACES } from './places.js';
+import { STANDS } from './shops.js';
 import { STEPS, type Step } from './steps.js';
 import { MAY_SAY, moments, stateWith } from './story.fixtures.js';
 
@@ -122,6 +124,20 @@ describe('the story', () => {
         const { over } = need(STEPS[numberOf('step-siege')], 'no step');
         expect(over).toHaveLength(2);
         for (const mark of over) expect(idsIn('so-far', stateWith([mark]))).toContain('far-first-star');
+    });
+});
+
+describe('while the mine cart runs', () => {
+    /* the mark the scripts set as he gets in */
+    const riding = stateWith([...marksAt('step-cart'), '7057.4']);
+
+    it('SMRPG-28, SMRPG-41, SMRPG-42: nothing tells yet that all are home', () => {
+        const isMet = (when: Condition | undefined, state: GameState) => when !== undefined && evaluate(when, state) === 'met';
+        const traders = STANDS.filter(({ id }) => ['shop-336-2272', 'shop-336-1626', 'shop-108-1643', 'shop-339-1872'].includes(id));
+        expect(traders).toHaveLength(4);
+        const home = stateWith(marksAt('step-door'));
+        expect([idsIn('so-far', riding).includes('far-third'), idsIn('so-far', home).includes('far-third')]).toEqual([false, true]);
+        expect(traders.map(({ isOpen }) => [isMet(isOpen, riding), isMet(isOpen, home)])).toEqual(traders.map(() => [false, true]));
     });
 });
 

@@ -12,16 +12,17 @@ import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import hintsFile from '../registry/games/super-mario-rpg/hints.json';
 import { BOSSES, leadOf } from './foe-places.js';
+import { placeOfStep } from './guide.js';
 import { hintGraph } from './hint-graph.js';
 import { HINTS } from './hints.js';
 import { placeOf, type Mark } from './marks.js';
 import { nextFlag } from './next.js';
 import { pack } from './pack.js';
-import { floorWith } from './places.js';
+import { floorWith, PLACES } from './places.js';
 import { FakeGame } from './running.fixtures.js';
 import { STANDS } from './shops.js';
-import { STEPS, type Step } from './steps.js';
-import { MAY_SAY, moments, stateWith } from './story.fixtures.js';
+import { STEPS, stepWith, type Step } from './steps.js';
+import { MAY_SAY, moments, savesWhereNone, stateWith } from './story.fixtures.js';
 
 /* What Chat knows, offers and hints at. */
 
@@ -50,9 +51,9 @@ const offered = (state: GameState): string[] => {
     const holds = (c: Condition | undefined) => c === undefined || evaluate(c, state, context) === 'met';
     return catalogue.chips.filter(c => holds(c.when) && holds(c.revealWhen)).map(c => c.id);
 };
-const walkingAt = (id: Step['id'], more: Record<string, number> = {}): GameState => {
+const walkingAt = (id: Step['id'], more: Record<string, number> = {}, locationId = placeOfStep(stepWith(id))): GameState => {
     const state = stateWith(marksAt(id));
-    return { ...state, counters: { ...state.counters, ...more } };
+    return { ...state, locationId, counters: { ...state.counters, ...more } };
 };
 const against = (foe: number) => (game: FakeGame) => {
     game.foe(0, foe, 12, 20);
@@ -94,21 +95,33 @@ describe('the questions Chat offers', () => {
         expect(offered({ ...walkingAt('step-maze'), locationId: 'menus' })).toEqual([]);
     });
 
-    it('SMRPG-46: a step where players get stuck has a question of its own, and no other step has it', () => {
-        const own = moments().flatMap(({ step, marks }) =>
-            offered(stateWith(marks))
-                .filter(id => id.startsWith('at-'))
-                .map(id => [step.id, id]),
+    it('SMRPG-46: a step where players get stuck has a question of its own, in its place and at no other step', () => {
+        const own = STEPS.flatMap(step =>
+            PLACES.flatMap(place =>
+                offered(walkingAt(step.id, {}, place.id))
+                    .filter(id => id.startsWith('at-'))
+                    .map(id => [step.id, place.id, id]),
+            ),
         );
-        expect(own).toEqual(
-            ['maze', 'tower', 'chapel', 'password', 'doors'].map(id => [`step-${id}`, `at-${id}`]),
-        );
+        expect(own).toEqual([
+            ['step-maze', 'forest-maze', 'at-maze'],
+            ['step-tower', 'booster-tower', 'at-tower'],
+            ['step-chapel', 'marrymore', 'at-chapel'],
+            ['step-password', 'sunken-ship', 'at-password'],
+            ['step-doors', 'bowsers-keep-inside', 'at-doors'],
+        ]);
     });
 
-    it('SMRPG-46: what can be lost is asked about only while something can', () => {
-        expect(offered(walkingAt('step-keep'))).not.toContain('missed');
-        expect(offered(walkingAt('step-siege'))).toContain('missed');
-        expect(offered(walkingAt('step-forge'))).not.toContain('missed');
+    it('SMRPG-46: what can be lost is asked about only while something can, and where it is', () => {
+        const where = (id: Step['id']) =>
+            PLACES.filter(place => offered(walkingAt(id, {}, place.id)).includes('missed')).map(({ id: place }) => place);
+        expect(where('step-keep')).toEqual([]);
+        expect(where('step-siege')).toEqual(['mushroom-kingdom']);
+        expect(where('step-rose-town')).toEqual(['rose-town']);
+        /* the wish can be read from before the star until the queen has fallen, and only on the hill */
+        for (const id of ['step-star-hill', 'step-true-elder', 'step-throne'] as const) expect(where(id)).toEqual(['star-hill']);
+        expect(where('step-volcano')).toEqual([]);
+        expect(offered(walkingAt('step-true-elder', {}, 'seaside-town'))).not.toContain('missed');
     });
 
     it('SMRPG-46: what goes by FP, Frog Coins and the level waits for them', () => {
@@ -167,6 +180,25 @@ describe('the hints', () => {
             expect(answers(state, 2).map(h => h.availableTiers)).toEqual([{ 1: nudge, 2: more }]);
             expect(answers(state, 3)[0]?.availableTiers[3]).toBe(step.text);
         }
+    });
+
+    it('SMRPG-47: a nudge names no place, in big letters or small, or the app would keep the whole hint from the AI', () => {
+        const named = (text: string) => PLACES.filter(({ name }) => new RegExp(`\\b${name}\\b`, 'i').test(text)).map(({ id }) => id);
+        expect(named('The next town is by the sea.')).toEqual(['sea']);
+        expect(Object.entries(HINTS).flatMap(([id, [nudge]]) => named(nudge).map(place => [id, place]))).toEqual([]);
+    });
+
+    it('SMRPG-47: nobody is told to save where there is no block', () => {
+        expect(savesWhereNone('Somebody bars the last one: save before it.', 'mushroom-way')).toHaveLength(1);
+        expect(savesWhereNone('Press on. Save before you go down.', 'belome-temple')).toEqual(['Save before you go down.']);
+        expect(savesWhereNone('Save on Mario’s Pad first.', 'mushroom-way')).toEqual([]);
+        expect(savesWhereNone('Save on Mushroom Way first.', 'marios-pad')).toHaveLength(1);
+        const told = STEPS.flatMap(step => {
+            const texts = [step.text, ...need(HINTS[step.id], step.id)];
+            return texts.filter(text => /\bsave\b/i.test(text)).map(text => ({ step, text }));
+        });
+        expect(told.length).toBeGreaterThan(5);
+        expect(told.flatMap(({ step, text }) => savesWhereNone(text, placeOfStep(step)))).toEqual([]);
     });
 
     it('SMRPG-47: what is next goes on with the story, in the midst of a game', () => {

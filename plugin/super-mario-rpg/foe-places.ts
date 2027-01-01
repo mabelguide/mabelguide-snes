@@ -11,8 +11,10 @@ import type { Step } from './steps.js';
 export interface Meeting {
     readonly place: string;
     readonly foes: readonly number[];
-    /** once this step is over he has been there */
-    readonly since: Step['id'];
+    /** once this step is over he has been there; none for a place he can walk past */
+    readonly since?: Step['id'];
+    /** in its stead: set inside the place, and nowhere else */
+    readonly seenBy?: Mark;
     /** they only come at a second visit, so being there isn't enough */
     readonly isLater?: true;
 }
@@ -47,6 +49,9 @@ export interface Boss {
     readonly tip: string;
 }
 
+/** Set as he goes down the last pipe of Pipe Vault, to Yo'ster Isle. The way from Rose Town to Moleville leads past both. */
+export const VAULT_PASSED: Mark = '706E.5';
+
 export const MET_IN: readonly Meeting[] = [
     { place: 'bowsers-keep', since: 'step-keep', foes: [0] },
     { place: 'mushroom-way', since: 'step-way', foes: [1, 2, 6] },
@@ -55,7 +60,7 @@ export const MET_IN: readonly Meeting[] = [
     { place: 'kero-sewers', since: 'step-sewers', foes: [9, 15, 18, 40, 45] },
     { place: 'rose-way', since: 'step-rose-town', foes: [5, 54, 59, 90, 176] },
     { place: 'forest-maze', since: 'step-maze', foes: [8, 28, 31, 38, 48] },
-    { place: 'pipe-vault', since: 'step-mines', foes: [7, 21, 24] },
+    { place: 'pipe-vault', seenBy: VAULT_PASSED, foes: [7, 21, 24] },
     { place: 'moleville-mines', since: 'step-mines', foes: [17, 25, 36, 46] },
     { place: 'booster-pass', since: 'step-door', foes: [12, 58, 60, 65, 128] },
     { place: 'booster-tower', since: 'step-tower', foes: [22, 26, 37, 43, 53, 57, 72, 89, 248] },

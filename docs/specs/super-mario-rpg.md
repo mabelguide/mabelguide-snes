@@ -85,7 +85,7 @@ Read, and shown group by group (SMRPG-17).
 - **SMRPG-24** An enemy's HP, strengths, weaknesses, what does nothing to it, and what it leaves and how often are the cartridge's own
   numbers, built on the player's PC. An HP of 0 isn't told. Two that share a name are told apart. Those the game never sends into a
   fight are left out.
-- **SMRPG-25** An enemy is named once he has been where it lives, or the story is past that place. A boss is named while he is fought, by who
+- **SMRPG-25** An enemy is named once he has been where it lives, or the story is past that place; in one he can walk past, by a mark set in it. A boss is named while he is fought, by who
   stands before him, and after, by a mark that the fight with him alone sets, not while he only waits in his room. One who only comes to a place later isn't named at the first visit.
 - **SMRPG-26** What a thing does is told in the game's own line with its numbers, once he has it, in the bag or on somebody; a move's
   once whoever has it walks with him and has learned it.
@@ -120,11 +120,12 @@ Read, and shown group by group (SMRPG-17).
 - **SMRPG-44** The buttons of walking, a fight and the mine cart stand on a picture of the pad, the cart's once he has come to it. What no button does alone isn't there.
 - **SMRPG-45** A page shows what stands on the screen in a fight: a picture built from the cartridge's drawings, with a number at each part it tells of.
 - **SMRPG-46** Chat is told who walks with him, with level, HP and what they wear, the FP, and in a fight who is there, their HP and how one of the story's is
-  won. It offers a question only while it fits, in a fight only those of the fight, and names nobody he hasn't met.
-- **SMRPG-47** Each step has a written hint of three parts: a nudge, then the place or the one trick, then Next's own words. Only the step that is next answers.
+  won. It offers a question only while it fits, and one of a place only there; in a fight only those of the fight. It names nobody he hasn't met.
+- **SMRPG-47** Each step has a written hint of three parts: a nudge, then the place or the one trick, then Next's own words. Only the step that is next answers. The nudge names
+  no place, and nobody is told to save where there is no block.
 
-- **SMRPG-48** A place counts as visited once the save is past a step that ends in it or beyond it, though this device never saw him there. One he can
-  leave out counts only when he is seen in it.
+- **SMRPG-48** A place counts as visited once the save is past a step that ends in it or beyond it, though this device never saw him there. A place
+  no step ends in counts by the step it alone leads to, and one he can leave out only when he is seen in it.
 
 ## Who is about
 

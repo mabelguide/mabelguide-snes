@@ -1,6 +1,7 @@
 import type { GameState } from '@mabelguide/sdk';
 import { placeOf, type Mark } from './marks.js';
 import { MEMBERS } from './members.js';
+import { PLACES } from './places.js';
 import { STEPS, type Step } from './steps.js';
 import { THING_NAMES } from './things.js';
 
@@ -64,3 +65,40 @@ export const MAY_SAY: ReadonlyArray<readonly [RegExp, may: Step['id'] | null]> =
     [/\bfactory\b/i, 'step-clerk'],
     [/\bSmithy\b|\bExor\b|\bCulex\b|\bJinx\b/, null],
 ];
+
+/** The places with a block to save at; `cartridge.test.ts` holds it to the cartridge. */
+export const SAVE_PLACES: readonly string[] = [
+    'marios-pad',
+    'mushroom-kingdom',
+    'bandits-way',
+    'kero-sewers',
+    'midas-river',
+    'tadpole-pond',
+    'rose-town',
+    'forest-maze',
+    'yoster-isle',
+    'moleville',
+    'moleville-mines',
+    'booster-tower',
+    'marrymore',
+    'seaside-town',
+    'sea',
+    'sunken-ship',
+    'lands-end',
+    'bean-valley',
+    'nimbus-land',
+    'nimbus-castle',
+    'barrel-volcano',
+    'bowsers-keep-inside',
+    'weapon-world',
+    'factory',
+];
+
+/** Each sentence that says to save where there is no block: in the place it names, or else in `here`. */
+export function savesWhereNone(text: string, here: string): string[] {
+    return text.split(/(?<=[.!?])\s+/).filter(sentence => {
+        if (!/\bsave\b/i.test(sentence)) return false;
+        const named = PLACES.filter(({ name }) => sentence.includes(name)).map(({ id }) => id);
+        return !(named.length > 0 ? named : [here]).every(id => SAVE_PLACES.includes(id));
+    });
+}
