@@ -338,8 +338,8 @@ describe.runIf(ROM)('the real cartridge', () => {
             const at = over.map(mark => order.indexOf(mark)).filter(i => i >= 0);
             return at.length > 0 ? [{ id, at: Math.min(...at) }] : [];
         });
-        /* all but two, whose mark the list leaves out: one is brought something, and the last has none */
-        expect(placed).toHaveLength(STEPS.length - 2);
+        /* all but the last, which has no mark */
+        expect(placed).toHaveLength(STEPS.length - 1);
         expect(placed.map(s => s.id)).toEqual(
             [...placed].sort((a, b) => a.at - b.at).map(s => s.id),
         );

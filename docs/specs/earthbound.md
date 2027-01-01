@@ -28,10 +28,11 @@ own words, and nothing told before he comes to it.
 - **EB-14** Where a step names a spot, that spot is on the map of the step's place, drawn for Next alone.
 - **EB-87** That spot is called in Next by who or what is there, in our own words ("The man upstairs", "The ship"). It names no place, no enemy and nobody
   he hasn't met.
-- **EB-90** The desks of the hotels and the hospitals are marked where they stand, of one kind that the filter can hide.
+- **EB-90** The desks of the hotels and the hospitals are marked where they stand, of one kind that the filter can hide. So are the keepers of the Hint Shops.
 - **EB-91** A present is drawn on the Map as it stands there: a box, a basket, a bin or a casket. So are a telephone and a cash machine.
-- **EB-92** The sign of a door that is shut says what opens it, for as long as it is shut: a key, a fight, what the monkey beside it asks for, the
-  morning. Where that isn't known it says only that the story opens it. A door that waits for a mark nothing in the game makes has no sign.
+- **EB-92** The sign of a door that is shut says what opens it, for as long as it is shut: a key, a fight, what the monkey beside it asks for.
+  Late in the story, when the whole first town is shut, it says that instead. Where what opens it isn't known it says only that the story does, for as long as it
+  is shut. A locked door has its sign though an open one is beside it. A door that waits for a mark nothing in the game makes has no sign.
 - **EB-93** The 32 spots where his picture is taken are marked, and listed by town. Each ticks by its own mark in the save; how many are
   taken stands in the Inventory beside the presents, and opens the list.
 - **EB-15** An ordinary house, with nobody in it who sells or heals, is of a kind of its own that is off at first.
@@ -144,7 +145,7 @@ own words, and nothing told before he comes to it.
 - **EB-81** Each question is offered only while it fits (a place to rest once somebody is down to a quarter of their HP), and none names a friend, an enemy or a place before its time.
 - **EB-82** There is a hint for every step, in three parts that say more each time. It answers only while Next is that step, wherever he is, and the
   last part is what Next says.
-- **EB-95** Chat knows the presents, telephones, cash machines and floor switches within reach of where he stands, and which presents are open. What is in a shut one it isn't told.
+- **EB-95** Chat knows the presents, telephones, cash machines, floor switches and doors that wait for something within reach of where he stands, which presents and doors are open, and what the door's sign on the Map says. What is in a shut one it isn't told.
 
 ## The support record
 

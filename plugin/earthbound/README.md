@@ -53,7 +53,7 @@ No player's guide was read: the steps are written from which script on the cartr
   Where that is kept is from ebsrc and decompbound, which agree.
 - **Pins:** ways out, presents (what is in one waits for a tap), telephones, shops with what they sell and for how much, healers, cash
   machines, the desks of hotels and hospitals, the eight Sanctuaries, and where Next is done, called by who or what is there. A present,
-  a telephone and a cash machine are drawn as they stand in the game. A shut door says what opens it, as far as the scripts tell. The 32 spots
+  a telephone and a cash machine are drawn as they stand in the game. A shut door says what opens it, as far as the scripts tell, or that the whole town is shut. The Hint Shops are marked. The 32 spots
   where his picture is taken are marked too. Ordinary houses are a kind of their own, off at first.
 - **People:** somebody he has met, by name, where they are at that point of the story, by the game's own marks for who is there. Who has something
   for him has a mark of its own, without saying who, until it is given.
@@ -88,7 +88,7 @@ numbered, what each thing does, where it is had and which enemies leave it, who 
 - **Not shown:** floors that lie over each other. A house or a tower has each of them on its own, as the sheet has; no picture shows the one below.
 - **Not shown:** an enemy that lives in more than one place has no line on where, for it would name places he hasn't been to.
 - **Not shown:** where the bus stops.
-- **Not shown:** of 15 shut doors, what opens them: they say that it is the story.
+- **Not shown:** of 11 shut doors, what opens them: they say that it is the story.
 - **Not shown:** at the very end the game doesn't save, so the last step never ticks.
 - **Can be wrong:** 28 of the 2,560 squares the sheet is divided into hold pieces of more than one room of the same place. There the
   Map can show the room beside the one he is in.

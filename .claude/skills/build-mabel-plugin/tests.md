@@ -428,9 +428,16 @@ Read before you write the plugin's tests.
   a list. Test how many ids one pickup adds: two for one thing is a count the player sees (2026-12-30).
 - **A prize is where it is handed over, not where it is won.** The tent only marks the Clone as won, and another room gives it: two steps, two places.
   Search every script for what sets the mark and what gives the item (Chrono Trigger, 2026-12-30).
+- **A tour through the game's own doors counts what a few saves can't.** In the emulator's core alone, put each door and each
+  fight on the game's own list of things to do, and keep its memory. Read each fight with the looks from before it: a reader
+  that keeps the last place through a fight says nothing when it starts inside one, which looked like 109 fights unread (2027-01-01).
 - **What opens a door is in the scripts twice: in who makes its mark, and in what is used on whoever stands before it.** Sort the shut doors by the
   mark they ask for, then search the whole cartridge for what makes each. A mark nothing makes is a door that never opens, and its sign on the Map
   was wrong: two such marks had nine doors (EarthBound, 2027-01-01).
+- **Words for a door's mark are held to every script that makes it AND every one that takes it back, row by row.** A test of the rows with a
+  fight or a thing in them passed while 20 of 62 signs were untrue: "it opens in the morning" stood on a mark that only the end of the game takes back.
+  A mark taken back late needs second words for that time. Then tap the sign in the app: one was of a kind that is off at first, and
+  another led inside before it could be read (EarthBound, 2027-01-01).
 - **A list of things to find is looked for in the save before it is called untracked.** Thirty-two photographs stood as "not listed"; the order that
   takes one sits beside the order that makes its mark, and the cartridge's own list has the spots (EarthBound, 2027-01-01).
 - **The place Next marks is where its text sends the player first.** Sweep it at every story number: a step that began "call on Tata in Porre"
@@ -438,6 +445,3 @@ Read before you write the plugin's tests.
   the save room named three sentences later.
 - **A mark on an object is checked against what the object does.** Found on the disc isn't right: The Wind Waker's barrier has its spot in the
   middle of its ring, under the castle, and is cut from the edge. Hold a pin to the doors and floors round it (2026-12-30).
-- **A tour through the game's own doors counts what a few saves can't.** In the emulator's core alone, put each door and each
-  fight on the game's own list of things to do, and keep its memory. Read each fight with the looks from before it: a reader
-  that keeps the last place through a fight says nothing when it starts inside one, which looked like 109 fights unread (2027-01-01).

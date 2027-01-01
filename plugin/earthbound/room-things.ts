@@ -1,11 +1,15 @@
 import type { RoomThing, RoomThingKind } from '@mabelguide/sdk';
+import { need } from '../console/need.js';
 import type { Floor, Gazetteer } from './gazetteer.js';
+import { DOOR_WORDS } from './locks.js';
 import { happened } from './marks.js';
 import { CASH_MACHINES, TELEPHONES } from './looks.js';
-import { sectorAt, toWorld } from './places.js';
+import { fromWorld, sectorAt, toWorld } from './places.js';
+import { exitPins } from './room-pins.js';
 import { SECTOR_PX } from './sheet.js';
 
-/* What he can use near where he stands, for the chat: what is in a present isn't said. */
+/* What he can use near where he stands, for the chat: what is in a present isn't said. A door that waits for something
+ * is told with the words of its sign on the Map. */
 
 const KINDS = {
     present: 'present',
@@ -13,6 +17,8 @@ const KINDS = {
     cash: 'cash-machine',
     switch: 'switch',
 } as const;
+
+const doorKind = (words: number): string => `door-${words + 1}`;
 
 export const ROOM_THINGS: RoomThingKind[] = [
     {
@@ -39,6 +45,12 @@ export const ROOM_THINGS: RoomThingKind[] = [
         workedBy: 'Step on it.',
         does: 'Opens a way.',
     },
+    ...DOOR_WORDS.map((words, i) => ({
+        id: doorKind(i),
+        name: 'Door',
+        workedBy: words,
+        states: { used: 'open', unused: 'shut' },
+    })),
 ];
 
 interface Standing {
@@ -64,6 +76,25 @@ function standingIn(gazetteer: Gazetteer, floor: Floor): Standing[] {
     return [...people, ...switches];
 }
 
+/** Each door that ever waits for something, told of while its sign says so. */
+function doorsIn(gazetteer: Gazetteer, floor: Floor): RoomThing[] {
+    return exitPins(gazetteer, floor).flatMap(pin => {
+        const { id, context, contextRevealWhen: isShut, hiddenWhen: isAway, world } = pin;
+        if (context === undefined) return [];
+        const words = DOOR_WORDS.indexOf(context);
+        const kind = doorKind(need(words < 0 ? undefined : words, `no kind for ${context}`));
+        const unmet = [...(isAway ? [{ not: isAway }] : []), ...(isShut ? [isShut] : [])];
+        return squaresNear(floor, fromWorld(world)).map(room => ({
+            id: `${id}-${room}`,
+            kind,
+            room,
+            world,
+            ...(unmet.length > 0 ? { when: { all: unmet } } : {}),
+            ...(isShut ? { usedWhen: { not: isShut } } : {}),
+        }));
+    });
+}
+
 /* a room of the app is a square of the sheet, and he can use what stands in the next one as well */
 const BESIDE = [-1, 0, 1];
 
@@ -75,7 +106,7 @@ export const squaresNear = ({ room }: Floor, { x, y }: Pick<Standing, 'x' | 'y'>
 
 /** Each thing once for the square it stands in, and once for each of the same floor beside it. */
 export function roomThings(gazetteer: Gazetteer, floor: Floor): RoomThing[] {
-    return standingIn(gazetteer, floor).flatMap(({ id, kind, x, y, usedWhen }) => {
+    const standing = standingIn(gazetteer, floor).flatMap(({ id, kind, x, y, usedWhen }) => {
         return squaresNear(floor, { x, y }).map((room): RoomThing => ({
             id: `${id}-${room}`,
             kind,
@@ -84,4 +115,5 @@ export function roomThings(gazetteer: Gazetteer, floor: Floor): RoomThing[] {
             ...(usedWhen ? { usedWhen } : {}),
         }));
     });
+    return [...standing, ...doorsIn(gazetteer, floor)];
 }

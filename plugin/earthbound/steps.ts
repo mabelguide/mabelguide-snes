@@ -356,7 +356,7 @@ const SECOND: readonly Chapter[] = [
             {
                 id: 'step-moon',
                 title: 'Find the statue in the city of lights',
-                text: 'Yes means no here, and no means yes. The man in the way lets you by only with somebody who can’t be seen: look in the empty corners. Some who greet you send you across town.',
+                text: 'Yes means no here, and no means yes. The man in the way lets you by only with somebody who can’t be seen: some who greet you send you across town, and one in the south-west sends you to his room.',
                 place: 'place-33',
                 pin: 'goal-1406',
                 over: [75],
@@ -372,10 +372,10 @@ const SECOND: readonly Chapter[] = [
             {
                 id: 'step-maid',
                 title: 'Bring the maid her yogurt',
-                text: 'She works high up in the Monotoli Building. Then she lets you on past the 47th floor.',
-                place: 'place-83',
-                pin: 'goal-871',
-                over: [141],
+                text: 'She waits out in the city. Give her the dispenser, and the way past the 47th floor of the Monotoli Building opens.',
+                place: 'place-32',
+                pin: 'goal-951',
+                over: [142],
                 needs: [139],
             },
             {

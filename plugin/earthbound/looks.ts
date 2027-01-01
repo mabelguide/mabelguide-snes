@@ -10,6 +10,8 @@ const TELEPHONE = 215;
 const CASH_MACHINE = 259;
 const HINT_SIGN = 446;
 const METEORITE = 197;
+/* what somebody says, over their head */
+const SPEECH = 232;
 const HIM = 1;
 
 /** Every look a telephone and a cash machine have. */
@@ -34,6 +36,7 @@ const BY_LABEL: ReadonlyArray<readonly [label: string, figure: number]> = [
     ['Casket', STANDING_CASKET],
     ['Telephone', TELEPHONE],
     ['Cash machine', CASH_MACHINE],
+    ['Hint Shop', HINT_SIGN],
 ];
 
 /** Each present is drawn on the Map as it stands there. */
@@ -56,11 +59,12 @@ export const TAB_ICONS: NonNullable<PackTheme['tabIcons']> = {
     inventory: figureId(GIFT_BOX),
     missions: figureId(METEORITE),
     reference: figureId(HINT_SIGN),
-    chat: figureId(TELEPHONE),
+    chat: figureId(SPEECH),
 };
 export const LOOK_FIGURES: readonly number[] = [
     ...OTHER_LOOKS.keys(),
     ...BY_LABEL.map(([, figure]) => figure),
     HINT_SIGN,
     METEORITE,
+    SPEECH,
 ];

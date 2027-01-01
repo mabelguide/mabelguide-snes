@@ -177,8 +177,8 @@ const CAST: readonly Person[] = [
         id: 'maid',
         name: 'Electra',
         figure: 396,
-        from: 141,
-        text: 'The maid high up in the Monotoli Building. She has a weakness for yogurt.',
+        from: 142,
+        text: 'The maid of the Monotoli Building. She has a weakness for yogurt.',
     },
     {
         id: 'monotoli',

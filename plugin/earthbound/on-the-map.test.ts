@@ -16,7 +16,6 @@ import { IN_THE_WAY, OBSTACLES } from './obstacles.js';
 import { pack } from './pack.js';
 import { photographPins, photographsOf, PHOTOGRAPHS_LIST } from './photographs.js';
 import { sideOf } from './present-spots.fixtures.js';
-import { pinsOf } from './room-pins.js';
 import { ROOM_THINGS, roomThings } from './room-things.js';
 import { ordersOf } from './scripts.js';
 import { everyScript } from './scripts.fixtures.js';
@@ -28,7 +27,6 @@ import { titlePicture } from './title.js';
 /* What opens a door, where his picture is taken, what he can use in a room, and the game's name. */
 
 const ROM = process.env.EB_ROM;
-const ALL_MS = 300_000;
 /* as the app does before it asks anything of it */
 const catalogue = resolveNamedConditions(pack.catalogue);
 const real = (): Gazetteer =>
@@ -51,12 +49,17 @@ describe('a door that waits for the story', () => {
             'unmet',
         ]);
         /* one that shuts by a mark is told once it is made */
-        const night = need(lockOf([door(632, false)]).contextRevealWhen, 'always told');
-        expect([evaluate(night, stateWith([])), evaluate(night, stateWith([632]))]).toEqual([
+        const town = need(lockOf([door(632, false)]).contextRevealWhen, 'always told');
+        expect([evaluate(town, stateWith([])), evaluate(town, stateWith([632]))]).toEqual([
             'unmet',
             'met',
         ]);
-        expect(lockOf([door(1000)])).toEqual({ context: SHUT_AT_TIMES });
+        /* of one mark without words it is known when, not by what */
+        const times = lockOf([door(1000)]);
+        expect(times.context).toBe(SHUT_AT_TIMES);
+        expect(evaluate(need(times.contextRevealWhen, 'always told'), stateWith([1000]))).toBe(
+            'unmet',
+        );
         expect(lockOf([door(451), door(452)])).toEqual({ context: SHUT_AT_TIMES });
         expect(lockOf([door(452), { opensWhen: null }])).toEqual({});
     });
@@ -258,7 +261,7 @@ describe('what he can use in a room', () => {
             expect(floor.room.sectors).toContain(thing.room);
         }
         expect(things.some(({ thing }) => thing.id.startsWith(`${PHONE}-`))).toBe(true);
-        for (const { thing } of things)
+        for (const { thing } of things.filter(({ thing: { kind } }) => !kind.startsWith('door-')))
             expect(thing.usedWhen !== undefined).toBe(thing.kind === 'present');
         expect(new Set(things.map(({ thing }) => thing.id)).size).toBe(things.length);
     });
@@ -286,16 +289,4 @@ describe('the game’s name', () => {
             expect(new Set(new Uint32Array(pixels.slice().buffer)).size).toBeGreaterThan(20);
         },
     );
-});
-
-it.runIf(ROM)('EB-92: a door of the night is shut in the night alone', { timeout: ALL_MS }, () => {
-    const gazetteer = real();
-    const onett = need(
-        gazetteer.floors.find(({ name }) => name === 'Onett'),
-        'no first town',
-    );
-    const night = pinsOf(gazetteer, onett).filter(({ context }) =>
-        context?.startsWith('Shut for the night'),
-    );
-    expect(night.length).toBeGreaterThan(10);
 });

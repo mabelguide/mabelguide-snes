@@ -7,7 +7,14 @@ import { findFight, findFightAt } from './fights.js';
 import { foeName, FOES, isMet } from './foes.js';
 import type { Floor, Gazetteer } from './gazetteer.js';
 import { everHappened } from './guide.js';
-import { lockOf, neverOpens } from './locks.js';
+import {
+    isAlwaysOpen,
+    lockOf,
+    neverOpens,
+    shutWithTown,
+    TOWN_IS_SHUT,
+    waitsForHim,
+} from './locks.js';
 import { CASH_MACHINES, TELEPHONES } from './looks.js';
 import { happened, holdsWhen } from './marks.js';
 import { isHeard, isTold } from './melodies.js';
@@ -41,6 +48,12 @@ const HELPS: ReadonlyArray<{
         context: 'Call your father from here to save.',
     },
     { looks: CASH_MACHINES, label: 'Cash machine', category: PIN_CATEGORIES.cash },
+    {
+        looks: [136],
+        label: 'Hint Shop',
+        category: PIN_CATEGORIES.hints,
+        context: 'Sells a hint on where to go next.',
+    },
     {
         looks: [189],
         label: 'Healer',
@@ -152,29 +165,55 @@ const NEAR_PX = 3 * TILE_PX;
 const isBeside = (a: Door, b: Door): boolean =>
     Math.abs(a.x - b.x) <= NEAR_PX && Math.abs(a.y - b.y) <= NEAR_PX;
 
-function exitPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
+/* late in the story the first town is shut: another mark then says so, and a tap opens its words, not the room he can't get to */
+function withTownShut(pin: MapLandmark, doors: readonly Door[]): MapLandmark[] {
+    const isShut = shutWithTown(doors);
+    if (!isShut) return [pin];
+    const { contextRevealWhen: _shutBefore, opensPlace: _leads, ...late } = pin;
+    return [
+        { ...pin, hiddenWhen: isShut },
+        {
+            ...late,
+            id: `${pin.id}${AGAIN}`,
+            context: TOWN_IS_SHUT,
+            hiddenWhen: { not: isShut },
+        },
+    ];
+}
+/** The end of the id of a door's second mark. */
+export const AGAIN = '-again';
+
+/** The ways out of a floor, each with what opens it where it waits for something. */
+export function exitPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
     const groups: Array<{ readonly there: Floor | undefined; readonly doors: Door[] }> = [];
     for (const door of here.doors) {
         const there = gazetteer.at(door.toX, door.toY);
         /* a house that is only ever locked: its door leads to its own doorstep */
         if (there === here || neverOpens(door.opensWhen)) continue;
-        const group = groups.find(g => g.there === there && g.doors.some(d => isBeside(d, door)));
+        /* one that waits is no part of one that is open, close as they are: its sign would be lost */
+        const isOpen = isAlwaysOpen([door]);
+        const group = groups.find(
+            g =>
+                g.there === there &&
+                isAlwaysOpen(g.doors) === isOpen &&
+                g.doors.some(d => isBeside(d, door)),
+        );
         if (group) group.doors.push(door);
         else groups.push({ there, doors: [door] });
     }
     /* the app takes one pin of a floor as the way to a place; the others lead there all the same */
     const opened = new Set<string>([here.place]);
-    return groups.map(({ there, doors }, i): MapLandmark => {
+    return groups.flatMap(({ there, doors }, i): MapLandmark[] => {
         const along = (axis: 'x' | 'y'): number =>
             doors.reduce((sum, door) => sum + door[axis], 0) / doors.length + TILE_PX / 2;
         const isFirst = there !== undefined && !opened.has(there.place);
         if (there) opened.add(there.place);
-        return {
+        const pin: MapLandmark = {
             id: `way-${here.room.paint}-${here.room.number}-${i + 1}`,
             label: wayName(here, there),
             world: toWorld(along('x'), along('y')),
             kind: 'exit',
-            ...(isOrdinaryHouse(here, there, isOfHelp(gazetteer, there))
+            ...(isOrdinaryHouse(here, there, isOfHelp(gazetteer, there)) && !waitsForHim(doors)
                 ? { category: PIN_CATEGORIES.houses }
                 : { category: PIN_CATEGORIES.ways }),
             /* a house of the town he stands in is no secret: only another town's name waits */
@@ -184,6 +223,7 @@ function exitPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
             ...(there?.place === here.place ? { opensFloor: there.id } : {}),
             ...lockOf(doors),
         };
+        return withTownShut(pin, doors);
     });
 }
 

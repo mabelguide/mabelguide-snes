@@ -23,6 +23,10 @@ export const sectorAt = (x: number, y: number): number =>
 
 /** The app's world: east is x, and up the screen is north, a pixel of the game to a unit. */
 export const toWorld = (x: number, y: number): [number, number, number] => [x, 0, y === 0 ? 0 : -y];
+export const fromWorld = ([x, , z]: readonly [number, number, number]) => ({
+    x,
+    y: z === 0 ? 0 : -z,
+});
 
 const WAYS = 8;
 /** The way he faces, as the game counts it: up, up and right, right, and so on round. */

@@ -216,6 +216,7 @@ describe('what is marked', () => {
                 category: 'ways',
                 opensPlace: 'place-81',
                 context: 'Shut at times: it opens with the story.',
+                contextRevealWhen: { not: { bit: { set: 'story', index: 6, mask: 2 } } },
             },
         ]);
         /* a room of the same place, by the floor it is */
@@ -241,8 +242,9 @@ describe('what is marked', () => {
                 .filter(p => p.kind === 'exit')
                 .map(p => p.area);
         };
-        expect(areaTo(floorOf('Twoson', 'Hotel'))).toEqual(['place-1']);
-        expect(areaTo(floorOf('Onett', 'Hotel'))).toEqual([undefined]);
+        /* an open door and one that waits, side by side: each has its own mark */
+        expect(areaTo(floorOf('Twoson', 'Hotel'))).toEqual(['place-1', 'place-1']);
+        expect(areaTo(floorOf('Onett', 'Hotel'))).toEqual([undefined, undefined]);
     });
 
     it('EB-14: where a step is done is drawn for Next alone, in the step’s own place', () => {

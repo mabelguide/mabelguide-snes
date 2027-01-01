@@ -54,7 +54,7 @@ const SPOTS: ReadonlyMap<number, string> = new Map([
     [952, 'Outside the cafe'],
     [1406, 'The statue'],
     [829, 'The far end of the caves'],
-    [871, 'The maid'],
+    [951, 'The maid'],
     [874, 'The top of the tower'],
     [1069, 'The cakes by the sea'],
     [1089, 'Your master'],
@@ -82,10 +82,14 @@ const SPOTS: ReadonlyMap<number, string> = new Map([
 export const spotOf = (person: number): string =>
     need(SPOTS.get(person), `no name for the spot of ${person}`);
 
-/* nothing stands at the end of this one that may be shown: where they arrive, and what in */
-const SHOWN_AT: Readonly<Partial<Record<Step['id'], number>>> = { 'step-past': 1310 };
+/* where nothing of a step may be shown yet: the end of the last way is where they arrive, and what in; and another of
+ * the village stands for the one who talks */
+const SHOWN_AT: Readonly<Partial<Record<Step['id'], number>>> = {
+    'step-past': 1310,
+    'step-read': 1253,
+};
 /** Who or what stands in a step's picture; none for a Sanctuary, where there is only the ground. */
-export const standsIn = (step: Step): number | undefined => personOf(step) ?? SHOWN_AT[step.id];
+export const standsIn = (step: Step): number | undefined => SHOWN_AT[step.id] ?? personOf(step);
 
 /** The picture of the spot a step is done at. */
 export const pictureOf = ({ id }: Step): string => `at-${id}`;

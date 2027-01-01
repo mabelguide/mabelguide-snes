@@ -674,8 +674,8 @@
         }
       },
       "count": {
-        "have": 804,
-        "of": 806,
+        "have": 805,
+        "of": 807,
         "from": "The doors of the cartridge, those side by side taken as one",
         "missing": ["A way out, Scaraba", "A way out, Lumine Hall"]
       }
@@ -686,7 +686,7 @@
       "seen": "The bakery opened from its door’s mark in the first town, in the app at a phone’s size, 2027-01-01",
       "count": {
         "have": 744,
-        "of": 806,
+        "of": 830,
         "missing": [
           "To Tent, Winters",
           "To Tent, Winters (2)",
@@ -741,7 +741,31 @@
           "To House, Dalaam",
           "To House, Dalaam (2)",
           "To House, Dalaam (3)",
+          "To Lier X. Agerate’s House, Onett",
+          "To The Minches’ House, Onett",
+          "To House, Onett",
+          "To House, Onett (2)",
+          "To Treehouse, Onett",
+          "To Library, Onett",
+          "To Drugstore, Onett",
+          "To Burger Shop, Onett",
+          "To House, Onett (3)",
+          "To Hint Shop, Onett",
+          "To House, Onett (4)",
+          "To House, Onett (5)",
+          "To House, Onett (6)",
+          "To Town Hall, Onett",
+          "To Hotel, Onett",
+          "To House, Onett (7)",
+          "To House by the Sea, Onett",
+          "To Hospital, Onett",
           "To Arcade, Onett",
+          "To Arcade, Onett (2)",
+          "To Arcade, Onett (3)",
+          "To Police Station, Onett",
+          "To Bakery, Onett",
+          "To House, Onett (8)",
+          "To House, Onett (9)",
           "To Monotoli Building 12, Fourside, Monotoli Building",
           "To Monotoli Building 12, Fourside, Monotoli Building (2)",
           "To Hotel, a room, Onett, Hotel",
@@ -763,8 +787,9 @@
       },
       "count": {
         "have": 322,
-        "of": 384,
+        "of": 385,
         "missing": [
+          "To House, Onett",
           "To Arcade, Onett",
           "To Onett, Onett, House",
           "To Onett, Onett, Arcade",
@@ -832,7 +857,7 @@
     },
     "map.lockedDoors": {
       "state": "yes",
-      "note": "The others still say that they open with the story",
+      "note": "The others say only that they open with the story",
       "seen": "A door in the Monkey Caves with what its monkey asks for, in the app at a phone’s size, 2027-01-01",
       "proof": {
         "kind": "test",
@@ -844,18 +869,14 @@
         }
       },
       "count": {
-        "have": 62,
-        "of": 77,
+        "have": 67,
+        "of": 78,
         "from": "The doors of the cartridge that open or shut by a mark of the story, those side by side as one",
         "missing": [
           "To Ness’s House, Onett",
           "To Under Lier X. Agerate’s House, Onett, Lier X. Agerate’s House",
           "To Onett, Onett, Ness’s House",
           "To Chaos Theater, stage, Twoson, Chaos Theater",
-          "To Twoson, Twoson, Apple Kid’s House",
-          "To Twoson, Tunnel, Twoson to Threed",
-          "To Police Station, corridor, Onett, Police Station, back room",
-          "To Road to the Desert, Tunnel, Threed to the Desert",
           "To House, Happy Happy Village",
           "To Monotoli Building 4, Fourside, Monotoli Building 2",
           "To Monotoli Building, lobby, Fourside, Monotoli Building 3",
@@ -876,9 +897,9 @@
         "name": "EB-85: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 6,
-        "of": 7,
-        "from": "Who or what in the towns sells, saves, pays out, heals or takes one along",
+        "have": 7,
+        "of": 8,
+        "from": "Who or what in the towns sells, saves, pays out, heals, gives hints or takes one along",
         "missing": ["Bus stops"]
       }
     },
@@ -886,8 +907,8 @@
       "state": "yes",
       "seen": "Held by tests: each kind of mark has its name and its switch",
       "count": {
-        "have": 298,
-        "of": 298
+        "have": 301,
+        "of": 301
       }
     },
     "map.clearsFound": {
@@ -1607,17 +1628,17 @@
       "seen": "The page in the app at a phone’s and an iPad’s size, 2027-01-01",
       "proof": {
         "kind": "test",
-        "file": "plugin/earthbound/on-the-map.test.ts",
-        "name": "EB-97: what a thing is used on to clear the way is told of, with that thing",
+        "file": "plugin/earthbound/doors.test.ts",
+        "name": "EB-97: has a row in Ref, each and every one",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
           "pluginVersion": "0.10.0"
         }
       },
       "count": {
-        "have": 11,
-        "of": 11,
-        "from": "Who or what the cartridge’s scripts let him by only for a thing, a ride or a book, sorted into kinds by us"
+        "have": 17,
+        "of": 17,
+        "from": "Who or what, by the cartridge’s scripts, lets him by only for a thing, a ride, a book or company, sorted by us"
       }
     },
     "ref.fillsInAsYouPlay": {
@@ -1663,7 +1684,7 @@
     },
     "chat.roomThings": {
       "state": "yes",
-      "note": "What he can use where he stands and in the squares beside it",
+      "note": "What he can use where he stands and in the squares beside it, and the doors there that wait for something",
       "seen": "What chat is sent in the first town beside a shut present, 2027-01-01",
       "proof": {
         "kind": "test",
@@ -1675,20 +1696,13 @@
         }
       },
       "count": {
-        "have": 731,
-        "of": 743,
-        "from": "The squares of the sheet beside a present, a telephone, a cash machine, a switch or a spot that does something",
+        "have": 927,
+        "of": 932,
+        "from": "The squares beside a present, telephone, cash machine, switch, door that waits or spot that does something",
         "missing": [
-          "Onett, 1",
-          "Onett, 2",
           "Onett, 3",
-          "Onett, 4",
-          "Onett, 5",
-          "Onett, 6",
-          "Onett, 9",
           "Onett, Library, west room, 1",
           "Onett, Library, east room, 1",
-          "Pyramid 9, 1",
           "Threed, Hospital, a room, 1",
           "Summers, Museum, room upstairs, 1"
         ]

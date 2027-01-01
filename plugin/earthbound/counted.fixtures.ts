@@ -11,7 +11,7 @@ import { SHUT_AT_TIMES } from './locks.js';
 import { MELODIES } from './melodies.js';
 import { pack } from './pack.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
-import { pinsOf } from './room-pins.js';
+import { AGAIN, pinsOf } from './room-pins.js';
 import { roomThings, squaresNear } from './room-things.js';
 import { PEOPLE, WORN_PLACES } from './save.js';
 import { spotsThatDo } from './scripts.fixtures.js';
@@ -82,6 +82,27 @@ const NOT_ON_MAP = pageOf('who-is-who')
     .map(nameOf)
     .filter(name => name !== PEOPLE[0] && !CAST_ON_MAP.some(({ match }) => match.label === name));
 
+/* read off the cartridge's scripts: what each wants, doors.test.ts holds to them */
+const WAYS_BARRED: readonly string[] = [
+    'shack' /* a key */,
+    'pencils' /* the Pencil eraser, in three places */,
+    'eraser' /* the Eraser eraser */,
+    'cell' /* a key */,
+    'locks' /* the Bad key machine */,
+    'lake' /* gum, for the monkey */,
+    'graves' /* Zombie paper, in the tent */,
+    'tickets' /* a Show ticket */,
+    'ghosts' /* the band's bus */,
+    'unseen' /* somebody who can't be seen */,
+    'monkeys' /* a thing each */,
+    'maid' /* the Yogurt dispenser */,
+    'museum' /* a ruby, and an autograph */,
+    'tower' /* a key */,
+    'rabbits' /* the Carrot key */,
+    'dark' /* the Hawk eye */,
+    'stone' /* a book */,
+];
+
 /** What the pack alone settles, by the feature of the support list. */
 /* who stands on the Map under what they do, not a name */
 const KINDS_ON_MAP: readonly string[] = ['Shop', 'Has something for you'];
@@ -101,9 +122,10 @@ export const ofPack = (): Record<string, RecordedCount> => ({
             'Healers',
             'The desks of the hotels',
             'The desks of the hospitals',
+            'Hint Shops',
         ],
         ['Bus stops'],
-        'Who or what in the towns sells, saves, pays out, heals or takes one along',
+        'Who or what in the towns sells, saves, pays out, heals, gives hints or takes one along',
     ),
     'items.carried': every(ITEMS.length, 'The list of things on the cartridge'),
     'items.equipment': every(
@@ -134,10 +156,11 @@ export const ofPack = (): Record<string, RecordedCount> => ({
     ),
     'missions.main': { have: pack.catalogue.walkthrough?.chapters.length ?? 0 },
     'missions.walkthrough': share(steps, { has: ({ done }) => done !== undefined, name: nameOf }),
-    'ref.waysOn': every(
-        pageOf('in-the-way').length,
-        'Who or what the cartridge’s scripts let him by only for a thing, a ride or a book, sorted into kinds by us',
-    ),
+    'ref.waysOn': share(WAYS_BARRED, {
+        has: way => pageOf('in-the-way').some(({ id }) => id === `way-${way}`),
+        name: way => way,
+        from: 'Who or what, by the cartridge’s scripts, lets him by only for a thing, a ride, a book or company, sorted by us',
+    }),
     'missions.progress': every(
         MELODIES.length,
         'Each melody has what guards it beaten, and is then heard',
@@ -225,7 +248,8 @@ export function ofCartridge(gazetteer: Gazetteer): Record<string, RecordedCount>
         !endsInNumber(floor) &&
         (places.get(floor.place) ?? []).filter(({ name }) => name === floor.name).length === 1;
     const pins = floors.flatMap(floor => pinsOf(gazetteer, floor).map(pin => ({ pin, floor })));
-    const ways = pins.filter(({ pin }) => pin.kind === 'exit');
+    /* a door with a second mark for another time is one door */
+    const ways = pins.filter(({ pin }) => pin.kind === 'exit' && !pin.id.endsWith(AGAIN));
     const named = ({ pin, floor }: { pin: MapLandmark; floor: Floor }): string =>
         `${pin.label}, ${floor.name}`;
     const presents = pins.filter(({ pin }) => pin.category === PIN_CATEGORIES.presents);
@@ -297,7 +321,7 @@ export function ofCartridge(gazetteer: Gazetteer): Record<string, RecordedCount>
         'chat.roomThings': share([...told, ...untold.keys()], {
             has: square => told.has(square),
             name: square => untold.get(square) ?? `${square}`,
-            from: 'The squares of the sheet beside a present, a telephone, a cash machine, a switch or a spot that does something',
+            from: 'The squares beside a present, telephone, cash machine, switch, door that waits or spot that does something',
         }),
         'map.enemyTips': share(ORDINARY, { has: tipped, name: ({ name }) => name }),
         'map.bosses': share(STORYS_OWN, {
