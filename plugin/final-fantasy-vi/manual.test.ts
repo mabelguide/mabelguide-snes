@@ -1,6 +1,7 @@
 import {
     createEvaluationContext,
     evaluate,
+    PADS,
     resolveNamedConditions,
     type GameState,
 } from '@mabelguide/sdk';
@@ -119,12 +120,30 @@ describe('the manual', () => {
         expect(told('people', stateWith(need(all[at + 1], step)))).toContain(who);
     });
 
+    it('FFVI-80: the buttons stand on a picture of the pad, and none it has not is named', () => {
+        const named = new Set(PADS.snes.buttons.map(({ id }) => id));
+        const pages = pack.catalogue.reference.filter(({ pad }) => pad !== undefined);
+        expect(pages.map(({ id, pad }) => [id, pad])).toEqual([
+            ['controls', 'snes'],
+            ['blitz-moves', 'snes'],
+        ]);
+        const rows = entriesOf('controls').flatMap(({ rows = [] }) => rows);
+        expect(rows.length).toBeGreaterThan(15);
+        for (const { label, buttons = [] } of rows) {
+            expect(buttons.length, label).toBeGreaterThan(0);
+            for (const button of buttons) expect(named.has(button), button).toBe(true);
+        }
+        /* every one but Select, of which the page says nothing */
+        const told = new Set(rows.flatMap(({ buttons = [] }) => buttons));
+        expect([...named].filter(button => !told.has(button))).toEqual(['select']);
+    });
+
     it('FFVI-67: each Blitz says its presses, and the last is A', () => {
         const moves = entriesOf('blitz-moves');
         expect(moves).toHaveLength(8);
         for (const { title, sequence } of moves) {
             expect(sequence?.length, title).toBeGreaterThan(3);
-            expect(sequence?.indexOf('a'), title).toBe((sequence?.length ?? 0) - 1);
+            expect(sequence?.indexOf('A'), title).toBe((sequence?.length ?? 0) - 1);
         }
     });
 });

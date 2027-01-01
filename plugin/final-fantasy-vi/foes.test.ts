@@ -7,7 +7,15 @@ import {
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { need } from '../console/need.js';
-import { fileOf, FOE, madeUpCartridge, MARKED_BATTLE, STORY_FOE } from './cartridge.fixtures.js';
+import {
+    BET_FOE,
+    fileOf,
+    FOE,
+    LATE_FOE,
+    madeUpCartridge,
+    MARKED_BATTLE,
+    STORY_FOE,
+} from './cartridge.fixtures.js';
 import { isFought } from './flags.js';
 import { finalFantasyViExtractor } from './extractor.js';
 
@@ -55,12 +63,21 @@ describe('the enemies', () => {
         /* nothing in the save tells whether this one was met: known while he fights it */
         expect(foe(7)?.seenWhen).toEqual({ any: [isFought(7)] });
         /* and one in no fight has no card */
-        expect(Object.keys(actors)).toHaveLength(4);
+        expect(Object.keys(actors)).toHaveLength(6);
+        expect(foe(10)).toBeUndefined();
         const boss = foe(STORY_FOE);
         expect(boss?.filters).toEqual({ kind: ['boss'] });
         expect(boss?.tip).toBeTruthy();
         expect(JSON.stringify(boss?.seenWhen)).toContain('"set":"events"');
         expect(JSON.stringify(boss?.seenWhen)).not.toContain('"set":"met"');
+    });
+
+    it('FFVI-81: one brought in midway, or fought for a bet alone, has a card that says so', () => {
+        const comes = (n: number) => foe(n)?.stats?.find(({ label }) => label === 'Comes in')?.value;
+        expect(comes(LATE_FOE)).toBe('Midway through the fight with Unmet');
+        expect(comes(BET_FOE)).toBe('For a bet at the Colosseum');
+        expect(foe(LATE_FOE)?.seenWhen).toEqual({ any: [isFought(LATE_FOE)] });
+        expect([FOE, 6, 7, STORY_FOE].map(comes)).toEqual([undefined, undefined, undefined, undefined]);
     });
 
     it('FFVI-49: are drawn from the cartridge, no wider than they are', () => {

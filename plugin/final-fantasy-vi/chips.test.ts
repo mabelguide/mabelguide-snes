@@ -58,20 +58,16 @@ describe('the questions Chat offers', () => {
         expect(labels(fighting('east-boy', 340))).toEqual([]);
         for (const [step, foe, name] of [
             ['ridge', 259, 'Vargas'],
+            ['east-boy', 341, 'Rizopas'],
             ['factory', 265, 'Ifrit'],
+            ['factory', 264, 'Shiva'],
+            ['fly-up', 303, 'Chupon'],
             ['fly-up', 360, 'Ultros'],
             ['top', 298, 'Kefka'],
         ] as const) {
             isCalled(foe, name);
             expect(labels(fighting(step, foe)), name).toEqual([`How do I beat ${name}?`]);
         }
-        /* these come in midway, and the pack’s own list leaves them out: the names are the cartridge’s */
-        for (const [step, foe, name] of [
-            ['east-boy', 341, 'Rizopas'],
-            ['factory', 264, 'Shiva'],
-            ['fly-up', 303, 'Chupon'],
-        ] as const)
-            expect(labels(fighting(step, foe)), name).toEqual([`How do I beat ${name}?`]);
         expect(labels(fighting('top', 343, 344, 345))).toEqual(['How do I beat the first part?']);
     });
 

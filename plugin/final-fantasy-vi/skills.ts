@@ -182,13 +182,14 @@ const PRESSED: ReadonlyArray<
 export const BLITZ: ReferenceSection = {
     id: 'blitz-moves',
     title: 'Blitz',
+    pad: 'snes',
     intro: 'Choose Blitz, let go, press these one after the other, then A.',
     defaultOpen: false,
     entries: PRESSED.map(([name, level, does, presses]) => ({
         id: `blitz-${name.toLowerCase().replaceAll(' ', '-')}`,
         title: name,
         summary: `From level ${level}. ${does}`,
-        sequence: [...presses, 'a'],
+        sequence: [...presses, 'A'],
         revealWhen: everJoined(SABIN),
     })),
 };

@@ -220,11 +220,12 @@
       "state": "na"
     },
     "ref.controls": {
-      "state": "partial",
-      "note": "What each button does, in words; no picture of the pad yet"
+      "state": "yes",
+      "seen": "Held by the named test “the buttons stand on a picture of the pad, and none it has not is named”"
     },
     "ref.controllerPicture": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by the named test “the buttons stand on a picture of the pad, and none it has not is named”"
     },
     "ref.onScreen": {
       "state": "partial",
@@ -283,7 +284,8 @@
       "seen": "Held by the named tests “whom he fights is asked of by name, and nothing else is asked then” and “a step where players get stuck has a question of its own, and no other step has it”"
     },
     "chat.hints": {
-      "state": "no"
+      "state": "partial",
+      "note": "At nineteen moments of the story where players get stuck, not at each of its steps"
     }
   },
   "notInGameReasons": {

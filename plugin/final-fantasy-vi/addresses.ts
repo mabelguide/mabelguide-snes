@@ -46,6 +46,10 @@ export const ROM = {
     /** who is met together: 15 bytes for each of 576, and 4 more of how it is fought */
     battles: 0xcf6200,
     battleRules: 0xcf5900,
+    /** what each enemy does in its turns, and when it is hit */
+    foeOrders: { pointers: 0xcf8400, base: 0xcf8700, pointerBytes: 2 },
+    /** 4 bytes for each thing bet: whom it is fought against, and what it wins */
+    bets: 0xdfb600,
     /** by chance: four battles to a group, and each map's group */
     chanceGroups: 0xcf4800,
     /** a group for each kind of ground in each of a world's 64 parts, one world after the other */

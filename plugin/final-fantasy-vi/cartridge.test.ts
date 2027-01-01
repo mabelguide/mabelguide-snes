@@ -31,6 +31,7 @@ import { LEVEL_STEPS } from './levels.js';
 import { pinsOf } from './room-pins.js';
 import { roomAt } from './rooms.js';
 import { ADDS, BETS, CHESTS, DEFENSE, IN_CHESTS, ON_FOES, POWER, STOCKS } from './thing-numbers.js';
+import { ROM as ROM_AT } from './addresses.js';
 import { FOE_KEYS } from './foe-names.js';
 import { chestsOf, doorsOf, peopleOf, shopsOf, triggersOf } from './things.js';
 
@@ -182,6 +183,24 @@ describe.runIf(ROM)('the real cartridge', () => {
         expect(drawn.length / cards.length).toBeGreaterThan(0.95);
     });
 
+    it('FFVI-81: whoever can come into a fight has a card, but for a scene’s own stand-ins', () => {
+        const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
+        /* all six places of each battle, filled or not as it begins: who stands in one is no one's choice here */
+        const [BATTLE_BYTES, EMPTY] = [15, 0x1ff];
+        const places = Array.from({ length: 576 * 6 }, (_, n) => {
+            const [at, i] = [ROM_AT.battles + Math.floor(n / 6) * BATTLE_BYTES, n % 6];
+            return rom.byte(at + 2 + i) | (((rom.byte(at + 14) >> i) & 1) << 8);
+        });
+        const betOn = Array.from({ length: NO_THING }, (_, bet) => rom.byte(COLOSSEUM + bet * 4));
+        const all = new Set([...places, ...betOn].filter(foe => foe !== EMPTY));
+        const noCard = [...all].filter(foe => !FOE_KEYS.has(foe));
+        /* a scene’s own: the cartridge has no name to call them by, and a fight’s window shows none */
+        const NAMELESS = [366, 368, 370, 371, 375, 376, 378, 379, 383];
+        expect(noCard.sort((a, b) => a - b)).toEqual(NAMELESS);
+        expect(NAMELESS.filter(foe => readFoe(rom, foe).name !== '')).toEqual([]);
+        for (const late of [55, 64, 264, 303, 326, 328, 341]) expect(all.has(late), String(late)).toBe(true);
+    });
+
     it('FFVI-60: those whose gear the menu won’t change have names for all they come in', () => {
         const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
         const PLACES = ['hand', 'otherHand', 'head', 'body', 'relic', 'relic2'] as const;
@@ -202,7 +221,7 @@ describe.runIf(ROM)('the real cartridge', () => {
     it('FFVI-67: each Blitz is pressed as the cartridge wants it, and learnt at its level', () => {
         const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
         const [presses, levels, aMove] = [0xc47a40, 0xe6f498, 12];
-        const NAMED = ['', 'a', '', 'X', 'Y', 'L', 'R', '↙', 'down', '↘', 'right', '↗', 'up', '↖', 'left'];
+        const NAMED = ['', 'A', '', 'X', 'Y', 'L', 'R', '↙', 'down', '↘', 'right', '↗', 'up', '↖', 'left'];
         const moves = pack.catalogue.reference.find(s => s.id === 'blitz-moves')?.entries ?? [];
         expect(moves).toHaveLength(8);
         moves.forEach(({ title, sequence, summary }, i) => {

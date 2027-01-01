@@ -115,6 +115,11 @@ proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
   at each of ten moments where players get stuck or can't come back, which in the opera, at dinner and on the way back to the ship
   go by the scene itself; and what goes by the shop he is in, his GP, his espers and the bets he can make. In a fight only the
   fight is asked about. None names anybody who can join, or who isn't there yet.
+- **FFVI-79** A hint is given in three steps, a nudge, the trick and what to do, at each of nineteen moments where players get stuck
+  and at no other. None names anybody who can join, and what the opera, the dinner and the stone in the tomb want is the cartridge's own.
+- **FFVI-80** Controls and Blitz stand on a picture of the pad, and each row of Controls names its buttons on it.
+- **FFVI-81** Whoever can come into a fight has a card and a mark like the rest, those who come in midway by another's orders or are
+  fought for a bet alone too, and then the card says so. Who has no name in the cartridge has none.
 - **FFVI-71** An enemy's card says how to beat it: the story's fights in our own words by hand, the rest from what the cartridge
   says it is weak to, healed by or held back by. It says nothing where the cartridge has nothing.
 - **FFVI-72** Whoever is fought has the cartridge's own name and its card, by the same numbers.

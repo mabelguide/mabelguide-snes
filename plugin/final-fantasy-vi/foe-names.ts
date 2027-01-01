@@ -29,7 +29,7 @@ const ROWS: readonly Row[] = [
     ['Rhodox', 'rhodox-18', 18],
     ['Crawly', 'crawly-98', 98],
     ['Bleary', 'bleary-99', 99],
-    ['Siegfried', 'siegfried-305', 305],
+    ['Siegfried', 'siegfried_level_7-305', 305],
     ['Officer', 'officer-373', 373],
     ['Rhinotaur', 'rhinotaur-21', 21],
     ['M-TekArmor', 'm_tekarmor-66', 66],
@@ -243,7 +243,7 @@ const ROWS: readonly Row[] = [
     ['Hipocampus', 'hipocampus-181', 181],
     ['AtmaWeapon', 'atmaweapon-279', 279],
     ['Dullahan', 'dullahan-284', 284],
-    ['Chadarnook', 'chadarnook-286', 286],
+    ['Chadarnook', 'chadarnook_level_37-286', 286],
     ['Warlock', 'warlock-105', 105],
     ['Displayer', 'displayer-112', 112],
     ['Allosaurus', 'allosaurus-133', 133],
@@ -369,6 +369,14 @@ const ROWS: readonly Row[] = [
     ['Kefka', 'kefka_level_83-282', 282],
     ['CzarDragon', 'czardragon-311', 311],
     ['Pugs', 'pugs-255', 255],
+    /* who are in no fight as it begins */
+    ['Rizopas', 'rizopas-341', 341],
+    ['Shiva', 'shiva-264', 264],
+    ['Speck', 'speck-326', 326],
+    ['Chupon', 'chupon_level_26-303', 303],
+    ['Chadarnook', 'chadarnook_level_41-328', 328],
+    ['Siegfried', 'siegfried_level_53-55', 55],
+    ['Chupon', 'chupon_level_53-64', 64],
 ];
 
 export interface KnownFoe {

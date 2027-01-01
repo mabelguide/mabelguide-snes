@@ -264,7 +264,7 @@ export const manualWith = (fights: string): Manual => ({
     sections: [
         { id: 'story', title: 'Story', kind: 'story', ref: BACKSTORY.id, soFar: SO_FAR.id },
         { id: 'who', title: 'Who is who', kind: 'people', ref: PEOPLE_PAGE.id },
-        { id: 'buttons', title: 'Controls', kind: 'people', ref: CONTROLS.id },
+        { id: 'buttons', title: 'Controls', kind: 'controls', ref: CONTROLS.id },
         ON_SCREEN,
         { id: 'play', title: 'How to play', kind: 'people', ref: HOW_TO_PLAY.id },
         { id: 'skills', title: 'What each can do', kind: 'people', ref: 'skills' },

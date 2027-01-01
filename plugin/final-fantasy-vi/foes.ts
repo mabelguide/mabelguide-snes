@@ -6,6 +6,7 @@ import {
     type Condition,
 } from '@mabelguide/sdk';
 import { ROM } from './addresses.js';
+import { battleOf, foesOfBets } from './called-in.js';
 import { happened, hasMet, isFought } from './flags.js';
 import { elementsIn, OF_FOE, tipFor } from './foe-tips.js';
 import type { Gazetteer } from './gazetteer.js';
@@ -40,9 +41,7 @@ const NAME_BYTES = 10;
 const NOTHING = 0xff;
 
 const BATTLES = 576;
-const BATTLE_BYTES = 15;
 const RULE_BYTES = 4;
-const IN_A_BATTLE = 6;
 /** the save keeps marks for the first 512, and only for those with an enemy of the first 256 */
 export const MARKED_BATTLES = 512;
 const MARKED_FOES = 256;
@@ -57,13 +56,6 @@ const HAS_BATTLES = 0x80;
 const WORLD_PARTS = 64;
 const GROUNDS = ['grass', 'forest', 'desert', 'wasteland'] as const;
 const VELDT = 0xff;
-
-function foesIn(rom: Rom, battle: number): number[] {
-    const at = ROM.battles + battle * BATTLE_BYTES;
-    return Array.from({ length: IN_A_BATTLE }, (_, i) => i)
-        .filter(i => (rom.byte(at + 1) >> i) & 1)
-        .map(i => rom.byte(at + 2 + i) | (((rom.byte(at + 14) >> i) & 1) << 8));
-}
 
 const isMarked = (rom: Rom, battle: number, foes: readonly number[]): boolean =>
     battle < MARKED_BATTLES &&
@@ -86,7 +78,7 @@ function whereByChance(rom: Rom, gazetteer: Gazetteer): Meetings {
     const where: Meetings = new Map();
     const note = (group: number, place: string): void => {
         for (const battle of battlesOf(rom, group))
-            for (const foe of foesIn(rom, battle))
+            for (const foe of battleOf(rom, battle).atFirst)
                 where.set(foe, (where.get(foe) ?? new Set()).add(place));
     };
     for (const [map, { places }] of gazetteer.maps) {
@@ -184,13 +176,21 @@ export function foeCards(
 ): Array<{ readonly key: string; readonly numbers: readonly number[]; readonly facts: ActorFacts }> {
     const chance = whereByChance(rom, gazetteer);
     const met = new Map<number, number[]>();
-    const fought = new Set<number>();
+    /* whoever is in no battle as it begins: what the card says of when they come */
+    const comesIn = new Map<number, string>();
+    for (const foe of foesOfBets(rom)) comesIn.set(foe, 'For a bet at the Colosseum');
+    const atFirst = new Set<number>();
     for (let battle = 0; battle < BATTLES; battle++) {
-        const foes = foesIn(rom, battle);
-        for (const foe of foes) fought.add(foe);
+        const { atFirst: foes, calledIn } = battleOf(rom, battle);
+        for (const foe of foes) atFirst.add(foe);
+        const [whose] = foes;
+        if (whose !== undefined)
+            for (const foe of calledIn)
+                comesIn.set(foe, `Midway through the fight with ${readFoe(rom, whose).name}`);
         if (isMarked(rom, battle, foes))
             for (const foe of new Set(foes)) met.set(foe, [...(met.get(foe) ?? []), battle]);
     }
+    for (const foe of atFirst) comesIn.delete(foe);
     const all = Array.from({ length: FOES }, (_, n) => readFoe(rom, n)).flatMap(foe => {
         const told = TOLD.filter(({ foes }) => foes.includes(foe.number));
         /* in the fight itself too, before the save has its mark; some never get one */
@@ -200,7 +200,7 @@ export function foeCards(
             ...told.map(t => t.when),
         ];
         /* a scene's stand-in has no name, and one in no battle is never met */
-        return foe.name === '' || !fought.has(foe.number) ? [] : [{ ...foe, when, told }];
+        return foe.name === '' || !(atFirst.has(foe.number) || comesIn.has(foe.number)) ? [] : [{ ...foe, when, told }];
     });
     const facts = (
         { number, level, when, told }: (typeof all)[number],
@@ -220,6 +220,7 @@ export function foeCards(
                 .find(p => p.id === id);
             return place?.names.join(', ') ?? (id.startsWith('world-') ? 'World Map' : id);
         };
+        const comes = comesIn.get(number);
         const where = [
             ...new Set([...told.map(t => placeOf(t.place)), ...(chance.get(number) ?? [])]),
         ];
@@ -230,6 +231,7 @@ export function foeCards(
             ...(where.length > 0 ? { where: where.slice(0, MOST_LINES) } : {}),
             hp: rom.word(at + OF_FOE.hp),
             stats: [
+                ...(comes === undefined ? [] : [{ label: 'Comes in', value: comes }]),
                 { label: 'Level', value: String(level) },
                 { label: 'MP', value: String(rom.word(at + OF_FOE.mp)) },
                 { label: 'EXP', value: String(rom.word(at + OF_FOE.exp)) },

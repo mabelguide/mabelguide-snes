@@ -95,6 +95,9 @@ type Put = (address: number, bytes: readonly number[]) => void;
 /** An enemy by chance, and the one of the story's first fight. */
 export const FOE = 5;
 export const STORY_FOE = 256;
+/** one that another brings in midway, and one that is only fought for a bet */
+export const LATE_FOE = 8;
+export const BET_FOE = 9;
 /** two battles: one the save marks, and one it leaves out */
 export const MARKED_BATTLE = 9;
 const LEFT_OUT_BATTLE = 10;
@@ -119,6 +122,15 @@ function putFoes(put: Put): void {
     foe(6, 'Mole', 8, 60, 1);
     foe(7, 'Unmet', 8, 60, 1);
     foe(STORY_FOE, 'Snail', 5, 1600, 0);
+    foe(LATE_FOE, 'Late', 9, 70, 0);
+    foe(BET_FOE, 'Betty', 9, 80, 0);
+    foe(10, 'Never', 9, 90, 0);
+    /* two lists of orders with nothing in them, and one's with three spells, the last one's line to the
+     * third place, and somebody it only takes away */
+    put(0xcf8700, [0xff, 0xff]);
+    put(0xcf8400 + 7 * 2, word(2));
+    put(0xcf8702, [0xf0, 0xf5, 0, 8, 0xf5, 0, 1, 8, 0xfd, 0xff, 0xf5, 0, 0, 4, 0xff]);
+    put(0xdfb600 + 3 * 4, [BET_FOE, 0, 0, 0]);
     const battle = (n: number, foes: readonly number[], rules: number): void => {
         put(0xcf6200 + n * 15 + 1, [(1 << foes.length) - 1, ...foes.map(f => f & 0xff)]);
         put(0xcf6200 + n * 15 + 14, [foes.reduce((bits, f, i) => bits | ((f >> 8) << i), 0)]);
@@ -126,6 +138,8 @@ function putFoes(put: Put): void {
     };
     battle(MARKED_BATTLE, [FOE, FOE, 6], 0);
     battle(LEFT_OUT_BATTLE, [7, STORY_FOE], 2);
+    /* in its third and fourth place, and not there as it begins */
+    put(0xcf6200 + LEFT_OUT_BATTLE * 15 + 4, [LATE_FOE, 10]);
     /* the second group is that battle or, one time of four, one of the four from it on */
     put(0xcf4800 + 8, [...word(1), ...word(1), ...word(1), ...word(MARKED_BATTLE | 0x8000)]);
     put(0xcf5600 + TOWN, [1]);
