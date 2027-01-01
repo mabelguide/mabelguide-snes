@@ -47,7 +47,8 @@ own words, and nothing told before he comes to it.
 
 - **EB-40** Each step is next once the one before it is done, and a step passed by is behind him once a later one is. A mark the game clears
   again hands over to the one it sets in its stead, and the opening's own marks end nothing. The marks come in the order the game's own testers'
-  list makes them in.
+  list makes them in. Every mark this pack rests on is one the game makes in play, by its scripts read as scripts, and not in that
+  list alone; a save near the end has one for every step behind it.
 - **EB-41** The steps are short and in our own words, and give nothing away before he comes to it: nobody who can join is named. A step's
   words are read out once he is past it, or when it is next.
 - **EB-42** Each melody ticks by its own mark, and none is told of before the story has come near it, nor hidden again after.

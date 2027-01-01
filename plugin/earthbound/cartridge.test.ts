@@ -6,6 +6,7 @@ import {
     type MapLandmark,
 } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
 import { BOSSES } from './bosses.js';
@@ -19,14 +20,18 @@ import { FOE_NAMES } from './foe-names.js';
 import { foeOutputs } from './foe-notes.js';
 import { FOES_REFERENCE } from './foe-reference.js';
 import { foeRecord, foesInFight, homesOf } from './foe-table.js';
-import { HARMLESS, WARNINGS } from './foe-tips.js';
-import { FOES, foeName, isFoe, UNUSED } from './foes.js';
+import { HARMLESS, STARTS_WITH, WARNINGS } from './foe-tips.js';
+import { FOES, foeName, isFoe, UNUSED, withDoubles } from './foes.js';
 import { US_BUILD } from './game-id.js';
+import { STORY_SET } from './marks.js';
+import { BEEN_THERE } from './names.js';
+import { pack } from './pack.js';
 import { TAKEN_BACK } from './guide.js';
 import { Gazetteer } from './gazetteer.js';
 import { WEARABLE } from './held.js';
 import { WORN_PLACES } from './save.js';
 import { ordersOf } from './scripts.js';
+import { everyScript } from './scripts.fixtures.js';
 import { PSI, STRENGTHS } from './psi.js';
 import { STEPS } from './steps.js';
 import { THING_NAMES } from './things.js';
@@ -71,6 +76,17 @@ const SPEECH = { from: 0xc50000, to: 0xca0000 } as const;
 const KIND_WORN = 1;
 
 const read = (): Uint8Array => new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge')));
+/** Every mark of the story that any condition in it asks for. */
+function marksIn(of: unknown): Set<number> {
+    const marks = new Set<number>();
+    const asks = z.object({ set: z.literal(STORY_SET), index: z.number(), mask: z.number() });
+    JSON.stringify(of, (_, value: unknown) => {
+        const asked = asks.safeParse(value);
+        if (asked.success) marks.add(asked.data.index * 8 + Math.log2(asked.data.mask) + 1);
+        return value;
+    });
+    return marks;
+}
 /** The game's letters are the usual ones, 48 further on. */
 const lettersOf = (bytes: Uint8Array): string =>
     [...bytes.subarray(0, Math.max(0, bytes.indexOf(0)))]
@@ -221,6 +237,68 @@ describe.runIf(ROM)('the real cartridge', () => {
         }
         expect([...held].sort()).toEqual(Object.keys(LEAVES).sort());
         expect(WARNINGS.flatMap(w => [...w.does]).filter(deed => HARMLESS.has(deed))).toEqual([]);
+    });
+
+    it('EB-53, EB-57: a shield is told by the kind its routine puts up, in the tips and for each boss', () => {
+        const rom = new Cartridge(read(), hirom);
+        const AGAINST_PSI = new Set([1, 2]);
+        /* `ldx #kind`, and the call that puts a shield of it up; some are another's routine, called */
+        const kindIn = (routine: number): number | null => {
+            for (let at = routine; at < routine + 40; at++) {
+                if (rom.byte(at) === 0x22 && at < routine + 4) return kindIn(rom.long(at + 1));
+                if (rom.byte(at) === 0xa2 && rom.long(at + 6) === 0x9cdc20) return rom.byte(at + 1);
+            }
+            return null;
+        };
+        const shields = new Map<number, number>();
+        for (const deed of new Set(foesOf(rom).map(d => d.deed))) {
+            const kind = kindIn(rom.long(DEEDS + deed * DEED_BYTES + DEED_ROUTINE) & 0xffffff);
+            if (kind !== null) shields.set(deed, kind);
+        }
+        expect(new Set(shields.values())).toEqual(new Set(STARTS_WITH.keys()));
+        for (const [deed, kind] of shields) {
+            const says = WARNINGS.filter(w => w.does.has(deed)).map(w => w.says);
+            expect(says, `${deed}`).toHaveLength(1);
+            expect(says[0], `${deed}`).toMatch(AGAINST_PSI.has(kind) ? /PSI.*: hit it then/ : /blow.*PSI/);
+        }
+        let told = 0;
+        for (const { numbers, how } of BOSSES) {
+            const all = withDoubles(numbers).map(number => foeRecord(rom, number));
+            const kinds = new Set([
+                ...all.flatMap(({ does }) => does.flatMap(deed => shields.get(deed) ?? [])),
+                ...all.flatMap(({ startsWith }) => (STARTS_WITH.has(startsWith) ? [startsWith] : [])),
+            ]);
+            const against = (isPsi: boolean): boolean => [...kinds].some(k => AGAINST_PSI.has(k) === isPsi);
+            if (/shield against PSI|PSI (?:comes|does nothing)|throws PSI back/.test(how)) {
+                expect(against(true), how).toBe(true);
+                told++;
+            }
+            if (/[Hh]alf of each blow|halves your blows/.test(how)) {
+                expect(against(false), how).toBe(true);
+                told++;
+            }
+        }
+        expect(told).toBeGreaterThan(5);
+    });
+
+    it('EB-40, EB-55: every mark the pack rests on is one the game makes in play, and not its testers alone', () => {
+        const rom = new Cartridge(read(), hirom);
+        const scripts = everyScript(rom);
+        const made = new Set<number>();
+        for (const [from, { orders }] of scripts)
+            if (from < TESTERS.from || from >= TESTERS.to)
+                for (const { order, at } of orders) if (order === MAKES_MARK) made.add(rom.word(at));
+        /* a present's own mark is made by the game's code as it is opened, and stands in its record */
+        for (const { present } of new Gazetteer(read()).floors.flatMap(f => f.people))
+            if (present) made.add(present.openedMark);
+        const resting = marksIn([pack.catalogue, [...FOE_AREAS.values()]]);
+        for (const mark of BEEN_THERE.values()) resting.add(mark);
+        for (const { won } of FIGHTS) resting.add(won);
+        for (const { beaten } of BOSSES) if (beaten !== undefined) resting.add(beaten);
+        expect(resting.size).toBeGreaterThan(150);
+        expect([...resting].filter(mark => !made.has(mark))).toEqual([]);
+        /* the one that was waited for in vain: the testers' list has it, and nothing else */
+        expect(made.has(596)).toBe(false);
     });
 
     it('EB-40: each step’s mark comes after the one before it in the game’s own order', () => {

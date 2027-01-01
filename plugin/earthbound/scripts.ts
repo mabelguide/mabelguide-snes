@@ -63,51 +63,75 @@ const MOST_BYTES = 6000;
 const MOST_SCRIPTS = 400;
 const SCRIPTS = { from: 0xc50000, to: 0xf00000 } as const;
 
-/** Every order of a script and of those it leads to, with where its first byte after it is. */
-export function* ordersOf(
-    rom: Cartridge,
-    start: number,
-): Generator<{ readonly order: number; readonly at: number }> {
-    const waiting = [start];
-    const seen = new Set<number>();
+interface Order {
+    readonly order: number;
+    /** where its first byte after it is */
+    readonly at: number;
+}
+/** A script from one address to its end: its orders, where it leads, and where the next one begins. */
+export interface Block {
+    readonly orders: readonly Order[];
+    readonly leads: readonly number[];
+    readonly end: number;
+}
+
+const isScript = (at: number): boolean => at >= SCRIPTS.from && at < SCRIPTS.to;
+
+export function readBlock(rom: Cartridge, from: number): Block {
+    const orders: Order[] = [];
+    const leads: number[] = [];
     const lead = (at: number): void => {
         const to = rom.long(at);
-        if (to >= SCRIPTS.from && to < SCRIPTS.to) waiting.push(to);
+        if (isScript(to)) leads.push(to);
     };
-    const leadAll = (at: number, count: number): void => {
-        for (let i = 0; i < count; i++) lead(at + i * POINTER);
-    };
+    let at = from;
+    while (at < from + MOST_BYTES) {
+        const first = rom.byte(at++);
+        if (first >= FIRST_LETTER) continue;
+        const isPair = first >= HAS_SECOND.from && first <= HAS_SECOND.to;
+        const order = isPair ? (first << 8) | rom.byte(at++) : first;
+        orders.push({ order, at });
+        if (order === ORDER.end) break;
+        if (order === ORDER.jump) {
+            lead(at);
+            at += POINTER;
+            break;
+        }
+        at = afterOrder(rom, order, at, lead);
+    }
+    return { orders, leads, end: at };
+}
+
+function afterOrder(rom: Cartridge, order: number, at: number, lead: (at: number) => void): number {
+    if (order === ORDER.jumpIfMarked) {
+        lead(at + 2);
+        return at + 2 + POINTER;
+    }
+    if (order === ORDER.call) {
+        lead(at);
+        return at + POINTER;
+    }
+    if (order === ORDER.choose || order === ORDER.chooseAfter) {
+        const count = rom.byte(at);
+        for (let i = 0; i < count; i++) lead(at + 1 + i * POINTER);
+        return at + 1 + count * POINTER;
+    }
+    if (order === ORDER.keepWords) return afterWords(rom, at, lead);
+    if (order === ORDER.jumpIf || order === ORDER.jumpIfNot) lead(at);
+    const isPair = order >= HAS_SECOND.from << 8;
+    return at + (isPair ? (AFTER_SECOND.get(order) ?? 1) : (AFTER.get(order) ?? 0));
+}
+
+/** Every order of a script and of those it leads to. */
+export function* ordersOf(rom: Cartridge, start: number): Generator<Order> {
+    const waiting = [start];
+    const seen = new Set<number>();
     for (let from = waiting.pop(); from !== undefined; from = waiting.pop()) {
         if (seen.has(from) || seen.size >= MOST_SCRIPTS) continue;
         seen.add(from);
-        for (let at = from; at < from + MOST_BYTES; ) {
-            const first = rom.byte(at++);
-            if (first >= FIRST_LETTER) continue;
-            const isPair = first >= HAS_SECOND.from && first <= HAS_SECOND.to;
-            const order = isPair ? (first << 8) | rom.byte(at++) : first;
-            yield { order, at };
-            if (order === ORDER.end) break;
-            if (order === ORDER.jump) {
-                lead(at);
-                break;
-            }
-            if (order === ORDER.jumpIfMarked) {
-                lead(at + 2);
-                at += 2 + POINTER;
-            } else if (order === ORDER.call) {
-                lead(at);
-                at += POINTER;
-            } else if (order === ORDER.choose || order === ORDER.chooseAfter) {
-                const count = rom.byte(at++);
-                leadAll(at, count);
-                at += count * POINTER;
-            } else if (order === ORDER.keepWords) {
-                at = afterWords(rom, at, lead);
-            } else {
-                if (order === ORDER.jumpIf || order === ORDER.jumpIfNot) lead(at);
-                at += isPair ? (AFTER_SECOND.get(order) ?? 1) : (AFTER.get(order) ?? 0);
-            }
-        }
+        const { orders, leads } = readBlock(rom, from);
+        yield* orders;
+        for (const to of leads) waiting.push(to);
     }
 }
 
@@ -131,7 +155,6 @@ const SELLS = 224;
 export function shopsOf(rom: Cartridge, scripts: readonly number[]): Map<number, number> {
     const marksIn = new Map<number, Set<number>>();
     const shopOfMark = new Map<number, number>();
-    const isScript = (at: number): boolean => at >= SCRIPTS.from && at < SCRIPTS.to;
     for (const script of new Set(scripts.filter(isScript))) {
         const marks = new Set<number>();
         for (const { order, at } of ordersOf(rom, script)) {

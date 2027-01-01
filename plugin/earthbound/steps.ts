@@ -256,7 +256,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'Go through the other tunnel',
                 text: 'The sun is back over Threed and the ghosts are gone. Bring Wet towels: the desert gives you sunstroke.',
                 place: 'place-64',
-                over: [596],
+                over: [370],
             },
         ],
     },

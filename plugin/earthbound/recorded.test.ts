@@ -1,18 +1,26 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { GameState } from '@mabelguide/sdk';
+import { createEvaluationContext, evaluate, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
 import { foeRecord } from './foe-table.js';
+import { FOE_AREAS } from './foe-areas.js';
 import { FOES } from './foes.js';
+import { TAKEN_BACK } from './guide.js';
+import { happened } from './marks.js';
+import { BEEN_THERE } from './names.js';
 import { meterWords } from './on-screen-picture.js';
+import { pack } from './pack.js';
 import { FakeGame } from './running.fixtures.js';
+import { STEPS } from './steps.js';
 
 /* The running game's own memory over a walk and its fights, where it is at hand (.env.local.example). */
 
 const RUN = process.env.EB_RUN;
 const ROM = process.env.EB_ROM;
+/* one look at a save of the game's last part */
+const LATE = 'late.ram';
 const IMAGE = 0x20000;
 /* half a second of the game between two looks */
 const FRAMES = 30;
@@ -63,6 +71,31 @@ describe.runIf(RUN && ROM)('a recorded walk', () => {
             }
         }
         expect(compared).toBeGreaterThan(0);
+    });
+
+    it('EB-40, EB-55: a save near the end has the mark of every step behind it, and of every place', () => {
+        const bytes = fs.readFileSync(path.join(folder, LATE));
+        const game = new FakeGame();
+        game.ram.set(bytes.subarray(0, IMAGE));
+        /* it says where he is once nothing has changed for a while */
+        const seen = [0, FRAMES, 2 * FRAMES].map(frames => {
+            game.ram[2] = frames;
+            return game.look();
+        });
+        const state = need(seen.at(-1), 'nothing is said of it');
+        const has = (mark: number): boolean => evaluate(happened(mark), state) === 'met';
+        const last = Math.max(...STEPS.map(({ over }, i) => (over.some(has) ? i : -1)));
+        expect(last).toBeGreaterThan(STEPS.length - 10);
+        const without = STEPS.slice(0, last + 1).filter(
+            ({ over }) => over.length > 0 && !over.some(has) && !over.some(mark => TAKEN_BACK.has(mark)),
+        );
+        expect(without.map(s => s.id)).toEqual([]);
+        const unseen = [...BEEN_THERE].filter(([, mark]) => !has(mark));
+        expect(unseen).toEqual([]);
+        const context = createEvaluationContext(pack.catalogue, state);
+        const untold = [...FOE_AREAS.values()].filter(({ been }) => evaluate(been, state, context) !== 'met');
+        /* he stands in the last of them, and its mark is made at its end */
+        expect(untold.map(a => a.name)).toEqual(['Cave of the Past']);
     });
 
     it('EB-50, EB-53: everybody about him is an enemy of the cartridge, with no more HP than it has there', () => {

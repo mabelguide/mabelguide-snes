@@ -24,7 +24,7 @@ const BEEN_THROUGH: ReadonlyMap<string, number> = new Map([
     ['Belch’s Base', 71],
     ['Milky Well Cave', 193],
     ['Milky Well', 193],
-    ['Road to the Desert', 596],
+    ['Road to the Desert', 370],
     ['Monkey Caves', 554],
     ['Gold Mine', 282],
     ['Fourside, Sewers', 194],

@@ -175,9 +175,9 @@ describe('who stands and fights', () => {
             const { been } = need(FOE_AREAS.get(area), area);
             return evaluate(been, state, createEvaluationContext(pack.catalogue, state)) === 'met';
         };
-        expect([isTold('Fourside', [211, 214]), isTold('Fourside', [211, 596, 214])]).toEqual([false, true]);
+        expect([isTold('Fourside', [211, 214]), isTold('Fourside', [211, 300, 214])]).toEqual([false, true]);
         expect([isTold('Lost Underworld', [220]), isTold('Lost Underworld', [197])]).toEqual([true, true]);
         expect(isTold('Lost Underworld', [219])).toBe(false);
-        expect([isTold('Belch’s Base', [71]), isTold('Belch’s Base', [596])]).toEqual([true, true]);
+        expect([isTold('Belch’s Base', [71]), isTold('Belch’s Base', [370])]).toEqual([true, true]);
     });
 });
