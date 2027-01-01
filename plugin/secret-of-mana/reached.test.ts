@@ -26,8 +26,8 @@ const ADDS: Readonly<Record<string, readonly string[]>> = {
     'step-halls': ['northtown-ruins'],
     'step-news': ['northtown'],
     'step-thanks': ['matango'],
-    /* the same mark was moved in Southtown before */
-    'step-gold': ['southtown', 'gold-city'],
+    'step-number': ['southtown'],
+    'step-gold': ['gold-city'],
     'step-tasnica': ['tasnica'],
     'step-sage': ['sages-cave'],
     'step-tree': ['tree-palace'],

@@ -109,6 +109,7 @@ const TICKED_BY: Readonly<Record<string, string>> = {
     'step-stove': '582',
     'step-ice': '66d',
     'step-fire': '4b3 arrival, 589, 5f9 floor',
+    'step-number': '399, 4b6, 526, 532',
     'step-southtown': '3aa arrival, 4b6, 526, 532, 559',
     'step-halls': '4b6, 526, 532, 559',
     'step-news': '4b6, 511 arrival, 526, 532',
@@ -671,7 +672,7 @@ describe.runIf(ROM)('the real cartridge', () => {
     );
 
     it(
-        'MANA-73: what tells that they have come to a shop or a smith is set elsewhere for nine places, each known',
+        'MANA-73: what tells that they have come to a shop or a smith is set elsewhere for eight places, each known',
         () => {
             const events = new Events(new Maps(read()));
             const setIn = new Map<string, string>();
@@ -692,7 +693,6 @@ describe.runIf(ROM)('the real cartridge', () => {
                 kakkara: 'desert,sandship',
                 todo: 'ice-castle',
                 'frosty-forest': 'ice-castle',
-                southtown: 'northtown,northtown-ruins',
                 mandala: 'dark-palace,pure-land,tree-palace',
                 'mountain-road': 'dark-palace,pure-land,tree-palace',
             });

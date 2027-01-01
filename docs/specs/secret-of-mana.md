@@ -107,7 +107,7 @@ Asked for on 2027-01-01, as the second of the blocks that bring this game to fou
 - **MANA-73** Where a thing is sold or forged is told, with the price, only for a place that may be named: the player is there, the save holds a mark that only the place itself sets
   (MANA-79), a step done was done there, or a step they have come to names the place in its title, which Next shows at every level. That the story has led near it is not enough, so a
   place no mark and no title tells of is named only while they are in it. And a keeper is told of only once they have come there: a title may name a place they have yet to get to. The one the story came to last is first, and a keeper is told of only while there and selling. Nothing is said
-  of what one will sell some day. What tells that they have come to a keeper is a mark of the story, and for nine places only another place sets it (README.md), so one who went by is told of them too, once the
+  of what one will sell some day. What tells that they have come to a keeper is a mark of the story, and for eight places only another place sets it (README.md), so one who went by is told of them too, once the
   place may be named.
 - **MANA-74** "Show on map" opens the keeper the story came to last of those who have the thing; for a weapon, a smith who can forge it further. What was given once opens the spot where it was given (MANA-97).
 - **MANA-75** The Map marks who sells, who forges, where one can sleep and the cannons, each only while there and at work. Somebody marked so has no second mark as a person. What is sold there, and for how much, can be read in the place, and from afar once the story has led there: that card names no place. The mark and the row in Items go by the same values of the
@@ -154,7 +154,7 @@ Asked for on 2027-01-01, as the block after the Manual _(the lead: on the Map in
 
 ## The quests
 
-- **MANA-95** Every step has its spot on the Map, in the place it is done in, or where one sets out for it. It is there as the step comes, or once what comes first in the same place is done; and what is done there ends the step or brings on its end.
+- **MANA-95** Every step has its spot on the Map, in the place it is done in, or where one sets out for it. It is there as the step comes, or once what comes first in the same place is done; and what is done there ends the step or brings on its end. A room a step names is the one its spot is in, but for what is told of on the way.
 - **MANA-96** Each seed and each favour says what it gives: how far magic can grow, whose magic the spirit beside it gives, or the thing. All of it is the cartridge's. A fight won and a favour done stay so, and only the seed the story takes back comes undone.
 - **MANA-97** Each spell, and each thing had in one place alone, tells where it was given once it was, and "Show on map" opens that spot. Who gives something is marked "Speak here" and ticked once it is given. The list is the cartridge's, both ways.
 - **MANA-98** In the way has each kind of thing that bars a way, what moves it, and "Open to you" once they have that. What a blow does to a field and what a crystal orb answers to is the cartridge's.

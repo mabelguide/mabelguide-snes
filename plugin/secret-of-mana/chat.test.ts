@@ -71,7 +71,7 @@ describe('the questions Chat offers', () => {
             ['step-ship', 'sandship', 'at-ship'],
             ['step-ice', 'frosty-forest', 'at-ice'],
             ['step-ice', 'ice-castle', 'at-ice'],
-            ['step-southtown', 'southtown', 'at-southtown'],
+            ['step-number', 'southtown', 'at-number'],
             /* what the wings open is done in any order, so this one waits only for its own seed */
             ...['dark', 'gold', 'key', 'light', 'moon'].map(id => [
                 `step-${id}`,

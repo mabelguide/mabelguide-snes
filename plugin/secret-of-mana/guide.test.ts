@@ -34,7 +34,9 @@ const step = (id: string) =>
         id,
     );
 /** what leads into the castle that shuts for good */
-const CASTLE = ['southtown', 'halls', 'news', 'invited', 'cellars'].map(id => `step-${id}`);
+const CASTLE = ['number', 'southtown', 'halls', 'news', 'invited', 'cellars'].map(
+    id => `step-${id}`,
+);
 const drawnStep = (id: string) =>
     need(
         drawn.find(s => s.id === id),

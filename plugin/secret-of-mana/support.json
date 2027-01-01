@@ -471,13 +471,12 @@
       },
       "count": {
         "have": 119,
-        "of": 123,
+        "of": 122,
         "from": "The doors of the cartridge, by the maps they stand on and lead to",
         "missing": [
           "A way on, Upper Land: Summer",
           "A way on, Moogle Village: Village 2",
-          "A way on, Frosty Forest: South-west",
-          "A way on, Pure Land: Temple 3"
+          "A way on, Frosty Forest: South-west"
         ]
       }
     },
@@ -514,8 +513,8 @@
         }
       },
       "count": {
-        "have": 727,
-        "of": 727
+        "have": 728,
+        "of": 728
       }
     },
     "map.lockedDoors": {
@@ -598,8 +597,8 @@
         }
       },
       "count": {
-        "have": 52,
-        "of": 52
+        "have": 53,
+        "of": 53
       }
     },
     "map.routes": {
@@ -726,7 +725,33 @@
       },
       "count": {
         "have": 161,
-        "of": 161
+        "of": 185,
+        "missing": [
+          "Aura Glove",
+          "Dragon Buster",
+          "Mana Sword",
+          "Doom Axe",
+          "Daedalus Lance",
+          "Gigas Flail",
+          "Garuda Buster",
+          "Ninja’s Trump",
+          "Valkyrian",
+          "Ruby Armet",
+          "Cockatrice Cap",
+          "Amulet Helm",
+          "Griffin Helm",
+          "Faerie Crown",
+          "Vampire Cape",
+          "Power Suit",
+          "Faerie Cloak",
+          "Faerie’s Ring",
+          "Guardian Ring",
+          "Ninja Gloves",
+          "Dragon Ring",
+          "Watcher Ring",
+          "Imp’s Ring",
+          "Amulet Ring"
+        ]
       }
     },
     "items.countOpensList": {
@@ -758,8 +783,8 @@
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 51,
-        "of": 52,
+        "have": 52,
+        "of": 53,
         "missing": ["Go aboard the fortress"]
       }
     },
@@ -772,8 +797,8 @@
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 52,
-        "of": 52
+        "have": 53,
+        "of": 53
       }
     },
     "missions.side": {
@@ -850,16 +875,16 @@
         }
       },
       "count": {
-        "have": 61,
-        "of": 61
+        "have": 62,
+        "of": 62
       }
     },
     "missions.hiddenUntilReached": {
       "state": "yes",
       "seen": "Held by tests: a chapter, a step and a seed are told once the story has come to them",
       "count": {
-        "have": 68,
-        "of": 68
+        "have": 69,
+        "of": 69
       }
     },
     "missions.timeline": {
@@ -1199,8 +1224,8 @@
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 52,
-        "of": 52
+        "have": 53,
+        "of": 53
       }
     }
   },

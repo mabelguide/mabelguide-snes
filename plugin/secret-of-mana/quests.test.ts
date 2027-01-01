@@ -14,9 +14,10 @@ import { SPELLS, SPIRITS, WEAPONS } from './names.js';
 import { OBSTACLES } from './obstacles.js';
 import { pack } from './pack.js';
 import { SHEET } from './pieces.js';
+import { toWorld } from './places.js';
 import { isWay, STEPS } from './steps.js';
 import { moments, stateWith, type Marks } from './story.fixtures.js';
-import { goodId, WEAPON_FORMS } from './things.js';
+import { goodId, weaponId, WEAPON_FORMS } from './things.js';
 import { thingPins } from './thing-pins.js';
 import { Events, WALKED } from './ticked-by.fixtures.js';
 import { walkedLayers, waysOf } from './ways.js';
@@ -26,12 +27,16 @@ import { walkedLayers, waysOf } from './ways.js';
 const ROM = process.env.SOM_ROM;
 const ALL_MS = 300_000;
 const EVENT = 0x7ff;
+const FIELD_PX = 16;
 const EACH_SEED = 'All your magic can grow one level further.';
 
 const isMet = (condition: Condition, marks: Marks): boolean => {
     const state = stateWith(marks);
     return evaluate(condition, state, createEvaluationContext(pack.catalogue, state)) === 'met';
 };
+
+/* the longest first: a room may be called as the end of a place's name */
+const PLACES = GAZETTEER.map(({ name }) => name).sort((a, b) => b.length - a.length);
 
 describe('the quests', () => {
     it('MANA-95: each step has its spot on the Map, and is over by none of its own before it comes', () => {
@@ -97,6 +102,56 @@ describe('the quests', () => {
                 .map(({ id }) => id);
         expect(OBSTACLES.entries.every(({ needsText }) => needsText)).toBe(true);
         expect(openTo([])).toEqual([]);
+        const MOVES: Readonly<Record<string, readonly string[]>> = {
+            Sword: ['way-bushes', 'way-switches'],
+            Axe: ['way-bushes', 'way-boulders', 'way-figures', 'way-switches'],
+            Whip: ['way-posts', 'way-switches'],
+        };
+        for (const { number, kind, name } of WEAPON_FORMS)
+            expect(openTo([weaponId(number)]), name).toEqual(
+                MOVES[WEAPONS[kind] ?? ''] ?? ['way-switches'],
+            );
+    });
+
+    it('MANA-95: a room a step names is the one its spot is in, but for what is told of on the way', () => {
+        const ASIDE: Readonly<Record<string, string>> = {
+            'step-rope: Lava': 'they have been there, and it says which way to go',
+            'step-seasons: Summer': 'on the way round',
+            'step-seasons: Autumn': 'on the way round',
+            'step-matango: Castle': 'the way to what comes after',
+            'step-matango: Bedroom': 'a chest to open now',
+            'step-cave: Hollow': 'behind the orb',
+            'step-ship: Cabins 2': 'who helps one past the guards',
+            'step-ship: Captain’s room': 'after the stores',
+            'step-ice: Pool': 'a fight on the way up',
+            'step-fire: Pillars': 'an orb on the way',
+            'step-number: Cannon': 'the one that flies there, in another place',
+            'step-halls: Outside': 'chests to open now',
+            'step-invited: Throne room': 'until when what is there can be fetched',
+            'step-cellars: Cellars 1': 'a chest to open now',
+            'step-throne: Cellars 1': 'a chest to open now',
+            'step-throne: Room 1': 'chests to open now',
+            'step-moon: Darkness': 'an orb on the way',
+            'step-sage: Cave': 'the way there',
+            'step-sage: Far end': 'who is met there',
+            'step-tree: Hall 3': 'a chest on the way',
+            'step-city: Above': 'whom to speak to first',
+        };
+        const elsewhere = STEPS.flatMap(({ id, title, text, goal, place }) => {
+            const spots = goal ? (isWay(goal) ? [goal.map, goal.to] : [goal.map]) : [];
+            const rooms = GAZETTEER.find(one => one.id === place)?.parts ?? [];
+            const told = PLACES.reduce(
+                (all, name) => all.replaceAll(name.toLowerCase(), ''),
+                `${title} ${text}`.toLowerCase(),
+            );
+            return rooms
+                .filter(
+                    ({ name, map }) =>
+                        !spots.includes(map) && RegExp(`\\b${name.toLowerCase()}\\b`).test(told),
+                )
+                .map(({ name }) => `${id}: ${name}`);
+        });
+        expect(elsewhere).toEqual(Object.keys(ASIDE));
     });
 });
 
@@ -110,13 +165,23 @@ const FIGURES = 0x1ec;
 /* what else a blow sets off: skulls, tiles and the like, with any weapon */
 const SWITCHES = 9;
 
+const isAt = ({ x, y }: { x: number; y: number }, [px, , py]: readonly number[]): boolean => {
+    const [wx, , wy] = toWorld((x + 0.5) * FIELD_PX, (y + 0.5) * FIELD_PX);
+    return wx === px && wy === py;
+};
+
 /* where the spot is what the rest of the step follows from, and not yet its end */
 const LEADS_ON: Readonly<Record<string, string>> = {
     'step-pit': 'the quarrel that ends in the fight below',
+    'step-forest': 'the way to the castle, whose lady is met inside',
+    'step-return': 'the seed, and then a word with who stands beside it',
     'step-cave': 'the orb that opens the way to the hollow',
+    'step-desert': 'the cannon; one is picked up in the sand it lands in',
     'step-southtown': 'the man who lets one into the sewers',
     'step-cellars': 'the guard, and then the fight in the pool',
+    'step-throne': 'the way into the throne room, and then the fight on the bridge behind it',
     'step-tasnica': 'the talk before the fight in the same hall',
+    'step-round': 'the first of two fights that follow each other',
 };
 
 describe.runIf(ROM)('the quests, by the real cartridge', () => {
@@ -133,12 +198,20 @@ describe.runIf(ROM)('the quests, by the real cartridge', () => {
             const walked = walkedLayers(maps);
             const gone: string[] = [];
             const open: string[] = [];
+            const endless: string[] = [];
             for (const { step, marks } of moments()) {
                 const valueOf = (mark: number): number => marks.get(mark) ?? 0;
                 const { goal, pin, place, sets, id } = step;
                 if (goal && isWay(goal)) {
                     const ways = waysOf(maps, goal.map, walked.get(goal.map) ?? 0, valueOf);
                     if (!ways.some(({ to }) => to.includes(goal.to))) gone.push(id);
+                    /* to walk up to it or to come out behind it is the end of it */
+                    const [done] = isOver(id);
+                    if (!done) endless.push(id);
+                    else if (
+                        !events.thatTick(done, [goal.map, goal.to]).some(by => by.includes(' '))
+                    )
+                        open.push(id);
                     continue;
                 }
                 if (goal) {
@@ -169,7 +242,16 @@ describe.runIf(ROM)('the quests, by the real cartridge', () => {
                 );
                 if (spot.hiddenWhen && isMet(spot.hiddenWhen, marks)) gone.push(id);
                 if (spot.collectedBy && isMet(spot.collectedBy, marks)) gone.push(`${id}: ticked`);
+                const [, on] = (pin ?? '').split('-').map(Number);
+                const at = spot.world;
+                const byIt = maps.things(need(on, `${id} has no map`)).filter(one => isAt(one, at));
+                const [done] = isOver(id);
+                expect(byIt.length, id).toBeGreaterThan(0);
+                if (done && !byIt.some(one => events.canTick(one.event & EVENT, done)))
+                    open.push(id);
             }
+            /* the game never saves after the last one */
+            expect(endless).toEqual(['step-fortress']);
             expect(gone).toEqual([]);
             expect(open).toEqual(Object.keys(LEADS_ON));
         },

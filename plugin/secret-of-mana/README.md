@@ -82,10 +82,10 @@ Two numbers open a list of what is left: the seven Mana Seeds, and the 12 chests
 
 How many orbs of each kind of weapon were found is counted, from the first on.
 
-**Missions** has the story in 52 steps of ours, in nine chapters: the place, and the one trick worth knowing. Each is ticked by its own mark of the save alone; six
+**Missions** has the story in 53 steps of ours, in nine chapters: the place, and the one trick worth knowing. Each is ticked by its own mark of the save alone; six
 in the middle can be done in any order. We walked all 512 maps with each step's mark held off, but one whose list is another's, the end of the table, and three that only replay scenes or are never come to, and found that nearly every later mark can be had with some step in front of
 it still to do: the rope's chest from the first visit, the wood's castle before the queen's. So a mark says nothing of the steps before it. Only the
-throne room, which shuts the Empire's castle, ends the five steps that led there. The app takes a chapter to be behind you with its last step, so each chapter ends
+throne room, which shuts the Empire's castle, ends the six steps that led there. The app takes a chapter to be behind you with its last step, so each chapter ends
 with a step that needs all of it the story still asks for. The walk counts too much rather than too little: it lets every spell and whip post be had. Beside it are the seven Mana Seeds one seals, and two favours that end in a gift. Nobody of the story is
 named. No player's guide was read: the steps are from the game's own events.
 
@@ -151,7 +151,7 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Not shown:** pictures of the heroes' three doubles, which the cartridge has no frames for of their own.
 - **Not shown:** the names the player gave, but for the other two heroes' marks on the Map. In the top line and Items the three are Hero, Girl and Sprite.
 - **Can be wrong:** of two bosses, snakes, the picture is the head alone, as the program draws the body from parts we didn't put together.
-- **Can be wrong:** that they have come to a shop or a smith. For nine places (Neko's, Pandora, Kippo Village, Kakkara, Todo Village, Frosty Forest, Southtown, Mandala and
+- **Can be wrong:** that they have come to a shop or a smith. For eight places (Neko's, Pandora, Kippo Village, Kakkara, Todo Village, Frosty Forest, Mandala and
   Mountain Road) the save keeps only that the story was near, so one who went by is told of what is sold there. The place's own name still waits until it may be read.
 - **Can be wrong:** 81 of the 369 maps change with the story, and are drawn as the story first finds them. A wall that has opened since is still drawn shut, in
   Outline too. The ways out on them do follow the save, one mark of the story at a time.

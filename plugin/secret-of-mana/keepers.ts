@@ -60,7 +60,7 @@ export const KEEPERS: readonly Keeper[] = [
     { map: 89, event: 777, stock: 9, since: OFF_THE_SHIP, open: only(0x29, 0, 14) },
     { map: 298, event: 776, stock: 8, since: 'step-ice' },
     { map: 78, event: 1631, stock: 8, since: 'step-ice', ...NEKO },
-    { map: 127, event: 778, stock: 10, since: 'step-southtown', open: only(0x30, 0, 14) },
+    { map: 127, event: 778, stock: 10, since: 'step-number', open: only(0x30, 0, 14) },
     { map: 126, event: 779, stock: 11, since: 'step-southtown', open: only(0x33, 0, 14) },
     { map: 342, event: 780, stock: 12, since: 'step-dark' },
     { map: 62, event: 792, stock: 12, since: 'step-dark', open: only(0x3f, 0, 5), ...NEKO },

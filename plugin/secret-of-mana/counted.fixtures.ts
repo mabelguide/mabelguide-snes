@@ -83,10 +83,6 @@ const SPELL_NAMES = SPELLS.map(({ label, who }) =>
 const hasPin = (id: string): boolean => (guide.get(id)?.pins ?? []).length > 0;
 const whereOf = (id: string): string => guide.get(id)?.where ?? '';
 const isNowhere = (id: string): boolean => whereOf(id).startsWith('We found nothing');
-/* a spirit, a chest or somebody of the story gives it. A weapon that can't be forged any further has no place: any
- * smith made it, and none has more to do with it */
-const isOfOnePlace = (id: string): boolean =>
-    id.startsWith('spell-') || whereOf(id).includes('only one');
 const KEPT = [
     'Money',
     'How many of each thing',
@@ -149,13 +145,11 @@ export const ofPack = (): Record<string, RecordedCount> => ({
         has: ({ id }) => guide.get(id)?.where !== undefined && !isNowhere(id),
         name: ({ label }) => label,
     }),
-    'items.showOnMap': share(
-        items.filter(({ id }) => hasPin(id) || isOfOnePlace(id)),
-        {
-            has: ({ id }) => hasPin(id),
-            name: one => one.label,
-        },
-    ),
+    /* a weapon forged as far as it goes is counted too, though any smith made it and none has more to do with it */
+    'items.showOnMap': share(items, {
+        has: ({ id }) => hasPin(id),
+        name: one => one.label,
+    }),
     'missions.main': { have: pack.catalogue.walkthrough?.chapters.length ?? 0 },
     'missions.walkthrough': share(steps, {
         has: ({ done }) => done !== undefined,
@@ -259,7 +253,8 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
     const layers = walkedLayers(maps);
     const ways = drawn.flatMap(part =>
         waysOverTime(maps, part.map, layers.get(part.map) ?? 0).flatMap(way => {
-            const to = [...new Set(way.to.map(placeOf))];
+            /* a map in no place, a scene's, is named by nobody: the Map leaves it out as well */
+            const to = [...new Set(way.to.flatMap(map => placeOf(map) ?? []))];
             return to.length === 0 ? [] : [{ part, to, way, first: way.to[0] }];
         }),
     );

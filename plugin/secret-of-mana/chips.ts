@@ -71,7 +71,7 @@ const STUCK: ReadonlyArray<
         ['frosty-forest', 'ice-castle'],
     ],
     [
-        'step-southtown',
+        'step-number',
         'What is the number?',
         'Somebody here won’t let me by without a number. Give me a hint about who knows it, and the number only if I ask again.',
     ],
