@@ -100,6 +100,8 @@ story's fights by the step they are in; and the enemies already fought.
 - **Can be wrong:** at the very end the game doesn't save, so its last step never ticks.
 - **Can be wrong:** two of the story's fights, both up in the air, come seconds after the only
   mark the game sets for them: their enemies are in Ref, and Next moves on, a moment before they are beaten.
+- **Can be wrong:** the weapon shops of Jidoor and Maranda can read "What's here, not seen yet" until somebody has joined whose name is
+  part of a thing's they sell. It waits for the core (mabelguide/mabelguide#1432).
 - **Can be wrong:** a far sky lies as it is seen from the middle of the room.
 - **Can be wrong:** scripts change the tiles of 126 maps. On 7 of them a change can join or cut a room, and the Map then has no
   picture for it until he leaves.
