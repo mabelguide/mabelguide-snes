@@ -9,6 +9,7 @@ import { fieldsOf, outlineOf } from './ground.js';
 import type { Maps } from './maps.js';
 import { BLOCK_PX, inkOf, paint } from './paint.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
+import { reachedWhen } from './reached.js';
 import { toWorld, WORLD_ROOM } from './places.js';
 import { thingPins } from './thing-pins.js';
 import { cameFrom, type Entry } from './way-back.js';
@@ -84,8 +85,10 @@ const layerOf = (drawn: Drawn): MapLayer => ({
 
 function outputsOf(id: string, name: string, floors: readonly Drawn[]): AssetOutput[] {
     const first = need(floors[0], `${id} has no floors`);
+    const reached = reachedWhen(id);
     const location: LocationMeta = {
         name,
+        ...(reached ? { reachedWhen: reached } : {}),
         map: {
             viewBox: sizeOf(first),
             hysteresisMs: HYSTERESIS_MS,

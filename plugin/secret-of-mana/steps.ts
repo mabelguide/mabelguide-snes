@@ -202,7 +202,7 @@ const SEEDS: Chapter = {
         {
             id: 'step-return',
             title: 'Bring the seed back where it belongs',
-            text: 'Heal and save before you go in: you are expected. Then hold the sword up to the seed once more.',
+            text: 'Nobody saves your game in the palace, and you are expected: sleep and save at the inn in Pandora first. Then hold the sword up to the seed once more.',
             place: 'water-palace',
             pin: 'seed-139',
             over: from(0x1e, 7),
@@ -298,7 +298,7 @@ const SAND: Chapter = {
         {
             id: 'step-ice',
             title: 'Climb the castle of ice',
-            text: 'Save on the way up. In the pool all three have to be beaten before the way goes on.',
+            text: 'The cat in the Frosty Forest is the last to save your game before it. In the pool all three have to be beaten before the way goes on.',
             place: 'ice-castle',
             over: from(0x26, 6),
         },
@@ -348,7 +348,7 @@ const EMPIRE: Chapter = {
         {
             id: 'step-invited',
             title: 'Go to the castle as a guest',
-            text: `${CASTLE_SHUTS}. Until you go into the throne room you can still fetch what it holds, but for one chest in the cellars.`,
+            text: `${CASTLE_SHUTS}. Until you go into the throne room you can still fetch what it holds, but for one chest in the cellars. Nobody saves your game in there: do it at the inn in Northtown first.`,
             place: 'empire-castle',
             over: { ...from(0x34, 2), most: INVITED_MOST },
         },
@@ -362,7 +362,7 @@ const EMPIRE: Chapter = {
         {
             id: 'step-throne',
             title: 'Climb to the throne room',
-            text: `${CASTLE_SHUTS}, and from the throne room there is no turning round. On your way out of the cellars open the chest with 1000 GP in Cellars 1: it is gone once you walk into the front hall. Then open the two with weapon orbs in Room 1, and save.`,
+            text: `${CASTLE_SHUTS}, and from the throne room there is no turning round. On your way out of the cellars open the chest with 1000 GP in Cellars 1: it is gone once you walk into the front hall. Then open the two with weapon orbs in Room 1.`,
             place: 'empire-castle',
             pin: 'chest-383-1650',
             over: from(0x35, 8),

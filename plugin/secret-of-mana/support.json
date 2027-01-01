@@ -20,14 +20,9 @@
       "rivalsOrPlayers": "none"
     }
   },
-  "vitals": [
-    "hp",
-    "mp"
-  ],
-  "icons": "none",
-  "reference": [
-    "enemies"
-  ],
+  "vitals": ["hp", "mp"],
+  "icons": "rom",
+  "reference": ["enemies"],
   "features": {
     "map.render": {
       "state": "yes",
@@ -125,7 +120,8 @@
       "state": "no"
     },
     "map.pointsOfInterest": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests on the player's own cartridge: “who sells, what and while what, is what the cartridge has, and nobody else does; the same for who forges” and “every place is built, and each way out leads to one that is”. Not yet beside the running game"
     },
     "map.clearsFound": {
       "state": "partial",
@@ -145,38 +141,40 @@
       "state": "yes"
     },
     "items.carried": {
-      "state": "partial",
-      "note": "Weapons and spells. What is in the bag and what is worn are not read",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the sword, once pulled out"
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2027-01-01: the game's own ring had three of Candy, and two once one was eaten, as the reader did; the things were given by the game's orders, out of turn"
     },
     "items.equipment": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2027-01-01: the Bandanna put on in the game's own ring, and read as worn"
     },
     "items.counts": {
-      "state": "partial",
-      "note": "Money and weapon orbs, not how many of each thing",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: money before and after a won fight"
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2027-01-01: Candy x3, then x2, on the game's ring; money on its status page"
     },
     "items.vitals": {
       "state": "yes",
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: HP down with a hit and MP with a spell, as the meters and the status page had them"
     },
     "items.level": {
-      "state": "partial",
-      "note": "The level, not how far the next one is",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: level 1 on the status page; no level was gained"
+      "state": "yes",
+      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the status page said 16, 15 and 5 to go at level 1, as the reader does; no level was gained"
     },
     "items.gamePictures": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests on the player's own cartridge: “everything Items may show has its own small picture, in colour”; some laid beside the game's own rings, 2027-01-01"
     },
     "items.details": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests on the player's own cartridge: “what every thing, piece and weapon is called, costs and does is what the cartridge has” and “everything Items may show says what it does and how one comes by it, naming no place”"
     },
     "items.whereToFind": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests on the player's own cartridge: “who sells, what and while what, is what the cartridge has” and “what an enemy may leave is what their cards say, from there and back”; two lists with their prices seen in the game's own shop, 2027-01-01"
     },
     "items.showOnMap": {
-      "state": "no"
+      "state": "partial",
+      "note": "The 52 things and pieces on sale, and a smith for 63 of the 72 weapons. What only enemies leave, or is given, has none"
     },
     "missions.main": {
       "state": "partial",
@@ -197,7 +195,8 @@
       "state": "no"
     },
     "missions.collectibles": {
-      "state": "no"
+      "state": "partial",
+      "note": "The seven seeds and the 12 chests with a mark of their own; the save keeps only a count of the weapon orbs"
     },
     "missions.showOnMap": {
       "state": "yes",
@@ -253,9 +252,8 @@
       "state": "no"
     },
     "chat.knowsYourGame": {
-      "state": "partial",
-      "note": "What is carried is not among it",
-      "seen": "In tests only: what is read is handed to the chat in words. Not asked in the app yet"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “who is there, how they are, what they wear and have in hand, and what is carried”. Not asked of an AI yet"
     },
     "chat.suggestions": {
       "state": "no"

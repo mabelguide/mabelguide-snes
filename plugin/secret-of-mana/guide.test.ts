@@ -9,6 +9,8 @@ import {
 } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
+import { partOf, placeName } from './gazetteer.js';
+import { INNS, KEEPERS } from './keepers.js';
 import { atLeast, SEED_MARKS, storyBytes, within } from './marks.js';
 import { pack } from './pack.js';
 import { STEPS } from './steps.js';
@@ -38,6 +40,11 @@ const drawnStep = (id: string) =>
         drawn.find(s => s.id === id),
         id,
     );
+
+const nameAt = (map: number): string => {
+    const { place } = need(partOf(map), `map ${map}`);
+    return need(placeName(place), place);
+};
 
 describe('a mark of the save', () => {
     it.each([0, 1, 7, 8, 15])('MANA-40: at %i holds for that and all below it', value => {
@@ -233,6 +240,25 @@ describe('the story', () => {
             expect(`${title} ${text}`, id).not.toMatch(/['"—]|--/);
             expect(text.split(/[.!?](?: |$)/).filter(Boolean).length, id).toBeLessThanOrEqual(6);
         }
+    });
+
+    it('MANA-80: a step that says to save says where, and somebody there does save', () => {
+        const saves = [
+            ...INNS.map(({ map }) => `inn in ${nameAt(map)}`),
+            ...KEEPERS.filter(keeper => keeper.saves).map(({ map }) => `cat in the ${nameAt(map)}`),
+        ];
+        const says = STEPS.filter(({ text }) => /\bsave/i.test(text));
+        const where = says.map(({ id, text }) => [
+            id,
+            saves.filter(one => text.toLowerCase().includes(one.toLowerCase())),
+        ]);
+        expect(where).toEqual([
+            ['step-return', ['inn in Pandora']],
+            ['step-ice', ['cat in the Frosty Forest']],
+            ['step-invited', ['inn in Northtown']],
+            /* it is offered on the way: `cartridge.test.ts` */
+            ['step-gates', []],
+        ]);
     });
 
     it('MANA-43: names nobody of the story, and tells no end of it', () => {

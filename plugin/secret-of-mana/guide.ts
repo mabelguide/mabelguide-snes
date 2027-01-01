@@ -70,56 +70,59 @@ const FAVOURS = 'Worth the Way';
 
 const [WATER, EARTH, WIND, FIRE, LIGHT, DARK, MOON] = SEED_MARKS;
 /* each with its place there, its pin, and a mark that says the story has come near it */
-const SEALS: readonly (readonly [
-    title: string,
-    mark: number,
+export interface Seal {
+    readonly title: string;
+    readonly mark: number;
+    readonly place: string;
+    readonly pin: string;
+    readonly where: string;
+    readonly near: Condition;
+}
+const seal = (
+    [title, mark, pin]: readonly [string, number, string],
     place: string,
-    pin: string,
     where: string,
     near: Condition,
-])[] = [
-    ['The seed of water', WATER, 'water-palace', 'seed-139', 'Water Palace', atLeast(0x11, 8)],
-    [
-        'The seed of earth',
-        EARTH,
+): Seal => ({ title, mark, place, pin, where, near });
+const LAST_THREE = atLeast(0x35, 8);
+export const SEALS: readonly Seal[] = [
+    seal(
+        ['The seed of water', WATER, 'seed-139'],
+        'water-palace',
+        'Water Palace',
+        atLeast(0x11, 8),
+    ),
+    seal(
+        ['The seed of earth', EARTH, 'seed-276'],
         'underground-palace',
-        'seed-276',
         'Below the Dwarf Village',
         atLeast(0x18, 2),
-    ],
-    [
-        'The seed of wind',
-        WIND,
+    ),
+    seal(
+        ['The seed of wind', WIND, 'seed-273'],
         'wind-palace',
-        'seed-273',
         'Behind the village the wood hides',
         atLeast(0x21, 2),
-    ],
-    ['The seed of fire', FIRE, 'fire-palace', 'seed-349', 'Kakkara Desert', atLeast(0x26, 6)],
-    [
-        'The seed of darkness',
-        DARK,
+    ),
+    seal(['The seed of fire', FIRE, 'seed-349'], 'fire-palace', 'Kakkara Desert', atLeast(0x26, 6)),
+    seal(
+        ['The seed of darkness', DARK, 'seed-375'],
         'dark-palace',
-        'seed-375',
         'A cave on the Mountain Road',
-        atLeast(0x35, 8),
-    ],
-    [
-        'The seed of light',
-        LIGHT,
+        LAST_THREE,
+    ),
+    seal(
+        ['The seed of light', LIGHT, 'seed-120'],
         'gold-tower',
-        'seed-120',
         'The tower of Gold City',
-        atLeast(0x35, 8),
-    ],
-    [
-        'The seed of the moon',
-        MOON,
+        LAST_THREE,
+    ),
+    seal(
+        ['The seed of the moon', MOON, 'seed-351'],
         'moon-palace',
-        'seed-351',
         'At the end of the Kakkara Desert',
-        atLeast(0x35, 8),
-    ],
+        LAST_THREE,
+    ),
 ];
 
 export const ISLANDER = { map: 449, event: 0x2f9 } as const;
@@ -131,9 +134,11 @@ export const giftPin = ({ map, event }: { map: number; event: number }): string 
 const TAIL = atLeast(0x29, 1);
 const BELT = atLeast(0x29, 2);
 const MALLET = atLeast(0x5c, 1);
+/** What each favour moves, once whoever gives it has given it. */
+export const GIFT_MARKS = { tail: TAIL, belt: BELT, mallet: MALLET } as const;
 
 const missions: CatalogueMission[] = [
-    ...SEALS.map(([title, mark, place, pin, where, near], i): CatalogueMission => {
+    ...SEALS.map(({ title, mark, place, pin, where, near }, i): CatalogueMission => {
         const done = within(sealed(mark));
         return {
             id: `seed-${i + 1}`,

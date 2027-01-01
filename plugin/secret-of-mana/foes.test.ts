@@ -219,7 +219,12 @@ describe('what an enemy is told to be', () => {
         ['never a chest', [0, 0, 0x48, 0, 1], undefined],
     ])('MANA-64: what it leaves: %s', (_, bytes, drops) => {
         expect(dropsOf(withBytes(AT_DROP, bytes), SOMEBODY.kind)).toEqual(
-            drops?.map(([item, chance]) => ({ item, chance })),
+            /* the second thing of the made-up list is one that is worn, so its own card can name who leaves it */
+            drops?.map(([item, chance]) => ({
+                item,
+                chance,
+                ...(item === 'B’' ? { itemId: 'armor-1' } : {}),
+            })),
         );
     });
 });

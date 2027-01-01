@@ -41,7 +41,7 @@ reader. A second part, asked for the same day: Missions and Next, and the chests
 - **MANA-25** A scene nobody walks about in is no place.
 - **MANA-26** At the title nothing is said of a save.
 - **MANA-30** Each of the three is shown while there, with level, HP and MP, and the money is the party's.
-- **MANA-31** A weapon is told of once it is found, with how often it was forged.
+- **MANA-31** A weapon is told of once it is found, by the name it has as often as it was forged: each form takes the place of the one before it.
 - **MANA-32** Each of the 42 spells is told of once its spirit has given it, under that spirit, and to whom.
 - **MANA-33** The top line has where they are, and everyone's HP.
 
@@ -91,3 +91,28 @@ Asked for on 2027-01-01, as the first of the blocks that bring this game to four
   in the order the steps lead there, and to a weakness. It and the cartridge's maps agree, both ways, on who stands where and for which part of the story.
 - **MANA-65** Each enemy and each person has the game's own drawing on the card, put together from the cartridge.
 - **MANA-66** No drawing is a mark on the Map itself yet: one switch holds that, and it is off.
+
+## What they have, and where it is had
+
+Asked for on 2027-01-01, as the second of the blocks that bring this game to four stars.
+
+- **MANA-67** Items shows each thing carried with how many there are, and each piece that is worn on head, body or arms once, whoever wears it. Nothing there is none of is shown,
+  and a number the game itself passes over is left out.
+- **MANA-68** Under each of the three stands what they wear on head, body and arms, from their own record. Where nothing is worn nothing is said.
+- **MANA-69** How much experience each still needs for the next level is shown as the game's own status page has it, and the Map says it of the one the player leads.
+- **MANA-70** The weapon in hand is the one of whoever is led.
+- **MANA-71** Chat is told who is along, their level, HP and MP, what they wear and have in hand, what is carried and which spells they have.
+- **MANA-72** A tap on anything in Items says what it does and how one comes by it. Every name, price and number is the cartridge's. That line names no place, so it can be read from
+  the start. An enemy that leaves a thing is named on its card, once the enemy may be named. What nobody sells and nothing leaves is said so.
+- **MANA-73** A shop is told of with its price once the story has led to its place or the player is there, the one the story came to last first, and only while its keeper is there and
+  sells. Nothing is said of what one will sell some day.
+- **MANA-74** "Show on map" opens the keeper the story came to last of those who have the thing; for a weapon, a smith who can forge it further.
+- **MANA-75** The Map marks who sells, who forges, where one can sleep and the cannons, each only while there and at work. Somebody marked so has no second mark as a person. What is sold there, and for how much, can be read in the place, and from afar once the story has led there. The mark and the row in Items go by the same values of the
+  same mark; the one difference is a village that has shut behind them, which the row leaves out. The list is the cartridge's, both ways: everybody whose orders open a shop, a
+  forge or an inn, what each sells, and at which values of the story. Once one may read that, nothing named there is kept back.
+- **MANA-76** Two numbers in Items open a list: the Mana Seeds at rest and the chests opened. The number says as many as the list ticks.
+- **MANA-77** A chest in the list is named once the story has led to its place. One that shuts whether or not it was opened leaves the list.
+- **MANA-78** Every thing, piece, weapon and spell has the small picture the game's own ring has of it, built from the player's cartridge.
+- **MANA-79** A place counts as visited once the save holds a mark that only something on that place's own maps can set, though this device never saw them there. A step that is over proves
+  nothing by itself, for many are ticked from another place, nor does a place that lies on the way. Eighteen places have no such mark and count only once the device has seen them there.
+- **MANA-80** Who is said to save the game does: every inn and every cat but one. A step that says to save names an inn or a cat who does.

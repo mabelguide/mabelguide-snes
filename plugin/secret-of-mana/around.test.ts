@@ -130,6 +130,16 @@ describe('who is near', () => {
         ]);
     });
 
+    it('MANA-75: who sells is marked as the shop, and as a person only while they don’t', () => {
+        const game = new FakeGame();
+        game.goTo(257, 100, 100);
+        game.near(0, { kind: 207, event: 768 });
+        game.near(1, { kind: 207, event: 220 });
+        expect(stateOf(game).npcs).toHaveLength(1);
+        game.mark(0x10, 5);
+        expect(stateOf(game).npcs).toHaveLength(2);
+    });
+
     it('MANA-62: a thing that stands about is nobody', () => {
         const game = new FakeGame();
         for (const [i, kind] of [212, 223, 235].entries()) game.near(i, { kind });

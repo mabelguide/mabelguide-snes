@@ -7,6 +7,10 @@ export const PIN_CATEGORIES = {
     orbs: 'orbs',
     seeds: 'seeds',
     people: 'people',
+    shops: 'shops',
+    inns: 'inns',
+    smiths: 'smiths',
+    cannons: 'cannons',
 } as const;
 
 export const CATEGORY_LIST: PinCategory[] = [
@@ -34,4 +38,8 @@ export const CATEGORY_LIST: PinCategory[] = [
         icon: 'npc',
         doneWord: 'Collected',
     },
+    { id: PIN_CATEGORIES.shops, label: 'Shops', shownByDefault: true, icon: 'npc' },
+    { id: PIN_CATEGORIES.inns, label: 'Inns', shownByDefault: true, icon: 'start' },
+    { id: PIN_CATEGORIES.smiths, label: 'Smiths', shownByDefault: true, icon: 'npc' },
+    { id: PIN_CATEGORIES.cannons, label: 'Cannons', shownByDefault: true, icon: 'exit' },
 ];

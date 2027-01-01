@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, auto-hide, wayfind, notes | items (partial); missions (main+side) | ref (1), wayfind UI |
+| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (1), wayfind UI |
 
-**2 stars: 44%**
+**3 stars: 58%**
 
-Map 14 of 29, Items 1 of 9, Missions 3 of 7, Manual 4 of 14, Chat 0 of 3
+Map 15 of 29, Items 8 of 9, Missions 3 of 7, Manual 4 of 14, Chat 1 of 3
 
 Not in this game: 3D tilt (Each place is one painting); Other floors shown faintly (No floor lies over another); Rivals and other players (No races and no rivals); Timeline or best results (The game keeps no timetable)
 
@@ -61,6 +61,7 @@ No player's guide was read.
   the floor. A way out the story moves, opens or shuts (21 maps) is marked only while the save says it is there.
 - **Chests:** 12 with a mark of their own, ticked once opened, and what is in them. **Weapon orbs:** 21 chests, marked while they stand ("What can be missed", below).
   **Mana Seeds:** where each rests, ticked once at rest. Three people with a gift.
+- **Who sells, forges or has a bed, and the cannons:** 22 shops with what they sell and the price, 11 inns, 10 smiths and 7 cannons, each marked while it is there and at work.
 - **Who is near:** enemies with their HP and the way they face, people, and the two heroes the player doesn't lead. Each has the game's own drawing on the card, and an enemy a way to
   beat it. A live mark shows at every spoiler level, so people are called by what one sees ("Knight") until the story has told their name, and a boss is marked only
   once hurt: the game puts him in his room, with his HP, as it loads.
@@ -69,8 +70,15 @@ No player's guide was read.
 
 ## Vitals, Inventory, Missions & Reference
 
-HP of everyone there at the top. Then money, and for each of the three while they are there: level, HP, MP and the weapon in hand, by its kind;
-how far each kind of weapon is forged, once it is found; and the spells each spirit has given, under the spirit's name.
+HP of everyone there at the top. Then money, and for each of the three while they are there: level, how much experience the next one takes, HP, MP, the weapon in hand, and
+what they wear on head, body and arms. Then what they carry between them, each with the game's own small picture: things with how many there are, the weapons by the
+name of the form each is forged to, and pieces to wear, whoever has them on; and the spells each spirit has given, under the spirit's name.
+
+**A tap on any of them** says what it does in numbers, and how one comes by it: the shops the story has led to, with the price, the last one first; the enemies that
+leave it; for a weapon the smiths. "Show on map" opens the last of them. All of it is from the cartridge: 11 things, 60 pieces, 72 weapons, 42 spells,
+and the 16 lists the shops sell from. What each spell does is in our own words.
+
+Two numbers open a list of what is left: the seven Mana Seeds, and the 12 chests with a mark of their own.
 
 How many orbs of each kind of weapon were found is counted, from the first on.
 
@@ -107,6 +115,8 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Spells (untested):** the ring showed each where it is listed here, but after an order of the game's that we had it follow out of turn. No run met a spirit.
 - **Every weapon but the sword (untested):** six of the other seven were given by such orders too, the Boomerang not even so, and nobody was seen to take another in hand.
 - **How far a weapon is forged (untested):** no run paid for it.
+- **Things carried, and anything worn but the first clothes (untested):** the game's ring and our list had the same, and went on agreeing as a candy was eaten and a bandanna put on.
+  But an order of the game's that we had it follow out of turn had given them; no run bought or found any.
 - **The Girl and the Sprite (untested):** they were brought in by such orders. Only the Girl's MP was then seen to change, by a spell of hers.
 - **A level above 1 (untested):** no run gained one.
 - **Weapon orbs but the sword’s first (untested):** no run found another.
@@ -120,8 +130,11 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 
 - **Not tracked:** which weapon orbs were found: the save has a count for each kind and nothing else. A marked orb chest that is gone was opened, or shut by another orb.
 - **Not tracked:** the eighth Mana Seed, which nobody can seal, and the last fight: the game saves nothing of it, so the last step stays open.
-- **Not shown:** orbs that bosses leave behind or people give, what is worn and carried, how good each is with a weapon or a spirit, a weapon's own name (its
-  kind and its level are), shops, and anything on a boss but the live mark.
+- **Not tracked:** whether they have been to 18 of the 53 places (eight of them have a shop): no mark of the save is set there and nowhere else. On a new device such a place is
+  named once they come to it again.
+- **Not shown:** orbs that bosses leave behind or people give, how good each is with a weapon or a spirit, and anything on a boss but the live mark.
+- **Not shown:** what the game's program never comes to. A weapon has a kind of enemy it is made against, and a piece a bit for wisdom, and nothing reads either.
+- **Not shown:** the Ruby Armet's whereabouts: no shop, chest, enemy or event we found gives it.
 - **Not shown:** pictures of the heroes' three doubles, which the cartridge has no frames for of their own.
 - **Not shown:** the names the player gave, but for the other two heroes' marks on the Map. In the top line and Items the three are Hero, Girl and Sprite.
 - **Can be wrong:** 81 of the 365 maps change with the story, and are drawn as the story first finds them. A wall that has opened since is still drawn shut, in
@@ -133,6 +146,8 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Can be wrong:** one way out, in the Pure Land's Temple 3, says only "A way on": it leads to two places, by the story.
 - **Can be wrong:** a few doors come out on ground the Outline has as solid, some thirty of a thousand: there the story lays a piece later.
 - **Can be wrong:** an enemy's card names the first place it is met in by our order of the story. Where the order is free, that can be a place they haven't been to.
+- **Can be wrong:** a piece that adds to an ability adds 5 by the cartridge's numbers. The program goes astray with some together, and can take 2 away instead.
+- **Can be wrong:** a shop is told of from where the story first leads there in our order of it, and a cat's or a smith's place the same.
 - **Can be wrong:** what an enemy leaves is the cartridge's chance for a chest, times that for the thing in it. No run counted any.
 - **Not supported:** the Japanese and European cartridges, translations and randomizers; the collections that hold this game; other cores than Snes9x, and
   Windows.
@@ -187,6 +202,8 @@ This reader was run over the console's memory, kept every fifteenth of a second 
 - `flight`: a flight asked for by us, then flown.
 - `maps`: the maps loaded one after another by the game's own doors, for the pictures ("Verification", above), with what the console had in memory at each: 309 moments in which the hero stands on a map.
 - `names`: the other two brought in by the game's own orders, twice, and named on its own screen each time (2027-01-01).
+- `bag`: on from `three`: things and pieces given by the game's orders, a candy eaten and a bandanna put on through its own ring; then two shops opened the same way,
+  for what they sell and the price (2027-01-01).
 - `pc`: on the gaming PC, in RetroArch, silent and without a screen: a new game, the opening, and the stream. The reader ran beside it for 2,727 looks, a
   thousandth of a second at most each. Four of them told nothing. The pictures show where
   he stands and which way he faces; HP, level and money were on none of them, so they prove nothing of those.
@@ -202,6 +219,7 @@ The presses and the pictures stay on the laptop they were made on, for they show
 | `flight` | `three`; the flight itself asked for by us | `fly.py`, `fly3.py` | `fly1`, `snap-fly`, `snap-fly2`, `fly-ram` |
 | `maps` | `new`; each map asked for by us, through a door of the game's own | `sweep.py` | `sweep4` |
 | `names` | `fight` | `names.py` | `names1`, `names2` |
+| `bag` | `three`; `home` for the shops; the things, and the shops' lists, by the game's orders | `bag.py`, `bag2.py`, `bag3.py`, `bag6.py`, `shop.py` | `bag1`, `bag3`, `bag4`, `bag7`, `shop1` |
 | `pc` | the console switched on, no save | `verify/secret-of-mana-first.steps` | `pc1` |
 
 `status.py` (`status1`) opened the status page after `new`, `fight` and `home`, for the money.
@@ -210,12 +228,13 @@ The presses and the pictures stay on the laptop they were made on, for they show
 |---|---|---|
 | `place` | all | The title, the list of names and the opening's scenes told as no play; the fallen log, the stream, the way home; the world in a flight |
 | `position` | `new`, `fight`, `flight`, `pc` | He stands where the picture has him, facing his way; the way out was where its mark is; in the flight three spots, over the river, at sea and by the desert's coast, are where our world has them, and the game's compass agreed on the heading at each |
-| `party` | `new`, `fight`, `three` | HP 50, then 46 and 42 after two hits, as the meter and the status page said; level 1. With three, HP 50, 45 and 40, and MP 8 and 8. The Girl's Stone Saber took hers from 8 to 4, and the ring said so |
+| `party` | `new`, `fight`, `three` | HP 50, then 46 and 42 after two hits, as the meter and the status page said; level 1. With three, HP 50, 45 and 40, and MP 8 and 8. The Girl's Stone Saber took hers from 8 to 4, and the ring said so. The status page had 16, 15 and 5 to go for the next level, as read |
 | `around` | `fight`, `home`, `three`, `maps`, `names` | On the 27 pictures of `maps` that show two kinds or more, each mark is at the feet of the one it names: enemies, villagers, soldiers, the king. In `fight` a Rabite had 20 of 20, and was told of no more once beaten; in `three` one that had been struck had 2 of 20, and the Girl and the Sprite stood by him. In `home` the boss of the pit was in memory with 150 of 150 before his fight, and nobody was told of. In `names` the Girl was typed in as DAFNE, then as ZOE, and the Sprite as LUX, then as KIP; each name was read as the screen had it |
 | `money` | `new`, `fight`, `home` | 0, then 2 GP once an enemy was beaten, then 152 after the pit and the chest, as the status page had it each time |
 | `weapons` | `new`, `three` | No sword told of before it was pulled out, though the pack has it; then the sword. Six more, given by the game's orders, by their kinds on the ring |
+| `carried` | `bag`, `new` | The ring said Candy X3, and X2 once one was eaten, with HP 42 then 50; Magic Rope, Medical Herb, Bandanna and Elbow Pad were there as listed. The Bandanna went from "0 to 2" to "2 to 2" once on, and was read as worn. The first shop's five goods and five of another's were asked for at the prices listed |
 | `story` | `new`, `fight`, `home` | The first four steps, each next in its turn: the sword (mark 16 at 1), a bush cut (2), the first enemy (3), the pit (6), its fight won (7 to 10), sent away (11). The orb the boss left made the sword's count 1. The chest gave 50 GP and set its mark |
 | `spells` | `three` | Each spirit's spells on the ring, in the order and for whom they are listed here |
 
-**Built, not seen in play:** every step after the first four, a seed sealed, an orb chest, a way out that moved, a favour, a level gained, a weapon forged, a landing, a flight out of a cannon, one of the three down or gone, and everything after the
+**Built, not seen in play:** every step after the first four, a seed sealed, an orb chest, a way out that moved, a favour, a level gained, a weapon forged, a landing, a flight out of a cannon, one of the three down or gone, a thing bought, and everything after the
 first village.

@@ -56,6 +56,17 @@ export const ROM = {
     /** 29 bytes for each kind of enemy, and five of what it leaves */
     foes: 0xd01c00,
     foeDrops: 0xd03a50,
+    /** ten bytes for each piece one can wear */
+    armor: 0xd03ed0,
+    /** a word each: what the things cost, and what each row of pieces does, a piece that is none first */
+    goodPrices: 0xd8fb9c,
+    armorPrices: [0xd8fbb4, 0xd8fbde, 0xd8fc08],
+    /** a word for each keeper's list, into the same bank */
+    stocks: 0xd8fc32,
+    /** two bytes for each picture of a ring: which one, and its colours */
+    ringPictures: 0xd8fd7e,
+    ringTiles: 0xd28400,
+    ringColours: 0xd2c900,
     /** words into their bank: the names of the things, and of the enemies */
     thingNames: 0xca0864,
     foeNames: 0xca099e,
@@ -85,6 +96,8 @@ export const RAM = {
     worldY: 0x00fc,
     /** two top bits: the flight or the next map is about to begin, and `map` is already the next one */
     leaving: 0x00ff,
+    /** what they wear and carry (carried.ts) */
+    bags: 0xcc24,
     /** what each of the eight kinds of weapon is: how often it was forged, and who has it in hand */
     weapons: 0xcc54,
     /** what the player calls the three, 12 letters each */
@@ -111,12 +124,18 @@ export const HERO = {
     /** who it is: 0x80, 0x81, 0x82 */
     kind: 0x180,
     level: 0x181,
+    /** three bytes each: the experience the next level begins at, and how much there is */
+    nextLevel: 0x17d,
+    experience: 0x18d,
     hp: 0x182,
     maxHp: 0x184,
     mp: 0x186,
     maxMp: 0x187,
     /** a byte for each of the eight spirits */
     spells: 0x1c8,
+    /** the numbers of the pieces worn, three in a row: 0 for none */
+    worn: 0x1e0,
+    weapon: 0x1e3,
     weaponKind: 0x1e4,
 } as const;
 

@@ -3,6 +3,7 @@ import { foeKey, personKey } from './actor-keys.js';
 import { HERO, OTHER, PLACED, RECORDS } from './addresses.js';
 import { FOE_NAMES } from './foe-names.js';
 import { DOUBLES, FIRST_BOSS, FIRST_HERO, HELPERS, NO_FOES, TOLD_FOES } from './foe-places.js';
+import { isStand } from './keepers.js';
 import type { Stretch } from './marks.js';
 import { personName } from './people.js';
 import { headingOf, toWorld } from './places.js';
@@ -130,7 +131,8 @@ export function aroundThem({
                 })),
             ...others.flatMap(other => {
                 const label = personName(other.kind, other.event, isIn);
-                return label === undefined
+                const isMarked = other.event !== undefined && isStand(map, other.event, isIn);
+                return label === undefined || isMarked
                     ? []
                     : [
                           {

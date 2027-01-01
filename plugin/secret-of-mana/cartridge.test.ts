@@ -20,8 +20,15 @@ import {
     TOLD_FOES,
 } from './foe-places.js';
 import { FOE_BYTES, wayToBeat } from './foe-tips.js';
-import { foeNotes } from './foes.js';
+import { dropsOf, foeNotes } from './foes.js';
+import { itemPictures } from './item-pictures.js';
+import { CANNONS, INNS, KEEPERS, SMITHS, STANDS } from './keepers.js';
+import { SPELLS } from './names.js';
 import { foePictures, peoplePictures } from './pictures.js';
+import { SPELL_WORDS } from './spell-words.js';
+import { ARMOR_NUMBERS, GOOD_PRICES, ON_FOES, STOCKS, WEAPON_NUMBERS } from './thing-numbers.js';
+import { thingPins } from './thing-pins.js';
+import { ARMOR, armorId, goodId, GOODS, WEAPON_FORMS } from './things.js';
 import { PEOPLE_KINDS, THINGS, TOLD_BY_EVENT } from './people.js';
 
 import { nameIn } from './text.js';
@@ -29,6 +36,7 @@ import { GAZETTEER, partOf } from './gazetteer.js';
 import { fieldsOf } from './ground.js';
 import { Maps } from './maps.js';
 import { pack } from './pack.js';
+import { reachedWhen } from './reached.js';
 import { allThatTick, Events } from './ticked-by.fixtures.js';
 import { MOVES_WAYS, stretchesOf, walkedLayers, waysOf } from './ways.js';
 
@@ -68,11 +76,11 @@ const TICKED_BY: Readonly<Record<string, string>> = {
     'step-elder': '11b',
     'step-palace': '204, 20c, 36a, 4b3 arrival',
     'step-castle': '173, 180, 180 arrival, 186 floor, 187 floor, 193, 3f',
-    'step-navel': '1b9, 1ba arrival, 20c, 36a, 4b3 arrival',
-    'step-smith': '1b2, 1b9, 23c, 23d',
+    'step-navel': '1ba arrival, 20c, 36a, 4b3 arrival',
+    'step-smith': '1b2, 1b9, 23d',
     'step-show': '173, 1ca, 1ce arrival, 1cf arrival, 1d0 arrival, 41, 42',
-    'step-quake': '1b9, 1be arrival, 23c, 23d',
-    'step-axe': '1b6, 1be arrival, 23c, 23d',
+    'step-quake': '1b9, 1be arrival, 23d',
+    'step-axe': '1b6, 1be arrival, 23d',
     'step-forest': '1db floor, 1dc, 1e7 arrival',
     'step-witch': '1ed, 689',
     'step-falls': '233, 581',
@@ -81,7 +89,7 @@ const TICKED_BY: Readonly<Record<string, string>> = {
     'step-ruins': '167, 16d, 173',
     'step-rope': '687',
     'step-thieves': '173, 36a',
-    'step-return': '13e, ce, cf, d0',
+    'step-return': '13e',
     'step-upper': '24b, 24c floor, 259, 259 arrival, 259 floor, 25b',
     'step-moogles': '24c floor, 25b',
     'step-seasons': '219 floor, 251',
@@ -89,8 +97,8 @@ const TICKED_BY: Readonly<Record<string, string>> = {
     'step-west': '25b',
     'step-matango': '27c, 282, 287 arrival, 4e3, 532',
     'step-cave': '4e4, 532',
-    'step-desert': '28b arrival, 291, 295 arrival, 296, 29c arrival, 2a1, 2a7, 2a8',
-    'step-ship': '296, 2a1, 2a7, 2a8',
+    'step-desert': '28b arrival, 291, 295 arrival, 296, 29c arrival, 2a1, 2a8',
+    'step-ship': '296, 2a1, 2a8',
     'step-stove': '582',
     'step-ice': '66d',
     'step-fire': '4b3 arrival, 589, 5f9 floor',
@@ -299,6 +307,12 @@ describe.runIf(ROM)('the real cartridge', () => {
                     .flatMap(c => c.steps)
                     .map(s => [s.locationId, s.pinId] as const),
                 ...missions.flatMap(m => (m.pins ?? []).map(p => [p.locationId, p.pinId] as const)),
+                ...(pack.catalogue.itemGuide ?? []).flatMap(e =>
+                    (e.pins ?? []).map(p => [p.locationId, p.pinId] as const),
+                ),
+                ...pack.catalogue.collectibles.flatMap(set =>
+                    (set.entries ?? []).map(e => [e.locationId, e.pinId] as const),
+                ),
             ];
             const lost = spoken.filter(([place, pin]) => {
                 const there = need(floors.get(place ?? ''), `no place ${place}`);
@@ -310,6 +324,9 @@ describe.runIf(ROM)('the real cartridge', () => {
             expect([of('chests'), of('orbs'), of('people')].map(p => p.length)).toEqual([
                 12, 21, 3,
             ]);
+            const standing = ['shops', 'inns', 'smiths', 'cannons'].map(what => of(what).length);
+            expect(standing).toEqual([KEEPERS, INNS, SMITHS, CANNONS].map(all => all.length));
+            expect(of('shops').every(p => p.contextRevealWhen && p.context)).toBe(true);
             expect(new Set(of('seeds').map(p => p.id)).size).toBe(8);
             /* nothing in a chest is without its name */
             expect(of('chests').filter(p => !p.holds || p.holds.includes('Thing'))).toEqual([]);
@@ -418,5 +435,249 @@ describe.runIf(ROM)('the real cartridge', () => {
         const people = peoplePictures(rom);
         expect(people).toHaveLength(PEOPLE_KINDS.length);
         for (const output of people) expect(isValidAssetOutput(output)).toBe(true);
+    });
+
+    const EVENT = 0x7ff;
+    const SHOP = 0x2e;
+    const FORGE = 0x0f;
+    const WHICH_LIST = 0xfa;
+    const SET = 0x30;
+    /* which inn it is, for what a night there costs */
+    const WHICH_INN = 0xf9;
+    const INNS_FROM = 800;
+    const CANNON = 206;
+    /* this one doesn’t shoot: it only says so */
+    const IDLE_CANNON = '280 548';
+
+    it(
+        'MANA-75: who sells, what and while what, is what the cartridge has, and nobody else does; the same for who forges',
+        () => {
+            const maps = new Maps(read());
+            const events = new Events(maps);
+            const parts = GAZETTEER.flatMap(p => p.parts).filter(({ map }) => map !== NO_LIST);
+            const ALL = Array.from({ length: 16 }, (_, v) => v);
+            const line = (map: number, event: number, mark: number, at: number[], more = '') =>
+                `${map} ${event}${at.length === 16 ? '' : ` ${mark}: ${at.join()}`} ${more}`;
+            /* everybody who stands for it, and at which values of their mark */
+            const standing = (
+                isFor: (
+                    thing: { event: number; kind: number; flag: number },
+                    at: number,
+                ) => boolean,
+                more: (event: number) => string = () => '',
+            ): string[] =>
+                parts
+                    .flatMap(({ map }) =>
+                        maps.things(map).flatMap(thing => {
+                            const event = thing.event & EVENT;
+                            if (event === 0 || event === EVENT) return [];
+                            const values = ALL.filter(
+                                v =>
+                                    v >= thing.least &&
+                                    v <= thing.most &&
+                                    isFor({ ...thing, event }, v),
+                            );
+                            return values.length > 0
+                                ? [line(map, event, thing.flag, values, more(event))]
+                                : [];
+                        }),
+                    )
+                    .sort();
+            const told = (
+                all: readonly Pick<(typeof KEEPERS)[number], 'map' | 'event' | 'open'>[],
+                more: (event: number) => string = () => '',
+            ): string[] =>
+                all
+                    .map(({ map, event, open }) =>
+                        line(
+                            map,
+                            event,
+                            open?.[0]?.mark ?? 0,
+                            ALL.filter(v => !open || open.some(o => v >= o.least && v <= o.most)),
+                            more(event),
+                        ),
+                    )
+                    .sort();
+            const comesTo =
+                (order: number, one?: number) =>
+                (t: { event: number; flag: number }, v: number) => {
+                    const first = events.firstOf(order, t.event, t.flag, v);
+                    return one === undefined ? first.length > 0 : first.includes(one);
+                };
+            const stockOf = new Map(KEEPERS.map(({ event, stock }) => [event, stock]));
+            expect(
+                standing(comesTo(SHOP), event =>
+                    events.firstOf(SHOP, event, WHICH_LIST, stockOf.get(event) ?? 0).join(),
+                ),
+            ).toEqual(told(KEEPERS, event => `${stockOf.get(event)}`));
+            expect(standing(comesTo(FORGE))).toEqual(told(SMITHS));
+            /* an inn says first which one it is */
+            expect(standing(comesTo(SET, WHICH_INN))).toEqual(told(INNS));
+            expect(
+                standing(({ kind }) => kind === CANNON).filter(c => !c.startsWith(IDLE_CANNON)),
+            ).toEqual(told(CANNONS));
+            for (const { event, price } of INNS) {
+                const inn = event < INNS_FROM ? 1 : event - INNS_FROM;
+                /* what it asks stands behind the two orders it begins with */
+                const at = events.startOf(INNS_FROM + inn) + 5;
+                const digits = [0, 1, 2].map(i => maps.rom.byte(at + i) - 0xb5);
+                const end = digits.findIndex(d => d < 0 || d > 9);
+                expect(digits.slice(0, end < 0 ? 3 : end).join(''), `${event}`).toBe(`${price}`);
+            }
+        },
+        ALL_MS,
+    );
+
+    it('MANA-72: what every thing, piece and weapon is called, costs and does is what the cartridge has', () => {
+        const { rom } = new Maps(read());
+        const FIRST_THING = 72;
+        /* the cartridge writes them in capitals */
+        const called = (number: number): string =>
+            nameIn(rom, AT.thingNames, number).toLowerCase().replaceAll("'", '’');
+        WEAPON_FORMS.forEach(({ number, name }) => expect(called(number)).toBe(name.toLowerCase()));
+        for (const [piece, name] of ARMOR)
+            expect(called(FIRST_THING + piece)).toBe(name.toLowerCase());
+        GOODS.forEach((name, good) =>
+            expect(called(FIRST_THING + 64 + good)).toBe(name.toLowerCase()),
+        );
+        const ROW = 21;
+        expect(ARMOR_NUMBERS.map(([piece]) => piece)).toEqual([...ARMOR.keys()]);
+        for (const [piece, price, defense, magic, adds, wearers, guards] of ARMOR_NUMBERS) {
+            const at = AT.armor + piece * 10;
+            const prices = need(AT.armorPrices[Math.floor(piece / ROW)], 'no such row');
+            expect([
+                rom.word(prices + (piece % ROW) * 2),
+                rom.byte(at + 1),
+                rom.byte(at + 3),
+                rom.byte(at) & 0x1e,
+                rom.byte(at + 5),
+                rom.word(at + 7),
+            ]).toEqual([price, defense, magic, adds, wearers, guards]);
+        }
+        /* two bits for each of five abilities, into a list of how much */
+        const muchAt = 0xc04b79;
+        WEAPON_NUMBERS.forEach(([attack, adds, does], number) => {
+            const at = 0xd01000 + number * 12;
+            const [strength, others] = [rom.byte(at + 1), rom.byte(at + 2)];
+            const bits = [others, strength >> 6, strength >> 4, strength >> 2, strength];
+            expect(adds).toBe(bits.map(two => rom.byte(muchAt + (two & 3))).join(''));
+            expect([rom.byte(at + 8), rom.word(at + 9)]).toEqual([attack, does]);
+        });
+        const NO_PRICE = 0xffff;
+        GOOD_PRICES.forEach((price, good) =>
+            expect(rom.word(AT.goodPrices + good * 2)).toBe(price ?? NO_PRICE),
+        );
+        STOCKS.forEach(({ goods, armor }, list) => {
+            const at = (AT.stocks & 0xff0000) | rom.word(AT.stocks + list * 2);
+            const all = [...armor.map(piece => 123 + piece), ...goods.map(good => 186 + good)];
+            const has = Array.from({ length: all.length + 1 }, (_, i) => rom.byte(at + i));
+            expect(has.slice(-1)).toEqual([0xff]);
+            expect(sorted(has.slice(0, -1))).toEqual(sorted(all));
+        });
+        SPELLS.forEach(({ who, index, label }, i) => {
+            const nth = SPELLS.slice(0, i).filter(s => s.who === who && s.index === index).length;
+            const n = (index > 6 ? 36 : index * 6) + (who === 2 ? 3 : 0) + nth;
+            expect(SPELL_WORDS[i]?.slice(0, 2)).toEqual([label, rom.byte(0xd02adf + n * 64)]);
+        });
+    });
+
+    it('MANA-72: what an enemy may leave is what their cards say, from there and back', () => {
+        const { rom } = new Maps(read());
+        const left = [...TOLD_FOES.keys()].flatMap(kind =>
+            (dropsOf(rom, kind) ?? []).flatMap(({ itemId }) => itemId ?? []),
+        );
+        const told = [...ON_FOES.goods.map(goodId), ...ON_FOES.armor.map(armorId)];
+        expect([...new Set(left)].sort()).toEqual(told.sort());
+    });
+
+    it('MANA-78: everything Items may show has its own small picture, in colour', () => {
+        const pictures = itemPictures(new Maps(read()).rom);
+        expect(pictures.map(p => p.kind === 'image' && p.id).sort()).toEqual(
+            pack.catalogue.items.map(({ id }) => id).sort(),
+        );
+        const icons = new Set(pack.catalogue.items.map(({ icon }) => icon));
+        for (const picture of pictures) {
+            expect(isValidAssetOutput(picture)).toBe(true);
+            if (picture.kind !== 'image') continue;
+            expect(icons.has(picture.id)).toBe(true);
+            const drawn = Array.from({ length: 256 }, (_, i) => picture.pixels[i * 4 + 3]).filter(
+                Boolean,
+            );
+            expect(drawn.length, picture.id).toBeGreaterThan(40);
+            expect(drawn.length, picture.id).toBeLessThan(256);
+        }
+        /* a kind's nine share shapes, not one: a picture read from the wrong place is the same for all */
+        const looks = pictures.flatMap(p =>
+            p.kind === 'image' ? [Buffer.from(p.pixels).toString('hex')] : [],
+        );
+        expect(new Set(looks).size).toBeGreaterThan(120);
+    });
+
+    it(
+        'MANA-79: what tells that they have been to a place is moved there by something on its own maps, and nowhere else',
+        () => {
+            const events = new Events(new Maps(read()));
+            let asked = 0;
+            for (const { id } of GAZETTEER) {
+                const when = reachedWhen(id);
+                if (!when) continue;
+                /* each sign by itself, so one that nothing moves can't hide behind another */
+                for (const sign of 'any' in when ? when.any : [when]) {
+                    asked++;
+                    expect(events.placesThatTick(sign), `${id} ${JSON.stringify(sign)}`).toEqual([
+                        id,
+                    ]);
+                }
+            }
+            expect(asked).toBeGreaterThan(45);
+        },
+        ALL_MS,
+    );
+
+    it('MANA-80: who is said to save the game does, and nobody else but on the way through the Pure Land', () => {
+        /* “Save your game”, with a yes and a no */
+        const SAVE = 0x50;
+        const maps = new Maps(read());
+        const events = new Events(maps);
+        const found = new Set<string>();
+        for (const { id, parts } of GAZETTEER)
+            for (const { map } of parts.filter(part => part.map !== NO_LIST))
+                for (const event of events.comesTo(map, SAVE)) found.add(`${id} ${map} ${event}`);
+        const told = [...KEEPERS.filter(({ saves }) => saves), ...INNS].map(
+            ({ map, event }) => `${need(partOf(map), `${map}`).place} ${map} ${event}`,
+        );
+        const onTheWay = [...found].filter(line => line.startsWith('pure-land '));
+        expect(onTheWay).toHaveLength(3);
+        expect([...found].filter(line => !onTheWay.includes(line)).sort()).toEqual(told.sort());
+    });
+
+    it('MANA-75: a keeper’s mark is on the Map for as long as they are there and at work', () => {
+        const maps = new Maps(read());
+        const pins = GAZETTEER.flatMap(({ parts }) => parts)
+            .filter(({ map }) => map !== NO_LIST)
+            .flatMap(part => thingPins(maps, part));
+        for (const { id, isOpen } of STANDS)
+            expect(pins.find(pin => pin.id === id)?.hiddenWhen, id).toEqual(
+                isOpen && { not: isOpen },
+            );
+        expect(STANDS.filter(({ isOpen }) => isOpen).length).toBeGreaterThan(5);
+    });
+
+    it('MANA-76: the chests listed are those on the maps, by the same marks', () => {
+        const maps = new Maps(read());
+        const pins = GAZETTEER.flatMap(({ id, parts }) =>
+            parts
+                .filter(({ map }) => map !== NO_LIST)
+                .flatMap(part => thingPins(maps, part))
+                .flatMap(pin => (pin.category === 'chests' ? [{ place: id, ...pin }] : [])),
+        );
+        const listed = need(
+            pack.catalogue.collectibles.find(({ id }) => id === 'chests')?.entries,
+            'no list',
+        );
+        expect(listed.map(e => [e.locationId, e.pinId, e.collectedBy])).toEqual(
+            expect.arrayContaining(pins.map(p => [p.place, p.id, p.collectedBy])),
+        );
+        expect(listed).toHaveLength(pins.length);
     });
 });

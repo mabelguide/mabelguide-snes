@@ -3,6 +3,7 @@ import { need } from '../console/need.js';
 import type { Cartridge } from '../console/rom.js';
 import { foeKey, personKey, pictureId } from './actor-keys.js';
 import { ROM } from './addresses.js';
+import { isOver } from './been.js';
 import { FOE_NAMES } from './foe-names.js';
 import { BEEN_THERE_BY, DOUBLES, HOMES, ONLY_DURING, TOLD_FOES } from './foe-places.js';
 import { ELEMENTS, elementsIn, FOE_BYTES, OF_FOE, tipFor, weakTo } from './foe-tips.js';
@@ -13,6 +14,7 @@ import { PEOPLE_KINDS } from './people.js';
 import { spritePicture } from './sprites.js';
 import { STEPS } from './steps.js';
 import { nameIn } from './text.js';
+import { itemWith } from './things.js';
 
 /*
  * The list of enemies in Ref, from the player's cartridge: HP and the other numbers, what hurts each
@@ -53,14 +55,13 @@ export function dropsOf(rom: Cartridge, kind: number): ActorFacts['drops'] {
             orb === undefined
                 ? nameIn(rom, ROM.thingNames, THING_NAMES_FROM + number)
                 : `An orb for the ${orb}`;
-        return [{ item, chance }];
+        const itemId = itemWith(number);
+        return [{ item, ...(itemId === undefined ? {} : { itemId }), chance }];
     };
     const drops = [...drop('first', IN_64 - seldom), ...drop('second', seldom)];
     return drops.length > 0 ? drops : undefined;
 }
 
-const isOver = (id: string): Condition[] =>
-    STEPS.filter(step => step.id === id).flatMap(({ over }) => (over ? [within(over)] : []));
 /** Holds once something of the story was done that can't be done without having been there. */
 const beenTo = (place: string): Condition[] =>
     STEPS.filter(step => step.place === place || step.id === BEEN_THERE_BY[place]).flatMap(

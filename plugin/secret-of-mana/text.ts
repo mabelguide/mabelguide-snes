@@ -11,7 +11,9 @@ const LETTERS: ReadonlyMap<number, string> = new Map([
     ...letterRun(0x81, 'abcdefghijklmnopqrstuvwxyz'),
     ...letterRun(0x9b, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'),
     ...letterRun(0xb5, '0123456789'),
+    [0xc1, '/'],
     [0xc2, '’'],
+    [0xc6, '-'],
 ]);
 
 /** What the player calls somebody: undefined while they have no name yet, or none we can read. */
