@@ -93,6 +93,9 @@ describe.runIf(CARTRIDGE)('what hurts whom, on the real cartridge', () => {
                 weakTo: ['Your first sword', 'Arrows', 'Fire', 'Ice'],
                 immuneTo: ['Bombs'],
             });
+            /* the crow and its like in the dark world have one number of kind, and the game gives them two touches */
+            const touch = (key: string) => card(key).stats?.find(stat => stat.label === 'Damage by touch')?.value;
+            expect([touch('crow'), touch('dacto')]).toEqual(['½ heart in green clothes', '3 hearts in green clothes']);
             expect(card('beamos').immuneTo).toEqual(['Every weapon']);
         },
         LONG_MS,

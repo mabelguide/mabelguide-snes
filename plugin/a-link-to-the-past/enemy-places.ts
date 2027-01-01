@@ -1,6 +1,6 @@
 import type { Machine } from '../console/machine.js';
 import { ROM } from './addresses.js';
-import { ENEMIES, findEnemy, type Enemy, type Where } from './enemy-list.js';
+import { ENEMIES, findEnemy, isOneIn, type Enemy, type Where } from './enemy-list.js';
 import { areasOf, thingsIn, type Area } from './overworld.js';
 import { DARK } from './overworld-size.js';
 import { cornerOf, floorsOf } from './palace-floors.js';
@@ -59,7 +59,8 @@ export function roomsOf(machine: Machine): Room[] {
 }
 
 /* one that another makes, and no list has, lives where that other does */
-const madeBy = (kind: number) => ENEMIES.filter(e => e.look?.like === kind);
+const madeBy = (kind: number, where: Where) =>
+    ENEMIES.filter(e => e.look?.like === kind && isOneIn(e, where));
 const KINDS: ReadonlySet<number> = new Set(
     ENEMIES.flatMap(e => [...e.kinds, ...(e.look?.like === undefined ? [] : [e.look.like])]),
 );
@@ -69,7 +70,7 @@ function dwellers(kind: number, where: Where): Array<Pick<Home, 'enemy' | 'kind'
     const enemy = findEnemy(kind, where);
     return [
         ...(enemy ? [{ enemy, kind }] : []),
-        ...madeBy(kind).map(made => ({ enemy: made, kind: made.kinds[0] })),
+        ...madeBy(kind, where).map(made => ({ enemy: made, kind: made.kinds[0] })),
     ];
 }
 

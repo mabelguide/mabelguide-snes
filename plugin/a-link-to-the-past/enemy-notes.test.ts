@@ -22,7 +22,7 @@ const at = (address: number) => (((address >> 16) & 0x7f) << 15) | (address & 0x
 const word = (n: number) => [n & 0xff, n >> 8];
 const store = (offset: number) => [0x8f, ...word(offset & 0xffff), 0x7e | (offset >> 16)];
 const put = (offset: number, value: number) => [0xa9, value, ...store(offset)];
-const RAT = 0x6d;
+const POPO = 0x4e;
 const HARDHAT = 0x26;
 const THIEF = 0xc4;
 const DEADROCK = 0x27;
@@ -41,10 +41,10 @@ function cartridge(hurt: Hurt = {}): Uint8Array {
     const rom = fakeCartridge();
     const things = ROM.roomThings + 0x320;
     const [row, column] = [6, 20];
-    const kinds = [RAT, HARDHAT, THIEF, DEADROCK, KNIGHT];
+    const kinds = [POPO, HARDHAT, THIEF, DEADROCK, KNIGHT];
     rom.set([0, ...kinds.flatMap(kind => [row, column, kind]), 0xff], at(things));
     rom.set(word(things & 0xffff), at(ROM.roomThings + PALACE.basement.beside * 2));
-    rom.set([0, 3, 3, RAT, 0xff], at(things + 0x20));
+    rom.set([0, 3, 3, POPO, 0xff], at(things + 0x20));
     rom.set(word((things + 0x20) & 0xffff), at(ROM.roomThings + HOUSE.room * 2));
     const levels = Object.entries(hurt).flatMap(([kind, by]) =>
         by.flatMap((level, harm) => put(RAM.harmLevels + Number(kind) * CLASSES + harm, level)),
@@ -53,8 +53,8 @@ function cartridge(hurt: Hurt = {}): Uint8Array {
     for (let harm = 0; harm < CLASSES; harm++)
         for (let level = 0; level < LEVELS; level++)
             rom.set([harmAt(harm, level)], at(ROM.harms) + harm * LEVELS + level);
-    /* the rat's touch is the third, with other bits beside it: twelve eighths in the first clothes */
-    rom.set([0xf2], at(ROM.touches + RAT));
+    /* the Popo's touch is the third, with other bits beside it: twelve eighths in the first clothes */
+    rom.set([0xf2], at(ROM.touches + POPO));
     rom.set([0xf2], at(ROM.touches + HARDHAT));
     rom.set([12, 6, 3], at(ROM.harmsToHim + 2 * 3));
     return rom;
@@ -82,8 +82,8 @@ const byClass = (levels: Readonly<Record<number, number>>) =>
 
 describe('the card of an enemy', () => {
     it('ALTTP-91: what it can take, its touch and what hurts it are the cartridge’s own', () => {
-        expect(cardOf('rat', { [RAT]: byClass({ 1: 1, 6: 2, 8: 1, 11: 7 }) })).toMatchObject({
-            name: 'Rat',
+        expect(cardOf('popo', { [POPO]: byClass({ 1: 1, 6: 2, 8: 1, 11: 7 }) })).toMatchObject({
+            name: 'Popo',
             hp: 2,
             stats: [
                 { label: 'Hits from your first sword', value: '2' },
@@ -96,7 +96,7 @@ describe('the card of an enemy', () => {
 
     it('ALTTP-91: says “every weapon” only where it is so', () => {
         const all = new Array<number>(CLASSES).fill(7);
-        expect(cardOf('rat', { [RAT]: all }).weakTo).toEqual(['Every weapon']);
+        expect(cardOf('popo', { [POPO]: all }).weakTo).toEqual(['Every weapon']);
         expect(cardOf('thief').immuneTo).toEqual(['Every weapon']);
         /* a spell hurts this one, though nothing he carries in his hand does */
         expect(cardOf('deadrock', { [DEADROCK]: byClass({ 15: 7 }) }).immuneTo).toEqual([
@@ -124,14 +124,14 @@ describe('the card of an enemy', () => {
     });
 
     it('ALTTP-89: is named once he has been in a part of a room where it lives', () => {
-        const rat = cardOf('rat');
+        const popo = cardOf('popo');
         const { beside } = PALACE.basement;
         /* it stands in the top right quarter there, and in the top left one of the house */
-        expect(rat.filters?.area).toEqual([PALACE.id, 'under-roofs']);
-        expect(isNamed(rat, {})).toBe(false);
-        expect(isNamed(rat, { rooms: { [beside]: 0x8 } })).toBe(false);
-        expect(isNamed(rat, { rooms: { [beside]: 0x4 } })).toBe(true);
-        expect(isNamed(rat, { rooms: { [HOUSE.room]: 0x8 } })).toBe(true);
+        expect(popo.filters?.area).toEqual([PALACE.id, 'under-roofs']);
+        expect(isNamed(popo, {})).toBe(false);
+        expect(isNamed(popo, { rooms: { [beside]: 0x8 } })).toBe(false);
+        expect(isNamed(popo, { rooms: { [beside]: 0x4 } })).toBe(true);
+        expect(isNamed(popo, { rooms: { [HOUSE.room]: 0x8 } })).toBe(true);
     });
 
     it('ALTTP-80: is there for each boss too, with what it can take where one body has it', () => {
@@ -174,13 +174,13 @@ describe('the picture of an enemy', () => {
             at(ROUTINE.loadTiles),
         );
         const pictures = outputsOf(rom).flatMap(o => (o.kind === 'image' ? [o] : []));
-        const rat = need(
-            pictures.find(p => p.id === 'enemy-rat'),
-            'no picture of the rat',
+        const popo = need(
+            pictures.find(p => p.id === 'enemy-popo'),
+            'no picture of the popo',
         );
-        expect(rat).toMatchObject({ purpose: 'actor', width: 24, height: 16 });
+        expect(popo).toMatchObject({ purpose: 'actor', width: 24, height: 16 });
         const painted = Array.from({ length: 16 }, (_, y) =>
-            Array.from({ length: 24 }, (_, x) => (rat.pixels[(y * 24 + x) * 4 + 3] ? '#' : '.')).join(''),
+            Array.from({ length: 24 }, (_, x) => (popo.pixels[(y * 24 + x) * 4 + 3] ? '#' : '.')).join(''),
         );
         expect(painted[0]).toBe('........########........');
         /* turned over: its one point is on its right */
@@ -192,7 +192,7 @@ describe('the picture of an enemy', () => {
     it('ALTTP-92: is left out, card and all else kept, when nothing is drawn', () => {
         const rom = cartridge();
         expect(outputsOf(rom).filter(o => o.kind === 'image')).toEqual([]);
-        expect(cardOf('rat')).not.toHaveProperty('picture');
+        expect(cardOf('popo')).not.toHaveProperty('picture');
     });
 });
 

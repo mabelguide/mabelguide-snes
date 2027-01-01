@@ -19,8 +19,10 @@ export interface Enemy {
     readonly health: readonly number[];
     /** kinds the game uses for two enemies: which one it is goes by the room */
     readonly rooms?: { readonly in: readonly number[] } | { readonly notIn: readonly number[] };
-    /** kinds that are another enemy in the other world's open places */
+    /** kinds that are another enemy in the open of the dark world: that one, or the one everywhere else */
     readonly world?: 'light' | 'dark';
+    /** how hard its touch is, for one that the game gives another than its list of kinds has */
+    readonly touch?: number;
     /** the turn its picture is of, for one that isn't there to see at once */
     readonly look?: Look;
     /** it has no health to wear down: the first hit that harms it ends it */
@@ -45,7 +47,7 @@ type Row = readonly [
     kinds: Enemy['kinds'],
     health: Enemy['health'],
     tip: string,
-    more?: Pick<Enemy, 'rooms' | 'world' | 'look' | 'oneHit' | 'hasOwnRules'>,
+    more?: Pick<Enemy, 'rooms' | 'world' | 'touch' | 'look' | 'oneHit' | 'hasOwnRules'>,
 ];
 
 const SOLDIER = 'Come at him from the side or from behind: his blade stops yours.';
@@ -55,7 +57,8 @@ const FIRE_RUNS = 'Runs along the walls, and no blade or arrow hurts it. Wait fo
 const SOLDIERS: readonly Row[] = [
     ['soldier-green', 'Soldier, green', [0x42], [4], `Walks his round until he sees you. ${SOLDIER}`],
     ['soldier-knife', 'Soldier, with a knife', [0x4b], [4], 'The weakest of the guards. One good swing, or two from a new sword.'],
-    ['soldier-blue', 'Soldier, blue', [0x41], [6], `Quicker than the green ones once he has seen you. ${SOLDIER}`],
+    ['soldier-blue', 'Soldier, blue', [0x41], [6], `Quicker than the green ones once he has seen you. ${SOLDIER}`, { world: 'light' }],
+    ['taros', 'Taros, blue', [0x41], [6], 'The Dark World’s soldier. It charges once it has seen you: step aside and hit it from the side.', { world: 'dark' }],
     ['soldier-red', 'Soldier, with a spear', [0x43], [8], 'Charges from far off with his spear in front. Step out of his line and hit him from the side.'],
     ['archer', 'Archer', [0x46], [6], 'Shoots from where he stands, straight ahead. Come up beside him, not in front; your shield stops the arrows.'],
     ['archer-grass', 'Archer, in the grass', [0x47], [4], `${GRASS} Rush him between two arrows.`, { look: { turn: 66 } }],
@@ -73,10 +76,12 @@ const SOLDIERS: readonly Row[] = [
 ];
 
 const FIELD: readonly Row[] = [
-    ['crow', 'Crow', [0x00], [4, 8], 'Sits in a tree and dives at you as you walk by. Stand still and swing as it comes.'],
+    ['crow', 'Crow', [0x00], [4], 'Sits in a tree and dives at you as you walk by. Stand still and swing as it comes.', { world: 'light', touch: 1 }],
+    ['dacto', 'Dacto', [0x00], [8], 'Dives at you out of a tree like a crow, and hits much harder. Stand still and swing as it comes.', { world: 'dark', touch: 8 }],
     ['vulture', 'Vulture', [0x01], [6], 'Circles you, closer and closer. Keep still and strike as it comes round.'],
-    ['octorok', 'Octorok', [0x08], [2, 4], 'Spits stones straight ahead. Face it and your shield stops them.'],
-    ['octorok-four', 'Octorok, that turns', [0x0a], [2], 'Stops and spits stones to all four sides in turn. Go in just after one flies past.'],
+    ['octorok', 'Octorok', [0x08], [2], 'Spits stones straight ahead. Face it and your shield stops them.', { world: 'light', touch: 3 }],
+    ['slarok', 'Slarok', [0x08], [4], 'Spits stones straight ahead, as an Octorok does. Face it and your shield stops them.', { world: 'dark', touch: 5 }],
+    ['octorok-four', 'Octorok, that turns', [0x0a], [2], 'Stops and spits stones to all four sides in turn. Go in just after one flies past.', { touch: 3 }],
     ['octoballoon', 'Octoballoon', [0x0f], [2], 'It bursts when hit, and in a while by itself, into a ring of small ones. Hit it and step back.'],
     ['buzz-blob', 'Buzz Blob', [0x0d], [3], 'A blade on it gives you a shock. Stun it first, use arrows, or throw something at it.'],
     ['hoarder', 'Hoarder', [0x17, 0x3e], [2], 'Runs about under a bush or a stone. Lift that off it and it drops rupees as it flees.'],
@@ -85,11 +90,14 @@ const FIELD: readonly Row[] = [
     ['armos', 'Armos', [0x51], [8], 'A statue until you touch it, then it hops after you. Arrows are quick; or strike as it lands.'],
     ['crab', 'Sand crab', [0x58], [2], 'Fast to the sides and slow up and down. Come from above or below.'],
     ['geldman', 'Geldman', [0x4c], [4], 'Rises out of the sand beside you and sinks again. Wait for the sand to stir, and swing.', { look: { turn: 44, near: 40 } }],
-    ['zora', 'Zora', [0x55], [8], 'Comes up in deep water and spits fire at you, which a first shield doesn’t stop. Move on, or shoot it while it is up.', { look: { turn: 30, near: 40, state: 2 } }],
-    ['zora-walking', 'Zora, on land', [0x56], [8], 'Leaps out of the water and walks after you. Any weapon.', { look: { turn: 224, near: 10, like: 0x55 } }],
+    ['zora', 'Zora', [0x55], [8], 'Comes up in deep water and spits fire at you, which a first shield doesn’t stop. Move on, or shoot it while it is up.', { world: 'light', look: { turn: 30, near: 40, state: 2 } }],
+    ['ku', 'Ku', [0x55], [8], 'One eye in deep water, and fire at you from it, which a first shield doesn’t stop. Move on, or shoot it while it is up.', { world: 'dark', look: { turn: 30, near: 40, state: 2 } }],
+    ['zora-walking', 'Zora, on land', [0x56], [8], 'Leaps out of the water and walks after you. Any weapon.', { world: 'light', look: { turn: 224, near: 10, like: 0x55 } }],
+    ['ku-walking', 'Ku, on land', [0x56], [8], 'Comes out of the water after you. Any weapon.', { world: 'dark', look: { turn: 224, near: 10, like: 0x55 } }],
     ['tektite', 'Tektite', [0xc9], [8, 12], 'Leaps at you, or right over you. Move under it and strike as it comes down.'],
     ['deadrock', 'Deadrock', [0x27], [], 'Turns to stone as soon as it is hit, so weapons do nothing for long. Walk round it.'],
-    ['thief', 'Thief', [0xc4], [], 'Runs into you so that you drop rupees, bombs and arrows, and picks them up. Nothing hurts him: gather them before he does.'],
+    ['thief', 'Thief', [0xc4], [], 'Runs into you so that you drop rupees, bombs and arrows, and picks them up. Nothing hurts him: gather them before he does.', { world: 'light' }],
+    ['pikku', 'Pikku', [0xc4], [], 'A fox that bumps into you so that you drop rupees, bombs and arrows, and picks them up. Nothing hurts it: gather them first.', { world: 'dark' }],
     ['snapdragon', 'Snapdragon', [0x0e], [12], 'Hops slantwise, very fast, and bites hard. Let it come, and strike between two hops.'],
     ['ropa', 'Ropa', [0x22], [8], 'Hops towards you, now and then. Strike as it lands.'],
     ['pikit', 'Pikit', [0xaa], [12], 'Its tongue takes your shield if it isn’t the best there is. Keep to its side, or finish it from afar.'],
@@ -100,9 +108,9 @@ const FIELD: readonly Row[] = [
 ];
 
 const INDOORS: readonly Row[] = [
-    ['rat', 'Rat', [0x6d], [2], 'Any hit ends it. The one that gnaws in the dark runs out as you light the room.'],
+    ['rat', 'Rat', [0x6d], [2, 8], 'The early ones fall to any hit, later ones take more. The one that gnaws in the dark runs out as you light the room.'],
     ['rope', 'Rope', [0x6e], [4], 'A snake that darts at you once you are in line with it. Hit it as it comes.'],
-    ['keese', 'Keese', [0x6f], [1], 'Flutters off the wall as you come near. Anything at all ends it, even what you only throw to stun.'],
+    ['keese', 'Keese', [0x6f], [1, 4], 'Flutters off the wall as you come near. The early ones fall to anything at all, even what you only throw to stun; later ones take more.'],
     ['stalfos', 'Stalfos', [0xa7], [4], 'Hops back from your blade; the red ones throw a bone as they do. Drive it into a corner, or strike with something that flies.'],
     ['stalfos-yellow', 'Stalfos, yellow', [0x85], [8], 'Drops from above, throws its head at you and is gone. Keep away from where it lands, then see to the head.', { look: { turn: 1, state: 1 } }],
     ['stalfos-head', 'Stalfos’ head', [0x7c], [24], 'Flies after you in curves, slowly. Swing as it comes near, or leave the room.'],
@@ -160,8 +168,8 @@ export interface Where {
 }
 
 /** Whether the enemy of a kind is this one there. */
-const isOneIn = ({ rooms, world }: Enemy, { room, isDark }: Where): boolean => {
-    if (world) return room === undefined && (world === 'dark') === isDark;
+export const isOneIn = ({ rooms, world }: Enemy, { room, isDark }: Where): boolean => {
+    if (world) return (world === 'dark') === (room === undefined && isDark);
     if (!rooms) return true;
     if (room === undefined) return false;
     return 'in' in rooms ? rooms.in.includes(room) : !rooms.notIn.includes(room);

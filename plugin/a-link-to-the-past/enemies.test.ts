@@ -157,10 +157,19 @@ describe('who is near him', () => {
         expect(near([out])[0]?.label).toBe('Soldier, blue');
     });
 
-    it('ALTTP-85: is another where the two worlds have two of a kind', () => {
+    it('ALTTP-98: is another where the two worlds have two of a kind', () => {
         const one = [{ kind: 0x45, x: 592, y: 760, health: 8 }];
         expect(near(one, { area: 0x1b })[0]?.notes).toBe('soldier-hunting');
         expect(near(one, { area: 0x5b })[0]?.notes).toBe('taros-red');
+        const pairs = [[0x41, 'soldier-blue', 'taros'], [0x00, 'crow', 'dacto'], [0x08, 'octorok', 'slarok'],
+            [0x55, 'zora', 'ku'], [0xc4, 'thief', 'pikku']] as const;
+        for (const [kind, light, dark] of pairs) {
+            const two = [{ kind, x: 592, y: 760, health: 2 }];
+            expect([0x1b, 0x5b].map(area => near(two, { area })[0]?.notes)).toEqual([light, dark]);
+        }
+        /* under a roof it is the first, whichever world is over it */
+        const inside = { kind: BLUE_SOLDIER, x: column + 40, y: row + 40 };
+        expect(near([inside], { ...inRoom(0xf), area: 0x5b })[0]?.notes).toBe('soldier-blue');
     });
 });
 

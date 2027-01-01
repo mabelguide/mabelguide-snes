@@ -105,6 +105,7 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
   what ends it at once and what does nothing to it, each as the game's own hit has it, all from the player's cartridge, and how to fight it in our words.
 - **ALTTP-96** One that is still hidden, in the ground, the water or the grass, has no mark and isn't met by it.
 - **ALTTP-97** In a room with two levels, one on the other level than his is said to be above or below.
+- **ALTTP-98** A kind that is another enemy in the Dark World has that one's name, picture and numbers there.
 - **ALTTP-92** Each enemy has its picture, as the cartridge's own routine draws it, in the colours it has where it lives.
 
 ## The manual

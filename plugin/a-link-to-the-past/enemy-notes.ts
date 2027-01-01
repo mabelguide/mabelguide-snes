@@ -89,8 +89,8 @@ function hurtsOf(machine: Machine, { kinds, health, oneHit, hasOwnRules }: Enemy
 
 const either = (values: readonly (string | number)[]): string => [...new Set(values)].join(' or ');
 
-function statsOf(machine: Machine, { kinds, health }: Enemy, hits: readonly number[]) {
-    const touch = machine.read(ROM.touches + kinds[0]) & TOUCH;
+function statsOf(machine: Machine, { kinds, health, ...enemy }: Enemy, hits: readonly number[]) {
+    const touch = enemy.touch ?? machine.read(ROM.touches + kinds[0]) & TOUCH;
     const eighths = machine.read(ROM.harmsToHim + touch * ARMOURS);
     return [
         ...(health.length > 1 ? [{ label: 'Health', value: either(health) }] : []),

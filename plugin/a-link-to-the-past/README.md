@@ -65,7 +65,7 @@ named once you have met who or what it is about.
 
 Ref is a short manual in our own words: the story as far as you are, how to play, the moves you can make
 and their buttons, what each part of the screen says, who you have met, and what each
-thing you hold is for and where it is had, with a button that shows the place on the Map. It lists every enemy, 80 kinds,
+thing you hold is for and where it is had, with a button that shows the place on the Map. It lists every enemy, 86 of them,
 by the place it lives in: its picture, its health, how hard its touch hits, what hurts it and what doesn't, from your cartridge.
 
 Chat offers a boss's room its question, and others that fit where you are.
@@ -75,6 +75,7 @@ Chat offers a boss's room its question, and others that fit where you are.
 - **Not shown:** houses and caves have no map: the arrow waits at the door you went in by. The far corners
   (the Master Sword's grove, the Zoras' waterfall and under the bridge) have none either, and there the arrow goes.
 - **Not shown:** traps and machines aren't enemies here. Villagers who only talk have no mark, nor have a few ways in with nothing to find.
+- **Not shown:** on a Rat's or Keese's card, how hard its touch hits: both are stronger in the Dark World.
 - **Not shown:** a Gibo's health, and its core once it is thrown out: the mark is on the jelly. Nor the pieces knocked off a
   Hokku-Bokku, though they hurt.
 - **Not shown:** the last fight is never ticked: the game's save doesn't say it is won.
@@ -132,6 +133,8 @@ Chat offers a boss's room its question, and others that fit where you are.
   came out is never taken for an enemy. The red Goriya's fire, the red Stalfos' bone and what bosses send out didn't come
   there: those rows are from reading the code alone.
 - What hurts whom: the game's own routine for a hit, asked about every enemy and class of harm (2027-01-01), agrees.
+- Every kind that lives in both worlds was drawn in each (2027-01-01): seven are another enemy in the dark one, and have a card
+  of their own. Health and touch are what the game gives each as it wakes there.
 - **Not yet seen:** an enemy's health going down, or an enemy leaving the Map as it is beaten: no hit landed in that run.
 - **Not yet seen:** a whole game played beside the app, and any item but the lamp as it is picked up: the rest were in
   saves edited by hand.

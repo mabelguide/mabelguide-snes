@@ -35,20 +35,24 @@ const filesIn = (dir: string) =>
         .sort()
         .map(name => ({ name, ram: fs.readFileSync(path.join(dir, name)) }));
 
-/** The health the game itself gives one of a kind as it wakes where it lives. */
-function wakes(machine: Machine, { kind, at, x, y, enemy }: Home): number {
+/* how hard each one's touch is, as the game keeps it: the low half */
+const TOUCH_NOW = 0xcd2;
+
+/** The health the game itself gives one of a kind as it wakes where it lives, and how hard its touch is. */
+function wakes(machine: Machine, { kind, at, x, y, enemy }: Home, isDark: boolean): { health: number; touch: number } {
     const { wram } = machine;
     /* one that comes out of another, a hole say, has what the game's list gives its kind */
-    if (enemy.look?.like !== undefined) return machine.read(TABLES.healths + kind);
+    if (enemy.look?.like !== undefined)
+        return { health: machine.read(TABLES.healths + kind), touch: machine.read(TABLES.touches + kind) & 0x0f };
     wram.fill(0, 0, 0x2000);
     const isOpen = 'area' in at;
     wram[RAM.module] = isOpen ? 0x09 : 0x07;
     wram[RAM.indoors] = isOpen ? 0 : 1;
     if (isOpen) {
         wram[RAM.area] = at.area.index;
-        /* the game's own sign that he is in the dark world */
-        wram[0xfff] = (at.area.index & DARK) === 0 ? 0 : 1;
     } else wram.set([at.room.id & 0xff, at.room.id >> 8], RAM.room);
+    /* the game's own sign that he is in the dark world, which goes with him under a roof */
+    wram[0xfff] = isDark ? 1 : 0;
     wram[BEING.state] = 8;
     wram[BEING.kind] = kind;
     const [left, top] = [x - 8, y - 8];
@@ -57,7 +61,7 @@ function wakes(machine: Machine, { kind, at, x, y, enemy }: Home): number {
     wram[BEING.yLow] = top & 0xff;
     wram[BEING.yHigh] = top >> 8;
     machine.run(ROUTINE.oneBeing, { x: 0, bank: 6 });
-    return wram[BEING.health] ?? 0;
+    return { health: wram[BEING.health] ?? 0, touch: (wram[TOUCH_NOW] ?? 0) & 0x0f };
 }
 
 describe.runIf(CARTRIDGE)('the enemies of the real cartridge', () => {
@@ -79,15 +83,26 @@ describe.runIf(CARTRIDGE)('the enemies of the real cartridge', () => {
     );
 
     it(
-        'ALTTP-85, ALTTP-88: what each can take is what the game gives it, wherever it lives',
+        'ALTTP-85, ALTTP-88, ALTTP-98: what each can take is what the game gives it, wherever it lives',
         () => {
             const rom = realCartridge();
             const machine = new Machine(rom);
             const given = new Map<Enemy, Set<number>>();
+            const ways = worldDoorsOf(new Machine(rom), areasOf(rom, DARK)).map(d => d.into);
+            const isDark = ({ at }: Home) =>
+                'area' in at
+                    ? (at.area.index & DARK) !== 0
+                    : ways.some(({ room, palace }) => room === at.room.id || palace === at.room.palace?.number);
+            const touches = new Set<string>();
             const known = ENEMIES.filter(e => e.health.length > 0);
             for (const home of homesOf(rom, machine).filter(h => known.includes(h.enemy))) {
                 const all = given.get(home.enemy) ?? new Set<number>();
-                given.set(home.enemy, all.add(wakes(machine, home)));
+                const { health, touch } = wakes(machine, home, isDark(home));
+                given.set(home.enemy, all.add(health));
+                /* the card says no touch for one of two strengths */
+                const said = home.enemy.touch ?? machine.read(TABLES.touches + home.enemy.kinds[0]) & 0x0f;
+                if (home.enemy.health.length === 1 && touch !== said)
+                    touches.add(`${home.enemy.key}: ${touch}, and we say ${said}`);
             }
             /* the guard a villager calls, whom no list of places has: the game's code gives him 4 */
             given.get(need(ENEMIES.find(e => e.key === 'soldier-hunting'), 'no guard'))?.add(4);
@@ -96,6 +111,7 @@ describe.runIf(CARTRIDGE)('the enemies of the real cartridge', () => {
                 .map(e => [e.key, said(e.health), said(given.get(e) ?? [])])
                 .filter(([, ours, its]) => ours !== its);
             expect(wrong).toEqual([]);
+            expect([...touches]).toEqual([]);
             for (const { name, kind, health } of BOSSES)
                 if (health !== undefined) expect(machine.read(TABLES.healths + kind), name).toBe(health);
         },
