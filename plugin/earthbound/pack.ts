@@ -16,6 +16,8 @@ import { MANUAL, REFERENCE } from './manual.js';
 import { STORY_SET } from './marks.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS } from './places.js';
+import { PRESENTS_LIST } from './presents-list.js';
+import { PRESENTS_OPENED } from './presents.js';
 import { PEOPLE } from './save.js';
 import { LEADER, personCounter, STORED_SET, thingsSet } from './source.js';
 
@@ -25,13 +27,16 @@ const catalogue: Catalogue = {
     items: ITEMS,
     counters: HELD_COUNTERS,
     flagSets: [STORY_SET, STORED_SET, MET_SET, ...PEOPLE.map((_, i) => thingsSet(i + 1))],
-    counterRow: [{ kind: 'count', counter: 'money' }],
+    counterRow: [
+        { kind: 'count', counter: 'money' },
+        { kind: 'count', counter: PRESENTS_OPENED },
+    ],
     inventoryLayouts: HELD_LAYOUTS,
     ...GUIDE,
     reference: REFERENCE,
     manual: MANUAL,
     conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS },
-    collectibles: [],
+    collectibles: [PRESENTS_LIST],
     actorNotes: { file: FOE_NOTES_FILE, reference: FOES_REFERENCE },
     chips: [],
     pinRules: [],

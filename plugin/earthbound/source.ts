@@ -28,6 +28,7 @@ import {
 } from './places.js';
 import { isBegun, PEOPLE, readSave, WORN_PLACES, type Save, type WornPlace } from './save.js';
 import { SECTORS_ACROSS, SHEET_PX } from './sheet.js';
+import { PRESENT_MARKS, PRESENTS_OPENED } from './presents.js';
 import { THING_NAMES } from './things.js';
 
 /*
@@ -45,15 +46,18 @@ const FRAMES_ROUND = 256;
 /* what the game has in a word that stands for nothing */
 const NONE = 0xffff;
 
-export const PERSON_KEYS = ['level', 'hp', 'maxHp', 'pp', 'maxPp'] as const;
+export const PERSON_KEYS = ['level', 'experience', 'hp', 'maxHp', 'pp', 'maxPp'] as const;
 /** A person's own counter: a counter has one label, and it says whose it is. */
 export const personCounter = (who: number, key: (typeof PERSON_KEYS)[number] | WornPlace): string =>
     `person${who}_${key}`;
 /** Which of the four is led, by number: the first who walks. */
 export const LEADER = 'leader';
+/** How many things they carry, of the most there is room for. */
+export const carriedCounter = (who: number): string => `person${who}_carried`;
 /** Which things a person carries, a bit for each by its number. */
 export const thingsSet = (who: number): string => `things${who}`;
 export const STORED_SET = 'stored';
+export const STORED_COUNT = 'storedCount';
 /** Whether what they carry is all of it known. */
 export const THINGS_READ = 'thingsRead';
 
@@ -131,15 +135,22 @@ function bitsOf(numbers: readonly number[]): number[] {
     return bytes;
 }
 
-function countersOf({ party, money, bank }: Save, tracked: Tracked): Record<string, number> {
+const isMade = (story: readonly number[], mark: number): boolean =>
+    (((story[(mark - 1) >> 3] ?? 0) >> ((mark - 1) & 7)) & 1) === 1;
+
+function countersOf({ party, money, bank, stored, story }: Save, tracked: Tracked): Record<string, number> {
     const counters: Record<string, number> = {};
     if (tracked.has('money')) Object.assign(counters, { money, bank });
+    if (tracked.has('story'))
+        counters[PRESENTS_OPENED] = PRESENT_MARKS.filter(mark => isMade(story, mark)).length;
+    if (tracked.has('stored')) counters[STORED_COUNT] = stored.length;
     const [first] = party;
     if (tracked.has('party') && first) counters[LEADER] = first.who;
     for (const member of party) {
         if (tracked.has('party'))
             for (const key of PERSON_KEYS) counters[personCounter(member.who, key)] = member[key];
         if (!tracked.has('things')) continue;
+        counters[carriedCounter(member.who)] = member.things.length;
         for (const place of WORN_PLACES) {
             const thing = member.worn[place];
             if (thing !== undefined) counters[personCounter(member.who, place)] = thing;

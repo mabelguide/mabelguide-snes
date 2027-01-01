@@ -1,6 +1,8 @@
 import type { Condition, ReferenceEntry, ReferenceSection } from '@mabelguide/sdk';
+import { need } from '../console/need.js';
 import { figureId } from './figures.js';
 import { everHappened } from './guide.js';
+import { PEOPLE } from './save.js';
 
 /*
  * Who is who, in our own words. Somebody waits until the save says he has met them, and what is
@@ -222,10 +224,34 @@ const CAST: readonly Person[] = [
     },
 ];
 
-const entryOf = ({ id, name, text, figure, from }: Person): ReferenceEntry => {
+/** Null for who is at home with him as it begins. */
+function metWhen({ from }: Person): Condition | null {
     const marks = from === undefined ? [] : [from].flat();
     const [only, ...more] = marks.map(everHappened);
-    const met: Condition | undefined = more.length > 0 ? { any: marks.map(everHappened) } : only;
+    return more.length > 0 ? { any: marks.map(everHappened) } : (only ?? null);
+}
+
+/** Once one of the four is in the story, by their number: null for him. */
+export const metFriend = (who: number): Condition | null =>
+    metWhen(
+        need(
+            CAST.find(({ name }) => name === PEOPLE[who - 1]),
+            `nobody is ${who}`,
+        ),
+    );
+
+/** Once he has met somebody of the page, by their id there. */
+export const metSomebody = (who: string): Condition | null =>
+    metWhen(
+        need(
+            CAST.find(({ id }) => id === who),
+            `nobody is ${who}`,
+        ),
+    );
+
+const entryOf = (person: Person): ReferenceEntry => {
+    const { id, name, text, figure } = person;
+    const met = metWhen(person);
     return {
         id: `who-${id}`,
         title: name,
@@ -240,6 +266,20 @@ export const WHO_IS_WHO: ReferenceSection = {
     title: 'Who is who',
     entries: CAST.map(entryOf),
 };
+
+/* he himself is the arrow, and of the small people of one name a village is full */
+const NOT_MARKED = new Set(['ness', 'saturn']);
+/** Who somebody on the Map is, by what they look like. */
+export const CAST_BY_FIGURE: ReadonlyMap<
+    number,
+    { readonly name: string; readonly met: Condition | null }
+> = new Map(
+    CAST.filter(({ id }) => !NOT_MARKED.has(id)).flatMap(person =>
+        person.figure === undefined
+            ? []
+            : [[person.figure, { name: person.name, met: metWhen(person) }] as const],
+    ),
+);
 
 /** Every figure the page shows, by the game's number. */
 export const CAST_FIGURES: readonly number[] = CAST.flatMap(({ figure }) => figure ?? []);

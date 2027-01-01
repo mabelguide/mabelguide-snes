@@ -11,6 +11,8 @@ export const PIN_CATEGORIES = {
     sanctuaries: 'sanctuaries',
     bosses: 'bosses',
     fights: 'fights',
+    gives: 'gives',
+    people: 'people',
 } as const;
 
 export const CATEGORY_LIST: PinCategory[] = [
@@ -49,4 +51,12 @@ export const CATEGORY_LIST: PinCategory[] = [
         icon: 'enemy',
         doneWord: 'Beaten',
     },
+    {
+        id: PIN_CATEGORIES.gives,
+        label: 'Something for you',
+        shownByDefault: true,
+        icon: 'npc',
+        doneWord: 'Collected',
+    },
+    { id: PIN_CATEGORIES.people, label: 'People you know', shownByDefault: true, icon: 'npc' },
 ];

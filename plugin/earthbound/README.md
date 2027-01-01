@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side) | ref (6), wayfind UI |
+| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (7), wayfind UI |
 
-**3 stars: 62%**
+**3.5 stars: 72%**
 
-Map 18 of 29, Items 3 of 8, Missions 2 of 7, Manual 13 of 14, Chat 0 of 3
+Map 19 of 29, Items 6 of 9, Missions 4 of 7, Manual 13 of 14, Chat 0 of 3
 
-Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); The game's own pictures (The game lists what you carry by name, and has no picture of any of it); Timeline or best results (The game has no timetable, and no table of best results)
+Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); Timeline or best results (The game has no timetable, and no table of best results)
 
 <!-- mabel:game-support:end -->
 
@@ -53,6 +53,8 @@ No player's guide was read: the steps are written from which script on the cartr
   Where that is kept is from ebsrc and decompbound, which agree.
 - **Pins:** ways out, presents (what is in one waits for a tap), telephones, shops with what they sell and for how much, healers, cash
   machines, the eight Sanctuaries, and where Next is done. Ordinary houses are a kind of their own, off at first.
+- **People:** somebody he has met, by name, where they are at that point of the story, by the game's own marks for who is there. Who has something
+  for him has a mark of its own, without saying who, until it is given.
 - **Enemies:** those on the screen with him, where the game has them; in a fight, those who are in it, with the HP each has left. The game
   makes wild enemies just out of sight, and those aren't told. Who stands and fights has a mark once one has been met, and bosses as he comes
   before them. An enemy's number is written at two places in the whole cartridge, as a figure is made and as a wild enemy is put in
@@ -64,19 +66,22 @@ No player's guide was read: the steps are written from which script on the cartr
 ## Vitals, Inventory, Missions & Reference
 
 HP of whoever is led, at the top. Then money on hand and each of the four while they walk with him: level, HP, PP, what they wear and what they
-carry, by the game's names; then the bank and what is with Escargo Express.
+carry, by the game's names; then the bank and what is with Escargo Express. Each thing opens what it does, where it is had as far as he has been,
+and the Map on a present with it, on who gives it or on who sells it.
 
 **HP in a fight.** The meter rolls. The game keeps two numbers for each person: the one the meter shows, and the one it rolls to. The
 one shown is the one read here, so Mabel's number rolls with the screen's: 260 down to 227 in two seconds, after a bite in a run.
 
-Missions is the story in 8 chapters of short steps, with the eight melodies under Side Quests. Ref is a manual in our own words: how
+Missions is the story in 8 chapters of short steps, with the eight melodies under Side Quests and all the presents in a list by town. Ref is a manual in our own words: how
 things stood, the story as far as he is, how to play, each move and PSI with its buttons and levels, a fight's screen with its parts
 numbered, who is who with the game's own figures, and every enemy.
 
 ## Limitations
 
 - **Not shown:** two things alike in one person's bag show as one.
-- **Not shown:** people on the Map, ills, the names the player gave, and pictures of things: the game has none.
+- **Not shown:** ills, the names the player gave, and how much experience is missing for the next level: the game's table of it stays in the cartridge.
+- **Not shown:** pictures of things. The game lists them by name, and a thing's record holds no picture; six of them stand somewhere as a figure.
+- **Not shown:** of who gives a thing, somebody who phones or comes by themselves has no mark: they stand nowhere.
 - **Not shown:** at the very end the game doesn't save, so the last step never ticks.
 - **Can be wrong:** 28 of the 2,560 squares the sheet is divided into hold pieces of more than one room of the same place. There the
   Map can show the room beside the one he is in.
@@ -128,7 +133,7 @@ and tried in the emulator's core before, and followed blind. The saves are playe
 |---|---|---|
 | `place` | all | A shop, the desert, a mine, the last cave, and at home his room, upstairs and downstairs; the title, the list of saves and naming told as no play; a fight kept its place |
 | `position` | `first`, `third`, `new` | Walks in the shop and out of it, in the mine and through the house, the arrow where he stands on the built map, facing his way |
-| `party` | all | Who, level, HP and PP with the most of each, for three, four and one, as the Status pages have them. In a fight PP went from 80 to 70 and HP from 260 to 227, rolling as the meter did |
+| `party` | all | Who, level, HP and PP with the most of each, for three, four and one, as the Status pages have them. In a fight PP went from 80 to 70 and HP from 260 to 227, rolling as the meter did. Experience: what the game's own table asks for the next level, less it, is the Status pages' number for all four of `second` |
 | `money` | `first`, `third`, `new` | $782 on hand and $17777 in the bank, as the cash machine said; $100 taken out; $18 paid at a door. After a won fight the bank read $304 more, which no screen showed |
 | `things` | all | Every bag and all that is worn, for all of them; a Bicycle and a Croissant more in the bag |
 | `stored` | `first` | The 13 things of Escargo Express's own list; the Bicycle gone from it once ordered |

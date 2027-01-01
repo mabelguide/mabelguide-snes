@@ -13,6 +13,7 @@ export interface Member {
     /** 1 to 4 */
     readonly who: number;
     readonly level: number;
+    readonly experience: number;
     /** as the meter shows them: they roll towards what is left after a blow */
     readonly hp: number;
     readonly maxHp: number;
@@ -48,6 +49,7 @@ function memberOf(save: Bytes, who: number): Member {
     return {
         who,
         level: save.readUInt8(at + PERSON.level),
+        experience: save.readUInt32LE(at + PERSON.experience),
         hp: word(PERSON.hp),
         maxHp: word(PERSON.maxHp),
         pp: word(PERSON.pp),

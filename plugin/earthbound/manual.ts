@@ -6,6 +6,7 @@ import { HOW_TO_PLAY } from './how-to.js';
 import { ALL_HEARD } from './melodies.js';
 import { MOVES } from './moves.js';
 import { ON_SCREEN } from './on-screen.js';
+import { THINGS } from './thing-reference.js';
 
 /*
  * A short manual in our own words: how things stood, the story as far as he is, how to play, and
@@ -141,13 +142,14 @@ const SO_FAR: ReferenceSection = {
     ],
 };
 
-export const REFERENCE: ReferenceSection[] = [BACKSTORY, SO_FAR, HOW_TO_PLAY, MOVES, WHO_IS_WHO];
+export const REFERENCE: ReferenceSection[] = [BACKSTORY, SO_FAR, HOW_TO_PLAY, MOVES, THINGS, WHO_IS_WHO];
 
 export const MANUAL: Manual = {
     sections: [
         { id: 'story', title: 'Story', kind: 'story', ref: BACKSTORY.id, soFar: SO_FAR.id },
         { id: 'play', title: 'How to play', kind: 'people', ref: HOW_TO_PLAY.id },
         { id: 'can', title: 'Moves', kind: 'people', ref: MOVES.id },
+        { id: 'things', title: 'Things', kind: 'items', ref: THINGS.id },
         ON_SCREEN,
         { id: 'who', title: 'People', kind: 'people', ref: WHO_IS_WHO.id },
         { id: 'foes', title: 'Enemies', kind: 'bestiary', ref: FOES_REFERENCE.id },

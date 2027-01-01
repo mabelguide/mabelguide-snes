@@ -94,3 +94,17 @@ own words, and nothing told before he comes to it.
 - **EB-63** The moves say what each can do and with which buttons. A PSI is told once its learner's level has it, with the levels its
   strengths come at, which are the cartridge's. What only one of them can do waits until they are with him.
 - **EB-64** What is on the screen is a fight drawn from the player's cartridge with the game's own tiles, numbered, with a line for each part.
+
+## What he carries, and where it is had
+
+- **EB-70** Every thing of the game has a line of our own on what it does, in Ref and behind its name in the Inventory. How strong the gear is and how
+  much food gives back is told by order and by band, never by the cartridge's numbers. Who alone can use it is named once they are in the story.
+- **EB-71** Where a thing is had is told a town at a time once he has been there: in a present, sold, or from somebody, who waits for the story to
+  be far enough. A thing itself is told once he has one, or has been where it is had.
+- **EB-72** "Show on map" opens a present with it that is still shut, else who gives it and hasn't yet, else who sells it furthest along.
+- **EB-73** Every present is in a list by town, ticked by its own mark in the save. A town's wait until he has been there.
+- **EB-74** How many things each carries of the fourteen there is room for, how many are with Escargo Express, and how many presents are opened
+  are counted from the save. So is each one's experience, which fits their level by the cartridge's own table.
+- **EB-75** Somebody he has met is on the Map by name, where they are at that point of the story.
+- **EB-76** Who has something for him is marked once he has been where they are, without saying who, and ticked as it is given.
+- **EB-77** A step says what the game asks for there, where its scripts do.

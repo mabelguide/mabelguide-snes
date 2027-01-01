@@ -4,6 +4,7 @@ import {
     resolveNamedConditions,
     spoilerView,
     type GameState,
+    type ReferenceEntry,
 } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
@@ -28,6 +29,19 @@ const section = (id: string) =>
         `no section ${id}`,
     );
 /** What a page names, by id, to somebody who asks to see only what they have found. */
+/** An entry with only the rows that are told by then. */
+const withoutHidden = (entry: ReferenceEntry, state: GameState): ReferenceEntry => ({
+    ...entry,
+    ...(entry.rows
+        ? {
+              rows: entry.rows.filter(
+                  ({ revealWhen }) =>
+                      !revealWhen ||
+                      evaluate(revealWhen, state, createEvaluationContext(catalogue, state)) === 'met',
+              ),
+          }
+        : {}),
+});
 const toldIn = (id: string, state: GameState): string[] => {
     const context = createEvaluationContext(catalogue, state);
     return section(id)
@@ -50,6 +64,7 @@ describe('the Manual', () => {
             ['Story', 'story'],
             ['How to play', 'people'],
             ['Moves', 'people'],
+            ['Things', 'items'],
             ['On screen', 'onScreen'],
             ['People', 'people'],
             ['Enemies', 'bestiary'],
@@ -144,7 +159,7 @@ describe('a friend’s name', () => {
             const known = toldIn('who-is-who', state);
             for (const { id, entries } of catalogue.reference) {
                 const shown = toldIn(id, state);
-                const text = JSON.stringify(entries.filter(e => shown.includes(e.id)));
+                const text = JSON.stringify(entries.filter(e => shown.includes(e.id)).map(e => withoutHidden(e, state)));
                 for (const [who, name] of friends) {
                     if (known.includes(who)) continue;
                     asked++;

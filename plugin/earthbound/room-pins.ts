@@ -1,6 +1,7 @@
-import type { MapLandmark } from '@mabelguide/sdk';
+import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import { ROM } from './addresses.js';
 import { findBoss, metBoss } from './bosses.js';
+import { CAST_BY_FIGURE } from './cast.js';
 import { findFight } from './fights.js';
 import { foeName, FOES, isMet } from './foes.js';
 import type { Floor, Gazetteer } from './gazetteer.js';
@@ -11,6 +12,8 @@ import type { Door, Held, Person } from './people.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { toWorld } from './places.js';
 import { GOALS } from './steps.js';
+import { GIVERS } from './thing-places.js';
+import { givesWhenByMarks } from './thing-reference.js';
 import { THING_NAMES } from './things.js';
 
 /* What a floor's map marks: the ways out of it, its presents, and who and what helps him there. */
@@ -57,11 +60,14 @@ const presentLabel = (looks: number): string => {
     return CASKETS.includes(looks) ? 'Casket' : 'Present';
 };
 
-/** Somebody who comes or goes with the story isn't there the rest of the time. */
-const awayWhen = ({ thereWhen }: Person): Pick<MapLandmark, 'hiddenWhen'> =>
-    thereWhen === null
-        ? {}
-        : { hiddenWhen: holdsWhen({ ...thereWhen, isMade: !thereWhen.isMade }) };
+const not = (condition: Condition): Condition => ({ not: condition });
+/* somebody who comes or goes with the story isn't there the rest of the time */
+const goneWhen = ({ thereWhen }: Person): Condition[] =>
+    thereWhen === null ? [] : [holdsWhen({ ...thereWhen, isMade: !thereWhen.isMade })];
+const awayWhen = (person: Person): Pick<MapLandmark, 'hiddenWhen'> => {
+    const [gone] = goneWhen(person);
+    return gone ? { hiddenWhen: gone } : {};
+};
 
 const THINGS_A_SHOP = 7;
 const THING_BYTES = 39;
@@ -220,10 +226,60 @@ function fightPins({ people }: Floor): MapLandmark[] {
     });
 }
 
+/** Who has something for him, once he has been there: ticked when it is given. */
+function givesPins({ people }: Floor): MapLandmark[] {
+    return people.flatMap(person => {
+        const gifts = GIVERS.filter(({ id }) => id === person.id);
+        const [first] = gifts;
+        if (!first) return [];
+        const given = gifts.flatMap(({ givenMark }) => givenMark ?? []).map(happened);
+        const isTicked = given.length === gifts.length;
+        return [
+            {
+                id: `gives-${person.id}`,
+                label: 'Has something for you',
+                world: toWorld(person.x, person.y),
+                kind: 'npc' as const,
+                category: PIN_CATEGORIES.gives,
+                holds: gifts.map(({ thing }) => heldName({ kind: 'thing', thing })).join(', '),
+                hiddenWhen: { any: [{ not: givesWhenByMarks(first) }, ...goneWhen(person)] },
+                ...(isTicked ? { collectedBy: { all: given } } : {}),
+            },
+        ];
+    });
+}
+
+/** Those he knows by name, where they are at this point of the story. */
+function knownPins({ people }: Floor): MapLandmark[] {
+    return people.flatMap(person => {
+        const known = CAST_BY_FIGURE.get(person.looks);
+        if (!known || person.present || findFight(person.id)) return [];
+        /* who has something for him is marked for that until it is given */
+        const gifts = GIVERS.filter(({ id }) => id === person.id);
+        const waits = gifts.flatMap(({ givenMark }) => givenMark ?? []).map(happened);
+        if (gifts.length > waits.length) return [];
+        const unmet: Condition[] = known.met ? [{ not: known.met }] : [];
+        const hidden = [...unmet, ...goneWhen(person), ...waits.map(not)];
+        return [
+            {
+                id: `who-${person.id}`,
+                label: known.name,
+                world: toWorld(person.x, person.y),
+                kind: 'npc' as const,
+                category: PIN_CATEGORIES.people,
+                ...(hidden.length > 0 ? { hiddenWhen: { any: hidden } } : {}),
+                ...(known.met ? { revealWhen: known.met } : {}),
+            },
+        ];
+    });
+}
+
 export const pinsOf = (gazetteer: Gazetteer, floor: Floor): MapLandmark[] => [
     ...exitPins(gazetteer, floor),
     ...sanctuaryPins(gazetteer, floor),
     ...goalPins(floor),
     ...fightPins(floor),
+    ...givesPins(floor),
+    ...knownPins(floor),
     ...floor.people.flatMap(person => personPin(gazetteer, person) ?? []),
 ];

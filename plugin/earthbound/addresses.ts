@@ -150,6 +150,8 @@ export const SAVE_BYTES = SAVE.story + STORY_BYTES;
 export const PERSON = {
     bytes: 0x5f,
     level: 0x05,
+    /** four bytes: all the experience there is */
+    experience: 0x06,
     maxHp: 0x0a,
     maxPp: 0x0c,
     things: 0x23,

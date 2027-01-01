@@ -57,6 +57,11 @@ const stepBy = (id: string): Step => {
 };
 /** Holds once a step is behind him: for what is told only afterwards. */
 export const isPast = (id: Step['id']): Condition => ({ ref: overName(stepBy(id)) });
+/** The same for a mark on the Map, which can't use the catalogue's names for conditions. */
+export const isPastByMarks = (id: Step['id']): Condition => {
+    const step = stepBy(id);
+    return { any: [...marksOf([step]), ...laterMarks(STEPS.slice(STEPS.indexOf(step) + 1))] };
+};
 /**
  * The marks of steps that the game's own scripts take back: cartridge.test.ts holds the list. Every
  * other one is there for good, and alone says whether it happened.
@@ -112,6 +117,7 @@ const walkthrough: Walkthrough = {
                     text: step.text,
                     locationId: step.place,
                     ...(step.pin === undefined ? {} : { pinId: step.pin }),
+                    ...(step.needs ? { needs: step.needs.map(thing => `thing_${thing}`) } : {}),
                     ...(done ? { done } : {}),
                     ...(told ? { revealWhen: told } : {}),
                 };

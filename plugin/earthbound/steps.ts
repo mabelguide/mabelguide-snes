@@ -19,6 +19,8 @@ export interface Step {
     readonly waitsFor?: ReadonlyArray<Step['id']>;
     /** None for the last, which the game never saves. */
     readonly over: readonly number[];
+    /** The things the game asks for there, by number. */
+    readonly needs?: readonly number[];
 }
 
 export interface Chapter {
@@ -79,6 +81,7 @@ const FIRST: readonly Chapter[] = [
                 place: 'place-8',
                 pin: 'sanctuary-1',
                 over: [182],
+                needs: [170],
             },
             {
                 id: 'step-police',
@@ -115,6 +118,7 @@ const FIRST: readonly Chapter[] = [
                 text: 'Peaceful Rest Valley is long: carry food. Go through the village on the far side and the cave beyond it. Whoever you find gives you a badge to keep on you.',
                 place: 'place-204',
                 pin: 'goal-437',
+                needs: [184],
                 over: [86],
             },
             {
@@ -131,6 +135,7 @@ const FIRST: readonly Chapter[] = [
                 text: 'She fights beside you from now on. She starts weak, so buy her a pan and stay near the village for a while.',
                 place: 'place-204',
                 over: [13],
+                needs: [171],
             },
             {
                 id: 'step-lilliput',
@@ -146,6 +151,7 @@ const FIRST: readonly Chapter[] = [
                 text: 'See her parents, then the boss of Burglin Park: he gives you a wad of bills. At the Chaos Theater watch the show, go behind the stage, and take the money to the owner upstairs.',
                 place: 'place-168',
                 over: [309],
+                needs: [125, 180],
             },
             {
                 id: 'step-bus',
@@ -175,6 +181,7 @@ const FIRST: readonly Chapter[] = [
                 place: 'place-167',
                 pin: 'goal-609',
                 over: [22],
+                needs: [205],
             },
             {
                 id: 'step-lake',
@@ -183,6 +190,7 @@ const FIRST: readonly Chapter[] = [
                 place: 'place-104',
                 pin: 'goal-630',
                 over: [129],
+                needs: [104],
             },
             {
                 id: 'step-lab',
@@ -197,6 +205,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'Fly to the voice that called',
                 text: 'Take the round machine in the laboratory. Once down, open the locked door with the machine from the school.',
                 place: 'place-185',
+                needs: [172],
                 over: [14],
             },
             {
@@ -212,6 +221,7 @@ const FIRST: readonly Chapter[] = [
                 text: 'A phone call and a delivery bring you Zombie paper. Use it inside the circus tent, then sleep a night at the hotel.',
                 place: 'place-200',
                 over: [300],
+                needs: [174],
             },
             {
                 id: 'step-graves',
@@ -242,6 +252,7 @@ const FIRST: readonly Chapter[] = [
                 place: 'place-226',
                 pin: 'goal-697',
                 over: [71],
+                needs: [105],
             },
             {
                 id: 'step-milky',
@@ -288,6 +299,7 @@ const SECOND: readonly Chapter[] = [
                 text: 'The band plays in Fourside now, at the Topolla Theater, and owes even more. See the show, then offer the owner your find.',
                 place: 'place-186',
                 over: [146],
+                needs: [182],
             },
             {
                 id: 'step-store',
@@ -328,6 +340,7 @@ const SECOND: readonly Chapter[] = [
                 place: 'place-83',
                 pin: 'goal-871',
                 over: [141],
+                needs: [139],
             },
             {
                 id: 'step-top',
@@ -382,6 +395,7 @@ const SECOND: readonly Chapter[] = [
                 pin: 'goal-1038',
                 /* the man’s copy of it, which he gives whoever speaks to him; and the wall itself, read with the prince there */
                 over: [343],
+                needs: [208],
                 also: [148],
             },
             {
@@ -391,6 +405,7 @@ const SECOND: readonly Chapter[] = [
                 place: 'place-32',
                 pin: 'sanctuary-5',
                 over: [186],
+                needs: [183],
             },
             {
                 id: 'step-pink',
@@ -399,6 +414,7 @@ const SECOND: readonly Chapter[] = [
                 place: 'place-75',
                 pin: 'sanctuary-6',
                 over: [187],
+                needs: [253],
             },
             {
                 id: 'step-sail',
@@ -437,6 +453,7 @@ const SECOND: readonly Chapter[] = [
                 place: 'place-216',
                 pin: 'goal-1196',
                 /* up there; then, once he is stuck, the second in its stead */
+                needs: [192],
                 over: [756, 274],
             },
             {
@@ -453,6 +470,7 @@ const SECOND: readonly Chapter[] = [
                 text: 'Use the Hawk eye as soon as it is dark. The deep water hurts: go from shore to shore, and buy what you need from the doctor and the monkeys.',
                 place: 'place-51',
                 over: [288],
+                needs: [175],
             },
             {
                 id: 'step-barf',
@@ -476,6 +494,7 @@ const SECOND: readonly Chapter[] = [
                 text: 'The mouse in the laboratory in the snow has what takes the iron statue away. The base below is a maze with strong guards. Very rarely one of them leaves the Sword of kings, which is had nowhere else. They are all gone once the one in charge falls, so try for it first. That one heals itself: hit hard and fast.',
                 place: 'place-219',
                 pin: 'goal-672',
+                needs: [210],
                 over: [70],
             },
             {
@@ -485,6 +504,7 @@ const SECOND: readonly Chapter[] = [
                 place: 'place-242',
                 pin: 'goal-1258',
                 over: [153],
+                needs: [164],
             },
             {
                 id: 'step-lumine',
@@ -540,6 +560,7 @@ const SECOND: readonly Chapter[] = [
                 pin: 'goal-728',
                 /* set down there; that goes with the next step's own mark */
                 over: [332],
+                needs: [193],
             },
             {
                 id: 'step-distorter',

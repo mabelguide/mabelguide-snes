@@ -221,6 +221,7 @@ describe('what he has', () => {
         });
         game.person(2, { level: 50, hp: 9, maxHp: 9, pp: 9, maxPp: 9, things: [100] });
         game.person(3, { level: 9, hp: 50, maxHp: 58, pp: 0, maxPp: 0, things: [36], worn: [1] });
+        game.amount(0x99ce + 6, 70_123);
         game.amount(0x9831, 70_000);
         game.amount(0x9835, 2875);
         game.ram.set([103, 0, 5], 0x984b);
@@ -234,6 +235,8 @@ describe('what he has', () => {
             bank: 2875,
             leader: 1,
             person1_level: 12,
+            person1_experience: 70_123,
+            person1_carried: 4,
             person1_hp: 87,
             person1_maxHp: 104,
             person1_pp: 31,
@@ -241,11 +244,15 @@ describe('what he has', () => {
             person1_weapon: 17,
             person1_other: 74,
             person3_level: 9,
+            person3_experience: 0,
+            person3_carried: 1,
             person3_hp: 50,
             person3_maxHp: 58,
             person3_pp: 0,
             person3_maxPp: 0,
             person3_weapon: 36,
+            storedCount: 2,
+            presentsOpened: 0,
         });
         expect(inventory).toEqual(
             [88, 17, 74, 36, 103, 5].map(thing => `thing_${thing}`),

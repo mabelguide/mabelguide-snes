@@ -30,6 +30,7 @@
     "so-far",
     "how-to-play",
     "moves",
+    "things",
     "who-is-who",
     "enemies"
   ],
@@ -120,7 +121,8 @@
       "seen": "Held by tests, run 2027-01-01: “what a boss’s advice says of PSI is what the cartridge has” and “each enemy has one card with a name of its own, and each fight an enemy”"
     },
     "map.people": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “somebody he has met is named where they are, and only while they are there” and “who has something for him is marked once he has been there, and ticked as it is given” and “whoever is named on the Map stands somewhere” and “every place is built, each door leads on, and each step has its pin”"
     },
     "map.rivals": {
       "state": "na"
@@ -166,8 +168,8 @@
     },
     "items.counts": {
       "state": "partial",
-      "note": "Money is counted. Two things alike in one bag are drawn once, with no number",
-      "seen": "Held by a test, run 2027-01-01: “things are told by who carries them, and none of who isn’t with him”"
+      "note": "Money, and how many things each carries. Two alike in one bag are drawn once, with no number",
+      "seen": "Held by tests, run 2027-01-01: “things are told by who carries them, and none of who isn’t with him” and “the opened are counted from the save”"
     },
     "items.vitals": {
       "state": "yes",
@@ -175,20 +177,23 @@
     },
     "items.level": {
       "state": "partial",
-      "note": "The level of each. Not how much experience is still missing for the next",
-      "seen": "Held by a test, run 2027-01-01: “is of whoever walks with him, HP and PP as the meters show them”"
+      "note": "Level and experience of each. How much is missing for the next level isn’t shown",
+      "seen": "Held by a test, run 2027-01-01: “on recorded runs each one’s experience fits their level by the game’s own table”"
     },
     "items.gamePictures": {
-      "state": "na"
+      "state": "no"
     },
     "items.details": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “each has one note, by which its Inventory name opens it” and “each list of gear goes from the weakest to the strongest” and “food gives back what its band says” and “who alone can use a thing, and what a broken one becomes”"
     },
     "items.whereToFind": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “is told a town at a time, as he gets there” and “every present and keeper there is, where they stand and with what” and “whoever gives a thing does, where they stand, and makes the mark of it”"
     },
     "items.showOnMap": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “opens the Map on a present still shut, then on who gives or sells it” and “each of them is a place of the Map” and “every place is built, each door leads on, and each step has its pin”"
     },
     "missions.main": {
       "state": "no"
@@ -206,10 +211,12 @@
       "state": "no"
     },
     "missions.requirements": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “what a step asks for is asked for by a script, and the story asks for nothing else”"
     },
     "missions.collectibles": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “each ticks by its own mark, and says its town once he has been there” and “every present and keeper there is, where they stand and with what”"
     },
     "missions.showOnMap": {
       "state": "yes",
@@ -287,7 +294,6 @@
     "map.tilt3d": "The game is drawn flat, from above, so there is nothing to tilt",
     "map.heightShading": "It is a flat game with no height in its data",
     "map.rivals": "There are no races against anybody and no other players",
-    "items.gamePictures": "The game lists what you carry by name, and has no picture of any of it",
     "missions.timeline": "The game has no timetable, and no table of best results"
   }
 }
