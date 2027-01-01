@@ -2,7 +2,7 @@
   "id": "snes",
   "name": "Super Nintendo",
   "author": "Ryandev",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "sdkApi": 5,
   "minSdk": "0.63.0",
   "credits": [
@@ -164,6 +164,7 @@
     },
     {
       "id": "final-fantasy-vi",
+      "mapsSince": "0.8.0",
       "title": "Final Fantasy VI",
       "aliases": ["ff6", "ffvi", "ff3us"],
       "inputs": [
@@ -190,6 +191,7 @@
     },
     {
       "id": "earthbound",
+      "mapsSince": "0.8.0",
       "title": "EarthBound",
       "aliases": ["eb", "mother2"],
       "inputs": [
