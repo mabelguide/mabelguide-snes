@@ -19,8 +19,10 @@ import { FOE_NAMES } from './foe-names.js';
 import { foeOutputs } from './foe-notes.js';
 import { FOES_REFERENCE } from './foe-reference.js';
 import { foeRecord, foesInFight, homesOf } from './foe-table.js';
-import { FOES } from './foes.js';
+import { HARMLESS, WARNINGS } from './foe-tips.js';
+import { FOES, foeName, isFoe, UNUSED } from './foes.js';
 import { US_BUILD } from './game-id.js';
+import { TAKEN_BACK } from './guide.js';
 import { Gazetteer } from './gazetteer.js';
 import { WEARABLE } from './held.js';
 import { WORN_PLACES } from './save.js';
@@ -50,6 +52,21 @@ const FOE_BYTES = 0x5e;
 /* orders of a script */
 const STARTS_FIGHT = 0x1f23;
 const MAKES_MARK = 0x04;
+/* what can be done in a fight: twelve bytes each, whose side it is done to, and its routine */
+const DEEDS = 0xd57b68;
+const DEED_BYTES = 12;
+const DEED_ROUTINE = 8;
+const AGAINST_HIM = 0;
+/* five deeds an enemy has, and a byte beside each that says with what or to whom */
+const DEEDS_OF_FOE = 5;
+const WITH_AT = 80;
+const GOES_OVER = 245;
+const CALLS: readonly number[] = [62, 63];
+/* the testers' own list of the story: it makes its marks one after another, as far as one asks */
+const TESTERS = { from: 0xc59074, to: 0xc5a000 } as const;
+const TAKES_MARK_BACK = 0x05;
+const SPEECH = { from: 0xc50000, to: 0xca0000 } as const;
+
 /* kinds of one such row are what can be worn: where, in the four places' order */
 const KIND_WORN = 1;
 
@@ -110,6 +127,126 @@ describe.runIf(ROM)('the real cartridge', () => {
             const hps = new Set(numbers.map(n => foeRecord(rom, n).hp));
             if (hps.size > 1) expect(['Giygas', 'Heavily Armed Pokey'], name).toContain(name);
         }
+    });
+
+    const foesOf = (rom: Cartridge) =>
+        [...FOE_NAMES.keys()].filter(isFoe).flatMap(foe =>
+            Array.from({ length: DEEDS_OF_FOE }, (_, i) => {
+                const at = WHERE.foes + foe * FOE_BYTES;
+                return { foe, deed: rom.word(at + 70 + i * 2), beside: rom.byte(at + WITH_AT + i) };
+            }),
+        );
+
+    it('EB-53, EB-56: whoever an enemy turns into or calls in a fight is one too, and a double has its name', () => {
+        const rom = new Cartridge(read(), hirom);
+        const deeds = foesOf(rom);
+        const over = deeds.filter(d => d.deed === GOES_OVER);
+        /* some thirty have a second half, and nearly each goes back from it */
+        expect(over.length).toBeGreaterThan(55);
+        for (const { foe, beside } of over) {
+            expect(isFoe(beside), `${foe} to ${beside}`).toBe(true);
+            expect(foeName(beside), `${foe} to ${beside}`).toBe(foeName(foe));
+        }
+        const called = deeds.filter(d => CALLS.includes(d.deed));
+        expect(called.length).toBeGreaterThan(20);
+        for (const { foe, beside } of called) expect(isFoe(beside), `${foe} calls ${beside}`).toBe(true);
+        /* and who is left out is reached by nobody, and in no fight */
+        const FIGHTS_COUNT = 484;
+        const met = new Set([
+            ...[...over, ...called].map(d => d.beside),
+            ...Array.from({ length: FIGHTS_COUNT }, (_, i) => foesInFight(rom, i)).flat(),
+        ]);
+        expect([...UNUSED].filter(foe => met.has(foe))).toEqual([]);
+    });
+
+    /* what a routine leaves somebody with: the game's own group and number of it */
+    const LEAVES: Readonly<Record<string, RegExp>> = {
+        '0 2': /diamond/,
+        '0 3': /numb/,
+        '0 4': /sick/,
+        '0 5': /poison/,
+        '0 7': /cold/,
+        '1 1': /mushroom/,
+        '1 2': /ghost/,
+        '2 1': /sleep/,
+        '2 2': /crying/,
+        '2 3': /hold/,
+        '2 4': /hold/,
+        '3 1': /your own side/,
+    };
+    /* `ldy #number`, then `ldx #group` or, where the two are one, `tyx`; `lda target`, `jsr leave` */
+    function leftWith(rom: Cartridge, routine: number): string[] {
+        const LONG = 130;
+        const isCall = (at: number): boolean =>
+            rom.byte(at) === 0xad && rom.byte(at + 3) === 0x20 && rom.word(at + 4) === 0x724a;
+        /* one that only hands on to another: `rep #$31`, `jsl` */
+        const at = rom.byte(routine + 2) === 0x22 ? rom.long(routine + 3) & 0xffffff : routine;
+        /* `rtl`, and the next one's `rep #$31` */
+        const ends = Array.from({ length: LONG }, (_, i) => at + i).findIndex(
+            here => rom.byte(here) === 0x6b && rom.word(here + 1) === 0x31c2,
+        );
+        return Array.from({ length: ends < 0 ? LONG : ends }, (_, i) => at + i).flatMap(here => {
+            if (rom.byte(here) !== 0xa0) return [];
+            const number = rom.word(here + 1);
+            if (rom.byte(here + 3) === 0xbb && isCall(here + 4)) return [`${number} ${number}`];
+            if (rom.byte(here + 3) === 0xa2 && isCall(here + 6)) return [`${rom.word(here + 4)} ${number}`];
+            return [];
+        });
+    }
+    it('EB-57: what an enemy’s advice warns of is what the routine of it does', () => {
+        const rom = new Cartridge(read(), hirom);
+        const deeds = [...new Set(foesOf(rom).map(d => d.deed))].filter(deed => deed !== 0);
+        const saysOf = (deed: number): string[] => WARNINGS.filter(w => w.does.has(deed)).map(w => w.says);
+        const byRoutine = new Map<number, number[]>();
+        for (const deed of deeds) {
+            const routine = rom.long(DEEDS + deed * DEED_BYTES + DEED_ROUTINE) & 0xffffff;
+            byRoutine.set(routine, [...(byRoutine.get(routine) ?? []), deed]);
+        }
+        const held = new Set<string>();
+        for (const [routine, same] of byRoutine) {
+            /* each is warned of or known to need no word, and all that run one routine alike; what goes off as it falls has its own word */
+            const words = same.filter(deed => deed !== 64 && deed !== 65).map(saysOf);
+            for (const [i, says] of words.entries()) {
+                expect(says, `${same.join()}`).toEqual(words[0]);
+                expect(says.length > 0 || HARMLESS.has(same[i] ?? 0), `${same[i]}`).toBe(true);
+            }
+            const isHis = same.every(deed => rom.byte(DEEDS + deed * DEED_BYTES) === AGAINST_HIM);
+            const left = isHis ? leftWith(rom, routine) : [];
+            for (const what of left) held.add(what);
+            const said = (words[0] ?? []).join(' ');
+            for (const what of left) expect(said, `${same.join()} leaves ${what}`).toMatch(need(LEAVES[what], what));
+            /* and nothing is said that it doesn't do; flashes have theirs further in */
+            if (left.length === 0 && !/flashes/.test(said))
+                for (const word of Object.values(LEAVES)) expect(said, `${same.join()}`).not.toMatch(word);
+        }
+        expect([...held].sort()).toEqual(Object.keys(LEAVES).sort());
+        expect(WARNINGS.flatMap(w => [...w.does]).filter(deed => HARMLESS.has(deed))).toEqual([]);
+    });
+
+    it('EB-40: each step’s mark comes after the one before it in the game’s own order', () => {
+        const rom = new Cartridge(read(), hirom);
+        const order: number[] = [];
+        for (let at = TESTERS.from; at < TESTERS.to; at++)
+            if (rom.byte(at) === MAKES_MARK) order.push(rom.word(at + 1));
+        const placed = STEPS.filter(s => s.over.length > 0).flatMap(({ id, over }) => {
+            const at = over.map(mark => order.indexOf(mark)).filter(i => i >= 0);
+            return at.length > 0 ? [{ id, at: Math.min(...at) }] : [];
+        });
+        /* all but two, whose mark the list leaves out: one is brought something, and the last has none */
+        expect(placed).toHaveLength(STEPS.length - 2);
+        expect(placed.map(s => s.id)).toEqual([...placed].sort((a, b) => a.at - b.at).map(s => s.id));
+    });
+
+    it('EB-62: which of the steps’ marks the game takes back is what its scripts do', () => {
+        const rom = new Cartridge(read(), hirom);
+        const back = new Set<number>();
+        for (let at = SPEECH.from; at < SPEECH.to; at++)
+            if (rom.byte(at) === TAKES_MARK_BACK && (at < TESTERS.from || at >= TESTERS.to))
+                back.add(rom.word(at + 1));
+        const marks = STEPS.filter(s => !s.pin?.startsWith('sanctuary-')).flatMap(s => s.over);
+        expect(marks.filter(mark => back.has(mark)).sort((a, b) => a - b)).toEqual(
+            [...TAKEN_BACK].sort((a, b) => a - b),
+        );
     });
 
     it('EB-52: who stands and fights, and the mark of it, are as their own scripts have it', () => {
@@ -226,6 +363,12 @@ describe.runIf(ROM)('the real cartridge', () => {
             const painted = pixels.filter((value, i) => i % 4 === 3 && value !== 0).length;
             expect(painted, id).toBeGreaterThan(80);
         }
+        /* the dog has a double of a far higher level: no one number says when either runs */
+        const runs = (key: string) => need(actors[key], key).stats?.find(s => s.label === 'Runs from you');
+        expect([runs('runaway_dog'), runs('coil_snake')?.value]).toEqual([
+            undefined,
+            expect.stringContaining('at the latest'),
+        ]);
         /* each that walks about is listed by a place */
         const homes = homesOf(gazetteer);
         expect(homes.length).toBeGreaterThan(150);

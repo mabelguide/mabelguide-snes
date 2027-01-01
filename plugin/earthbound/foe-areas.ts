@@ -1,5 +1,5 @@
 import type { Condition } from '@mabelguide/sdk';
-import { happened } from './marks.js';
+import { beenSince } from './been.js';
 import { AREAS, BEEN_THERE } from './names.js';
 import { placeId } from './places.js';
 
@@ -72,6 +72,6 @@ export const FOE_AREAS: ReadonlyMap<string, FoeArea> = new Map(
         const mark = BEEN_THROUGH.get(name);
         return mark === undefined
             ? []
-            : [[name, { id: slugOf(name), name, places: placesOf(name), been: happened(mark) }] as const];
+            : [[name, { id: slugOf(name), name, places: placesOf(name), been: beenSince(mark) }] as const];
     }),
 );

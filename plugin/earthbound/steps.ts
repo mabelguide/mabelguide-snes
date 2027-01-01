@@ -165,7 +165,8 @@ const FIRST: readonly Chapter[] = [
                 title: 'Look around the dark town',
                 text: 'Every road out is blocked. Shop and rest, then follow the stranger beside the hotel.',
                 place: 'place-137',
-                over: [125],
+                /* somebody else's part begins */
+                over: [128],
             },
             {
                 id: 'step-school',

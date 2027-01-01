@@ -56,7 +56,8 @@ No player's guide was read: the steps are written from which script on the cartr
 - **Enemies:** those on the screen with him, where the game has them; in a fight, those who are in it, with the HP each has left. The game
   makes wild enemies just out of sight, and those aren't told. Who stands and fights has a mark once one has been met, and bosses as he comes
   before them. An enemy's number is written at two places in the whole cartridge, as a figure is made and as a wild enemy is put in
-  it, so nothing stands there under another's.
+  it, so nothing stands there under another's. In a fight some thirty go over to a second number and back, for more tricks than four: both are
+  one enemy here.
 - **Our own names:** houses the game has no name for are called by what they are, and a room by where it lies in its place. Where nothing
   tells rooms apart (the Monkey Caves, the Pyramid, Stonehenge Base, the Monotoli Building) they have a number of ours.
 

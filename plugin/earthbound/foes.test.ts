@@ -6,6 +6,7 @@ import { ALL_GROUPS, type EvidenceGroup } from './evidence.js';
 import { FIGHTS } from './fights.js';
 import { FOES, foeName, isFoe, isMet } from './foes.js';
 import { pack } from './pack.js';
+import { TAKEN_BACK } from './guide.js';
 import { FakeGame } from './running.fixtures.js';
 import { moments, stateWith } from './story.fixtures.js';
 
@@ -134,6 +135,24 @@ describe('a fight', () => {
         ]);
     });
 
+    it('EB-53: stays the same enemy as it goes over to the second half of its tricks', () => {
+        const game = new FakeGame();
+        stateOf(game);
+        game.fighting(true);
+        game.fighter(8, { foe: ANT, left: 235, full: 235 });
+        const [before] = need(stateOf(game).enemies, 'nobody');
+        game.fighter(8, { foe: 176, left: 180, full: 235 });
+        const [after] = need(stateOf(game).enemies, 'gone in the midst of the fight');
+        expect(before).toMatchObject({ id: 'fighter-8', label: 'Titanic Ant', notes: 'titanic_ant', boss: true });
+        expect(after).toEqual({ ...before, health: { left: 180, full: 235 } });
+        /* and met under either number */
+        const other = new FakeGame();
+        stateOf(other);
+        other.fighting(true);
+        other.fighter(8, { foe: 176, left: 180, full: 235 });
+        expect(knows(stateOf(other), metBoss(need(findBoss(ANT), 'no boss')))).toBe(true);
+    });
+
     it('EB-53: leaves out one that is beaten, gone, or fights on his side', () => {
         const game = inFight();
         game.fighter(8, { foe: SNAKE, left: 0, full: 18 });
@@ -193,8 +212,9 @@ describe('whom he has met', () => {
         const inStory = BOSSES.filter(({ beaten }) => beaten !== undefined && marks.includes(beaten));
         expect(inStory.length).toBeGreaterThan(10);
         for (const boss of inStory) {
+            /* one whose mark is there for good is met by that alone: some can be passed by */
             const without = stateWith(marks.filter(mark => mark !== boss.beaten));
-            expect(knows(without, metBoss(boss)), boss.how).toBe(true);
+            expect(knows(without, metBoss(boss)), boss.how).toBe(TAKEN_BACK.has(boss.beaten ?? 0));
             const alone = stateWith([need(boss.beaten, 'no mark')]);
             expect(knows(alone, metBoss(boss)), boss.how).toBe(true);
         }

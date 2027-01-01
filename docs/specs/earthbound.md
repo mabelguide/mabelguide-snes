@@ -46,7 +46,8 @@ own words, and nothing told before he comes to it.
 ## The story
 
 - **EB-40** Each step is next once the one before it is done, and a step passed by is behind him once a later one is. A mark the game clears
-  again hands over to the one it sets in its stead, and the opening's own marks end nothing.
+  again hands over to the one it sets in its stead, and the opening's own marks end nothing. The marks come in the order the game's own testers'
+  list makes them in.
 - **EB-41** The steps are short and in our own words, and give nothing away before he comes to it: nobody who can join is named. A step's
   words are read out once he is past it, or when it is next.
 - **EB-42** Each melody ticks by its own mark, and none is told of before the story has come near it, nor hidden again after.
@@ -65,15 +66,19 @@ own words, and nothing told before he comes to it.
 - **EB-52** Who stands in the world and fights, a boss or not, has a mark there once he has met one, ticked by the save's own mark once it is
   beaten. A boss is marked as he comes before it. One hidden in a box that looks like a present is told by nothing.
 - **EB-53** In a fight its enemies stand before him on the Map, each with the HP the game has for it. One that is beaten is gone, and
-  once the fight is over nobody of it is left.
+  once the fight is over nobody of it is left. One that goes over to another of its numbers in the midst of a fight, for the second half of
+  its tricks, stays the same enemy: name, card, HP and all.
 - **EB-54** While the game goes from one place to another nobody is marked, though the place stands.
 - **EB-55** Ref names an enemy once he has met it since the title, or been through a place where it lives; one that comes only after something has
   happened in the story, once that has too. A boss beaten in the save counts as met, and still does when the game
-  takes back the mark that said so: any later step of the story tells it too.
+  takes back the mark that said so: any later step of the story tells it too. One whose mark is there for good is told by that alone, for
+  some can be passed by. A town whose mark a scene makes long before he gets there waits until he does.
 - **EB-56** Ref lists them by kind and place. Each has one card: two with a name and different strength are two, and the weaker says so.
 - **EB-57** A card has HP, experience, money, what works on it and what doesn't, and what it leaves and how often, from the cartridge.
-  Its advice says in our own words the worst of what it may do; a boss's says how the fight is won.
-- **EB-58** The card of one that walks about says how much Offense wins at a touch, and how strong the whole party has to be before it runs away.
+  Its advice says in our own words the worst of what it may do, both halves of its tricks together, as the routine of each has it; a boss's
+  says how the fight is won.
+- **EB-58** The card of one that walks about says how much Offense wins at a touch, and how strong the whole party has to be before it
+  runs away at the latest: some run sooner, once what guards their place is beaten.
 - **EB-59** Each card has the picture the game draws in a fight, from the player's cartridge.
 
 ## The Manual

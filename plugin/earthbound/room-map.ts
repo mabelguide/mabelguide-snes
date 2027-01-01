@@ -4,6 +4,7 @@ import { OUTLINE } from './colours.js';
 import type { Floor, Gazetteer } from './gazetteer.js';
 import { TILES_ACROSS, type Ground } from './ground.js';
 import { happened } from './marks.js';
+import { beenSince } from './been.js';
 import { BEEN_THERE } from './names.js';
 import { toWorld } from './places.js';
 import { pinsOf } from './room-pins.js';
@@ -94,7 +95,7 @@ const NOTHING_TELLS: Condition = { all: [happened(1), { not: happened(1) }] };
 function listedWhen(floor: Floor, floors: readonly Floor[]): Pick<MapLayer, 'revealWhen'> {
     if (floors.every(other => other.area === floor.area)) return {};
     const mark = BEEN_THERE.get(floor.area);
-    return { revealWhen: mark === undefined ? NOTHING_TELLS : happened(mark) };
+    return { revealWhen: mark === undefined ? NOTHING_TELLS : beenSince(mark) };
 }
 
 const layerOf = (gazetteer: Gazetteer, floor: Floor, floors: readonly Floor[]): MapLayer => ({
@@ -148,7 +149,7 @@ const isJustAKind = (floors: readonly Floor[]): boolean =>
 export function reachedOf(floors: readonly Floor[]): Pick<LocationMeta, 'reachedWhen'> {
     if (isJustAKind(floors)) return { reachedWhen: ALWAYS };
     const mark = BEEN_THERE.get(placeNameOf(floors));
-    return mark === undefined ? {} : { reachedWhen: happened(mark) };
+    return mark === undefined ? {} : { reachedWhen: beenSince(mark) };
 }
 
 export function placeOutputs(gazetteer: Gazetteer, floors: readonly Floor[]): AssetOutput[] {

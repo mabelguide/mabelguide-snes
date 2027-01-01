@@ -43,11 +43,14 @@ function worksOn({ resists }: FoeRecord) {
 
 /* an offense is a byte: one it would take more than that for is never beaten so */
 const MOST_OFFENSE = 255;
-/* his side's levels together, by how many times the enemy's own: half of them run, then all */
+/* his side's levels together, by how many times the enemy's own: half of them run, then all. Some
+ * places' enemies run sooner, whatever his level: once what guards the place is beaten */
 const SOME_RUN = 6;
 const ALL_RUN = 10;
 
-function numbersOf({ experience, money, hp, defense, level, flees }: FoeRecord, isWild: boolean) {
+function numbersOf(shapes: readonly FoeRecord[], first: FoeRecord, isWild: boolean) {
+    const { experience, money, hp, defense, level } = first;
+    const flees = shapes.every(shape => shape.flees && shape.level === level);
     const offense = Math.ceil((hp + defense) / 2);
     return [
         { label: 'Experience', value: experience.toLocaleString('en-US') },
@@ -64,7 +67,7 @@ function numbersOf({ experience, money, hp, defense, level, flees }: FoeRecord, 
             ? [
                   {
                       label: 'Runs from you',
-                      value: `once your levels add up to more than ${level * ALL_RUN}; some from ${level * SOME_RUN}`,
+                      value: `at the latest once your levels add up to more than ${level * ALL_RUN}; some from ${level * SOME_RUN}`,
                   },
               ]
             : []),
@@ -112,7 +115,7 @@ function factsOf(foe: Foe, shapes: readonly FoeRecord[], homes: readonly Home[],
         seenWhen: { any: [met, ...seenAt(homes)] },
         ...(picture === null ? {} : { picture }),
         filters: listedUnder(boss ? BOSS_KIND : FOE_KIND, homes),
-        ...(isOne ? { hp: first.hp, stats: numbersOf(first, homes.length > 0) } : {}),
+        ...(isOne ? { hp: first.hp, stats: numbersOf(shapes, first, homes.length > 0) } : {}),
         ...(isOne ? worksOn(first) : {}),
         ...dropsOf(shapes),
         tip: boss?.how ?? tipFor(shapes),

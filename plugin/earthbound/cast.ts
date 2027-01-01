@@ -126,14 +126,14 @@ const CAST: readonly Person[] = [
         id: 'jeff',
         name: 'Jeff',
         figure: 3,
-        from: 125,
+        from: 128,
         text: 'A boy at a boarding school in Winters. No PSI at all, but he shoots, and mends broken things while the rest of you sleep.',
     },
     {
         id: 'tony',
         name: 'Tony',
         figure: 182,
-        from: 125,
+        from: 128,
         text: 'Jeff’s best friend at the school. He calls now and then, and worries.',
     },
     {

@@ -3,16 +3,16 @@ import { FOE_NAMES } from './foe-names.js';
 
 /*
  * Whom one can fight, by the game's own numbers. It has some of them twice, with the same strength
- * under two numbers: those are one enemy here, with one card.
+ * under two numbers: those are one enemy here, with one card. Who knows more than four tricks has the
+ * rest under a second number, and goes over to that and back in the midst of a fight.
  */
 
 /** Touching it gives PP back, and no fight. */
 export const BUTTERFLY = 225;
 /* no enemies: those who fight beside him, and what clings to one of them in a fight */
 const ON_HIS_SIDE: ReadonlySet<number> = new Set([160, 161, 162, 163, 164, 165, 166, 167, 168, 213, 215]);
-/* doubles nobody in the world has, but for one that walks, and two that a fight turns into */
-const UNUSED = { from: 169, to: 208 } as const;
-const USED_ALL_THE_SAME: ReadonlySet<number> = new Set([169, 192, 195]);
+/* doubles that are in no fight, called into none, and that nobody turns into */
+export const UNUSED: ReadonlySet<number> = new Set([170, 183, 189, 193, 196, 198, 207]);
 /* one of two with a name and different strength: that of the snow is far weaker */
 const NAMED_APART: ReadonlyMap<number, string> = new Map([
     [210, 'Struttin’ Evil Mushroom, a weaker kind'],
@@ -23,7 +23,7 @@ export const isFoe = (number: number): boolean =>
     number < FOE_NAMES.length &&
     number !== BUTTERFLY &&
     !ON_HIS_SIDE.has(number) &&
-    (number < UNUSED.from || number > UNUSED.to || USED_ALL_THE_SAME.has(number));
+    !UNUSED.has(number);
 
 export const foeName = (number: number): string =>
     NAMED_APART.get(number) ?? FOE_NAMES[number] ?? `Enemy ${number}`;
@@ -56,6 +56,14 @@ export const FOES: readonly Foe[] = [...byName].map(([name, numbers]) => ({
     key: keyOf(name),
     numbers,
 }));
+
+const GROUPS: ReadonlyMap<number, readonly number[]> = new Map(
+    FOES.flatMap(({ numbers }) => numbers.map(number => [number, numbers] as const)),
+);
+/** These and every other number the same enemies have. */
+export const withDoubles = (numbers: readonly number[]): number[] => [
+    ...new Set(numbers.flatMap(number => [number, ...(GROUPS.get(number) ?? [])])),
+];
 
 /** Whom he has had before him since Mabel last saw the title: the save keeps no word of it. */
 export const MET_SET = 'met';

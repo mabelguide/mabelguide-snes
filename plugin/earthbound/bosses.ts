@@ -1,5 +1,5 @@
 import type { Condition } from '@mabelguide/sdk';
-import { isMet } from './foes.js';
+import { isMet, withDoubles } from './foes.js';
 import { everHappened } from './guide.js';
 
 /*
@@ -9,7 +9,8 @@ import { everHappened } from './guide.js';
  */
 
 export interface Boss {
-    /** the game's own number for it in a fight; more than one where it comes in several shapes */
+    /** the game's own number for it in a fight; more than one where it comes in several shapes. What
+     * else a shape has as its own doubles isn't said here (foes.ts) */
     readonly numbers: readonly [number, ...number[]];
     /** the mark the save makes once it is beaten; none for the last of all, which is never saved */
     readonly beaten?: number;
@@ -35,7 +36,7 @@ export const BOSSES: readonly Boss[] = [
     {
         numbers: [37],
         beaten: 190,
-        how: 'Beat the two small ants first, or they go on biting. Then hit it and heal: PSI does little, but paralysis works half the time. It takes your PP and lowers your defense. Insect sprays hurt it.',
+        how: 'Beat the two small ants first, or they go on biting. Then hit it and heal: PSI does little, and less once it has a shield up, but paralysis works half the time. It takes your PP and lowers your defense. Insect sprays hurt it.',
     },
     {
         numbers: [228],
@@ -55,12 +56,12 @@ export const BOSSES: readonly Boss[] = [
     {
         numbers: [41],
         beaten: 191,
-        how: 'Paralysis and flashes nearly always work, and a mole that can’t move does nothing at all. Ice does next to nothing.',
+        how: 'Paralysis and flashes nearly always work. Once it can’t move it can’t hit you, but it goes on healing itself and putting up shields, so don’t stop. Ice does next to nothing.',
     },
     {
         numbers: [102],
         beaten: 69,
-        how: 'It burns: PSI Fire does all its harm, and ice only a little. It holds somebody fast now and then, so heal early.',
+        how: 'It burns: PSI Fire does all its harm, and ice only a little. It holds somebody fast now and then, sets you crying with flashes and takes your shields off, so heal early.',
     },
     {
         numbers: [226],
@@ -68,39 +69,39 @@ export const BOSSES: readonly Boss[] = [
         how: 'PSI Fire does all its harm, ice little. It can set you crying, and then blows miss: use PSI instead.',
     },
     {
-        numbers: [93, 169, 192],
+        numbers: [93],
         beaten: 71,
         how: 'Nothing hurts it while it is hungry. Use the Jar of Fly honey first: it eats and forgets to fight. Then hit it with all you have, and don’t feed it twice.',
     },
     {
         numbers: [90],
         beaten: 193,
-        how: 'Beat the two small sprouts first: they heal and bring others. PSI Fire does all its harm to it. It can leave somebody numb or crying, so have a friend who can heal.',
+        how: 'Beat the two small sprouts first: they heal and bring others. PSI Fire does all its harm to it. It can leave somebody numb, crying or turned to diamond, so don’t let it last, and have a friend who can heal.',
     },
     {
         numbers: [39],
         beaten: 192,
-        how: 'PSI Fire does all its harm, ice little. Its spores put a mushroom on somebody’s head: a healer takes it off afterwards.',
+        how: 'PSI Fire does all its harm, ice little. It heals itself, poisons, and can keep somebody from using PSI. Its spores put a mushroom on somebody’s head: a healer takes it off afterwards.',
     },
     {
         numbers: [42],
         beaten: 282,
-        how: 'Half of each blow comes back at you until its shield is gone. PSI goes through, and flashes nearly always work.',
+        how: 'Half of each blow comes back at you until its shield is gone. PSI goes through, and flashes nearly always work. It can put up a shield against PSI as well, and heal itself.',
     },
     {
         numbers: [2],
         beaten: 139,
-        how: 'It uses strong ice, fire and healing, and acts twice in a turn. Paralysis works one time in ten. Use your best PSI from the first turn, and heal everybody at once when you can.',
+        how: 'It uses strong ice, fire and healing, drinks everybody’s PP, and can make one of you hit your own side. Paralysis works one time in ten. Use your best PSI from the first turn, and heal everybody at once when you can.',
     },
     {
         numbers: [137],
         beaten: 75,
-        how: 'It takes your PP and can leave you numb, so use PSI first and hit it afterwards. Keep food for healing.',
+        how: 'It takes your PP and can leave you numb, so use PSI first and hit it afterwards. Its flashes are strong, and it takes your shields off: don’t spend PP on those. Keep food for healing.',
     },
     {
-        numbers: [146, 230],
+        numbers: [146],
         beaten: 15,
-        how: 'PSI does nothing to it while its shield is up. It only says it mends itself: go on hitting. Once it has had enough, somebody else ends the fight.',
+        how: 'PSI does nothing to it while its shield is up. Its missile hurts whoever stands by as well. It only says it mends itself: go on hitting. Once it has had enough, somebody else ends the fight.',
     },
     {
         numbers: [40],
@@ -120,7 +121,7 @@ export const BOSSES: readonly Boss[] = [
     {
         numbers: [73],
         beaten: 435,
-        how: 'It hits hard and has next to no PSI. PSI Fire hurts it more than ice. A shield on everybody halves its blows.',
+        how: 'It hits hard and has next to no PSI. PSI Fire hurts it more than ice. It takes your PP. A shield on everybody halves its blows.',
     },
     {
         numbers: [74],
@@ -135,17 +136,17 @@ export const BOSSES: readonly Boss[] = [
     {
         numbers: [116],
         beaten: 196,
-        how: 'PSI comes back at you until its shield is gone: hit it. It calls lightning in nearly every turn, so have the Franklin badge with whoever is weakest.',
+        how: 'PSI comes back at you until its shield is gone: hit it. It calls lightning in many of its turns, so have the Franklin badge with whoever is weakest. It takes your shields off and drinks everybody’s HP.',
     },
     {
         numbers: [27, 83],
         beaten: 197,
-        how: 'PSI Fire does next to nothing, and ice not much. Once beaten it gets up again in another shape, harder, with a shield that gives back half of each blow. Keep PP and food for that one: PSI goes through the shield.',
+        how: 'PSI Fire does next to nothing, and ice not much. Once beaten it gets up again in another shape, harder, with a shield that gives back half of each blow. Keep PP and food for that one: PSI goes through the shield, and its bite can turn somebody to diamond.',
     },
     {
         numbers: [21],
         beaten: 74,
-        how: 'You are alone here, and PSI does nothing until its shield is gone. Put up a shield of your own, hit it, and heal at half your HP. It uses your own strongest PSI.',
+        how: 'You are alone here, and PSI does nothing until its shield is gone. Put up a shield of your own, hit it, and heal at half your HP. It uses your own strongest PSI, and heals itself.',
     },
     {
         numbers: [216, 141, 217],
@@ -159,10 +160,10 @@ export const BOSSES: readonly Boss[] = [
 
 /** Met before, or beaten in this save: that tells it too. */
 export const metBoss = ({ numbers, beaten }: Boss): Condition => ({
-    any: [isMet({ numbers }), ...(beaten === undefined ? [] : [everHappened(beaten)])],
+    any: [isMet({ numbers: withDoubles(numbers) }), ...(beaten === undefined ? [] : [everHappened(beaten)])],
 });
 
 const BOSS_NUMBERS: ReadonlyMap<number, Boss> = new Map(
-    BOSSES.flatMap(boss => boss.numbers.map(number => [number, boss] as const)),
+    BOSSES.flatMap(boss => withDoubles(boss.numbers).map(number => [number, boss] as const)),
 );
 export const findBoss = (number: number): Boss | undefined => BOSS_NUMBERS.get(number);

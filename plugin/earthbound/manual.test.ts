@@ -11,6 +11,7 @@ import { madeUpCartridge, fileOf, withFoes, withPictures } from './cartridge.fix
 import { CAST_FIGURES } from './cast.js';
 import { earthboundExtractor } from './extractor.js';
 import { figureId } from './figures.js';
+import { TAKEN_BACK } from './guide.js';
 import { MANUAL } from './manual.js';
 import { ON_SCREEN, SCREEN } from './on-screen.js';
 import { BOX, meterWords } from './on-screen-picture.js';
@@ -110,7 +111,10 @@ describe('who is who', () => {
     it('EB-62: whom he has met stays told when the game takes back the mark that said so', () => {
         const { marks } = need(moments().at(-1), 'no steps');
         const everybody = section('who-is-who').entries.map(e => e.id);
-        for (const gone of marks)
+        /* the others are there for good: each alone says whom he has met */
+        const takenBack = marks.filter(mark => TAKEN_BACK.has(mark));
+        expect(takenBack.length).toBeGreaterThan(6);
+        for (const gone of takenBack)
             expect(toldIn('who-is-who', stateWith(marks.filter(m => m !== gone))), `${gone}`).toEqual(everybody);
     });
 

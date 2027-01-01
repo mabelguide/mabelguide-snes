@@ -1,18 +1,33 @@
-import { ActorNotesFileSchema, actorFilterEntryProblems, type ActorFacts } from '@mabelguide/sdk';
+import {
+    ActorNotesFileSchema,
+    actorFilterEntryProblems,
+    createEvaluationContext,
+    evaluate,
+    type ActorFacts,
+    type Condition,
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
 import { COMES_WITH, GHOST, madeUpCartridge, PUNK, SNAKE, withFoes } from './cartridge.fixtures.js';
+import { FIGHTS } from './fights.js';
+import { FOE_AREAS } from './foe-areas.js';
 import { foeOutputs } from './foe-notes.js';
 import { FOES_REFERENCE } from './foe-reference.js';
 import { foeRecord, type FoeRecord } from './foe-table.js';
 import { tipFor } from './foe-tips.js';
 import { isMet } from './foes.js';
 import { Gazetteer } from './gazetteer.js';
+import { TAKEN_BACK } from './guide.js';
 import { happened } from './marks.js';
+import { pack } from './pack.js';
 import { pinsOf } from './room-pins.js';
+import { moments, stateWith } from './story.fixtures.js';
 
 /* The enemies' cards, from a cartridge made up. */
+
+/* the number it has for the second half of its tricks */
+const GHOST_AGAIN = 186;
 
 const gazetteer = new Gazetteer(withFoes(madeUpCartridge()));
 const outputs = foeOutputs(gazetteer);
@@ -44,7 +59,7 @@ describe('an enemy’s card', () => {
         /* half of 18 and 5, upwards; six and ten times level 2 */
         expect(card('coil_snake').stats?.slice(2)).toEqual([
             { label: 'Won at a touch', value: 'alone and from behind, once one of you has 12 Offense' },
-            { label: 'Runs from you', value: 'once your levels add up to more than 20; some from 12' },
+            { label: 'Runs from you', value: 'at the latest once your levels add up to more than 20; some from 12' },
         ]);
         /* who doesn't walk about does neither */
         expect(card('titanic_ant').stats?.map(s => s.label)).toEqual(['Experience', 'Money']);
@@ -55,7 +70,7 @@ describe('an enemy’s card', () => {
         const met = (number: number) => isMet({ numbers: [number] });
         expect(card('coil_snake').seenWhen).toEqual({ any: [met(SNAKE), been] });
         expect(card('ghost_of_starman').seenWhen).toEqual({
-            any: [met(GHOST), { all: [been, happened(COMES_WITH)] }],
+            any: [isMet({ numbers: [GHOST, GHOST_AGAIN] }), { all: [been, happened(COMES_WITH)] }],
         });
         /* one that is nowhere waits to be met */
         expect(card('mad_duck').seenWhen).toEqual({ any: [met(88)] });
@@ -126,5 +141,43 @@ describe('who stands and fights', () => {
             hiddenWhen: { not: pin.revealWhen },
         });
         expect(pin.world).toEqual([572, 0, -326]);
+    });
+
+    it('EB-52: and both stay when the game takes back the mark of it', () => {
+        const town = need(
+            gazetteer.floors.find(f => f.area === 'Onett' && f.part === null),
+            'no town',
+        );
+        const somebody = need(town.people[0], 'nobody');
+        const knows = (condition: Condition | undefined, marks: readonly number[]): boolean => {
+            const state = stateWith(marks);
+            const context = createEvaluationContext(pack.catalogue, state);
+            return evaluate(need(condition, 'no condition'), state, context) === 'met';
+        };
+        const { marks } = need(moments().at(-1), 'no steps');
+        const taken = FIGHTS.filter(f => TAKEN_BACK.has(f.won));
+        expect(taken.length).toBeGreaterThan(1);
+        for (const { person, won } of taken) {
+            const pins = pinsOf(gazetteer, { ...town, people: [{ ...somebody, id: person }] });
+            const pin = need(
+                pins.find(p => p.id === `fight-${person}`),
+                `no mark of ${person}`,
+            );
+            const after = marks.filter(mark => mark !== won);
+            expect([knows(pin.revealWhen, []), knows(pin.collectedBy, [])]).toEqual([false, false]);
+            expect([knows(pin.revealWhen, after), knows(pin.collectedBy, after)], `${person}`).toEqual([true, true]);
+        }
+    });
+
+    it('EB-55: a place whose mark a scene makes or takes back for a while is told when he has been there', () => {
+        const isTold = (area: string, marks: readonly number[]): boolean => {
+            const state = stateWith(marks);
+            const { been } = need(FOE_AREAS.get(area), area);
+            return evaluate(been, state, createEvaluationContext(pack.catalogue, state)) === 'met';
+        };
+        expect([isTold('Fourside', [211, 214]), isTold('Fourside', [211, 596, 214])]).toEqual([false, true]);
+        expect([isTold('Lost Underworld', [220]), isTold('Lost Underworld', [197])]).toEqual([true, true]);
+        expect(isTold('Lost Underworld', [219])).toBe(false);
+        expect([isTold('Belch’s Base', [71]), isTold('Belch’s Base', [596])]).toEqual([true, true]);
     });
 });

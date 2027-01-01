@@ -58,10 +58,18 @@ const stepBy = (id: string): Step => {
 /** Holds once a step is behind him: for what is told only afterwards. */
 export const isPast = (id: Step['id']): Condition => ({ ref: overName(stepBy(id)) });
 /**
- * A mark was made once, whether or not the save still has it: the game takes some back later. Where
- * the mark ends a step, any step after it tells as much.
+ * The marks of steps that the game's own scripts take back: cartridge.test.ts holds the list. Every
+ * other one is there for good, and alone says whether it happened.
+ */
+export const TAKEN_BACK: ReadonlySet<number> = new Set([
+    22, 71, 74, 107, 300, 309, 332, 372, 530, 756,
+]);
+/**
+ * A mark was made once, whether or not the save still has it. Where one that is taken back ends a
+ * step, any step after it tells as much.
  */
 export function everHappened(mark: number): Condition {
+    if (!TAKEN_BACK.has(mark)) return happened(mark);
     const at = STEPS.findIndex(({ over }) => over.includes(mark));
     if (at < 0) return happened(mark);
     return { any: [happened(mark), ...laterMarks(STEPS.slice(at + 1))] };
