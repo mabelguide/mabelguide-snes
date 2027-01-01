@@ -46,7 +46,6 @@ const ORB_SPELLS = {
     ice: 'spell-3-1-0',
     wind: 'spell-3-3-0',
     earth: 'spell-3-0-0',
-    light: 'spell-2-7-1',
 };
 const AXE = weaponId(18);
 const WHIP = weaponId(36);
@@ -101,7 +100,7 @@ export const OF_STEP: Readonly<Record<Step['id'], string>> = {
     'step-gold': lookId(LOOKS.townsman),
     'step-key': lookId(LOOKS.spy),
     'step-light': lookId(LOOKS.chest),
-    'step-moon': ORB_SPELLS.light,
+    'step-moon': lookId(LOOKS.seed),
     'step-tasnica': lookId(LOOKS.king),
     'step-sage': lookId(LOOKS.sage),
     'step-tree': lookId(LOOKS.chest),

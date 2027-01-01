@@ -60,6 +60,10 @@ const GO_ON = 0x10;
 /* whether the next order is done hangs on these too: what one holds or has given */
 const MAYBE = new Set([0x38, 0x3b, 0x3c, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e]);
 
+/* the game's own letters: a nought, and " GP" */
+const DIGIT_0 = 0xb5;
+const GP = [0x80, 0xa1, 0xaa];
+
 /** How an event is set off: by coming to a map, by a spot walked on, or by who or what stands there. */
 type How = 'arrival' | 'floor' | 'thing';
 /* as the app does before it asks anything of it */
@@ -327,6 +331,25 @@ export class Events {
             return false;
         });
         return [...found.values()];
+    }
+
+    /** What an event asks in GP, by its own words, and whatever it leads to: "50 GP" is 50. */
+    pricesOf(event: number): number[] {
+        const { rom } = this.maps;
+        const digitAt = (at: number): number | undefined => {
+            const digit = rom.byte(at) - DIGIT_0;
+            return digit >= 0 && digit < 10 ? digit : undefined;
+        };
+        const found = new Set<number>();
+        this.follow(event, { mark: NO_MARK, from: 0 }, ({ at }) => {
+            if (digitAt(at) === undefined || digitAt(at - 1) !== undefined) return false;
+            let price = 0;
+            let end = at;
+            for (let d = digitAt(end); d !== undefined; d = digitAt(++end)) price = price * 10 + d;
+            if (GP.every((letter, i) => rom.byte(end + i) === letter)) found.add(price);
+            return false;
+        });
+        return [...found].sort((a, b) => a - b);
     }
 
     /** The places on whose maps something can tick it, and by number each map in no place where something can. */

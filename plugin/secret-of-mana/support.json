@@ -412,12 +412,22 @@
       }
     },
     "map.peoplePictures": {
-      "state": "no",
-      "note": "Shops, inns and smiths have a sign of their own. People you come near are drawn as they are",
+      "state": "yes",
+      "note": "Who has a gift for them keeps a sign of ours",
+      "seen": "Held by a test on the player’s own cartridge: each who sells, lets a bed or forges is drawn as who stands there",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/cartridge.test.ts",
+        "name": "MANA-104: who sells, lets a bed or forges is drawn as who stands there, by a picture the build makes",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
       "count": {
-        "have": 0,
+        "have": 4,
         "of": 5,
-        "missing": ["Speak here", "Inn", "Shop", "Smith", "Neko"]
+        "missing": ["Speak here"]
       }
     },
     "map.rivals": {
@@ -559,8 +569,8 @@
       }
     },
     "map.clearsFound": {
-      "state": "yes",
-      "note": "A chest with a weapon orb has no mark in the save: it gets no tick, and leaves the Map once the game takes it away",
+      "state": "partial",
+      "note": "A weapon orb’s chest has no mark in the save: opened early, it stays on the Map until later orbs are found",
       "seen": "In the emulator's core alone on a laptop, 2026-12-31: the same chest, ticked by the save once opened",
       "proof": {
         "kind": "test",
@@ -572,8 +582,31 @@
         }
       },
       "count": {
-        "have": 40,
-        "of": 40
+        "have": 19,
+        "of": 40,
+        "missing": [
+          "Weapon orb, Pandora Castle: Treasury",
+          "Weapon orb, Pandora Castle: Treasury (2)",
+          "Weapon orb, The Iron Ship: Inside 1",
+          "Weapon orb, Moogle Village: Village 1",
+          "Weapon orb, Moogle Village: Village 1 (2)",
+          "Weapon orb, Matango: Bedroom",
+          "Weapon orb, Fire Palace: Stair",
+          "Weapon orb, The House in the Snow: Inside",
+          "Weapon orb, Ice Castle: Room 2",
+          "Weapon orb, Northtown Ruins: Outside",
+          "Weapon orb, Northtown Ruins: Outside (2)",
+          "Weapon orb, Northtown Ruins: Corridors 2",
+          "Weapon orb, Empire Castle: Room 1",
+          "Weapon orb, Empire Castle: Room 1 (2)",
+          "Weapon orb, The Golden Tower: Floor 1",
+          "Weapon orb, The Golden Tower: Floor 2",
+          "Weapon orb, Palace in the Mountains: Side room 1",
+          "Weapon orb, Lost Continent: Ruins 1",
+          "Weapon orb, Lost Continent: Tunnels 2",
+          "Weapon orb, Lost Continent: Tunnels 2 (2)",
+          "Weapon orb, Tree Palace: Hall 3"
+        ]
       }
     },
     "map.nextMarked": {
@@ -595,12 +628,7 @@
     },
     "map.routes": {
       "state": "partial",
-      "note": "A straight line to the pin, not a way he can walk",
-      "proof": {
-        "kind": "test",
-        "file": "plugin/secret-of-mana/counted.test.ts",
-        "name": "MANA-81: are what the pack has, with what is missing by name"
-      },
+      "note": "The app’s own straight line to the pin, not a way they can walk",
       "count": {
         "have": 370,
         "of": 370
@@ -836,8 +864,8 @@
         }
       },
       "count": {
-        "have": 21,
-        "of": 21,
+        "have": 22,
+        "of": 22,
         "from": "The steps that ask for GP, a spell, the whip, the axe, a rope, a key or a number"
       }
     },
@@ -1247,8 +1275,8 @@
         }
       },
       "count": {
-        "have": 38,
-        "of": 66,
+        "have": 39,
+        "of": 67,
         "from": "The maps with an orb, a field that answers to a blow, or a floor that moves a piece of the room",
         "missing": [
           "Water Palace: The seed’s chamber 1",

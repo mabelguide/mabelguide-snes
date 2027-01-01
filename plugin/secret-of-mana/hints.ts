@@ -51,7 +51,7 @@ export const HINTS: Readonly<Record<Step['id'], Hint>> = {
     'step-gold': ['A tower that is locked, and a town that talks.', 'In Gold City ask the one who stands in the north.'],
     'step-key': ['Somebody found it without looking for it.', 'Visit the woman in Southtown who knew the number.'],
     'step-light': ['You have the key now.', 'Climb the tower in Gold City, and heal before each of its two halls.'],
-    'step-moon': ['It is too dark to see the way.', 'In the Moon Palace cast Lucent Beam on the crystal orb. You get it in the golden tower.'],
+    'step-moon': ['It is too dark to see the way.', 'In the Moon Palace cast the light spirit’s magic on the crystal orb. You are given it in the golden tower.'],
     'step-tasnica': ['A king is in danger, and may not know it.', 'Fly to Tasnica with full HP and MP.'],
     'step-sage': ['He was never at home. Try again.', 'Go through the Sage’s Cave rested. You meet nobody stronger than yourselves.'],
     'step-tree': ['There is one seed left, far to the south.', 'Land on the coral in the southern sea.'],

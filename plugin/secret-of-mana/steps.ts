@@ -36,7 +36,8 @@ export interface Step {
     readonly goal?: Goal | WayGoal;
     /** a seed, a chest or somebody with a pin of their own */
     readonly pin?: string;
-    /** things of Items it can't be done without, each had for good with the others of its kind */
+    /** things of Items it can't be done without, each had for good with the others of its kind. Their names are drawn
+     * at every spoiler level, as soon as the step is told of: none that a step beside it gives */
     readonly needs?: readonly string[];
     /** None for the last, which the game never saves. */
     readonly over: Stretch | null;
@@ -147,7 +148,8 @@ const THREE: Chapter = {
             title: 'See the dwarves’ show',
             text: 'It costs 50 GP. Then go back to the elder’s room beside it.',
             place: 'dwarf-village',
-            goal: { map: 296, event: 0x1ca },
+            /* the one who stands there isn't named before he comes along */
+            goal: { map: 296, event: 0x1ca, called: 'The elder’s room' },
             over: from(0x15, 5),
         },
         {
@@ -339,7 +341,7 @@ const SAND: Chapter = {
         {
             id: 'step-stove',
             title: 'Find out what keeps the snow warm',
-            text: 'The cannon in Kakkara flies to the Ice Country. In the resort, knock on the big stove.',
+            text: 'The cannon in Kakkara flies to the Ice Country for 50 GP. In the resort, knock on the big stove.',
             place: 'snow-town',
             pin: 'gift-194-908',
             over: from(0xaa, 1),
@@ -355,7 +357,7 @@ const SAND: Chapter = {
         {
             id: 'step-fire',
             title: 'Take the seed back to the Fire Palace',
-            text: 'It is in the Kakkara Desert. The water spirit’s magic helps with the crystal orb among the pillars, and the whip over the gaps.',
+            text: 'It is in the Kakkara Desert, and the cannon back there costs 50 GP. The water spirit’s magic helps with the crystal orb among the pillars, and the whip over the gaps.',
             place: 'fire-palace',
             pin: 'seed-349',
             needs: [ORB_SPELL.water, ORB_SPELL.fire],
@@ -486,7 +488,6 @@ const SKIES: Chapter = {
             text: 'It begins at the end of the Kakkara Desert. In the darkness of the palace, cast the light spirit’s magic on the crystal orb: the golden tower comes first.',
             place: 'moon-palace',
             pin: 'seed-351',
-            needs: [ORB_SPELL.light],
             over: sealed(0x96),
             isFree: true,
         },

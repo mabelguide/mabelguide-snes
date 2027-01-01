@@ -25,7 +25,7 @@ import { goodId } from './things.js';
 /* each spirit's own mark; at 2 it has given what it gives */
 const HAS_GIVEN = 2;
 /* in the spirits' order */
-const SPIRITS_AT: readonly (Goal & { mark: number })[] = [
+export const SPIRITS_AT: readonly (Goal & { mark: number })[] = [
     { map: 276, event: 0x22e, mark: 0xa8 },
     { map: 278, event: 0x581, mark: 0xa9 },
     { map: 194, event: 0x38c, mark: 0xaa },

@@ -111,7 +111,9 @@ export const NEEDED: readonly (readonly [step: Step['id'], says: RegExp | string
     ['step-cave', 'spell-3-0-0'],
     ['step-cave', WHIP],
     ['step-desert', GP],
+    ['step-stove', GP],
     ['step-ice', WHIP],
+    ['step-fire', GP],
     ['step-fire', 'spell-3-2-0'],
     ['step-fire', 'spell-3-1-0'],
     ['step-fire', WHIP],
@@ -119,7 +121,7 @@ export const NEEDED: readonly (readonly [step: Step['id'], says: RegExp | string
     ['step-southtown', /\bnumber\b/],
     ['step-dark', WHIP],
     ['step-light', /\bkey\b/],
-    ['step-moon', 'spell-2-7-1'],
+    ['step-moon', /light spirit’s magic/],
     ['step-sage', WHIP],
     ['step-round', 'spell-3-6-0'],
     ['step-round', 'spell-3-4-0'],
@@ -340,7 +342,8 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
         const pieces = new Set(maps.list(map).map(({ flag }) => flag));
         return [...events.movedByFloor(map)].some(mark => mark > 0 && pieces.has(mark));
     };
-    const usable = drawn.filter(
+    /* the map with no list of its own as well: its post is in its ground */
+    const usable = PARTS.filter(
         part => roomThings(maps, part, layerOf(part.map)).length > 0 || moves(part),
     );
     const shuts = [
@@ -382,6 +385,15 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
             name: ({ name }) => name,
             from: MAPS_TOLD,
         }),
+        /* who sells, lets or forges is drawn as they are; who has a gift keeps our sign, for they may be a secret */
+        'map.peoplePictures': share(
+            [
+                ...new Map(
+                    pins.filter(({ kind }) => kind === 'npc').map(pin => [pin.label, pin]),
+                ).values(),
+            ],
+            { has: ({ notes }) => notes !== undefined, name: ({ label }) => label },
+        ),
         'map.lockedDoors': share(shuts, {
             has: ({ part }) =>
                 marksOn(part.map) === shuts.filter(other => other.part === part).length,
@@ -397,9 +409,9 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
             picked.length,
             'The chests and the Mana Seeds that stand on the maps of the cartridge',
         ),
-        /* an orb's chest gets no tick, but it leaves the Map once nothing is left in it */
+        /* an orb's chest gets no tick: opened early, it stands on the Map until later orbs are found */
         'map.clearsFound': share(picked, {
-            has: pin => !('category' in pin) || (pin.collectedBy ?? pin.hiddenWhen) !== undefined,
+            has: pin => !('category' in pin) || pin.collectedBy !== undefined,
             name: pin =>
                 'part' in pin ? `${pin.label}, ${pin.part.in}: ${pin.part.name}` : pin.title,
         }),

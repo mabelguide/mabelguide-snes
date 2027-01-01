@@ -35,6 +35,7 @@ import { SPELL_WORDS } from './spell-words.js';
 import { ARMOR_NUMBERS, GOOD_PRICES, ON_FOES, STOCKS, WEAPON_NUMBERS } from './thing-numbers.js';
 import { thingPins } from './thing-pins.js';
 import { ARMOR, armorId, goodId, GOODS, WEAPON_FORMS } from './things.js';
+import { personKey } from './actor-keys.js';
 import { PEOPLE_KINDS, THINGS, TOLD_BY_EVENT } from './people.js';
 
 import { nameIn } from './text.js';
@@ -862,6 +863,27 @@ describe.runIf(ROM)('the real cartridge', () => {
                 isOpen && { not: isOpen },
             );
         expect(STANDS.filter(({ isOpen }) => isOpen).length).toBeGreaterThan(5);
+    });
+
+    it('MANA-104: who sells, lets a bed or forges is drawn as who stands there, by a picture the build makes', () => {
+        const maps = new Maps(read());
+        const pins = GAZETTEER.flatMap(({ parts }) => parts)
+            .filter(({ map }) => map !== NO_LIST)
+            .flatMap(part => thingPins(maps, part));
+        const people = STANDS.filter(({ what }) => what !== 'cannon');
+        const drawn = new Set(PEOPLE_KINDS.map(personKey));
+        for (const { id, map, event } of people) {
+            const here = maps.things(map).filter(one => (one.event & 0x7ff) === event);
+            const { notes } = need(
+                pins.find(pin => pin.id === id),
+                id,
+            );
+            expect(
+                here.map(({ kind }) => personKey(kind)),
+                id,
+            ).toContain(notes);
+            expect(drawn.has(notes ?? ''), id).toBe(true);
+        }
     });
 
     it('MANA-76: the chests listed are those on the maps, by the same marks', () => {

@@ -8,7 +8,7 @@
 
 **4 stars: 81%**
 
-Map 20 of 29, Items 7 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
+Map 19 of 29, Items 7 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
 
 Not in this game: 3D tilt (The game is flat, or each place is one painting); Other floors shown faintly (No place's floors lie over each other); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 

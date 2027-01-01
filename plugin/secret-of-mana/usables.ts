@@ -9,11 +9,11 @@ import { need } from '../console/need.js';
 import type { Part } from './gazetteer.js';
 import { spiritGave } from './givers.js';
 import type { Maps, Thing } from './maps.js';
-import { atLeast } from './marks.js';
+import { atLeast, from, within, type Stretch } from './marks.js';
 import { SPIRITS } from './names.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { toWorld } from './places.js';
-import { SHEET } from './pieces.js';
+import { SHEET, type FlagOf } from './pieces.js';
 
 /*
  * What one can use on a map, and what bars a way until one has the right thing: the crystal orbs, and the fields that
@@ -101,14 +101,23 @@ interface Field {
 export interface Struck {
     readonly event: number;
     readonly fields: readonly Field[];
+    /** what the story has to bring first; none for one there from the start */
+    readonly since?: Stretch;
 }
+
+/* the mark that brings a post with it, and from which value on; `usables.test.ts` holds it to every map */
+export const COMES_LATER: ReadonlyMap<number, Stretch> = new Map([
+    [370, from(0x38, 1)],
+    [417, from(0xee, 1)],
+    [243, from(0x47, 10)],
+]);
 
 const isBeside = (one: Field, other: Field): boolean =>
     Math.abs(one.x - other.x) <= 1 && Math.abs(one.y - other.y) <= 1;
 
-/** What on a map answers to a blow, as it is when the story first gets there. */
-export function struckOn(maps: Maps, map: number, which: 0 | 1): Struck[] {
-    const layer = maps.layers(map, () => 0)[which];
+/** What on a map answers to a blow, with the marks of the story as given. */
+export function struckAt(maps: Maps, map: number, which: 0 | 1, flagOf: FlagOf): Struck[] {
+    const layer = maps.layers(map, flagOf)[which];
     if (!layer) return [];
     const grounds = maps.grounds(map, which);
     const groups: { event: number; fields: Field[] }[] = [];
@@ -125,6 +134,21 @@ export function struckOn(maps: Maps, map: number, which: 0 | 1): Struck[] {
             else groups.push({ event, fields: [{ x, y }] });
         }
     return groups;
+}
+
+/** All of it: what is there when the story first gets there, and then what comes later. */
+export function struckOn(maps: Maps, map: number, which: 0 | 1): Struck[] {
+    const first = struckAt(maps, map, which, () => 0);
+    const since = COMES_LATER.get(map);
+    if (!since) return first;
+    const later = struckAt(maps, map, which, mark => (mark === since.mark ? since.least : 0));
+    const isNew = ({ event, fields }: Struck): boolean =>
+        !first.some(
+            one =>
+                one.event === event &&
+                one.fields.some(field => fields.some(({ x, y }) => x === field.x && y === field.y)),
+        );
+    return [...first, ...later.filter(isNew).map(struck => ({ ...struck, since }))];
 }
 
 const middleOf = (fields: readonly Field[]): MapLandmark['world'] => {
@@ -160,11 +184,12 @@ export function roomThings(maps: Maps, { map }: Part, which: 0 | 1): RoomThing[]
             usedWhen: answered(thing),
             revealWhen: spiritGave(spiritAt(spirit)),
         })),
-        ...struckOn(maps, map, which).map(({ event, fields }, i): RoomThing => ({
+        ...struckOn(maps, map, which).map(({ event, fields, since }, i): RoomThing => ({
             id: `struck-${map}-${i + 1}`,
             kind: kindOf(event),
             room: map,
             world: middleOf(fields),
+            ...(since ? { when: within(since) } : {}),
             ...(event === FIGURES ? { usedWhen: FIGURES_GONE } : {}),
         })),
     ];

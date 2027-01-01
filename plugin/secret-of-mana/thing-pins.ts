@@ -1,6 +1,6 @@
 import { guard, type MapLandmark } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
-import { foeKey } from './actor-keys.js';
+import { foeKey, personKey } from './actor-keys.js';
 import { FIGHTS } from './boss-fights.js';
 import { givenBy } from './events.js';
 import { FOE_NAMES } from './foe-names.js';
@@ -138,7 +138,10 @@ function stands({ map }: Part, things: readonly Thing[]): MapLandmark[] {
                 id,
                 label,
                 world: spotOf(thing),
-                kind: what === 'cannon' ? 'exit' : 'npc',
+                /* drawn as who stands there; a cannon is a way out */
+                ...(what === 'cannon'
+                    ? { kind: 'exit' as const }
+                    : { kind: 'npc' as const, notes: personKey(thing.kind) }),
                 ...CATEGORY_OF[what],
                 context,
                 contextRevealWhen: told,

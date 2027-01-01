@@ -6,8 +6,10 @@ import { isOver } from './been.js';
 import { raisedBy } from './events.js';
 import { FIGHTS } from './boss-fights.js';
 import { GAZETTEER, partOf } from './gazetteer.js';
-import { GIFTS, GIVEN } from './givers.js';
-import { STANDS } from './keepers.js';
+import { NEEDED } from './counted.fixtures.js';
+import { GIFTS, GIVEN, SPIRITS_AT } from './givers.js';
+import { HINTS } from './hints.js';
+import { CANNONS, STANDS } from './keepers.js';
 import { SEALS } from './guide.js';
 import { Maps } from './maps.js';
 import { within } from './marks.js';
@@ -17,13 +19,13 @@ import { pack } from './pack.js';
 import { SHEET } from './pieces.js';
 import { PEOPLE } from './people.js';
 import { toWorld } from './places.js';
-import { isWay, STEPS } from './steps.js';
+import { goalPin, isWay, STEPS } from './steps.js';
 import { moments, stateWith, type Marks } from './story.fixtures.js';
 import { goodId, weaponId, WEAPON_FORMS } from './things.js';
 import { thingPins } from './thing-pins.js';
 import { Events, WALKED } from './ticked-by.fixtures.js';
 import { ORB, ORBS, struckOn } from './usables.js';
-import { walkedLayers, waysOf } from './ways.js';
+import { listOf, walkedLayers, waysOf } from './ways.js';
 
 /* What each quest gives, where each step is done, and where each thing had once was given. */
 
@@ -51,6 +53,36 @@ describe('the quests', () => {
         ]);
         for (const { goal, place, id } of STEPS)
             if (goal) expect(partOf(goal.map)?.place, id).toBe(place);
+    });
+
+    it('MANA-101: no step names a spell or a spirit that no step before it can have brought', () => {
+        const givenAt = new Map(
+            SPIRITS.map(({ name }, spirit) => [
+                name,
+                need(partOf(need(SPIRITS_AT[spirit], name).map), name).place,
+            ]),
+        );
+        const spells = SPELLS.map(({ id, label, spirit }) => ({ id, label, spirit }));
+        const saysOf = ({ id, title, text, needs = [] }: (typeof STEPS)[number]): string[] => {
+            const words = [title, text, ...(HINTS[id] ?? [])].join(' ');
+            const named = (name: string): boolean => RegExp(`\\b${name}\\b`, 'i').test(words);
+            return [
+                ...spells
+                    .filter(spell => needs.includes(spell.id) || named(spell.label))
+                    .map(({ spirit }) => spirit),
+                ...SPIRITS.flatMap(({ name }) => (named(name) ? [name] : [])),
+            ];
+        };
+        const all = STEPS.map((step, i) => {
+            /* one of several done in any order is told of with the first of them */
+            let told = i;
+            while (step.isFree && STEPS[told - 1]?.isFree) told--;
+            const been = new Set(STEPS.slice(0, told).map(({ place }) => place));
+            const said = saysOf(step);
+            return { said, early: said.filter(name => !been.has(need(givenAt.get(name), name))) };
+        });
+        expect(all.filter(({ said }) => said.length > 0).length).toBeGreaterThan(4);
+        expect(STEPS.filter((_, i) => all[i]?.early.length !== 0).map(({ id }) => id)).toEqual([]);
     });
 
     it('MANA-96: each quest says what it gives', () => {
@@ -402,6 +434,36 @@ describe.runIf(ROM)('the quests, by the real cartridge', () => {
         expect(left.sort()).toEqual(Object.keys(OF_THE_STORY).sort());
     });
 
+    it('MANA-101: a step that asks for GP says as much as whoever takes it does', () => {
+        /* by map and event */
+        const ASKED_BY: ReadonlyMap<string, readonly [map: number, event: number]> = new Map([
+            ['step-smith', [294, 0x1b0]],
+            ['step-show', [297, 0x1cc]],
+            ['step-axe', [294, 0x1b0]],
+            ['step-upper', [159, 0xce]],
+            ['step-desert', [158, 0xd0]],
+            ['step-stove', [157, 0xe1]],
+            ['step-fire', [156, 0xe0]],
+            ['step-number', [157, 0xe1]],
+        ]);
+        const priced = NEEDED.filter(([, says]) => says instanceof RegExp && says.test('50 GP'));
+        expect(priced.map(([id]) => id).sort()).toEqual([...ASKED_BY.keys()].sort());
+        for (const [id, [map, event]] of ASKED_BY) {
+            const { text } = need(
+                STEPS.find(one => one.id === id),
+                id,
+            );
+            const told = [...text.matchAll(/(\d+) GP/g)].map(([, price]) => Number(price));
+            const on = [...maps.things(map).map(one => one.event & EVENT), ...listOf(maps, map)];
+            expect(on, id).toContain(event);
+            expect(told, id).toHaveLength(1);
+            expect(events.pricesOf(event), id).toEqual(expect.arrayContaining(told));
+        }
+        /* a cannon asks one price wherever it stands */
+        expect(CANNONS).toHaveLength(7);
+        for (const { event } of CANNONS) expect(events.pricesOf(event), `${event}`).toEqual([50]);
+    });
+
     it('MANA-103: each step’s spot has a name, and it tells nobody’s before the story does', () => {
         const spots = GAZETTEER.flatMap(({ parts }) => parts)
             .flatMap(part => thingPins(maps, part))
@@ -415,6 +477,17 @@ describe.runIf(ROM)('the quests, by the real cartridge', () => {
                 /^(here|man|woman)?$/i.test(label) || secret.some(name => label.includes(name)),
         );
         expect(wrong.map(({ id, label }) => `${id} ${label}`)).toEqual([]);
+        /* who comes along is called by nothing but how they look until then: the event in `OF_THE_STORY` */
+        const COMES_ALONG = [
+            ['Sprite', 'step-show'],
+            ['Girl', 'step-forest'],
+        ] as const;
+        const tooSoon = COMES_ALONG.flatMap(([name, until]) =>
+            STEPS.slice(0, STEPS.findIndex(({ id }) => id === until) + 1)
+                .map(({ goal }) => spots.find(({ id }) => goal && id === goalPin(goal))?.label)
+                .filter(label => label && RegExp(`\\b${name}\\b`, 'i').test(label)),
+        );
+        expect(tooSoon).toEqual([]);
         /* the app draws "Next" alone where the name has a place's in it that they haven't been to */
         const places = GAZETTEER.map(({ name }) => name.replace(/^The /, '').toLowerCase());
         const held = spots.filter(({ label }) =>
@@ -455,12 +528,21 @@ describe.runIf(ROM)('the quests, by the real cartridge', () => {
             step,
             [...new Set(orbs.filter(([at]) => at === place).map(([, spirit]) => spirit))].sort(),
         ]);
-        const told = [...first].map(([step]) => [
-            step,
-            (STEPS.find(({ id }) => id === step)?.needs ?? [])
-                .map(spell => SPELLS.find(({ id }) => id === spell)?.spirit)
-                .sort(),
-        ]);
+        /* one is told of before they can have met that spirit, so its words alone say it */
+        const IN_WORDS: Readonly<Record<string, readonly [spirit: string, says: RegExp]>> = {
+            'step-moon': ['Lumina', /cast the light spirit’s magic on the crystal orb/],
+        };
+        const told = [...first].map(([step]) => {
+            const { needs = [], text = '' } = STEPS.find(({ id }) => id === step) ?? {};
+            const [spirit, says] = IN_WORDS[step] ?? [];
+            return [
+                step,
+                [
+                    ...needs.map(spell => SPELLS.find(({ id }) => id === spell)?.spirit),
+                    ...(says?.test(text) ? [spirit] : []),
+                ].sort(),
+            ];
+        });
         expect(told).toEqual(asked);
         /* and no orb is left that no step is done by */
         expect(orbs.filter(([at]) => ![...first.values()].includes(at))).toEqual([]);

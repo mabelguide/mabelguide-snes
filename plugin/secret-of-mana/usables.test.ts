@@ -4,25 +4,34 @@ import {
     evaluate,
     RoomThingSchema,
     type Condition,
+    type MapLandmark,
 } from '@mabelguide/sdk';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
-import { GAZETTEER } from './gazetteer.js';
+import { leadsTo } from './events.js';
+import { GAZETTEER, partOf } from './gazetteer.js';
 import { Maps } from './maps.js';
 import { pack } from './pack.js';
+import { layerId, placeOutputs } from './place-map.js';
 import { stateWith, type Marks } from './story.fixtures.js';
 import { Events } from './ticked-by.fixtures.js';
 import {
+    COMES_LATER,
     FIGURES,
+    LOCKED_WAYS,
     lockPins,
     ORB,
     ORBS,
     POST,
     ROOM_THINGS,
     roomThings,
+    SEWERS,
+    struckAt,
     struckOn,
+    type Struck,
 } from './usables.js';
-import { walkedLayers } from './ways.js';
+import { entriesOf } from './way-back.js';
+import { listOf, stretchesOf, walkedLayers } from './ways.js';
 
 /* What there is to use in a room, and what bars a way. */
 
@@ -120,6 +129,92 @@ describe.runIf(ROM)('what there is to use, by the real cartridge', () => {
             'Man who wants a number',
             'Two horned figures',
         ]);
+    });
+
+    it('MANA-99: the two ways that are locked say what opens them, and ask for no other mark than the key’s and the rope’s', () => {
+        const ASKS = new Set([0x42]);
+        const asked = (event: number): number[] => [
+            ...new Set(events.ordersOf(event, ASKS).map(([, mark = 0]) => mark)),
+        ];
+        const OPENS = [
+            { map: 116, to: 117, mark: 0x37, says: /tower’s key/ },
+            { map: 287, to: 311, mark: 0xd7, says: /rope/ },
+        ];
+        expect(LOCKED_WAYS.map(({ map, to }) => [map, to])).toEqual(
+            OPENS.map(({ map, to }) => [map, to]),
+        );
+        const entries = entriesOf(maps, walked);
+        const pins = (map: number): MapLandmark[] => {
+            const { place } = need(partOf(map), `${map}`);
+            const found = need(
+                GAZETTEER.find(({ id }) => id === place),
+                place,
+            );
+            return placeOutputs({ maps, walked, entries }, found).flatMap(output =>
+                output.kind === 'location'
+                    ? (output.location.map?.layers ?? [])
+                          .filter(({ id }) => id === layerId(map))
+                          .flatMap(({ landmarks }) => landmarks)
+                    : [],
+            );
+        };
+        for (const { map, to, mark, says } of OPENS) {
+            const locked = pins(map).filter(
+                ({ context }) => context !== undefined && says.test(context),
+            );
+            expect(locked, `${map}`).toHaveLength(1);
+            expect(locked[0]?.kind).toBe('exit');
+            expect(locked[0]?.contextRevealWhen).toBeDefined();
+            const leading = listOf(maps, map).filter(event =>
+                leadsTo(maps.rom, event).includes(to),
+            );
+            expect(leading.length, `${map}`).toBeGreaterThan(0);
+            for (const event of leading) expect(asked(event), `${event}`).toEqual([mark]);
+        }
+        expect(asked(SEWERS.event)).toContain(0x30);
+    });
+
+    it('MANA-100: a post the story brings later is told of from then on, and no map has another', () => {
+        const fieldsOf = (all: readonly Struck[]): Set<string> =>
+            new Set(
+                all.flatMap(({ event, fields }) => fields.map(({ x, y }) => `${event} ${x} ${y}`)),
+            );
+        /* the way in there, which the game never draws with the rest untouched */
+        const NOT_ALONE = '243 28';
+        const found: string[] = [];
+        for (const { map } of PARTS) {
+            const which = layerOf(map);
+            const first = fieldsOf(struckAt(maps, map, which, () => 0));
+            const marks = new Set(maps.list(map).map(({ flag }) => flag));
+            for (const mark of marks) {
+                if (mark === 0 || `${map} ${mark}` === NOT_ALONE) continue;
+                const later = stretchesOf(maps, map, mark).filter(({ least }) => {
+                    const now = fieldsOf(
+                        struckAt(maps, map, which, asked => (asked === mark ? least : 0)),
+                    );
+                    return [...now].some(field => !first.has(field));
+                });
+                const [since] = later;
+                if (!since) continue;
+                found.push(`${map} ${mark} ${since.least}`);
+                /* and it stays */
+                expect(later.at(-1)?.most, `${map} ${mark}`).toBe(15);
+            }
+        }
+        expect(found.sort()).toEqual(
+            [...COMES_LATER].map(([map, { mark, least }]) => `${map} ${mark} ${least}`).sort(),
+        );
+        for (const [map, since] of COMES_LATER) {
+            const part = need(partOf(map), `${map}`);
+            const later = roomThings(maps, part, layerOf(map)).filter(({ when }) => when);
+            expect(
+                later.map(({ kind }) => kind),
+                `${map}`,
+            ).toEqual(['post']);
+            const [{ when } = {}] = later;
+            expect(isMet(when, new Map([[since.mark, since.least - 1]]))).toBe(false);
+            expect(isMet(when, new Map([[since.mark, since.least]]))).toBe(true);
+        }
     });
 
     it('MANA-100: whatever answers to magic or to a blow is there to be used, in its room', () => {
