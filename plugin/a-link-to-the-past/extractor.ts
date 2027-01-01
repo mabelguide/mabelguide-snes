@@ -9,7 +9,8 @@ import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { outlineOf, VIEW_BOX, worldLocation } from './map.js';
 import { cavesOf } from './caves.js';
-import { ACTOR_NOTES, bossNotes } from './bosses.js';
+import { ACTOR_NOTES } from './bosses.js';
+import { enemyOutputs } from './enemy-notes.js';
 import { lastFightPin } from './last-fight.js';
 import { need } from '../console/need.js';
 import { areasOf, blankWorld, drawArea, heartPiecesOf, loadArea, type Area } from './overworld.js';
@@ -42,7 +43,7 @@ const PALACE_ASSETS = PALACES.map((palace, i) => ({
     asset: { id: palace.id, label: `Indoors, part ${i + 1}`, locations: [palace.id] },
 }));
 
-const FIGHTS_ASSET = { id: ACTOR_NOTES, label: 'What each fight’s card says' };
+const ENEMIES_ASSET = { id: ACTOR_NOTES, label: 'Enemies for Ref' };
 const ITEM_ASSET = { id: 'item-pictures', label: 'Pictures for Items' };
 
 const isOurs = (file: InputFile): boolean => {
@@ -117,7 +118,7 @@ export function linkToThePastExtractor(): AssetExtractor {
                 ? {
                       assets: [
                           ITEM_ASSET,
-                          FIGHTS_ASSET,
+                          ENEMIES_ASSET,
                           ...[...WORLD_ASSETS, ...PALACE_ASSETS].map(a => a.asset),
                       ],
                       notes: [],
@@ -127,7 +128,7 @@ export function linkToThePastExtractor(): AssetExtractor {
                       notes: ['No US cartridge file of A Link to the Past (.sfc or .smc) here.'],
                   },
         buildAsset: (id, inputs): AssetOutput[] => {
-            if (id === FIGHTS_ASSET.id) return [bossNotes()];
+            if (id === ENEMIES_ASSET.id) return enemyOutputs(cartridgeIn(inputs));
             if (id === ITEM_ASSET.id) return itemPictures(cartridgeIn(inputs));
             const world = WORLD_ASSETS.find(w => w.asset.id === id);
             if (world) return worldOutputs(cartridgeIn(inputs), world.place);

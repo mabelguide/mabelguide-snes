@@ -13,5 +13,7 @@ export const HERE_SET = 'here';
 export const AREA_NOW = 2;
 /** two bytes each for the compasses, the big keys and the maps he has found, a bit a dungeon */
 export const DUNGEON_ITEMS_SET = 'dungeonItems';
+/** a bit for each enemy of enemy-list.ts he has had on the screen since the title */
+export const MET_SET = 'met';
 /** how far the story is (story.ts) */
 export const STORY_SET = 'story';

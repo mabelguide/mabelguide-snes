@@ -7,10 +7,13 @@ import {
     DUNGEON_ITEMS_SET,
     HERE_SET,
     IN_A_DUNGEON,
+    MET_SET,
     ROOMS_SET,
     STORY_SET,
 } from './flags.js';
 import { storyBytes } from './story.js';
+import { ENEMIES_AT, ENEMIES_BYTES, enemiesNear, seenNow, type Around } from './enemies.js';
+import { MET_BYTES } from './enemy-reference.js';
 import { findPalace, type Palace } from './palaces.js';
 import { GAME_ID, US_BUILD } from './game-id.js';
 import { FOUND_PIECES, piecesFound } from './heart-pieces.js';
@@ -19,14 +22,14 @@ import { DARK, FIRST_FAR_AREA, toWorld, WATERFALL } from './overworld-size.js';
 import { DARK_WORLD, LIGHT_WORLD, MENUS } from './places.js';
 
 /*
- * The running game, read from the console's work RAM. Four reads a sample: what is on the screen, the
- * room he is in, where he left the open, and the save as it is in play. Any failing gives no sample.
+ * The running game, read from the console's work RAM. Five reads a sample: what is on the screen, the
+ * room he is in, where he left the open, who is near him, and the save as it is in play. Any failing gives no sample.
  */
 
 const WORK_RAM = 0x7e0000n;
-/* from the module to the area on the screen */
+/* from the module to where the screen's corner is */
 const SCREEN_AT = RAM.module;
-const SCREEN_BYTES = RAM.room + 2 - SCREEN_AT;
+const SCREEN_BYTES = RAM.screenY + 2 - SCREEN_AT;
 const ROOM_AT = RAM.doorsOpened;
 const ROOM_BYTES = RAM.roomLoaded + 2 - ROOM_AT;
 const OUTSIDE_AT = RAM.outsideY;
@@ -40,6 +43,8 @@ const NOWHERE = 0xff;
 const HEALTH_A_HEART = 8;
 /* the count of keys where the game keeps none: outside a dungeon */
 const NO_KEYS = 0xff;
+/* the four bits of a room's word for the parts of it he has been in */
+const EVERY_QUARTER = 0x0f;
 /** crystals are seven of the byte's bits */
 const CRYSTALS = 0x7f;
 /* the story's step from which the player has been in the dark world: the wizard beaten */
@@ -53,6 +58,9 @@ const HEADINGS: ReadonlyMap<number, number> = new Map([
     [4, 270],
     [6, 90],
 ]);
+
+/* he walks about: in a room, in the open, or there with a message or the menu over it */
+const AMONG_THEM: ReadonlySet<number> = new Set([0x07, 0x09, 0x0e]);
 
 type Phase = GameState['phase'];
 
@@ -86,6 +94,8 @@ interface Raw {
     readonly outside: (offset: number) => number;
     /** a byte of the save */
     readonly saved: (offset: number) => number;
+    /** everybody near him (enemies.ts) */
+    readonly beings: Bytes;
     /** the save's bytes from an offset on */
     readonly savedPart: (offset: number, length: number) => number[];
 }
@@ -210,7 +220,23 @@ const isDarkWorldSeen = ({ saved }: Raw): boolean =>
     saved(SAVE.progress) >= WIZARD_BEATEN ||
     (saved(SAVE.crystals) & CRYSTALS) !== 0;
 
-export function stateOf(raw: Raw, asOf: number): GameState {
+function aroundIn(raw: Raw, rooms: readonly number[], roomId: number): Around {
+    const room = raw.word(RAM.room);
+    return {
+        roomId,
+        screen: { x: raw.word(RAM.screenX), y: raw.word(RAM.screenY) },
+        ...(raw.byte(RAM.indoors) === 0
+            ? {}
+            : { room: { id: room, quarters: (rooms[room * 2] ?? 0) & EVERY_QUARTER } }),
+    };
+}
+
+/* A house is no place of the Map: who is in one is met there, and has no mark. */
+const hasMap = (raw: Raw): boolean =>
+    raw.byte(RAM.indoors) === 0 ? raw.byte(RAM.area) < FIRST_FAR_AREA : palaceOf(raw) !== undefined;
+
+/** What the game says now; `met` is whom he has met since the title, and gains whoever is on the screen. */
+export function stateOf(raw: Raw, asOf: number, met: number[] = []): GameState {
     const module = raw.byte(RAM.module);
     const phase = PLAYING.get(module);
     if (phase === undefined)
@@ -219,10 +245,18 @@ export function stateOf(raw: Raw, asOf: number): GameState {
             asOf,
         );
     const { held, bottles } = readItems(raw.saved);
+    const place = placeOf(raw);
+    const rooms = roomsOf(raw);
+    const around = aroundIn(raw, rooms, place.position?.roomId ?? 0);
+    const isAmongThem = AMONG_THEM.has(module);
+    if (isAmongThem)
+        for (const index of seenNow(raw.beings, around))
+            met[index >> 3] = (met[index >> 3] ?? 0) | (1 << (index & 7));
     const state: GameState = {
         phase,
         provenance: { source: 'ram', asOf },
-        ...placeOf(raw),
+        ...place,
+        enemies: isAmongThem && hasMap(raw) ? enemiesNear(raw.beings, around) : [],
         inventory: [...held, ...dungeonThingsOf(raw)],
         objectives: {},
         flags: {
@@ -231,7 +265,8 @@ export function stateOf(raw: Raw, asOf: number): GameState {
         },
         flagSets: {
             [AREAS_SET]: raw.savedPart(SAVE.areas, WATERFALL + 1),
-            [ROOMS_SET]: roomsOf(raw),
+            [ROOMS_SET]: rooms,
+            [MET_SET]: Array.from({ length: MET_BYTES }, (_, i) => met[i] ?? 0),
             [DUNGEON_ITEMS_SET]: raw.savedPart(SAVE.compasses, DUNGEON_ITEMS_BYTES),
             [STORY_SET]: storyBytes(raw.saved),
             [HERE_SET]: hereOf(raw),
@@ -247,9 +282,11 @@ function readRaw(memory: GameMemory): Raw | null {
     const screen = read(SCREEN_AT, SCREEN_BYTES);
     const room = read(ROOM_AT, ROOM_BYTES);
     const outside = read(OUTSIDE_AT, OUTSIDE_BYTES);
+    const beings = read(ENEMIES_AT, ENEMIES_BYTES);
     const save = read(RAM.save, SAVE.bytes);
-    if (!screen || !room || !outside || !save) return null;
+    if (!screen || !room || !outside || !beings || !save) return null;
     return {
+        beings,
         byte: offset => screen.readUInt8(offset - SCREEN_AT),
         word: offset => screen.readUInt16LE(offset - SCREEN_AT),
         ofRoom: offset => room.readUInt16LE(offset - ROOM_AT),
@@ -265,12 +302,18 @@ export const source: GamePlugin = {
     capabilities: ['stats', 'location', 'inventory', 'map_2d'],
     supportedBuildIds: new Map([[US_BUILD, { region: 'US' }]]),
     executableHints: ['retroarch', 'snes9x', 'snes9x-x64.exe'],
-    createSession: memory => ({
+    createSession: memory => {
+        let met: number[] = [];
+        return {
         poll: () => {
             const frame = () => memory.read(WORK_RAM + BigInt(RAM.frame), 1)?.readUInt8(0) ?? null;
             const sample = seqlockSample(frame, () => readRaw(memory));
-            return sample ? stateOf(sample.value, Date.now()) : null;
+            if (!sample) return null;
+            /* another save may be begun from there */
+            if (TITLES.has(sample.value.byte(RAM.module))) met = [];
+            return stateOf(sample.value, Date.now(), met);
         },
         close: () => {},
-    }),
+    };
+    },
 };

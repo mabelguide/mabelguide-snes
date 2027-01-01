@@ -15,7 +15,7 @@
     "geometry": "vector_surfaces",
     "layers": "multi_floor",
     "actors": {
-      "enemies": "none",
+      "enemies": "dots",
       "npcs": "none",
       "rivalsOrPlayers": "none"
     }
@@ -32,7 +32,8 @@
     "people",
     "tools",
     "worn",
-    "in-bottles"
+    "in-bottles",
+    "enemies"
   ],
   "features": {
     "map.render": {
@@ -98,16 +99,21 @@
       "seen": "Held by a test, run 2026-12-31: “are each listed once, and only once he has seen it or holds its map”"
     },
     "map.enemies": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “each enemy is one the cartridge puts there, no more of them, and none with more health than it has” and “isn’t what a soldier sends out to look for him, which has his own kind”"
     },
     "map.enemyPictures": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “every enemy on the list lives somewhere, and has its card and picture” and “is what its own routine draws, cut out of what is round it”"
     },
     "map.enemyHealthBars": {
-      "state": "no"
+      "state": "partial",
+      "note": "Each shows the health the game keeps for it. Nobody has yet seen one go down beside the game’s own screen",
+      "seen": "Held by tests, run 2026-12-31: “is marked where it stands, by name, with the health it has left” and “what each can take is what the game gives it, wherever it lives”"
     },
     "map.enemyTips": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “every enemy on the list lives somewhere, and has its card and picture” and “what it can take, its touch and what hurts it are the cartridge’s own”"
     },
     "map.bosses": {
       "state": "yes",
@@ -240,16 +246,21 @@
       "state": "no"
     },
     "ref.enemies": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2026-12-31: “every enemy on the list lives somewhere, and has its card and picture”"
     },
     "ref.enemyPictures": {
-      "state": "no"
+      "state": "partial",
+      "note": "Every enemy has its picture. The bosses have none",
+      "seen": "Held by a test, run 2026-12-31: “every enemy on the list lives somewhere, and has its card and picture”"
     },
     "ref.enemyWeaknesses": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2026-12-31: “what it can take, its touch and what hurts it are the cartridge’s own”"
     },
     "ref.enemyFilters": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2026-12-31: “names a place for its filter once he has been there”"
     },
     "ref.storySoFar": {
       "state": "yes",

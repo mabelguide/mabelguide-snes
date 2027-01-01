@@ -13,6 +13,7 @@ import { fileOf } from './cartridge.fixtures.js';
 import { linkToThePastExtractor } from './extractor.js';
 import { PALACES } from './palaces.js';
 import { BOSSES, metBoss } from './bosses.js';
+import { roomSeen } from './room-flags.js';
 import { spotOf } from './spots.js';
 import { SWORD_DRAWN, WITCH_HAS_MUSHROOM, WIZARD_BEATEN } from './story.js';
 import { pack } from './pack.js';
@@ -105,6 +106,10 @@ describe.runIf(ROM && SNAPSHOTS)('a recorded game', () => {
         expect(from(SWORD_DRAWN)).toBe(first(0x359, 2));
         expect(from(thief && metBoss(thief))).toBe(isWon(0x20));
         expect(from(thief?.shownWhen)).toBe(isWon(0x20));
+        /* no recorded save has him in the thief's room before the fight: that its bit is unset there is from the
+         * game's code alone, where only the fight's beginning sets it */
+        const isEmpty = (state: GameState) => isMet(roomSeen(0xac), state) && !isMet(thief?.shownWhen, state);
+        expect(games.filter(({ state }) => isEmpty(state))).toEqual([]);
         expect(from(WIZARD_BEATEN)).toBe(first(0x3c5, 3));
         expect(from(spotOf('giver-light').over)).toBe('03.ram');
         expect(from(spotOf('giver-dark').over)).toBe('07.ram');

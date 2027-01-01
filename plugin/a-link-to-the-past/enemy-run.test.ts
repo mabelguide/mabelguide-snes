@@ -1,0 +1,181 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { ActorNotesFileSchema } from '@mabelguide/sdk';
+import { describe, expect, it } from 'vitest';
+import { Machine } from '../console/machine.js';
+import { need } from '../console/need.js';
+import { BEING, RAM, ROM as TABLES, ROUTINE } from './addresses.js';
+import { BOSSES } from './bosses.js';
+import { fileOf } from './cartridge.fixtures.js';
+import { ENEMIES, type Enemy } from './enemy-list.js';
+import { enemyOutputs } from './enemy-notes.js';
+import { pictureId } from './enemy-pictures.js';
+import { homesOf, type Home } from './enemy-places.js';
+import { DARK } from './overworld-size.js';
+import { areasOf, loadArea } from './overworld.js';
+import { PALACES } from './palaces.js';
+import { FakeGame } from './running.fixtures.js';
+import { worldDoorsOf } from './world-doors.js';
+
+/*
+ * The list of enemies against the real cartridge, and who the plugin says is near against work RAM of
+ * the game as it ran (.env.local.example says how to make some).
+ */
+
+const ROM = process.env.ALTTP_ROM;
+const SNAPSHOTS = process.env.ALTTP_SNAPSHOTS;
+const RUN = process.env.ALTTP_RUN;
+/* every enemy's place is loaded and drawn, or every file of a run read: no time budget is under test */
+const LONG_MS = 300_000;
+
+const cartridge = (): Uint8Array => {
+    const input = fileOf(fs.readFileSync(need(ROM, 'no cartridge')));
+    return input.read(input.size % 1024, input.size);
+};
+const filesIn = (dir: string) =>
+    fs
+        .readdirSync(dir)
+        .filter(f => f.endsWith('.ram'))
+        .sort()
+        .map(name => ({ name, ram: fs.readFileSync(path.join(dir, name)) }));
+
+/** The health the game itself gives one of a kind as it wakes where it lives. */
+function wakes(machine: Machine, { kind, at, x, y, enemy }: Home): number {
+    const { wram } = machine;
+    /* one that comes out of another, a hole say, has what the game's list gives its kind */
+    if (enemy.look?.like !== undefined) return machine.read(TABLES.healths + kind);
+    wram.fill(0, 0, 0x2000);
+    const isOpen = 'area' in at;
+    wram[RAM.module] = isOpen ? 0x09 : 0x07;
+    wram[RAM.indoors] = isOpen ? 0 : 1;
+    if (isOpen) {
+        wram[RAM.area] = at.area.index;
+        /* the game's own sign that he is in the dark world */
+        wram[0xfff] = (at.area.index & DARK) === 0 ? 0 : 1;
+    } else wram.set([at.room.id & 0xff, at.room.id >> 8], RAM.room);
+    wram[BEING.state] = 8;
+    wram[BEING.kind] = kind;
+    const [left, top] = [x - 8, y - 8];
+    wram[BEING.xLow] = left & 0xff;
+    wram[BEING.xHigh] = left >> 8;
+    wram[BEING.yLow] = top & 0xff;
+    wram[BEING.yHigh] = top >> 8;
+    machine.run(ROUTINE.oneBeing, { x: 0, bank: 6 });
+    return wram[BEING.health] ?? 0;
+}
+
+describe.runIf(ROM)('the enemies of the real cartridge', () => {
+    it(
+        'ALTTP-90, ALTTP-92: every enemy on the list lives somewhere, and has its card and picture',
+        () => {
+            const rom = cartridge();
+            const outputs = enemyOutputs(rom);
+            const pictures = outputs.flatMap(o => (o.kind === 'image' ? [o.id] : []));
+            expect(pictures.sort()).toEqual(ENEMIES.map(e => pictureId(e.key)).sort());
+            const homes = homesOf(rom, new Machine(rom));
+            const homeless = ENEMIES.filter(e => !homes.some(h => h.enemy === e));
+            expect(homeless.map(e => e.key)).toEqual([]);
+            const notes = outputs.flatMap(o => (o.kind === 'notes' ? [o.json] : []));
+            const { actors } = ActorNotesFileSchema.parse(JSON.parse(notes.join('')));
+            expect(ENEMIES.filter(e => !actors[e.key]?.picture).map(e => e.key)).toEqual([]);
+        },
+        LONG_MS,
+    );
+
+    it(
+        'ALTTP-85, ALTTP-88: what each can take is what the game gives it, wherever it lives',
+        () => {
+            const rom = cartridge();
+            const machine = new Machine(rom);
+            const given = new Map<Enemy, Set<number>>();
+            const known = ENEMIES.filter(e => e.health.length > 0);
+            for (const home of homesOf(rom, machine).filter(h => known.includes(h.enemy))) {
+                const all = given.get(home.enemy) ?? new Set<number>();
+                given.set(home.enemy, all.add(wakes(machine, home)));
+            }
+            const said = (list: Iterable<number>) => [...list].sort((a, b) => a - b).join(' or ');
+            const wrong = known
+                .map(e => [e.key, said(e.health), said(given.get(e) ?? [])])
+                .filter(([, ours, its]) => ours !== its);
+            expect(wrong).toEqual([]);
+            for (const { name, kind, health } of BOSSES)
+                if (health !== undefined) expect(machine.read(TABLES.healths + kind), name).toBe(health);
+        },
+        LONG_MS,
+    );
+
+    it('ALTTP-90: a dungeon has been seen once he has been in a room its ways in lead to', () => {
+        const rom = cartridge();
+        const doors = ([0, DARK] as const).flatMap(world =>
+            worldDoorsOf(new Machine(rom), areasOf(rom, world)),
+        );
+        for (const { name, number, firstRooms } of PALACES) {
+            const rooms = doors.filter(d => d.into.palace === number).map(d => d.into.room);
+            expect([...new Set(rooms)].sort((a, b) => a - b), name).toEqual([...firstRooms]);
+        }
+    });
+});
+
+describe.runIf(ROM && SNAPSHOTS)('the colours of the beings of an area', () => {
+    it('ALTTP-92: are those a recorded game had there', () => {
+        const rom = cartridge();
+        let compared = 0;
+        for (const { name, ram } of filesIn(need(SNAPSHOTS, 'no snapshots'))) {
+            const area = ram[RAM.area] ?? 0;
+            if (ram[RAM.indoors] !== 0 || area >= 0x80) continue;
+            const machine = loadArea(rom, area);
+            /* only in play: the game's end fades them */
+            if (ram[RAM.module] !== 0x09) continue;
+            /* one that has no colours of its own keeps those of the area before */
+            if (machine.wram[RAM.beingColours + area] === 0) continue;
+            /* the seven colours of each of six lists that go by the area, and not by what he holds */
+            for (let list = 9; list < 15; list++) {
+                const from = RAM.colours + (list * 16 + 1) * 2;
+                expect([...machine.wram.subarray(from, from + 14)], `${name}, list ${list}`).toEqual([
+                    ...ram.subarray(from, from + 14),
+                ]);
+            }
+            compared++;
+        }
+        expect(compared).toBeGreaterThan(0);
+    });
+});
+
+describe.runIf(ROM && RUN)('the real game as it ran', () => {
+    it(
+        'ALTTP-85, ALTTP-86: each enemy is one the cartridge puts there, no more of them, and none with more health than it has',
+        () => {
+            const rom = cartridge();
+            const homes = homesOf(rom, new Machine(rom));
+            const wrong: string[] = [];
+            const met = new Set<string>();
+            for (const { name, ram } of filesIn(need(RUN, 'no run'))) {
+                const game = new FakeGame();
+                game.ram.set(ram);
+                const [area, room] = [ram[RAM.area], ram.readUInt16LE(RAM.room)];
+                const isIndoors = ram[RAM.indoors] !== 0;
+                const here = homes.filter(({ at }) =>
+                    'area' in at
+                        ? !isIndoors && at.area.index === area
+                        : isIndoors && at.room.id === room,
+                );
+                const near = (game.state()?.enemies ?? []).filter(e => e.notes !== undefined);
+                for (const enemy of ENEMIES) {
+                    const those = near.filter(e => e.notes === enemy.key);
+                    if (those.length === 0) continue;
+                    met.add(enemy.key);
+                    const placed = here.filter(h => h.enemy === enemy).length;
+                    if (those.length > placed)
+                        wrong.push(`${name}: ${those.length} of ${enemy.key}, where there are ${placed}`);
+                    const most = Math.max(0, ...enemy.health);
+                    if (those.some(e => (e.health?.left ?? 0) > most))
+                        wrong.push(`${name}: ${enemy.key} has more health than its kind`);
+                }
+            }
+            expect(wrong).toEqual([]);
+            /* a run that met nobody would have shown nothing */
+            expect(met.size).toBeGreaterThan(0);
+        },
+        LONG_MS,
+    );
+});

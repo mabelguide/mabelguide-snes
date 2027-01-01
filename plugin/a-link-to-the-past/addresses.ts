@@ -38,6 +38,15 @@ export const RAM = {
     outsideY: 0xc148,
     outsideX: 0xc14a,
     outsideArea: 0xc14c,
+    /** the top left corner of what is on the screen, a word each */
+    screenX: 0xe2,
+    screenY: 0xe8,
+    /** everybody near him (BEING) */
+    beings: 0xd00,
+    /** how hard each class of harm hits each kind, once unpacked: sixteen bytes a kind */
+    harmLevels: 0x16000,
+    /** which of its lists an area's beings have their colours from, a byte an area */
+    beingColours: 0xfd40,
     tileSet: 0xaa1,
     /** a room's two layers, 64 tilemap words to a row */
     upperLayer: 0x2000,
@@ -61,6 +70,24 @@ export const RAM = {
     /** how each tile of the room behaves, a byte each, 64 to a row */
     behaviour: 0x12000,
 } as const;
+
+/** Sixteen of everybody near him, a byte each in each of these. */
+export const BEING = {
+    yLow: 0xd00,
+    xLow: 0xd10,
+    yHigh: 0xd20,
+    xHigh: 0xd30,
+    /** how far its own routine is */
+    mind: 0xd80,
+    /** for a soldier's eyes, whose they are; other kinds keep other things here */
+    sentBy: 0xdb0,
+    state: 0xdd0,
+    kind: 0xe20,
+    health: 0xe50,
+    floor: 0xf20,
+} as const;
+/** the states of one that is there to be met: about its business, and stunned or frozen */
+export const LIVING: ReadonlySet<number> = new Set([9, 11]);
 
 export const SAVE = {
     /** a word for each room */
@@ -108,6 +135,8 @@ export const ROUTINE = {
     loadSheets: 0x00d394,
     loadTiles: 0x00e19b,
     loadColours: 0x02c692,
+    /** which pictures and colours the beings of each area have */
+    beingsOfAreas: 0x00fc41,
     areaColours: 0x0ed5a8,
     backColours: 0x0ed618,
     finishColours: 0x02c65f,
@@ -122,6 +151,11 @@ export const ROUTINE = {
     loadRoom: 0x01873a,
     loadRoomSheets: 0x00d337,
     loadRoomColours: 0x02c630,
+    /** unpacks how hard each class of harm hits each kind */
+    unpackHarms: 0x02fe71,
+    /** a turn of the game for one being, and what goes before the first (enemy-pictures.ts) */
+    startDrawing: 0x0683d3,
+    oneBeing: 0x0684e2,
     behaviourOfTiles: 0x0e97d9,
     behaviourOfTileSet: 0x0e942a,
     behaviourOfRoom: 0x01b8bf,
@@ -169,6 +203,13 @@ export const ROM = {
     chests: 0x01e96e,
     /** for each room, its list of who and what stands in it */
     roomThings: 0x09d62e,
+    /** for each kind, the health it starts with, and how it hurts him by touch (4 bits) */
+    healths: 0x0db173,
+    touches: 0x0db266,
+    /** what each class of harm takes, by how hard it hits: eight levels a class */
+    harms: 0x0db8f1,
+    /** what a touch takes from him, in eighths of a heart: for each way three, by what he wears */
+    harmsToHim: 0x06f427,
     /** for each room, its list of what lies under its pots and blocks */
     roomPots: 0x01db69,
     /** what the pause menu draws for each thing he may hold: four tilemap words for each level of it,

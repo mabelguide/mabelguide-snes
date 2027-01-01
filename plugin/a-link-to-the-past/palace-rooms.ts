@@ -43,7 +43,7 @@ export function loadRoom(rom: Uint8Array, room: number, entrance: number): Machi
 }
 
 /** The room's tiles and colours, put where its layers look for them. */
-function dress(machine: Machine): void {
+export function dress(machine: Machine): void {
     const { wram, vram } = machine;
     const sheets = machine.read(ROM.roomSheets + (wram[RAM.tileSet] ?? 0));
     machine.run(ROUTINE.loadRoomSheets, { y: sheets, bank: 0 });

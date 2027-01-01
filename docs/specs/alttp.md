@@ -88,6 +88,21 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
 - **ALTTP-82** Chat's other questions are there only while they fit.
 - **ALTTP-83** Chat is told his hearts, rupees, bombs and arrows, and nothing on the title.
 
+## Enemies
+
+- **ALTTP-85** Who is near him is marked on the Map where it stands, by name, with the health it has left. A person, a
+  thing, a trap or one that is gone has no such mark. One that nothing wears down has no health shown.
+- **ALTTP-86** What a soldier sends out to look for him, which nobody sees in the game, isn't an enemy.
+- **ALTTP-87** In a dungeon only those in parts of the room he has been in are told of.
+- **ALTTP-88** A boss is one with its own mark. Its health is shown where one body has it, and not where there are several.
+- **ALTTP-89** An enemy is named, on its card and in Ref, once it has been on his screen since the title, or he has been in
+  a part of a room where it lives. The save keeps no word of whom he met in the open.
+- **ALTTP-90** Ref lists every enemy and boss, and the list can be kept to a place, or to bosses. A place is named there
+  once he has been in it.
+- **ALTTP-91** An enemy's card says what it can take, how many hits of the first sword that is, how much its touch hurts,
+  what ends it at once and what does nothing to it, all from the player's cartridge, and how to fight it in our words.
+- **ALTTP-92** Each enemy has its picture, as the cartridge's own routine draws it, in the colours it has where it lives.
+
 ## The manual
 
 - **ALTTP-60** Ref has a page each for the story, how to play, the people, and what he may hold, with what

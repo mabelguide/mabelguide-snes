@@ -30,9 +30,9 @@ describe('a sample', () => {
     it('ALTTP-20: is nothing at all when what is on the screen, or the save, cannot be read', () => {
         const whole = new FakeGame();
         expect(whole.state()).not.toBeNull();
-        /* the frame count, the screen, the room, the way he went in by, the save, and the count */
-        expect(whole.reads).toEqual([0x1a, 0x10, 0x400, 0xc148, 0xf000, 0x1a]);
-        for (const failing of [0, 1, 2, 3, 4]) {
+        /* the frame count, the screen, the room, the way he went in by, who is near, the save, and the count */
+        expect(whole.reads).toEqual([0x1a, 0x10, 0x400, 0xc148, 0xd00, 0xf000, 0x1a]);
+        for (const failing of [0, 1, 2, 3, 4, 5]) {
             const game = new FakeGame();
             const session = need(source.createSession(game.memory), 'no session');
             game.failing = failing;

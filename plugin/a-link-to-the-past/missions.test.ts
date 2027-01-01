@@ -81,6 +81,11 @@ describe('side goals', () => {
         expect(isMet(mission('powder').done, brewing)).toBe(false);
         expect(named({ rooms: { 0x109: 0x70 } })).not.toContain('powder');
         expect(named({ rooms: { 0x114: 2 } })).toEqual(expect.arrayContaining(['boomerang', 'shield']));
+        /* the cape by either way there is to it */
+        expect(named(save(0x354, 2))).toContain('cape');
+        expect(named({ save: { 0x342: 1, 0x353: 2, 0x355: 1 } })).toContain('cape');
+        for (const lacking of [0x342, 0x353, 0x355])
+            expect(named({ save: { 0x342: 1, 0x353: 2, 0x355: 1, [lacking]: 0 } })).not.toContain('cape');
         /* its part of Missions with it */
         const [trades] = MISSION_SECTIONS;
         expect(isMet(trades?.revealWhen, { area: 0x18 })).toBe(true);

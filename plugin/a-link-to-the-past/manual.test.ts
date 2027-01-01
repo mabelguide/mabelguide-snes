@@ -30,6 +30,7 @@ describe('the manual', () => {
             'Items',
             'Equipment',
             'Bottles',
+            'Enemies',
         ]);
     });
 

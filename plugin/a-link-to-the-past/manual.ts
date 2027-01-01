@@ -1,3 +1,4 @@
+import { ENEMIES_REFERENCE } from './enemy-reference.js';
 import type { Catalogue, Manual, ReferenceEntry } from '@mabelguide/sdk';
 import { DARK_WORLD_SEEN } from './flags.js';
 import { BOTTLE_ENTRIES, TOOL_ENTRIES, WORN_ENTRIES } from './item-notes.js';
@@ -195,5 +196,6 @@ export const MANUAL: Manual = {
         { id: 'use', title: 'Items', kind: 'items', ref: 'tools' },
         { id: 'wear', title: 'Equipment', kind: 'items', ref: 'worn' },
         { id: 'bottled', title: 'Bottles', kind: 'items', ref: 'in-bottles' },
+        { id: 'foes', title: 'Enemies', kind: 'bestiary', ref: ENEMIES_REFERENCE.id },
     ],
 };

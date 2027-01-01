@@ -190,7 +190,8 @@ const SIDE: readonly Told[] = [
         detail: 'Run into the grave behind the stones and go down.',
         done: has('magic_cape'),
         pin: { pinId: 'indoors_91', locationId: LIGHT_WORLD.id },
-        met: has('titans_mitt'),
+        /* through the dark stones, or from the other world: a gap to cross there, and the mirror back */
+        met: { any: [has('titans_mitt'), { all: ['pegasus_boots', 'hookshot', 'magic_mirror'].map(id => has(id)) }] },
         shows: 'titans_mitt',
     },
     {

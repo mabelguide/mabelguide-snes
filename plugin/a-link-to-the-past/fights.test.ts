@@ -37,12 +37,12 @@ const fight = (name: string) =>
 describe('the fights', () => {
     it('ALTTP-80: each has its card, by the name its mark has, that says how it is beaten', () => {
         const { actorNotes } = pack.catalogue;
-        const [asset] = linkToThePastExtractor().buildAsset('fights', [fileOf(fakeCartridge())]);
+        const [asset] = linkToThePastExtractor().buildAsset('enemies', [fileOf(fakeCartridge())]);
         if (asset?.kind !== 'notes') throw new Error('no cards were built');
         expect(actorNotes?.file).toBe(`notes/${asset.id}.json`);
         const { actors } = ActorNotesFileSchema.parse(JSON.parse(asset.json));
         /* two marks of one name would share a card */
-        expect(Object.keys(actors)).toHaveLength(BOSSES.length);
+        expect(new Set(BOSSES.map(boss => actorLabelToSlug(boss.name))).size).toBe(BOSSES.length);
         for (const boss of BOSSES) {
             const card = actors[actorLabelToSlug(boss.name)];
             expect(card?.tip, boss.name).toBe(boss.how);

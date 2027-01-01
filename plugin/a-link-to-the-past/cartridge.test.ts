@@ -268,6 +268,8 @@ describe.runIf(ROM)('the real cartridge', () => {
     const isRight = (x: number) => x % 512 >= 256;
     /* the well in Kakariko: a hole into it and a way out of it, both of one cave */
     const ONE_CAVE = new Set([0x2f]);
+    /* a wall to bomb first, and three the save can't tell from the cave beside them */
+    const NOT_ON_ENTRY = new Set(['graveyard', 'cliff-cave', 'balcony', 'chests']);
 
     it('ALTTP-73: a door leads to the half of its room whose being it is marked with', () => {
         const input = file();
@@ -284,24 +286,27 @@ describe.runIf(ROM)('the real cartridge', () => {
         expect(astray).toEqual([]);
     });
 
-    it('ALTTP-71: coming into the cave beside it doesn’t name a heart piece', () => {
+    it('ALTTP-71: a heart piece is named by its own way in, and not by the cave beside it', () => {
         const input = file();
         const rom = input.read(input.size % 1024, input.size);
         const doors = everyDoor(rom);
         let looked = 0;
         for (const [i, { id, kept, pin, world }] of HEART_PIECES.entries()) {
-            if (!('room' in kept) || ONE_CAVE.has(kept.room)) continue;
+            if (!('room' in kept)) continue;
             const ways = doors.filter(d => d.door.into.room === kept.room);
             const ownPlace = world === 'light' ? 'light-world' : 'dark-world';
             const own = ways.find(d => d.id === ownPlace && pin === `indoors_${d.door.entrance}`);
             if (!own) continue;
+            const isNamedBy = (entrance: number) => {
+                const rooms = { [kept.room]: seenFrom(rom, kept.room, entrance) };
+                const state = need(new FakeGame({ rooms }).state(), 'no state');
+                return evaluate(need(HEART_PIECE_ROWS[i]?.revealWhen, id), state) === 'met';
+            };
+            expect(isNamedBy(own.door.entrance), `${id} by its own`).toBe(!NOT_ON_ENTRY.has(id));
+            if (ONE_CAVE.has(kept.room)) continue;
             const beside = ways.filter(d => isRight(d.door.into.x) !== isRight(own.door.into.x));
             for (const { door } of beside) {
-                const rooms = { [kept.room]: seenFrom(rom, kept.room, door.entrance) };
-                const state = need(new FakeGame({ rooms }).state(), 'no state');
-                expect(evaluate(need(HEART_PIECE_ROWS[i]?.revealWhen, id), state), `${id} by ${door.entrance}`).toBe(
-                    'unmet',
-                );
+                expect(isNamedBy(door.entrance), `${id} by ${door.entrance}`).toBe(false);
                 looked++;
             }
         }

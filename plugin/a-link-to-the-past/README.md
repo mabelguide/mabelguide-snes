@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [A Link to the Past](README.md) | `SNES-THE-LEGEND-OF-ZELDA.AF0D.v0` (unit) | 2D surfaces · multi-floor | pan/zoom, 2D rotate | player (heading+room) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (7), chips, wayfind UI |
+| [A Link to the Past](README.md) | `SNES-THE-LEGEND-OF-ZELDA.AF0D.v0` (unit) | 2D surfaces · multi-floor | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (8), chips, wayfind UI |
 
-**3.5 stars: 71%**
+**4 stars: 81%**
 
-Map 18 of 29, Items 8 of 8, Missions 5 of 6, Manual 6 of 14, Chat 2 of 3
+Map 21 of 29, Items 8 of 8, Missions 5 of 6, Manual 9 of 14, Chat 2 of 3
 
 Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); Level and experience (There are no levels); Optional bosses (Every boss is on the way to the end); Timeline or best results (The game has no timetable, and no table of best results)
 
@@ -44,6 +44,8 @@ read for facts only (addresses, meanings, formats); no code was taken.
   waterfall is marked where the way there leaves the map.
 - **People, shops, fairies, games and finds**, at every door that leads to them, each with what it is for. One is named
   once you have been there, or while you are near it in the open.
+- **Enemies** near you, where they stand, with the health they have left. Tap one for its picture, what hurts it and how
+  to fight it. In a dungeon only those in the parts of the room you have been in.
 - **Every fight**, those met again in the last tower and the last of all too: tap one for how it is beaten.
 - The dark world isn't named or shown before you have been there.
 
@@ -60,7 +62,8 @@ beside the story: 18 things to trade for, find or make better, and all 24 heart 
 named once you have met who or what it is about.
 
 Ref is a short manual in our own words: the story as far as you are, how to play, who you have met, and what each
-thing you hold is for and where it is had, with a button that shows the place on the Map.
+thing you hold is for and where it is had, with a button that shows the place on the Map. It lists every enemy, 79 kinds,
+by the place it lives in: its picture, its health, how hard its touch hits, what hurts it and what doesn't, from your cartridge.
 
 Chat offers a boss's room its question, and others that fit where you are.
 
@@ -68,17 +71,22 @@ Chat offers a boss's room its question, and others that fit where you are.
 
 - **Not shown:** houses and caves have no map: the arrow waits at the door you went in by. The far corners
   (the Master Sword's grove, the Zoras' waterfall and under the bridge) have none either, and there the arrow goes.
-- **Not shown:** enemies. Villagers who only talk have no mark, nor have a few ways in with nothing to find.
+- **Not shown:** traps and machines aren't enemies here. Villagers who only talk have no mark, nor have a few ways in with nothing to find.
 - **Not shown:** the last fight is never ticked: the game's save doesn't say it is won.
 - **Not shown:** the good bee is no goal in Missions, for once it is let out the save has no word of it.
 - **Not shown:** the view below Death Mountain, black here where the game draws distant ground behind it.
-- **Not shown:** in Ref, enemies, and a picture of the buttons: the app has no drawing of this console's pad.
+- **Not shown:** in Ref, a boss's picture.
+- **Not shown:** in Ref, a picture of the buttons: the app has no drawing of this console's pad.
 - **Not shown:** in Items, the big key, compass and map of a dungeon you aren't in.
 - **Not shown:** on the Map, where to wake the flute's bird: that step says it in words.
 - **Can be wrong:** someone in the open is named only while you are near, unless the save has something they gave: the
   game keeps no word of having met them.
 - **Can be wrong:** the library and the dark village's chest game are named too once you have been in the house beside
   them: the save has one word for both. Three heart pieces in such caves are named only once you have them.
+- **Can be wrong:** an enemy you have met only in the open is “?” again after the title or after Mabel starts anew, until you
+  see one: the game keeps no word of having met it.
+- **Can be wrong:** beat the castle's wizard without the moon pearl, the book, the bow or the mirror, and his step stays
+  unticked until you have them, though the Map has him beaten: Missions would pass them by otherwise.
 - **Can be wrong:** Missions gives the crystals in one order. Win them in another and it goes back to the first
   one you skipped.
 - **Not supported:** other versions of the cartridge, randomizers and other changed games, and the PC port.
@@ -110,5 +118,10 @@ Chat offers a boss's room its question, and others that fit where you are.
   count at every chapter's end, and all 24 at the last.
 - Against the cartridge (2026-12-31): each person, shop and find stands where its mark is, and whatever opens the Map
   opens it on a mark that is there.
+- Enemies, against the real game as it ran (2026-12-31: 164 files of its work RAM, 123 of them from one run on the gaming PC,
+  two a second): each one named is one the cartridge puts there, no more of them than it puts there, and none with more
+  health than it has. In that run the soldiers by Link's house stood on the screen where the Map would have them.
+- Each kind's health against what the game itself gives it as it wakes, in every place it lives (2026-12-31).
+- **Not yet seen:** an enemy's health going down, or an enemy leaving the Map as it is beaten: no hit landed in that run.
 - **Not yet seen:** a whole game played beside the app, and any item but the lamp as it is picked up: the rest were in
   saves edited by hand.

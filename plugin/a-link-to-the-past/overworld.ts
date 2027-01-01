@@ -87,11 +87,12 @@ export function loadArea(rom: Uint8Array, index: number): Machine {
         [RAM.areaShown, index],
     ]);
     const sheets = MOUNTAIN_AREAS.has(index & (DARK - 1)) ? MOUNTAIN_SHEETS : SHEETS;
+    machine.run(ROUTINE.beingsOfAreas);
     machine.run(ROUTINE.loadArea);
     machine.run(ROUTINE.loadSheets, { y: sheets, bank: 0 });
     machine.run(ROUTINE.loadTiles, { bank: 0 });
     machine.run(ROUTINE.loadColours);
-    machine.wram[0] = 0;
+    machine.wram[0] = machine.wram[RAM.beingColours + index] ?? 0;
     machine.run(ROUTINE.areaColours, { a: machine.read(ROM.areaColourSet + index) });
     machine.run(ROUTINE.backColours);
     machine.run(ROUTINE.finishColours);

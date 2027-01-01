@@ -1,5 +1,6 @@
 import { Bytes, type GameState } from '@mabelguide/sdk';
 import type { GameMemory } from '@mabelguide/sdk/plugin';
+import { need } from '../console/need.js';
 import { RAM, SAVE } from './addresses.js';
 import { US_BUILD } from './game-id.js';
 import { source } from './source.js';
@@ -27,6 +28,8 @@ export interface FakeGameOptions {
     /** the room he is in, and the dungeon it is of: 0xff is none */
     readonly room?: number;
     readonly palace?: number;
+    /** the quarters of that room he has been in, a bit each, once the room is settled */
+    readonly quarters?: number;
 }
 
 export class FakeGame {
@@ -47,6 +50,10 @@ export class FakeGame {
         this.word(RAM.palace, options.palace ?? NO_PALACE);
         for (const [room, value] of Object.entries(options.rooms ?? {}))
             this.word(RAM.save + Number(room) * 2, value);
+        if (options.quarters !== undefined) {
+            this.word(RAM.quartersSeen, options.quarters);
+            this.word(RAM.roomLoaded, options.room ?? 0);
+        }
         const saved = { [SAVE.healthMax]: 24, [SAVE.health]: 20, ...options.save };
         for (const [at, value] of Object.entries(saved)) this.ram[RAM.save + Number(at)] = value;
         for (const [at, value] of Object.entries(options.areas ?? {}))
@@ -71,7 +78,12 @@ export class FakeGame {
         refreshMappings: () => {},
     };
 
+    /** one watch of the game, that goes on from poll to poll */
+    session() {
+        return need(source.createSession(this.memory), 'no session');
+    }
+
     state(): GameState | null {
-        return source.createSession(this.memory)?.poll() ?? null;
+        return this.session().poll();
     }
 }

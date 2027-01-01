@@ -159,6 +159,12 @@ export const beingsOf = (machine: Machine, room: number, kinds: ReadonlySet<numb
         .filter(row => row.column < FIRST_MACHINE && kinds.has(row.kind))
         .map(row => ({ kind: row.kind, ...blockOf(row) }));
 
+/** What a room's own machines drop or send out, of a kind numbered apart from the beings'. */
+export const spawnersOf = (machine: Machine, room: number): Being[] =>
+    rowsOf(machine, room)
+        .filter(row => row.column >= FIRST_MACHINE)
+        .map(row => ({ kind: row.kind, ...blockOf(row) }));
+
 function keysUnderPots(machine: Machine, room: number): Key[] {
     const bank = ROM.roomPots & 0xff0000;
     const keys: Key[] = [];

@@ -1,7 +1,8 @@
 import { evaluate, themeFromSeeds, type Catalogue, type GamePack, type GameState } from '@mabelguide/sdk';
-import { ACTOR_NOTES_FILE, BOSSES, isBeaten, metBoss } from './bosses.js';
+import { BOSSES, isBeaten, metBoss } from './bosses.js';
+import { ENEMIES_FILE, ENEMIES_REFERENCE } from './enemy-reference.js';
 import { CHIPS } from './chips.js';
-import { AREAS_SET, DUNGEON_ITEMS_SET, HERE_SET, ROOMS_SET, STORY_SET } from './flags.js';
+import { AREAS_SET, DUNGEON_ITEMS_SET, HERE_SET, MET_SET, ROOMS_SET, STORY_SET } from './flags.js';
 import { GAME_ID } from './game-id.js';
 import { FOUND_PIECES, HEART_PIECE_ROWS, HEART_PIECES } from './heart-pieces.js';
 import { BAG_COUNTERS, BOTTLE_COUNTERS, ITEM_LAYOUTS, ITEMS } from './items.js';
@@ -47,7 +48,7 @@ const catalogue: Catalogue = {
         { id: 'crystals', label: 'Crystals', amount: true },
         ...BOTTLE_COUNTERS,
     ],
-    flagSets: [AREAS_SET, ROOMS_SET, HERE_SET, DUNGEON_ITEMS_SET, STORY_SET],
+    flagSets: [AREAS_SET, ROOMS_SET, HERE_SET, DUNGEON_ITEMS_SET, STORY_SET, MET_SET],
     inventoryLayouts: [
         {
             kind: 'counters',
@@ -71,7 +72,7 @@ const catalogue: Catalogue = {
             entries: [...HEART_PIECE_ROWS],
         },
     ],
-    actorNotes: { file: ACTOR_NOTES_FILE },
+    actorNotes: { file: ENEMIES_FILE, reference: ENEMIES_REFERENCE },
     reference: REFERENCE,
     manual: MANUAL,
     walkthrough: WALKTHROUGH,

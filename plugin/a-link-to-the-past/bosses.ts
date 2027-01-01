@@ -1,4 +1,4 @@
-import { actorLabelToSlug, type ActorNotesFile, type AssetOutput, type Condition } from '@mabelguide/sdk';
+import type { Condition } from '@mabelguide/sdk';
 import { AREAS_SET } from './flags.js';
 import { bossBeaten, holdsInDungeon, keyTaken, roomSeen } from './room-flags.js';
 import { PYRAMID_OPEN, WIZARD_BEATEN } from './story.js';
@@ -18,6 +18,8 @@ export interface Boss {
     /** the game's own number for the being */
     readonly kind: number;
     readonly how: string;
+    /** what the cartridge gives it, for one with a single body to wear down */
+    readonly health?: number;
     /** fought again on the way to a dungeon's own master */
     readonly isOnTheWay?: true;
     /** what says it has shown itself, where his being in the room doesn't */
@@ -34,7 +36,7 @@ const MOLDORM = 'Only the tip of the tail can be hurt, and only by a blade or a 
 export const BOSSES: readonly Boss[] = [
     { name: 'Armos Knights', palace: 4, room: 0xc8, kind: 0x53, how: ARMOS },
     { name: 'Lanmolas', palace: 6, room: 0x33, kind: 0x54, how: LANMOLAS },
-    { name: 'Moldorm', palace: 20, room: 0x07, kind: 0x09, how: MOLDORM },
+    { name: 'Moldorm', palace: 20, room: 0x07, kind: 0x09, how: MOLDORM, health: 12 },
     {
         name: 'Agahnim',
         palace: 8,
@@ -48,6 +50,7 @@ export const BOSSES: readonly Boss[] = [
         palace: 12,
         room: 0x5a,
         kind: 0x92,
+        health: 48,
         how: 'Break the mask with the hammer or bombs. Then arrows or the sword at the green stone on its forehead. Back off when the tail starts to swing.',
     },
     {
@@ -55,6 +58,7 @@ export const BOSSES: readonly Boss[] = [
         palace: 10,
         room: 0x06,
         kind: 0x8c,
+        health: 32,
         how: 'Pull its puffs off one at a time with the hookshot and cut each down. Bare, it jumps and then charges about: watch its shadow, and hit it as it comes past.',
     },
     {
@@ -62,6 +66,7 @@ export const BOSSES: readonly Boss[] = [
         palace: 16,
         room: 0x29,
         kind: 0x88,
+        health: 32,
         how: 'The fire rod, the sword or the hammer. The golden sword’s swing does nothing to it; a poke does. The floor drags you and the spikes at the walls run across, so stay in the middle.',
     },
     {
@@ -85,6 +90,7 @@ export const BOSSES: readonly Boss[] = [
         palace: 14,
         room: 0x90,
         kind: 0xbd,
+        health: 128,
         how: 'Cut down the small eyes as they come. When the big one rises, lightning follows: step aside. With few left it comes for you itself; keep swinging, or use arrows.',
     },
     {
@@ -119,6 +125,7 @@ export const BOSSES: readonly Boss[] = [
         palace: TOWER,
         room: 0x4d,
         kind: 0x09,
+        health: 12,
         how: MOLDORM,
         beatenWhen: { any: [roomSeen(0x0d), PYRAMID_OPEN] },
     },
@@ -161,18 +168,5 @@ export const isBeaten = (
 ): Condition | undefined =>
     name === LAST_BOSS ? undefined : (beatenWhen ?? bossBeaten(room));
 
-export const ACTOR_NOTES = 'fights';
+export const ACTOR_NOTES = 'enemies';
 export const ACTOR_NOTES_FILE = `notes/${ACTOR_NOTES}.json`;
-
-/** What each one's card on the Map says. */
-export function bossNotes(): AssetOutput {
-    const file: ActorNotesFile = {
-        actors: Object.fromEntries(
-            BOSSES.map(boss => [
-                actorLabelToSlug(boss.name),
-                { name: boss.name, seenWhen: metBoss(boss), tip: boss.how },
-            ]),
-        ),
-    };
-    return { kind: 'notes', id: ACTOR_NOTES, json: JSON.stringify(file) };
-}
