@@ -6,11 +6,11 @@
 |---|---|---|---|---|---|---|---|
 | [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (9), chips, hints, wayfind UI |
 
-**4 stars: 81%**
+**4 stars: 79%**
 
-Map 19 of 29, Items 8 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
+Map 19 of 30, Items 7 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
 
-Not in this game: 3D tilt (The game is flat, or each place is one painting); Other floors shown faintly (No place's floors lie over each other); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
+Not in this game: 3D tilt (The game is flat, or each place is one painting); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
@@ -144,7 +144,7 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Not tracked:** the eighth Mana Seed, which nobody can seal, and the last fight: the game saves nothing of it, so the last step stays open.
 - **Not tracked:** whether they have been to 18 of the 53 places (eight of them have a shop): no mark of the save is set there and nowhere else. On a new device such a place is
   named once they come to it again.
-- **Not shown:** how much of the way to the next level of a weapon or a spirit is done: only the level.
+- **Not shown:** the points toward the next level with a weapon that isn't in hand, and of a spirit's magic: only the level.
 - **Not shown:** floors that move a piece of their room, on 28 maps: the chat isn't told of them, nor are they marked.
 - **Not shown:** a way one can walk to a pin: the line to it is straight.
 - **Not shown:** the other players of a game for three: who leads which hero was read in no run.
@@ -221,7 +221,7 @@ What the manual says the sums do is from the program itself, by our own reading 
 |---|---|
 | A blow before the gauge is full misses more often, and is weak more often | `C0:505B`: what decides whether it hits is halved while the weapon recharges, and `C0:51E7` decides by the same number whether it has its full strength |
 | Whoever strikes the last blow learns about twice as much | `C0:4358`: 9 less their skill, half of that against a lower level, and the other two get half, rounded down |
-| A spirit's magic goes up a level at 100 | `D0:4DCD` |
+| A weapon's level goes up at 99 points, a spirit's magic at 100, and either stands at 99 from level 8 on | `C0:43AC` and `C0:4358`, `D0:4DCD` |
 | Mana Magic works only on a sword, in the Hero's hand | `C8:ECEA` and `C8:ED68`, its two halves: neither does anything unless he holds a weapon of kind 1 |
 | Silence confuses an enemy | Its line in the game says so, and its record gives the ailment that the game calls confused |
 | Change Form turns an enemy into another, weaker one | Its line says to a weaker level; its record's ailment picks one of eight shapes by lot (`C8:E52F`) |
@@ -249,7 +249,7 @@ This reader was run over the console's memory, kept every fifteenth of a second 
 - `bag`: on from `three`: things and pieces given by the game's orders, a candy eaten and a bandanna put on through its own ring; then two shops opened the same way,
   for what they sell and the price (2027-01-01).
 - `keys`: every button pressed one by one: on foot, in a fight, in the rings, in a shop and in a flight, each with a picture before and after (2027-01-01).
-- `skill`: on from `three`: numbers of ours put where the program counts skill (`C0:4422`, `D0:4E29`), and the game's own pages of weapons and of magic opened (2027-01-01).
+- `skill`: on from `three`: numbers of ours put where the program counts skill (`C0:4422`, `D0:4E29`) and the points toward the next level (`C0:43F7`, `D0:4E01`), and the game's own pages of weapons and of magic opened (2027-01-01).
 - `pc`: on the gaming PC, in RetroArch, silent and without a screen: a new game, the opening, and the stream. The reader ran beside it for 2,727 looks, a
   thousandth of a second at most each. Four of them told nothing. The pictures show where
   he stands and which way he faces; HP, level and money were on none of them, so they prove nothing of those.
