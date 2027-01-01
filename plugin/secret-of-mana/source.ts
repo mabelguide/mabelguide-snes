@@ -42,6 +42,10 @@ export const HERO_KEYS = [
 /** A hero's own counter, by number from one. */
 export const heroCounter = (who: number, key: (typeof HERO_KEYS)[number]): string =>
     `hero${who}_${key}`;
+/** How good somebody is with a kind of weapon, left out while they have none of it. */
+export const skillCounter = (who: number, kind: number): string => `hero${who}_skill${kind}`;
+/** How good somebody is with a spirit's magic, left out before that spirit has given them any. */
+export const magicCounter = (who: number, spirit: number): string => `hero${who}_magic${spirit}`;
 /** How many of a thing are carried. */
 export const goodCounter = (good: number): string => `carried${good}`;
 /** The one the player leads: how far their next level is, for the Map. */
@@ -65,6 +69,9 @@ interface Hero {
     /** the pieces on head, body and arms: 0 for none */
     readonly worn: readonly number[];
     readonly spells: readonly number[];
+    /** by kind of weapon, and by spirit */
+    readonly skill: readonly number[];
+    readonly magic: readonly number[];
     readonly x: number;
     readonly y: number;
     readonly facing: number;
@@ -102,6 +109,13 @@ interface Raw {
     readonly chests: number;
 }
 
+/* two to a byte, the first in the high half */
+const halvesAt = (bytes: Bytes, at: number, many: number): number[] =>
+    Array.from({ length: many }, (_, i) => {
+        const both = bytes.readUInt8(at + (i >> 1));
+        return i % 2 === 0 ? both >> 4 : both & 0x0f;
+    });
+
 const three = (bytes: Bytes, at: number): number =>
     bytes.readUInt16LE(at) + (bytes.readUInt8(at + 2) << 16);
 
@@ -126,6 +140,8 @@ function heroAt(heroes: Bytes, names: Bytes, index: number): Hero | null {
         weaponKind: heroes.readUInt8(at + HERO.weaponKind) & WEAPON_KIND,
         worn: WORN.map((_, i) => heroes.readUInt8(at + HERO.worn + i)),
         spells: SPIRITS.map((_, spirit) => heroes.readUInt8(at + HERO.spells + spirit)),
+        skill: halvesAt(heroes, at + HERO.skill, WEAPONS.length),
+        magic: halvesAt(heroes, at + HERO.magic, SPIRITS.length),
         x: heroes.readUInt16LE(at + HERO.x),
         y: heroes.readUInt16LE(at + HERO.y),
         facing: heroes.readUInt8(at + HERO.facing),
@@ -226,6 +242,27 @@ function countersOfHero(
     ];
 }
 
+const learnedBy = (
+    hero: Hero,
+    { weapons }: Raw,
+    tracked: Tracked,
+): (readonly [string, number])[] => [
+    ...(tracked.has('weapons')
+        ? hero.skill.flatMap((level, kind) =>
+              (weapons[kind] ?? null) === null
+                  ? []
+                  : [[skillCounter(hero.who, kind), level] as const],
+          )
+        : []),
+    ...(tracked.has('spells')
+        ? hero.magic.flatMap((level, spirit) =>
+              (hero.spells[spirit] ?? 0) === 0
+                  ? []
+                  : [[magicCounter(hero.who, spirit), level] as const],
+          )
+        : []),
+];
+
 function countersOf(raw: Raw, party: readonly Hero[], tracked: Tracked): Record<string, number> {
     const led = party.find(hero => hero.who === raw.led);
     const goods = goodsIn(raw.bags);
@@ -236,6 +273,7 @@ function countersOf(raw: Raw, party: readonly Hero[], tracked: Tracked): Record<
                 ([key, value]) => [heroCounter(hero.who, key), value] as const,
             ),
         ),
+        ...party.flatMap(hero => learnedBy(hero, raw, tracked)),
         ...(tracked.has('party') && led
             ? [[LED.level, led.level] as const, [LED.toNext, led.toNext] as const]
             : []),

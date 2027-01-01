@@ -382,6 +382,13 @@ Read before you write the plugin's tests.
 - **The gaming PC's check has no `node_modules` folder:** a test that needs a file of the sdk asks `createRequire(...).resolve` for it (2026-12-29).
 - **A check that skips kinds of row names them and counts them.** One passed over what it couldn't place, and widened it found a step whose mark was wrong
   (Secret of Mana, 2027-01-01). Prove a test with a small input that should fail, never by breaking the code.
+- **A label on the Map that names a place not yet reached is held back:** the app says plain "Next" there. So a step's spot is named for who or what is
+  there, and a test holds that no such label names a place they haven't been to (Secret of Mana, 2027-01-01).
+- **Run `mabel-plugin support` with `--maps` and without before a commit:** a count that only the maps hold was stale, and cost a remote check (2027-01-01).
+- **A yes that comes from a changed counting rule is listed beside the yeses that moved,** with the sum under the old rule. Counted only after half the
+  rows were left out, one gap in the save read as a whole feature (Secret of Mana, 2027-01-01).
+- **A person's word on the Map is drawn only close by, a spot's at every zoom.** Who sells is `entry`, with a pin rule for the picture, or a shop looks
+  like any villager until tapped. Look at a town on a phone as it opens, unzoomed (Secret of Mana, 2027-01-01).
 - **A last step the save has no mark for needs a `done` that can't hold while its story is played,** where detours come after it in the list: with no
   `done` at all, Next loses it once a detour is done (Resident Evil 2, 2026-12-29).
 - **Tally keys against locks over recorded saves:** keys taken less doors opened must be the game's own count. It found a door

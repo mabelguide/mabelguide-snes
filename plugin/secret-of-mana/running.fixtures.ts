@@ -30,6 +30,8 @@ export interface FakeHero {
     next?: number;
     experience?: number;
     spells?: readonly number[];
+    /** as the game packs them: two kinds to a byte, then two spirits */
+    skill?: readonly number[];
 }
 
 export interface FakeOther {
@@ -112,6 +114,7 @@ export class FakeGame {
         this.ram[at + 0x186] = has.mp ?? 0;
         this.ram[at + 0x187] = has.maxMp ?? 0;
         this.ram.set(has.spells ?? [0, 0, 0, 0, 0, 0, 0, 0], at + 0x1c8);
+        this.ram.set(has.skill ?? [0, 0, 0, 0, 0, 0, 0, 0], at + 0x1c0);
         this.long(at + 0x17d, has.next ?? 16);
         this.long(at + 0x18d, has.experience ?? 0);
         this.ram.set(has.worn ?? [0, 0, 0], at + 0x1e0);

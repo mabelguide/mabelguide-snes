@@ -111,6 +111,7 @@ describe('a sample', () => {
             'Spells',
             'Every weapon but the sword',
             'How far a weapon is forged',
+            'How good each is with a weapon or a spirit',
             'Things carried, and anything worn but the first clothes',
             'The Girl and the Sprite',
             'A level above 1',
@@ -308,6 +309,71 @@ describe('what they have', () => {
         /* and what is none is left out: some scenes have 0xf1 there */
         game.ram[0xe1e3] = 0xf1;
         expect(weapons()).toEqual([['weapon-17'], undefined, undefined]);
+    });
+
+    it('MANA-105: how good each is with a weapon or a spirit’s magic is told once they have it, each from its own half of a byte', () => {
+        const game = three();
+        const learned = () =>
+            Object.entries(stateOf(game).counters ?? {}).filter(([id]) =>
+                /_(skill|magic)\d$/.test(id),
+            );
+        for (const kind of [0, 2, 3, 4, 5, 6, 7]) game.weapon(kind, 0xff, 0);
+        game.weapon(1, 0, 0);
+        game.join(1, { skill: [0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 0xde, 0xf0] });
+        game.join(2, {
+            skill: [0x87, 0x65, 0x43, 0x21, 0x12, 0x34, 0x56, 0x70],
+            spells: [0x08, 0, 0x08, 0, 0, 0, 0, 0],
+        });
+        game.join(3, { skill: [0, 0, 0, 0, 0x05, 0, 0, 0], spells: [0, 0x01, 0, 0, 0, 0, 0, 0] });
+        /* the sword is in the pack before it is found, and what nobody has isn't told */
+        expect(learned()).toEqual([
+            ['hero2_magic0', 1],
+            ['hero2_magic2', 3],
+            ['hero3_magic1', 5],
+        ]);
+        game.weapon(1, 0, 1);
+        game.weapon(6, 0, 1);
+        expect(learned()).toEqual([
+            ['hero1_skill1', 2],
+            ['hero1_skill6', 7],
+            ['hero2_skill1', 7],
+            ['hero2_skill6', 2],
+            ['hero2_magic0', 1],
+            ['hero2_magic2', 3],
+            ['hero3_skill1', 0],
+            ['hero3_skill6', 0],
+            ['hero3_magic1', 5],
+        ]);
+    });
+
+    it('MANA-105: Items names no weapon and no spirit there before they have it', () => {
+        const game = three();
+        const named = () => {
+            const state = stateOf(game);
+            return (pack.catalogue.counters ?? [])
+                .filter(({ id }) => /_(skill|magic)\d$/.test(id))
+                .filter(c => evaluate(need(c.revealWhen, c.id), state) === 'met')
+                .map(({ id, label }) => `${id} ${label}`);
+        };
+        for (const kind of [0, 1, 2, 3, 4, 5, 6, 7]) game.weapon(kind, 0xff, 0);
+        expect(named()).toEqual([]);
+        game.weapon(2, 1, 1);
+        game.join(3, { spells: [0, 0, 0, 0, 0, 0, 0x04, 0] });
+        expect(named()).toEqual([
+            'hero1_skill2 Axe',
+            'hero2_skill2 Axe',
+            'hero3_skill2 Axe',
+            'hero3_magic6 Shade’s magic',
+        ]);
+        /* each is in a list of whoever it is of */
+        const lists = (pack.catalogue.inventoryLayouts ?? []).filter(({ id }) =>
+            id.startsWith('skill-'),
+        );
+        expect(lists.map(({ title }) => title)).toEqual([
+            'Hero’s Skill',
+            'Girl’s Skill',
+            'Sprite’s Skill',
+        ]);
     });
 
     it('MANA-54: how many orbs of a kind were found is told from the first on', () => {

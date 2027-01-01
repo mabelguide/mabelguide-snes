@@ -8,7 +8,7 @@
 
 **4 stars: 81%**
 
-Map 19 of 29, Items 7 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
+Map 19 of 29, Items 8 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
 
 Not in this game: 3D tilt (The game is flat, or each place is one painting); Other floors shown faintly (No place's floors lie over each other); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -125,6 +125,7 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Spells (untested):** the ring showed each where it is listed here, but after an order of the game's that we had it follow out of turn. No run met a spirit.
 - **Every weapon but the sword (untested):** six of the other seven were given by such orders too, the Boomerang not even so, and nobody was seen to take another in hand.
 - **How far a weapon is forged (untested):** no run paid for it.
+- **How good each is with a weapon or a spirit (untested):** the game's two pages of it showed the numbers we had put there. No run saw one go up.
 - **Things carried, and anything worn but the first clothes (untested):** the game's ring and our list had the same, and went on agreeing as a candy was eaten and a bandanna put on.
   But an order of the game's that we had it follow out of turn had given them; no run bought or found any.
 - **The Girl and the Sprite (untested):** they were brought in by such orders. Only the Girl's MP was then seen to change, by a spell of hers.
@@ -143,7 +144,7 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Not tracked:** the eighth Mana Seed, which nobody can seal, and the last fight: the game saves nothing of it, so the last step stays open.
 - **Not tracked:** whether they have been to 18 of the 53 places (eight of them have a shop): no mark of the save is set there and nowhere else. On a new device such a place is
   named once they come to it again.
-- **Not shown:** how good each is with a weapon or a spirit.
+- **Not shown:** how much of the way to the next level of a weapon or a spirit is done: only the level.
 - **Not shown:** floors that move a piece of their room, on 28 maps: the chat isn't told of them, nor are they marked.
 - **Not shown:** a way one can walk to a pin: the line to it is straight.
 - **Not shown:** the other players of a game for three: who leads which hero was read in no run.
@@ -248,6 +249,7 @@ This reader was run over the console's memory, kept every fifteenth of a second 
 - `bag`: on from `three`: things and pieces given by the game's orders, a candy eaten and a bandanna put on through its own ring; then two shops opened the same way,
   for what they sell and the price (2027-01-01).
 - `keys`: every button pressed one by one: on foot, in a fight, in the rings, in a shop and in a flight, each with a picture before and after (2027-01-01).
+- `skill`: on from `three`: numbers of ours put where the program counts skill (`C0:4422`, `D0:4E29`), and the game's own pages of weapons and of magic opened (2027-01-01).
 - `pc`: on the gaming PC, in RetroArch, silent and without a screen: a new game, the opening, and the stream. The reader ran beside it for 2,727 looks, a
   thousandth of a second at most each. Four of them told nothing. The pictures show where
   he stands and which way he faces; HP, level and money were on none of them, so they prove nothing of those.
@@ -267,6 +269,7 @@ The presses and the pictures stay on the laptop they were made on, for they show
 | `names` | `fight` | `names.py` | `names1`, `names2` |
 | `bag` | `three`; `home` for the shops; the things, and the shops' lists, by the game's orders | `bag.py`, `bag2.py`, `bag3.py`, `bag6.py`, `shop.py` | `bag1`, `bag3`, `bag4`, `bag7`, `shop1` |
 | `keys` | `fight`, `home`, `three` and `bag`; for the charged blow the skill with the sword put in by us, and the flight asked for by us | `keys.py`, `keys2.py` to `keys8.py` | `keys1` to `keys8` |
+| `skill` | `three`; the numbers put in by us | `skill.py`, `skill5.py` | `skill1`, `skill5a` |
 | `pc` | the console switched on, no save | `verify/secret-of-mana-first.steps` | `pc1` |
 
 `status.py` (`status1`) opened the status page after `new`, `fight` and `home`, for the money.
@@ -278,10 +281,10 @@ The presses and the pictures stay on the laptop they were made on, for they show
 | `party` | `new`, `fight`, `three` | HP 50, then 46 and 42 after two hits, as the meter and the status page said; level 1. With three, HP 50, 45 and 40, and MP 8 and 8. The Girl's Stone Saber took hers from 8 to 4, and the ring said so. The status page had 16, 15 and 5 to go for the next level, as read |
 | `around` | `fight`, `home`, `three`, `maps`, `near`, `names`, `boss` | 75 of the 84 kinds of enemy were told of, each with its HP. On the 27 pictures of `maps` that show two kinds or more, each mark is at the feet of the one it names: enemies, villagers, soldiers, the king. In `fight` a Rabite had 20 of 20, and was told of no more once beaten; in `three` one that had been struck had 2 of 20, and the Girl and the Sprite stood by him. In `home` the boss of the pit was in memory with 150 of 150 before his fight, and nobody was told of; in `boss` he was from the first blow that landed, at 132, and his mark went with him down to 2. In `names` the Girl was typed in as DAFNE, then as ZOE, and the Sprite as LUX, then as KIP; each name was read as the screen had it |
 | `money` | `new`, `fight`, `home` | 0, then 2 GP once an enemy was beaten, then 152 after the pit and the chest, as the status page had it each time |
-| `weapons` | `new`, `three` | No sword told of before it was pulled out, though the pack has it; then the sword. Six more, given by the game's orders, by their kinds on the ring |
+| `weapons` | `new`, `three`, `skill` | The page of weapons had 1 to 7 beside the seven, Glove to Boomerang, as we had put 12 34 56 7 there, a figure for each half of a byte. No sword told of before it was pulled out, though the pack has it; then the sword. Six more, given by the game's orders, by their kinds on the ring |
 | `carried` | `bag`, `new` | The ring said Candy X3, and X2 once one was eaten, with HP 42 then 50; Magic Rope, Medical Herb, Bandanna and Elbow Pad were there as listed. The Bandanna went from "0 to 2" to "2 to 2" once on, and was read as worn. The first shop's five goods and five of another's were asked for at the prices listed |
 | `story` | `new`, `fight`, `home` | The first four steps, each next in its turn: the sword (mark 16 at 1), a bush cut (2), the first enemy (3), the pit (6), its fight won (7 to 10), sent away (11). The orb the boss left made the sword's count 1. The chest gave 50 GP and set its mark |
-| `spells` | `three` | Each spirit's spells on the ring, in the order and for whom they are listed here |
+| `spells` | `three`, `skill` | The page of magic had 1 for Gnome and 3 for Salamando, of 12 34 put there. Each spirit's spells on the ring, in the order and for whom they are listed here |
 
 **Built, not seen in play:** every step after the first four, a seed sealed, an orb chest, a way out that moved, a favour, a level gained, a weapon forged, a landing, a flight out of a cannon, one of the three down or gone, a thing bought, and everything after the
 first village.

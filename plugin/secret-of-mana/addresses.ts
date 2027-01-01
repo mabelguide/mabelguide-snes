@@ -142,6 +142,10 @@ export const HERO = {
     maxHp: 0x184,
     mp: 0x186,
     maxMp: 0x187,
+    /** how good they are with each kind of weapon, then with each spirit's magic: four bits each, the first in the
+     * high half (C0:4422, D0:4E29) */
+    skill: 0x1c0,
+    magic: 0x1c4,
     /** a byte for each of the eight spirits */
     spells: 0x1c8,
     /** the numbers of the pieces worn, three in a row: 0 for none */

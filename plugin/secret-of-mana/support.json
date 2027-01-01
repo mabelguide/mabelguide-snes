@@ -408,27 +408,12 @@
       "state": "partial",
       "note": "These stand still. 31 of 31 people a scene names are marked as you come near, which this count doesn’t see",
       "count": {
-        "have": 5
+        "have": 1
       }
     },
     "map.peoplePictures": {
-      "state": "yes",
-      "note": "Who has a gift for them keeps a sign of ours",
-      "seen": "Held by a test on the player’s own cartridge: each who sells, lets a bed or forges is drawn as who stands there",
-      "proof": {
-        "kind": "test",
-        "file": "plugin/secret-of-mana/cartridge.test.ts",
-        "name": "MANA-104: who sells, lets a bed or forges is drawn as who stands there, by a picture the build makes",
-        "ranWithPlayersDisc": {
-          "date": "2027-01-01",
-          "pluginVersion": "0.10.0"
-        }
-      },
-      "count": {
-        "have": 4,
-        "of": 5,
-        "missing": ["Speak here"]
-      }
+      "state": "no",
+      "note": "Who has a gift for them is a sign of ours. Shops, inns and smiths are spots, drawn as who stands there"
     },
     "map.rivals": {
       "state": "na"
@@ -663,19 +648,18 @@
       }
     },
     "items.counts": {
-      "state": "partial",
-      "note": "How good each of you is with a weapon or a spirit isn’t shown",
+      "state": "yes",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 5,
+        "have": 7,
         "of": 7,
-        "from": "The rings, the shops and the two level pages of the game",
-        "missing": ["Skill with each weapon", "How strong the magic of each spirit has grown"]
-      }
+        "from": "The rings, the shops and the two level pages of the game"
+      },
+      "seen": "The game’s own pages of weapons and of magic showed the levels we had put there, in the emulator on a laptop, 2027-01-01"
     },
     "items.vitals": {
       "state": "partial",

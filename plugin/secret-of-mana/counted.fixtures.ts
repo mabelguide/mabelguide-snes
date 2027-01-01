@@ -93,6 +93,8 @@ const KEPT = [
     'Orbs found for each weapon',
     'How far each weapon is forged',
     'Experience to the next level',
+    'Skill with each weapon',
+    'How strong the magic of each spirit has grown',
 ];
 
 const WHIP = /\bwhip\b/i;
@@ -174,11 +176,7 @@ export const ofPack = (): Record<string, RecordedCount> => ({
         4,
         'Head, body, arms and the weapon in hand, as the rings of the game have them',
     ),
-    'items.counts': written(
-        KEPT,
-        ['Skill with each weapon', 'How strong the magic of each spirit has grown'],
-        'The rings, the shops and the two level pages of the game',
-    ),
+    'items.counts': every(KEPT.length, 'The rings, the shops and the two level pages of the game'),
     'items.vitals': written(
         ['HP', 'MP'],
         ['The gauge that fills again after each blow'],
@@ -385,15 +383,6 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
             name: ({ name }) => name,
             from: MAPS_TOLD,
         }),
-        /* who sells, lets or forges is drawn as they are; who has a gift keeps our sign, for they may be a secret */
-        'map.peoplePictures': share(
-            [
-                ...new Map(
-                    pins.filter(({ kind }) => kind === 'npc').map(pin => [pin.label, pin]),
-                ).values(),
-            ],
-            { has: ({ notes }) => notes !== undefined, name: ({ label }) => label },
-        ),
         'map.lockedDoors': share(shuts, {
             has: ({ part }) =>
                 marksOn(part.map) === shuts.filter(other => other.part === part).length,

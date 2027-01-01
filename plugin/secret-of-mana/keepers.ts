@@ -16,10 +16,18 @@ import { ARMOR, GOODS } from './things.js';
 interface Stand {
     readonly map: number;
     readonly event: number;
+    /** how he looks, where he isn't the usual one of his trade */
+    readonly kind?: number;
     /** the values of a mark at which this one is there and does what it is marked for; any of several,
      * and always without */
     readonly open?: readonly Stretch[];
 }
+/* who stands there, by the cartridge's number for how he looks */
+const MERCHANT = 207;
+const CAT = 153;
+const WATTS = 156;
+const CANNON_KEEPER = 206;
+
 export interface Keeper extends Stand {
     /** the cats sell where nobody else does, for twice as much */
     readonly isNeko?: true;
@@ -51,14 +59,14 @@ export const KEEPERS: readonly Keeper[] = [
     { map: 261, event: 218, stock: 5, since: 'step-castle', open: only(0x12, 9, 14) },
     { map: 280, event: 771, stock: 3, since: 'step-navel', open: only(0x12, 0, 14) },
     { map: 73, event: 471, stock: 1, since: 'step-navel', open: only(0x17, 0, 0), ...NEKO },
-    { map: 293, event: 772, stock: 4, since: 'step-smith' },
+    { map: 293, event: 772, kind: 154, stock: 4, since: 'step-smith' },
     { map: 28, event: 471, stock: 1, since: null, open: only(0x17, 0, 0), ...NEKO },
     { map: 308, event: 478, stock: 1, since: 'step-witch', open: only(0x17, 0, 7), ...NEKO },
     { map: 52, event: 572, stock: 6, since: 'step-upper', open: only(0x20, 0, 2), ...NEKO },
     { map: 59, event: 572, stock: 6, since: 'step-moogles', open: only(0x20, 3, 15), ...NEKO },
-    { map: 282, event: 775, stock: 7, since: 'step-matango' },
+    { map: 282, event: 775, kind: 175, stock: 7, since: 'step-matango' },
     { map: 89, event: 777, stock: 9, since: OFF_THE_SHIP, open: only(0x29, 0, 14) },
-    { map: 298, event: 776, stock: 8, since: 'step-ice' },
+    { map: 298, event: 776, kind: 159, stock: 8, since: 'step-ice' },
     { map: 78, event: 1631, stock: 8, since: 'step-ice', ...NEKO },
     { map: 127, event: 778, stock: 10, since: 'step-number', open: only(0x30, 0, 14) },
     { map: 126, event: 779, stock: 11, since: 'step-southtown', open: only(0x33, 0, 14) },
@@ -76,10 +84,10 @@ export const INNS: readonly Inn[] = [
     { map: 259, event: 800, price: 5 },
     { map: 262, event: 220, price: 10, open: only(0x12, 0, 14) },
     { map: 281, event: 801, price: 10, open: only(0x12, 0, 14) },
-    { map: 292, event: 802, price: 15 },
-    { map: 274, event: 804, price: 50 },
+    { map: 292, event: 802, kind: 154, price: 15 },
+    { map: 274, event: 804, kind: 175, price: 50 },
     { map: 376, event: 804, price: 50 },
-    { map: 299, event: 804, price: 50 },
+    { map: 299, event: 804, kind: 159, price: 50 },
     { map: 127, event: 805, price: 100, open: only(0x30, 0, 14) },
     { map: 126, event: 806, price: 120, open: only(0x33, 0, 14) },
     { map: 125, event: 808, price: 200, open: only(0x37, 0, 14) },
@@ -144,16 +152,23 @@ function goodsOf(keeper: Keeper): string {
 
 export interface StandPin extends Stand {
     readonly id: string;
+    /** how who stands there looks */
+    readonly looks: number;
     readonly what: 'shop' | 'inn' | 'smith' | 'cannon';
     readonly label: string;
     readonly context: string;
+    /** he is called by his name from here on, and "Shop" before; always by the label without */
+    readonly namedWhen?: Condition;
     /** while this one is there and at work; always without */
     readonly isOpen?: Condition;
     /** once they are in the place or the story has led them there: what it sells can be read then */
     readonly told: Condition;
 }
 const pinId = (what: StandPin['what'], { map, event }: Stand): string => `${what}-${map}-${event}`;
-const pinned = (what: StandPin['what'], stand: Stand): Omit<StandPin, 'label' | 'context'> => {
+const pinned = (
+    what: StandPin['what'],
+    stand: Stand,
+): Omit<StandPin, 'label' | 'context' | 'looks'> => {
     const isOpen = openOf(stand);
     const { map, event } = stand;
     const { place } = need(partOf(map), `map ${map} is in no place`);
@@ -169,10 +184,18 @@ const pinned = (what: StandPin['what'], stand: Stand): Omit<StandPin, 'label' | 
     };
 };
 const FIRST_SHOT = 159;
+/* a cat says who he is as he sells: the first of them, and where he lives has his name */
+const FIRST_CAT = 279;
+const KNOWS_CATS = hasBeen(
+    need(partOf(FIRST_CAT), 'the first cat is in no place').place,
+    'step-palace',
+);
 export const STANDS: readonly StandPin[] = [
     ...KEEPERS.map(keeper => ({
         ...pinned('shop', keeper),
+        looks: keeper.kind ?? (keeper.isNeko ? CAT : MERCHANT),
         label: keeper.isNeko ? 'Neko' : 'Shop',
+        ...(keeper.isNeko && keeper.map !== FIRST_CAT ? { namedWhen: KNOWS_CATS } : {}),
         context: [
             ...(keeper.saves ? ['Saves your game.'] : []),
             `Sells ${keeper.isNeko ? 'at twice the price: ' : ''}${goodsOf(keeper)}.`,
@@ -181,16 +204,19 @@ export const STANDS: readonly StandPin[] = [
     })),
     ...INNS.map(inn => ({
         ...pinned('inn', inn),
+        looks: inn.kind ?? MERCHANT,
         label: 'Inn',
         context: `A night costs ${inn.price} GP, and you can save here. Everyone’s HP and MP are full again after it.`,
     })),
     ...SMITHS.map(smith => ({
         ...pinned('smith', smith),
+        looks: smith.kind ?? WATTS,
         label: 'Smith',
         context: 'Forges a weapon one level further, for GP and an orb of its kind.',
     })),
     ...CANNONS.map(cannon => ({
         ...pinned('cannon', cannon),
+        looks: CANNON_KEEPER,
         label: 'Cannon',
         context:
             cannon.map === FIRST_SHOT
@@ -198,6 +224,12 @@ export const STANDS: readonly StandPin[] = [
                 : 'Shoots you far away, for 50 GP.',
     })),
 ];
+
+/** Those in whose place a word is wanted beside the mark: each goes as a spot of the place, for the app names one of
+ * those at every zoom and a person only close by. */
+export const KEPT: readonly StandPin[] = STANDS.filter(({ what }) => what !== 'cannon');
+/** The mark of a cat before they know what he is called. */
+export const unnamedId = (id: string): string => `${id}-unnamed`;
 
 /** While what one who is there and sells it has can be read: until then its name would be kept back there as well. */
 export function namedAtShop(thing: { good: number } | { armor: number }): Condition | undefined {

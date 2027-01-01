@@ -1,10 +1,18 @@
 import type { Catalogue, CatalogueLayout, Condition } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
-import { GIRL, HEROES, SPELLS, SPRITE, WEAPONS, type Spell } from './names.js';
+import { GIRL, HEROES, SPELLS, SPIRITS, SPRITE, WEAPONS, type Spell } from './names.js';
 import { namedAtShop } from './keepers.js';
 import { LIST_COUNTERS } from './lists.js';
 import { atLeast, ORB_MARKS } from './marks.js';
-import { goodCounter, heroCounter, LED, orbCounter, spellSet } from './source.js';
+import {
+    goodCounter,
+    heroCounter,
+    LED,
+    magicCounter,
+    orbCounter,
+    skillCounter,
+    spellSet,
+} from './source.js';
 import {
     ARMOR,
     armorId,
@@ -87,6 +95,32 @@ export const ITEMS: Catalogue['items'] = [
     ),
 ];
 
+/** What each of them can get better at: a weapon once they have one of its kind, a spirit's magic once they have some. */
+const LEARNED = HEROES.map((_, i): Catalogue['counters'] => {
+    const who = i + 1;
+    return [
+        ...WEAPONS.map((label, kind) => ({
+            id: skillCounter(who, kind),
+            label,
+            amount: true as const,
+            revealWhen: kindKnown(kind),
+        })),
+        ...SPIRITS.flatMap(({ name }, spirit) => {
+            const spells = SPELLS.filter(spell => spell.who === who && spell.index === spirit);
+            return spells.length === 0
+                ? []
+                : [
+                      {
+                          id: magicCounter(who, spirit),
+                          label: `${name}’s magic`,
+                          amount: true as const,
+                          revealWhen: { any: spells.map(known) },
+                      },
+                  ];
+        }),
+    ];
+});
+
 const WEAPON_NAMES = Object.fromEntries(WEAPON_FORMS.map(w => [String(w.number), w.name]));
 const ARMOR_NAMES = Object.fromEntries([...ARMOR].map(([piece, name]) => [String(piece), name]));
 
@@ -126,6 +160,7 @@ export const COUNTERS: Catalogue['counters'] = [
         amount: true as const,
         revealWhen: kindKnown(kind),
     })),
+    ...LEARNED.flat(),
     ...LIST_COUNTERS,
 ];
 
@@ -183,6 +218,13 @@ export const LAYOUTS: Catalogue['inventoryLayouts'] = [
     },
     spellList(GIRL),
     spellList(SPRITE),
+    ...LEARNED.map((counters, i): CatalogueLayout => ({
+        kind: 'counters',
+        id: `skill-${i + 1}`,
+        title: `${HEROES[i] ?? ''}’s Skill`,
+        hideMissing: true,
+        counters: counters.map(({ id }) => id),
+    })),
     {
         kind: 'counters',
         id: 'lists',

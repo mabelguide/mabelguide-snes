@@ -1,5 +1,12 @@
 import fs from 'node:fs';
-import { ActorNotesFileSchema, isValidAssetOutput, type MapLayer } from '@mabelguide/sdk';
+import {
+    ActorNotesFileSchema,
+    evaluate,
+    findPinIconAt,
+    isValidAssetOutput,
+    type GameState,
+    type MapLayer,
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { foeKey, pictureId } from './actor-keys.js';
@@ -25,7 +32,8 @@ import {
 import { FOE_BYTES, wayToBeat } from './foe-tips.js';
 import { dropsOf, foeNotes } from './foes.js';
 import { itemPictures } from './item-pictures.js';
-import { CANNONS, INNS, KEEPERS, SMITHS, STANDS } from './keepers.js';
+import { CANNONS, INNS, KEEPERS, KEPT, SMITHS, STANDS } from './keepers.js';
+import { KEPT_LOOKS, KEPT_PICTURES } from './kept-pictures.js';
 import { SPELLS } from './names.js';
 import { LOOK_KINDS, lookId } from './looks.js';
 import { AT as AT_SCREEN, ON_SCREEN_ICON, SCREEN } from './on-screen.js';
@@ -35,7 +43,6 @@ import { SPELL_WORDS } from './spell-words.js';
 import { ARMOR_NUMBERS, GOOD_PRICES, ON_FOES, STOCKS, WEAPON_NUMBERS } from './thing-numbers.js';
 import { thingPins } from './thing-pins.js';
 import { ARMOR, armorId, goodId, GOODS, WEAPON_FORMS } from './things.js';
-import { personKey } from './actor-keys.js';
 import { PEOPLE_KINDS, THINGS, TOLD_BY_EVENT } from './people.js';
 
 import { nameIn } from './text.js';
@@ -46,6 +53,7 @@ import { atLeast, within } from './marks.js';
 import { pack } from './pack.js';
 import { reachedWhen } from './reached.js';
 import { allThatTick, Events, PASSED_BY, WALKED } from './ticked-by.fixtures.js';
+import { stateWith } from './story.fixtures.js';
 import { MOVES_WAYS, stretchesOf, walkedLayers, waysOf } from './ways.js';
 
 /* Every map from your own cartridge, where it is at hand (.env.local.example). */
@@ -385,7 +393,13 @@ describe.runIf(ROM)('the real cartridge', () => {
                 12, 21, 13,
             ]);
             const standing = ['shops', 'inns', 'smiths', 'cannons'].map(what => of(what).length);
-            expect(standing).toEqual([KEEPERS, INNS, SMITHS, CANNONS].map(all => all.length));
+            /* a cat has a second mark, for before they know what he is called */
+            const unnamed = STANDS.filter(({ namedWhen }) => namedWhen).length;
+            expect(unnamed).toBe(8);
+            expect(standing).toEqual([
+                KEEPERS.length + unnamed,
+                ...[INNS, SMITHS, CANNONS].map(all => all.length),
+            ]);
             expect(of('shops').every(p => p.contextRevealWhen && p.context)).toBe(true);
             expect(new Set(of('seeds').map(p => p.id)).size).toBe(8);
             /* nothing in a chest is without its name */
@@ -747,7 +761,7 @@ describe.runIf(ROM)('the real cartridge', () => {
         const looks = lookPictures(maps.rom);
         expect(new Set(looks.map(({ id }) => id)).size).toBe(looks.length);
         expect(looks.map(({ id }) => id).sort()).toEqual(
-            [...new Set([...LOOK_KINDS, ...CAST_KINDS])].map(lookId).sort(),
+            [...new Set([...LOOK_KINDS, ...CAST_KINDS, ...KEPT_LOOKS])].map(lookId).sort(),
         );
     });
 
@@ -858,31 +872,62 @@ describe.runIf(ROM)('the real cartridge', () => {
         const pins = GAZETTEER.flatMap(({ parts }) => parts)
             .filter(({ map }) => map !== NO_LIST)
             .flatMap(part => thingPins(maps, part));
-        for (const { id, isOpen } of STANDS)
+        for (const { id, isOpen, namedWhen } of STANDS)
             expect(pins.find(pin => pin.id === id)?.hiddenWhen, id).toEqual(
-                isOpen && { not: isOpen },
+                namedWhen
+                    ? { not: isOpen ? { all: [isOpen, namedWhen] } : namedWhen }
+                    : isOpen && { not: isOpen },
             );
         expect(STANDS.filter(({ isOpen }) => isOpen).length).toBeGreaterThan(5);
     });
 
-    it('MANA-104: who sells, lets a bed or forges is drawn as who stands there, by a picture the build makes', () => {
+    it('MANA-104: who sells, lets a bed or forges is a spot with its word, drawn as who stands there by a picture the build makes', () => {
         const maps = new Maps(read());
         const pins = GAZETTEER.flatMap(({ parts }) => parts)
             .filter(({ map }) => map !== NO_LIST)
             .flatMap(part => thingPins(maps, part));
-        const people = STANDS.filter(({ what }) => what !== 'cannon');
-        const drawn = new Set(PEOPLE_KINDS.map(personKey));
-        for (const { id, map, event } of people) {
+        const made = new Set(lookPictures(maps.rom).map(one => ('id' in one ? one.id : '')));
+        for (const { id, map, event, looks, what } of KEPT) {
             const here = maps.things(map).filter(one => (one.event & 0x7ff) === event);
-            const { notes } = need(
-                pins.find(pin => pin.id === id),
+            expect(
+                here.map(({ kind }) => kind),
+                id,
+            ).toContain(looks);
+            const pin = need(
+                pins.find(one => one.id === id),
                 id,
             );
+            /* a person's name is drawn only close by, a spot's at every zoom */
+            expect(pin.kind, id).toBe('entry');
+            expect(pin.category, id).toBe(`${what}s`);
+            const icon = findPinIconAt(pin, KEPT_PICTURES, undefined);
+            expect(icon, id).toBe(`look-${looks}`);
+            expect(made.has(icon ?? ''), id).toBe(true);
+        }
+    });
+
+    it('MANA-104: a cat is a shop until they have come to the first one, and never both', () => {
+        const maps = new Maps(read());
+        const cats = KEEPERS.filter(({ isNeko }) => isNeko);
+        const labelsAt = (map: number, event: number, state: GameState): string[] =>
+            thingPins(maps, need(partOf(map), `map ${map}`))
+                .filter(({ id }) => id.startsWith(`shop-${map}-${event}`))
+                .filter(({ hiddenWhen }) => !hiddenWhen || evaluate(hiddenWhen, state) !== 'met')
+                .map(({ label }) => label);
+        const first = need(cats[0], 'no cat');
+        const at = (map: number, marks: ReadonlyMap<number, number>): GameState => ({
+            ...stateWith(marks),
+            locationId: need(partOf(map), `map ${map}`).place,
+        });
+        expect(labelsAt(first.map, first.event, at(first.map, new Map()))).toEqual(['Neko']);
+        for (const { map, event, open } of cats.slice(1)) {
+            const mark = open?.[0];
+            const there = new Map(mark ? [[mark.mark, mark.least] as const] : []);
+            expect(labelsAt(map, event, at(map, there)), `${map}`).toEqual(['Shop']);
             expect(
-                here.map(({ kind }) => personKey(kind)),
-                id,
-            ).toContain(notes);
-            expect(drawn.has(notes ?? ''), id).toBe(true);
+                labelsAt(map, event, at(map, new Map([...there, [0x11, 15]]))),
+                `${map}`,
+            ).toEqual(['Neko']);
         }
     });
 

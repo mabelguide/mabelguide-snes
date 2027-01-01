@@ -20,7 +20,7 @@ export const HOW_TO_PLAY: ReferenceSection = {
             title: 'Skill With a Weapon',
             notes: [
                 'Everybody gets better with the weapon they have in hand as enemies are beaten. The higher the skill already is, the slower it grows. Whoever strikes the last blow learns about twice as much as the other two.',
-                'Skill goes no further than the weapon has been forged. Each step of it lets you charge a blow for longer.',
+                'Skill goes no further than the weapon has been forged. Each step of it lets you charge a blow for longer. The levels are in Items.',
             ],
         },
         {
@@ -36,7 +36,7 @@ export const HOW_TO_PLAY: ReferenceSection = {
             title: 'Magic Grows With Use',
             notes: [
                 'Each spirit’s magic grows by itself, a little each time it is cast. At 100 it goes up a level, and every spell of that spirit gets stronger.',
-                'The levels are in the ring of screens. Cast before you sleep at an inn: the night gives all MP back.',
+                'The levels are in Items. Cast before you sleep at an inn: the night gives all MP back.',
             ],
         },
         {

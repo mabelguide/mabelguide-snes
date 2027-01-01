@@ -1,13 +1,14 @@
-import { guard, type MapLandmark } from '@mabelguide/sdk';
+import { guard, type Condition, type MapLandmark } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
-import { foeKey, personKey } from './actor-keys.js';
+import { foeKey } from './actor-keys.js';
+import { both } from './been.js';
 import { FIGHTS } from './boss-fights.js';
 import { givenBy } from './events.js';
 import { FOE_NAMES } from './foe-names.js';
 import { partOf, type Part } from './gazetteer.js';
 import { GIFTS } from './givers.js';
 import { giftPin } from './guide.js';
-import { STANDS } from './keepers.js';
+import { STANDS, unnamedId } from './keepers.js';
 import type { Maps, Thing } from './maps.js';
 import { atLeast, ORB_MARKS, SEED_MARKS, within } from './marks.js';
 import { WEAPONS } from './names.js';
@@ -130,23 +131,33 @@ const CATEGORY_OF = {
 } as const;
 /** Who sells, forges or has a bed, and the cannons, while each is there and at work. */
 function stands({ map }: Part, things: readonly Thing[]): MapLandmark[] {
-    return STANDS.filter(stand => stand.map === map).map(
-        ({ id, what, event, label, context, isOpen, told }) => {
+    return STANDS.filter(stand => stand.map === map).flatMap(
+        ({ id, what, event, looks, label, namedWhen, context, isOpen, told }) => {
             const thing = things.find(t => eventOf(t) === event);
-            guard(thing !== undefined, () => `nobody on map ${map} has event ${event}`);
-            return {
+            guard(
+                thing?.kind === looks,
+                () => `who has event ${event} on map ${map} isn't drawn as ${looks}`,
+            );
+            const during = (...when: readonly Condition[]): Pick<MapLandmark, 'hiddenWhen'> => {
+                const all = [...(isOpen ? [isOpen] : []), ...when];
+                return all.length > 0 ? { hiddenWhen: { not: both(all) } } : {};
+            };
+            const pin = {
                 id,
                 label,
                 world: spotOf(thing),
-                /* drawn as who stands there; a cannon is a way out */
-                ...(what === 'cannon'
-                    ? { kind: 'exit' as const }
-                    : { kind: 'npc' as const, notes: personKey(thing.kind) }),
+                /* a spot, drawn as who stands there by the pack's pin rules; a cannon is a way out */
+                kind: what === 'cannon' ? ('exit' as const) : ('entry' as const),
                 ...CATEGORY_OF[what],
                 context,
                 contextRevealWhen: told,
-                ...(isOpen ? { hiddenWhen: { not: isOpen } } : {}),
             };
+            return namedWhen === undefined
+                ? [{ ...pin, ...during() }]
+                : [
+                      { ...pin, ...during(namedWhen) },
+                      { ...pin, id: unnamedId(id), label: 'Shop', ...during({ not: namedWhen }) },
+                  ];
         },
     );
 }

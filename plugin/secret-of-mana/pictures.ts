@@ -5,6 +5,7 @@ import { FOUGHT } from './boss-fights.js';
 import { TOLD_FOES } from './foe-places.js';
 import { need } from '../console/need.js';
 import { CAST_KINDS } from './cast.js';
+import { KEPT_LOOKS } from './kept-pictures.js';
 import { LOOK_KINDS, lookId } from './looks.js';
 import { PEOPLE_KINDS } from './people.js';
 import { spritePicture } from './sprites.js';
@@ -33,7 +34,7 @@ export const peoplePictures = (rom: Cartridge): AssetOutput[] =>
 
 /** Those that stand for a step, a page or somebody in Ref, each once. */
 export const lookPictures = (rom: Cartridge): AssetOutput[] =>
-    [...new Set([...LOOK_KINDS, ...CAST_KINDS])].map(kind => ({
+    [...new Set([...LOOK_KINDS, ...CAST_KINDS, ...KEPT_LOOKS])].map(kind => ({
         kind: 'image',
         id: lookId(kind),
         purpose: 'icon',
