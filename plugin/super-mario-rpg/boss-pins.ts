@@ -40,10 +40,11 @@ interface Spot {
 }
 const isAt = (a: Spot, b: Spot): boolean => a.room === b.room && a.event === b.event;
 
-/** How whoever waits at a goal's spot is beaten: for the card of a mark that names nobody. */
-export function tipAt(goal: Spot): string | undefined {
+/** How whoever waits at a goal's spot is beaten, for the card of a mark that names nobody. The app
+ *  tells a goal's card at every level, so it has to be held back until the fight here too. */
+export function tipAt(goal: Spot): Pick<MapLandmark, 'context' | 'contextRevealWhen'> {
     const boss = MARKED.find(b => isAt(b, goal));
-    return boss && tipOf(boss);
+    return boss ? { context: tipOf(boss), contextRevealWhen: { any: withNext(boss).map(isFought) } } : {};
 }
 
 /** Those fought in any of a floor's rooms. */
@@ -72,13 +73,14 @@ function ruleOf(boss: Boss): PinRule {
         (step ? reached(step) : boss.from && isOver(stepWith(boss.from))) ?? { all: [] },
         ...(boss.after ? [happened(boss.after)] : []),
     ];
-    const isNext = STEPS.some(s => isAt(s, boss));
+    /* Next has the spot until then; and one whose end the game keeps no mark of would stand there for good */
+    const isOnlyFought = !done || STEPS.some(s => isAt(s, boss));
     return {
         id: `rule-${pinId(boss)}`,
         match: { ids: [pinId(boss)] },
         hiddenWhen: {
             any: [
-                isNext ? { not: met } : { not: { any: [met, { all: open }] } },
+                isOnlyFought ? { not: met } : { not: { any: [met, { all: open }] } },
                 /* passed by for good */
                 ...(boss.canBePassed && own && isStepOver ? [{ all: [isStepOver, { not: own }] }] : []),
             ],

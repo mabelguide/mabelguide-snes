@@ -162,6 +162,8 @@ function stateOf(moment: InPlay, asOf: number, tracked: Tracked): GameState {
 class Session {
     /** what was last said of a game in play, and the room the game had then */
     private last: { readonly state: GameState; readonly room: number } | null = null;
+    /** whom the fight that goes on is about: one who leaps out of reach is still fought */
+    private held = 0;
 
     constructor(
         private readonly memory: GameMemory,
@@ -173,15 +175,23 @@ class Session {
         if (!this.tracked.has('place')) return null;
         const moment = momentOf(this.memory);
         if (!moment) return null;
+        if (moment.kind !== 'fighting') this.held = 0;
         const asOf = Date.now();
         if (moment.kind === 'between') return this.last?.state ?? null;
         if (moment.kind === 'title') {
             this.last = null;
             return title(asOf);
         }
-        const state = this.keepingPlace(moment, stateOf(moment, asOf, this.tracked));
+        const state = this.stillAgainst(this.keepingPlace(moment, stateOf(moment, asOf, this.tracked)));
         this.last = { state, room: moment.room };
         return state;
+    }
+
+    private stillAgainst(state: GameState): GameState {
+        const now = state.counters?.[AGAINST];
+        if (now === undefined) return state;
+        this.held = now || this.held;
+        return { ...state, counters: { ...state.counters, [AGAINST]: this.held } };
     }
 
     /** A page has nothing of the field in memory: his spot and the story stay as they were. */

@@ -262,7 +262,7 @@ describe.runIf(ROM)('the real cartridge', () => {
         expect(foes.length).toBeGreaterThan(150);
         /* those nobody made use of have 10 HP and give nothing */
         const bare = foes.filter(f => (f.hp ?? 0) === 10 && !f.weakTo && !f.drops);
-        expect(bare.map(f => f.name)).toEqual(['Terrapin', 'Formless', 'Eggbert', 'Hangin’ Shy']);
+        expect(bare.map(f => f.name)).toEqual(['Terrapin', 'Formless', 'Candle', 'Eggbert', 'Hangin’ Shy']);
         expect(foes.filter(f => /[^A-Za-z0-9 ’.,()-]/.test(f.name ?? '?')).map(f => f.name)).toEqual([]);
         const Lists = z.object({
             things: z.array(CollectibleEntrySchema),
@@ -277,6 +277,16 @@ describe.runIf(ROM)('the real cartridge', () => {
     /* each look a room names is seven bytes, its sprite first */
     const spriteOf = (rom: Cartridge, looks: number): number => rom.word(0xddb800 + looks * 7) & 0x3ff;
     const NO_SPRITE = 0x3ff;
+    /* the scripts of the fights, where one order has an enemy join, by number */
+    const FIGHT_SCRIPTS = { first: 0xfa6000, end: 0xfaed44 } as const;
+    const JOINS = [0xd5, 0x80] as const;
+    /** Everybody a fight calls up once it goes on: doubles, helpers, another shape. */
+    const calledUp = (rom: Cartridge): ReadonlySet<number> => {
+        const found = new Set<number>();
+        for (let at = FIGHT_SCRIPTS.first; at < FIGHT_SCRIPTS.end - 2; at++)
+            if (JOINS.every((byte, i) => rom.byte(at + i) === byte)) found.add(rom.byte(at + 2));
+        return found;
+    };
     const allThings = (rom: Cartridge) =>
         Array.from({ length: LISTED }, (_, room) =>
             thingsOf(rom, room).map(thing => ({
@@ -300,15 +310,25 @@ describe.runIf(ROM)('the real cartridge', () => {
             160, 171, 172, 173, 174, 175,
         ]);
         /* and who is there beside them is called up by the fight itself */
-        expect([...TOLD_FOES].filter(foe => !sent.has(foe)).sort((a, b) => a - b)).toEqual([
-            150, 151, 152, 195, 243,
-        ]);
+        const called = calledUp(rom);
+        expect([...TOLD_FOES].filter(foe => !sent.has(foe) && !called.has(foe))).toEqual([]);
+        expect([...called].filter(foe => !TOLD_FOES.has(foe))).toEqual([]);
+        expect(called.size).toBeGreaterThan(40);
     });
 
     it('SMRPG-29, SMRPG-30: each enemy is called what the cartridge calls it', () => {
         const rom = new Cartridge(read(), hirom);
         for (const [foe, name] of FOE_NAMES) expect(foeName(rom, foe)).toBe(name);
         expect([...TOLD_FOES].filter(foe => !FOE_NAMES.has(foe))).toEqual([]);
+        /* who has a name there and none here is in no fight that the game starts */
+        const all = Array.from({ length: 0x100 }, (_, foe) => foe);
+        const unnamed = all.filter(foe => !FOE_NAMES.has(foe) && foeName(rom, foe) !== '');
+        expect(unnamed.map(foe => `${foe} ${foeName(rom, foe)}`)).toEqual([
+            '39 Baba Yaga', '97 Merlin', '105 Juju', '119 Lumbler', '121 Harlequin', '124 Radish', '125 Crippo',
+            '126 Mastablasta', '127 Pile Driver', '136 Super Spike', '180 Chompweed', '186 Grit', '203 Thrax',
+            '227 Drill Bit', '231 Aero', '247 Booster', '250 Johnny',
+        ]);
+        expect(unnamed.filter(foe => calledUp(rom).has(foe))).toEqual([]);
     });
 
     it('SMRPG-29: each monster of a room is told as one its fight may bring', () => {

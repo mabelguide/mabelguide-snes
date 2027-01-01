@@ -24,6 +24,7 @@ import { superMarioRpgExtractor } from './extractor.js';
 import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
 import { floorId, PLACES, type FloorPlan } from './places.js';
 import { drawFloor } from './room-map.js';
+import { tipAt } from './boss-pins.js';
 import { storyPins, goalSpot, pinsOf as pinsOfFloor } from './room-pins.js';
 import { roomOf, thingsOf, waysOf } from './rooms.js';
 import { hiddenThingOf, leadsOf } from './scripts.js';
@@ -491,6 +492,16 @@ describe('data gone wrong stops the build', () => {
         const around = { ...part, left: spot.x - 9, top: spot.y - 9 };
         const [pin] = storyPins(game, place, { plan, cells: others, part: around });
         expect(pin?.world).toEqual(worldOf(spot.x, spot.y));
+    });
+
+    it('SMRPG-34: a goal’s mark at a big fight holds its advice back', () => {
+        const place = need(PLACES.find(({ id }) => id === 'mushroom-kingdom'), 'the kingdom');
+        const plan: FloorPlan = { name: 'Castle, Throne Room', rooms: [326] };
+        const part = { left: 0, top: 0, width: 80, height: 60, pixels: new Uint8Array(0) };
+        const pins = storyPins(rom, place, { plan, cells: [], part });
+        const goal = need(pins.find(({ id }) => id === 'goal-siege'), 'no goal');
+        expect(goal).toMatchObject(tipAt({ room: 326, event: 373 }));
+        expect(goal.contextRevealWhen).toBeDefined();
     });
 
     it('the fixture packs what the reader unpacks', () => {

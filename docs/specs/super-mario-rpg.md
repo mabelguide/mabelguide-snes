@@ -71,8 +71,9 @@ Read, and shown group by group (SMRPG-17).
   A step or side quest that names only a room is marked in the middle of it.
 - **SMRPG-34** The Map marks each big fight on the spot or the one that starts it, else in the middle of its room, from when he can come to
   it. Its name, its picture and how he is beaten wait until the fight begins. Where Next ends at that very spot, Next's own mark is there
-  until then, and its card has how the fight is won, naming nobody. It is ticked by the step it ends, or by a mark of its own; two fought
-  without a rest between have one mark, and one that was passed by for good has none.
+  until then, and its card has how the fight is won behind a "?", naming nobody, and told outright once the fight is on. It is ticked by the
+  step it ends, or by a mark of its own; one whose end the game keeps no mark of is there only while he is fought. Two fought without a rest
+  between have one mark, and one that was passed by for good has none. He is still fought while he is out of reach for a moment.
 - **SMRPG-35** Each step has a picture of something its own words tell of, and each page of the app one on its tab: the game's own drawings, built
   from the player's cartridge. A step's picture is never whoever its words call somebody.
 
@@ -100,7 +101,7 @@ Read, and shown group by group (SMRPG-17).
 - **SMRPG-29** The enemies the game draws in his room are marked where they stand, by name, and none that it doesn't draw. One that the cartridge
   lists with the people, but fights as he touches it, is one too. A boss who stands in his room isn't named before the fight.
 - **SMRPG-30** In a fight the Map has those he fights and nobody else, in a row before him, each with its HP. One beaten, hidden or gone isn't
-  there, and one that blows do nothing to has no HP shown. Those the big fights are about are drawn as bosses, and who only comes
+  there, and one that blows do nothing to has no HP shown. Whoever the fight itself calls up, a double or another shape, has his name too. Those the big fights are about are drawn as bosses, and who only comes
   with one isn't, here and in Ref, where each has the advice its own numbers give.
 - **SMRPG-31** Whoever the game draws and he can talk to is marked, by the name the game gives them, or by what they are where it gives none.
   Signs, lamps and whoever has nothing to say are not. Nobody is named whose name is the story's to tell.

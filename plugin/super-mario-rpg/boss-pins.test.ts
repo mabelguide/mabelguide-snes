@@ -16,6 +16,7 @@ import { FOE_SPRITES } from './around.js';
 import { OF_STEP, TAB_ICONS } from './looks.js';
 import type { Mark } from './marks.js';
 import { pack } from './pack.js';
+import { SIDES } from './side-quests.js';
 import { STEPS } from './steps.js';
 import { MAY_SAY, moments, stateWith } from './story.fixtures.js';
 
@@ -51,11 +52,41 @@ describe('where the big fights are', () => {
     it('SMRPG-34: one whose spot is where Next ends is Next’s mark until he is met, with how he is beaten', () => {
         const at = marksAt('step-siege');
         expect(lookOf('siege', stateWith(at))).toBe('none');
-        expect(tipAt({ room: 326, event: 373 })).toMatch(/thunder/);
         expect(lookOf('siege', fighting(at, 224))).toBe('named');
         expect(lookOf('siege', stateWith(marksAt('step-advice')))).toBe('beaten');
         /* another scene of the room is no fight’s */
-        expect(tipAt({ room: 326 })).toBeUndefined();
+        expect(tipAt({ room: 326 })).toEqual({});
+    });
+
+    it('SMRPG-34: Next’s card keeps how he is beaten back until the fight is on', () => {
+        const isTold = (goal: { room: number; event?: number | undefined }, state: GameState): boolean => {
+            const { context, contextRevealWhen } = tipAt(goal);
+            expect(context).toMatch(/\.$/);
+            const when = need(contextRevealWhen, `told at once: ${context}`);
+            return evaluate(when, state, createEvaluationContext(catalogue, state)) === 'met';
+        };
+        const siege = { room: 326, event: 373 };
+        expect(tipAt(siege).context).toMatch(/thunder/);
+        const at = marksAt('step-siege');
+        expect(isTold(siege, stateWith(at))).toBe(false);
+        expect(isTold(siege, fighting(at, 224))).toBe(true);
+        expect(isTold(siege, fighting(at, 246))).toBe(false);
+        /* the second of two without a rest between is the same fight */
+        expect(isTold({ room: 400, event: 2225 }, fighting(at, 233))).toBe(true);
+        const withTip = [...STEPS, ...SIDES].filter(goal => tipAt(goal).context !== undefined);
+        expect(withTip.length).toBeGreaterThan(20);
+        for (const goal of withTip)
+            for (const { marks } of moments())
+                expect(isTold(goal, stateWith(marks)), goal.id).toBe(false);
+    });
+
+    it('SMRPG-34: one whose end the game keeps no mark of is marked only while he is fought', () => {
+        for (const { marks } of moments()) expect(lookOf('chest-pipes', stateWith(marks))).toBe('none');
+        expect(lookOf('chest-pipes', fighting(marksAt('step-beanstalk'), 134))).toBe('named');
+        expect(MARKED.filter(({ over, mark }) => !over && !mark).map(({ id }) => id)).toEqual([
+            'forge',
+            'chest-pipes',
+        ]);
     });
 
     it('SMRPG-34: one beside Next’s mark is there without a name from when he can come to it', () => {

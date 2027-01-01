@@ -224,6 +224,35 @@ describe('a fight', () => {
     });
 });
 
+describe('whom a big fight is about', () => {
+    const MACK = 224;
+    const GONE = 0x40;
+    it('SMRPG-34: is kept while he leaps out of reach, and no longer than the fight', () => {
+        const game = new FakeGame();
+        game.foe(0, MACK, 400, 480);
+        game.foe(1, 225, 10, 10);
+        game.fight();
+        expect(counters(game)).toMatchObject({ against: MACK });
+        game.foe(0, MACK, 400, 480, GONE);
+        expect(counters(game)).toMatchObject({ against: MACK });
+        game.walking();
+        expect(counters(game)).toMatchObject({ against: 0 });
+        /* the next fight has its own */
+        game.fight();
+        expect(counters(game)).toMatchObject({ against: 0 });
+    });
+
+    it('SMRPG-34: is whoever is there now, when one goes and the next comes', () => {
+        const game = new FakeGame();
+        game.foe(0, 52, 9, 2000);
+        game.fight();
+        expect(counters(game)).toMatchObject({ against: 52 });
+        game.foe(0, 52, 0, 2000, GONE);
+        game.foe(1, 233, 1800, 1800);
+        expect(counters(game)).toMatchObject({ against: 233 });
+    });
+});
+
 describe('what he has', () => {
     it('SMRPG-15: is of those who walk with him, and what each wears', () => {
         const game = new FakeGame();

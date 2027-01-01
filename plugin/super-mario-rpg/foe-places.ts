@@ -159,7 +159,7 @@ export const BOSSES: readonly Boss[] = [
     {
         id: 'bombs',
         foes: [208],
-        others: [184],
+        others: [184, 212, 213],
         place: 'moleville-mines',
         over: 'step-bombs',
         room: 271,
@@ -191,7 +191,7 @@ export const BOSSES: readonly Boss[] = [
         event: 663,
         foes: [194, 215],
         name: 'Bundt',
-        others: [142],
+        others: [142, 254],
         place: 'marrymore',
         over: 'step-chapel',
         room: 154,
@@ -230,7 +230,7 @@ export const BOSSES: readonly Boss[] = [
         id: 'temple',
         event: 1768,
         foes: [200],
-        others: [153, 154],
+        others: [153, 154, 155, 156, 157],
         place: 'belome-temple',
         over: 'step-desert',
         room: 268,
@@ -296,6 +296,7 @@ export const BOSSES: readonly Boss[] = [
     {
         id: 'doors',
         foes: [33],
+        others: [144],
         place: 'bowsers-keep-inside',
         over: 'step-doors',
         room: 266,
@@ -334,7 +335,7 @@ export const BOSSES: readonly Boss[] = [
     },
     {
         id: 'pair',
-        foes: [221, 222, 223, 243],
+        foes: [221, 222, 252, 253, 223, 243],
         name: 'Cloaker and Domino',
         place: 'weapon-world',
         over: 'step-pair',
@@ -384,7 +385,9 @@ export const BOSSES: readonly Boss[] = [
     },
     {
         id: 'forge',
-        foes: [234, 162],
+        /* then his second shape, and the heads he makes himself for it */
+        foes: [234, 162, 237, 236, 181, 182, 238, 239],
+        others: [235],
         place: 'factory',
         /* nothing is set after it, and the fight itself is in a room no map has */
         room: 509,

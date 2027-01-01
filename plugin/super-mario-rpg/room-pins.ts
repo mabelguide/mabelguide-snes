@@ -285,17 +285,14 @@ export function storyPins(rom: Cartridge, place: PlacePlan, { plan, cells, part 
                   });
         return toWorld(x, y);
     };
-    const goals = GOALS.filter(({ room }) => plan.rooms.includes(room)).map((goal): MapLandmark => {
-        const tip = tipAt(goal);
-        return {
-            id: goal.pin,
-            label: 'Here',
-            world: worldOf(goal),
-            kind: 'objective',
-            goal: { locationId: place.id, pinId: goal.pin },
-            ...(tip === undefined ? {} : { context: tip }),
-        };
-    });
+    const goals = GOALS.filter(({ room }) => plan.rooms.includes(room)).map((goal): MapLandmark => ({
+        id: goal.pin,
+        label: 'Here',
+        world: worldOf(goal),
+        kind: 'objective',
+        goal: { locationId: place.id, pinId: goal.pin },
+        ...tipAt(goal),
+    }));
     const bosses = bossesIn(plan.rooms).map(({ room, event, pin }) => ({ ...pin, world: worldOf({ room, event }) }));
     return [...goals, ...bosses];
 }

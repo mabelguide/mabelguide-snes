@@ -135,7 +135,9 @@ cartridge's own scripts write it. [Limitations](#limitations) has the rest, and 
 ## Limitations
 
 - **Not tracked:** the chest that bites in Bean Valley. The game sets the same mark after any chest that bites, so it is no side quest, and whoever
-  sits in it is named in Ref only while he is fought.
+  sits in it is marked on the Map and named in Ref only while he is fought.
+- **Not tracked:** when the bird in Nimbus Castle is beaten. His scene sets no mark of its own, so after the fight his mark on the Map is a "?"
+  again until the queen is beaten too.
 - **Not tracked:** when the boss at the forge, the chest that bites in Bean Valley, and the second of the Factory's two bosses in a row are beaten. The last is ticked with the
   boss after him, the other two never.
 - **Not tracked:** 23 of the 161 chests marked. Each is there again in a later state of its room, with a mark of its own in the game for each.
