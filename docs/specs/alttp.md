@@ -92,6 +92,7 @@ and addresses only: no pictures, positions, maps, code or text of the game's.
 
 - **ALTTP-85** Who is near him is marked on the Map where it stands, by name, with the health it has left. A person, a
   thing, a trap or one that is gone has no such mark. One that nothing wears down has no health shown.
+  Where the game has one number for two enemies, its own byte says which of them it is.
 - **ALTTP-86** What an enemy throws, or a soldier sends out to look for him, isn't an enemy, though the game gives it an
   enemy's number: a Medusa's fire isn't a Zora. Nor is a boss's image, flying head or fire the boss.
 - **ALTTP-87** In a dungeon only those in parts of the room he has been in are told of.

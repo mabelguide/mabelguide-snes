@@ -17,8 +17,8 @@ export interface Enemy {
     readonly tip: string;
     /** what it can start with, least first; none for one that nothing he does wears down */
     readonly health: readonly number[];
-    /** kinds the game uses for two enemies: which one it is goes by the room */
-    readonly rooms?: { readonly in: readonly number[] } | { readonly notIn: readonly number[] };
+    /** kinds the game uses for two enemies: whether this is the one that copies his steps */
+    readonly isCopycat?: boolean;
     /** kinds that are another enemy in the open of the dark world: that one, or the one everywhere else */
     readonly world?: 'light' | 'dark';
     /** how hard its touch is, for one that the game gives another than its list of kinds has */
@@ -49,7 +49,7 @@ type Row = readonly [
     kinds: Enemy['kinds'],
     health: Enemy['health'],
     tip: string,
-    more?: Pick<Enemy, 'rooms' | 'world' | 'touch' | 'look' | 'oneHit' | 'isDisguised' | 'hasOwnRules'>,
+    more?: Pick<Enemy, 'isCopycat' | 'world' | 'touch' | 'look' | 'oneHit' | 'isDisguised' | 'hasOwnRules'>,
 ];
 
 const SOLDIER = 'Come at him from the side or from behind: his blade stops yours.';
@@ -123,10 +123,10 @@ const INDOORS: readonly Row[] = [
     ['beamos', 'Beamos', [0x61], [], 'Its eye turns all the time and fires when it sees you. Nothing hurts it: walk behind its gaze, or behind a block.'],
     ['mini-helmasaur', 'Mini-Helmasaur', [0x13], [4], 'Its mask stops all from in front. Hit it from the side or behind, or as it turns.'],
     ['mini-moldorm', 'Mini-Moldorm', [0x18], [3], 'Wriggles about with no plan. Hold your blade out and let it run in.'],
-    ['eyegore', 'Eyegore, green', [0x83], [16], 'A statue until you come near. It can be hurt only while its eye is open: two arrows, or many swings.', { rooms: { notIn: COPYCATS }, isDisguised: true }],
-    ['eyegore-red', 'Eyegore, red', [0x84], [8], 'Wakes as you come near. Only arrows hurt it, and only while its eye is open.', { rooms: { notIn: COPYCATS }, isDisguised: true }],
-    ['goriya', 'Goriya, green', [0x83], [16], 'Walks as you walk, the other way about. Use a wall to bring it into line, then strike or shoot.', { rooms: { in: COPYCATS } }],
-    ['goriya-red', 'Goriya, red', [0x84], [8], 'Walks as you walk, and spits fire when you face each other. Only arrows hurt it: shoot, and step aside.', { rooms: { in: COPYCATS } }],
+    ['eyegore', 'Eyegore, green', [0x83], [16], 'A statue until you come near. It can be hurt only while its eye is open: two arrows, or many swings.', { isCopycat: false, isDisguised: true }],
+    ['eyegore-red', 'Eyegore, red', [0x84], [8], 'Wakes as you come near. Only arrows hurt it, and only while its eye is open.', { isCopycat: false, isDisguised: true }],
+    ['goriya', 'Goriya, green', [0x83], [16], 'Walks as you walk, the other way about. Use a wall to bring it into line, then strike or shoot.', { isCopycat: true }],
+    ['goriya-red', 'Goriya, red', [0x84], [8], 'Walks as you walk, and spits fire when you face each other. Only arrows hurt it: shoot, and step aside.', { isCopycat: true }],
     ['wallmaster', 'Wallmaster', [0x90], [8], 'A shadow, then a hand that carries you back to the way in. Keep moving, and step away when the shadow grows.', { look: { turn: 1, state: 1 } }],
     ['leever', 'Leever', [0x71], [4], 'Comes up out of the sand, runs at you and sinks. Meet it with your blade.', { look: { turn: 137 } }],
     ['devalant', 'Devalant', [0x64], [4], 'Opens a pit in the sand that pulls you in; the red one spits fire from it. Shoot it, or strike from the edge.', { look: { turn: 113, like: 0x63 } }],
@@ -167,14 +167,15 @@ export const ENEMIES: readonly Enemy[] = [...SOLDIERS, ...FIELD, ...INDOORS].map
 export interface Where {
     readonly room?: number | undefined;
     readonly isDark: boolean;
+    /** the game's own byte for one that is there says it copies him: without it, the room tells */
+    readonly copies?: boolean;
 }
 
 /** Whether the enemy of a kind is this one there. */
-export const isOneIn = ({ rooms, world }: Enemy, { room, isDark }: Where): boolean => {
+export const isOneIn = ({ isCopycat, world }: Enemy, { room, isDark, copies }: Where): boolean => {
     if (world) return (world === 'dark') === (room === undefined && isDark);
-    if (!rooms) return true;
-    if (room === undefined) return false;
-    return 'in' in rooms ? rooms.in.includes(room) : !rooms.notIn.includes(room);
+    if (isCopycat === undefined) return true;
+    return isCopycat === (copies ?? (room !== undefined && COPYCATS.includes(room)));
 };
 
 /** Who a kind is there. */

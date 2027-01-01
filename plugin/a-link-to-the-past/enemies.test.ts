@@ -115,9 +115,11 @@ describe('who is near him', () => {
         expect(near([inRight], inRoom(0x4))).toHaveLength(1);
     });
 
-    it('ALTTP-85: is told by the room where one kind is two enemies', () => {
+    it('ALTTP-85: is told by the game’s own byte where one kind is two enemies', () => {
         const statue = { kind: EYEGORE, x: column + 40, y: row + 40, health: 16 };
-        expect(near([statue], inRoom(0xf))[0]?.notes).toBe('goriya');
+        expect(near([{ ...statue, more: { b: 1 } }], inRoom(0xf))[0]?.notes).toBe('goriya');
+        /* by what the game says of it, and not by the room */
+        expect(near([statue], inRoom(0xf))[0]?.notes).toBe('eyegore');
         const other = 0x2b;
         const there = { ...statue, x: (other % 16) * 512 + 40, y: (other >> 4) * 512 + 40 };
         expect(near([there], inRoom(0xf, other))[0]?.notes).toBe('eyegore');
@@ -203,6 +205,8 @@ const UNSEEN: ReadonlyArray<readonly [what: string, kind: number, more: Being['m
     ['a Toppo in the grass', 0x4d, { mind: 0 }],
     ['a Zora under water', 0x55, { mind: 0 }],
     ['a Zora that hasn’t leapt out', 0x56, { b: 0 }],
+    ['a red Bari that waits', 0x23, { c: 0xff }],
+    ['a blue Bari that waits', 0x24, { c: 0xff }],
     ['a Devalant under the sand', 0x64, { mind: 0 }],
     ['a Leever under the sand', 0x71, { mind: 0 }],
     ['a Zol under the floor', 0x8f, { mind: 0 }],

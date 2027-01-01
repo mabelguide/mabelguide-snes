@@ -10,6 +10,7 @@ import { loadArea } from './overworld.js';
 import { cornerOf } from './palace-floors.js';
 import { loadRoom } from './palace-rooms.js';
 import { beingsOf } from './palace-things.js';
+import { harmsOf, withHarms } from './enemy-notes.js';
 
 /*
  * The real cartridge's own routines, run for one enemy alone where it lives with him beside it: what it
@@ -20,6 +21,14 @@ const LONG_MS = 300_000;
 const TURNS = 900;
 const SLOTS = 16;
 const MIDDLE = 8;
+const RED_BARI = 0x23;
+const BLUE_BARI = 0x24;
+/* how high above the floor each is; the game's routine for a hit of a class; what it draws, and off the screen */
+const HEIGHT = 0xf70;
+const HIT_OF_CLASS = 0x06ece0;
+const QUAKE = 15;
+const ARROW = 6;
+const DRAWN = { from: 0x800, to: 0xa00, bytes: 4, off: 0xf0 } as const;
 const KINDS: ReadonlySet<number> = new Set(ENEMIES.flatMap(e => e.kinds));
 /* a statue on a wall, that is no enemy of the list */
 const MEDUSA = 0xc5;
@@ -192,9 +201,99 @@ describe.runIf(CARTRIDGE)('what the real game’s enemies throw', () => {
                 const copies = machine.wram[BEING.b] !== 0;
                 const name = need(findEnemy(kind, { room: id, isDark: false }), 'nobody').key;
                 expect(name.startsWith(copies ? 'goriya' : 'eyegore'), `${name} in room ${id}`).toBe(true);
+                /* and the byte says the same all the while, awake or asleep, whatever the room */
+                for (let turn = 1; turn < 200; turn++) {
+                    turnOf(machine, turn);
+                    const says = machine.wram[BEING.b] !== 0;
+                    expect(findEnemy(kind, { isDark: false, copies: says })?.key, `turn ${turn}`).toBe(name);
+                }
                 names.add(name);
             }
             expect(names.size).toBe(4);
+        },
+        LONG_MS,
+    );
+
+    it(
+        'ALTTP-96: a Bari that the game doesn’t draw has no mark, and one that it draws has one',
+        () => {
+            const rom = realCartridge();
+            const homes = homesOf(rom, new Machine(rom)).filter(h => h.kind === RED_BARI || h.kind === BLUE_BARI);
+            const marks = new Map<string, number>();
+            for (const { kind, at, x, y } of homes) {
+                if (!('room' in at)) throw new Error('one in the open');
+                const { id, entrance } = at.room;
+                const machine = loadRoom(rom, id, entrance);
+                const { wram } = machine;
+                place(machine, { kind, x, y, room: id, load: () => machine }, [100, 80]);
+                turnOf(machine, 0);
+                for (let turn = 1; turn < 40; turn++) {
+                    for (let part = DRAWN.from; part < DRAWN.to; part += DRAWN.bytes) wram[part + 1] = DRAWN.off;
+                    const isMarked = isThere(kind, offset => wram[offset] ?? 0);
+                    turnOf(machine, turn);
+                    let isDrawn = false;
+                    for (let part = DRAWN.from; part < DRAWN.to; part += DRAWN.bytes)
+                        isDrawn ||= wram[part + 1] !== DRAWN.off;
+                    expect(isMarked, `${kind} in room ${id}, turn ${turn}`).toBe(isDrawn);
+                    const key = `${kind} ${isMarked ? 'seen' : 'unseen'}`;
+                    marks.set(key, (marks.get(key) ?? 0) + 1);
+                }
+            }
+            expect([...marks.keys()].sort()).toEqual(['35 seen', '35 unseen', '36 seen', '36 unseen']);
+        },
+        LONG_MS,
+    );
+
+    it(
+        'ALTTP-85: nothing he has turns a red Bari, or a half of one, into the blue kind',
+        () => {
+            const rom = realCartridge();
+            const [maker] = makersOf(rom, [RED_BARI]);
+            const red = need(maker, 'no red Bari');
+            const machine = red.load();
+            const { wram } = machine;
+            const low = wram.slice(0, 0x2000);
+            machine.run(ROUTINE.unpackHarms);
+            wram.set(low);
+            const loaded = wram.slice();
+            /* only the Quake's class stuns it, and to be stunned is what would change its kind */
+            const harms = harmsOf(withHarms(rom), RED_BARI);
+            expect(harms.flatMap((harm, i) => ([251, 252, 254, 255].includes(harm) ? [i] : []))).toEqual([QUAKE]);
+            const turns = (from: number, to: number) => {
+                for (let turn = from; turn < to; turn++) turnOf(machine, turn);
+            };
+            const living = () =>
+                Array.from({ length: SLOTS }, (_, slot) => slot).filter(slot => LIVING.has(wram[BEING.state + slot] ?? 0));
+            const kinds = () => living().map(slot => wram[BEING.kind + slot]);
+            const wake = () => {
+                wram.set(loaded);
+                place(machine, red, [100, 80]);
+                turns(0, 5);
+            };
+            const hit = (slot: number, harm: number) => machine.run(HIT_OF_CLASS, { x: slot, a: harm, bank: 6 });
+            for (let harm = 0; harm < harms.length; harm++) {
+                wake();
+                hit(0, harm);
+                for (let turn = 5; turn < 60; turn++) {
+                    turnOf(machine, turn);
+                    expect(kinds(), `class ${harm}, turn ${turn}`).not.toContain(BLUE_BARI);
+                }
+            }
+            /* an arrow parts it in two, and the Quake passes under the halves as well */
+            wake();
+            hit(0, ARROW);
+            turns(5, 80);
+            const halves = living();
+            expect(kinds()).toEqual([RED_BARI, RED_BARI]);
+            for (const slot of halves) hit(slot, QUAKE);
+            turns(80, 120);
+            expect(kinds()).toEqual([RED_BARI, RED_BARI]);
+            /* for they hang in the air: one on the floor would turn, and the test would see it */
+            wake();
+            wram[HEIGHT] = 0;
+            hit(0, QUAKE);
+            turns(5, 60);
+            expect(kinds()).toEqual([BLUE_BARI]);
         },
         LONG_MS,
     );

@@ -51,6 +51,9 @@ const SENT: ReadonlyMap<number, Sign> = new Map([
 
 /** One that isn't drawn: in the ground, in the water, in the grass or not yet there. */
 const HIDDEN: ReadonlyMap<number, Sign> = new Map([
+    /* a Bari that waits, in the one room where they do */
+    [0x23, byte => byte(BEING.c) >= 0x80],
+    [0x24, byte => byte(BEING.c) >= 0x80],
     [0x47, before(1)],
     [0x49, before(1)],
     [0x4c, before(2)],

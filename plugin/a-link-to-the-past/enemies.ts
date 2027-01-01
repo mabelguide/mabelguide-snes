@@ -33,6 +33,8 @@ interface Being {
     readonly y: number;
     readonly health: number;
     readonly level: number;
+    /** of the kinds that are two enemies, the one that copies his steps */
+    readonly copies: boolean;
 }
 
 /** Where he is: the room, with the quarters of it he has been in, or the open. */
@@ -60,6 +62,7 @@ function beingsIn(bytes: Bytes): Being[] {
         y: at(BEING.yLow, slot) | (at(BEING.yHigh, slot) << 8),
         health: at(BEING.health, slot),
         level: at(BEING.level, slot),
+        copies: at(BEING.b, slot) !== 0,
     }));
     return all.filter(
         ({ state, kind, slot }) => LIVING.has(state) && isThere(kind, offset => at(offset, slot)),
@@ -92,8 +95,8 @@ function healthOf({ kind, health: left }: Being, { health }: Enemy): Pick<Actor,
     return { health: could.length === 1 && full !== undefined ? { left, full } : { left } };
 }
 
-const whoIs = ({ kind }: Being, { room, isDark }: Around): Enemy | undefined =>
-    findEnemy(kind, { room: room?.id, isDark });
+const whoIs = ({ kind, copies }: Being, { room, isDark }: Around): Enemy | undefined =>
+    findEnemy(kind, { room: room?.id, isDark, copies });
 
 /* on a room's other level neither can touch the other, though the game draws both at once */
 function labelOf({ name }: Enemy, { level }: Being, around: Around): string {
