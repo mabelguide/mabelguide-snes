@@ -90,10 +90,14 @@ export function recordOf(files, tree) {
     return { tree, games };
 }
 
+/* in a commit hook git names the index and folder of the repo committed to, which needn't be `repo` */
+const outsideGit = () =>
+    Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+
 const git = (repo, args, env = {}) =>
     execFileSync('git', ['-C', repo, ...args], {
         encoding: 'utf8',
-        env: { ...process.env, ...env },
+        env: { ...outsideGit(), ...env },
         stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();
 

@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     RECORD_FILE,
     gatedFiles,
@@ -238,6 +238,20 @@ describe('disc tests by what they do, and a partial run', () => {
     it('RELPAGE-19: "Not run" does not excuse a missing record', () => {
         releasedWithPlainNamedDiscTests('\nNot run: red: no disc here\n');
         expect(check().stderr).toContain('no record of its disc or cartridge tests');
+    });
+});
+
+describe('in a commit hook', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    it("RELPAGE-19: reads the repo it is asked about, not the index git names for the hook's own", () => {
+        releasedWithPlainNamedDiscTests();
+        const tree = workingTree(repo);
+        vi.stubEnv('GIT_INDEX_FILE', path.join(repo, 'another-index'));
+        vi.stubEnv('GIT_DIR', path.join(repo, 'another-repo'));
+        expect(workingTree(repo)).toBe(tree);
     });
 });
 
