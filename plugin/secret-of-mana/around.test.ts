@@ -17,6 +17,8 @@ const RABITE = 0;
 const MANTIS = 87;
 const BRAMBLER = 103;
 const BITING_LIZARD = 122;
+/* a map in no place: scenes alone */
+const NOWHERE = 500;
 
 describe('who is near', () => {
     it('MANA-60: an enemy stands where the game has it, faces its way, and shows its HP', () => {
@@ -85,9 +87,56 @@ describe('who is near', () => {
             expect(stateOf(game).enemies).toEqual([]);
             expect(stateOf(game).flagSets?.[FIGHT_SET]).toEqual(fightBytes([]));
             game.near(2, { kind, left: 8, full: 9 });
-            expect(stateOf(game).enemies).toMatchObject([{ id: 'near-2', notes: foeKey(kind) }]);
+            /* then the others of that kind too, hurt or not: the name is out */
+            expect(stateOf(game).enemies).toMatchObject(
+                places.map(i => ({ id: `near-${i}`, notes: foeKey(kind) })),
+            );
             expect(stateOf(game).flagSets?.[FIGHT_SET]).toEqual(fightBytes([kind]));
         }
+    });
+
+    it('MANA-92: one told of stays so on that map: at no HP, and brought back with all of it', () => {
+        const EYE = 108;
+        const game = new FakeGame();
+        game.near(0, { kind: EYE, left: 100, full: 300 });
+        game.near(1, { kind: EYE, left: 300, full: 300 });
+        const told = () => stateOf(game).flagSets?.[FIGHT_SET];
+        expect(told()).toEqual(fightBytes([EYE]));
+        game.near(0, { kind: EYE, left: 0, full: 300 });
+        expect(told()).toEqual(fightBytes([EYE]));
+        expect(stateOf(game).enemies).toMatchObject([{ id: 'near-1' }]);
+        game.near(0, { kind: EYE, left: 300, full: 300 });
+        expect(told()).toEqual(fightBytes([EYE]));
+        expect(stateOf(game).enemies).toMatchObject([{ id: 'near-0' }, { id: 'near-1' }]);
+        /* on another map nobody was told of yet, nor back on the first */
+        for (const map of [129, 128]) {
+            game.goTo(map, 500, 440);
+            expect(told()).toEqual(fightBytes([]));
+            expect(stateOf(game).enemies).toEqual([]);
+        }
+    });
+
+    it('MANA-92: a game given up and begun again tells of nobody until the next first blow', () => {
+        const game = new FakeGame();
+        game.near(0, { kind: MANTIS, left: 1, full: 150 });
+        expect(stateOf(game).flagSets?.[FIGHT_SET]).toEqual(fightBytes([MANTIS]));
+        const before = game.ram.slice();
+        game.title();
+        stateOf(game);
+        game.ram.set(before);
+        game.near(0, { kind: MANTIS, left: 150, full: 150 });
+        expect(stateOf(game).flagSets?.[FIGHT_SET]).toEqual(fightBytes([]));
+    });
+
+    it('MANA-92: in flight and where nobody walks nobody is fought, and the set is there', () => {
+        const game = new FakeGame();
+        game.near(0, { kind: MANTIS, left: 1, full: 150 });
+        game.goTo(NOWHERE, 500, 440);
+        expect(stateOf(game)).toMatchObject({ locationId: 'menus', position: null });
+        expect(stateOf(game).flagSets?.[FIGHT_SET]).toEqual(fightBytes([]));
+        game.goTo(128, 500, 440);
+        game.fly(100, 100, 0);
+        expect(stateOf(game).flagSets?.[FIGHT_SET]).toEqual(fightBytes([]));
     });
 
     it('MANA-61: a boss is marked as one, and what only comes with a boss isn’t', () => {

@@ -93,18 +93,26 @@ export function wayToBeat(rom: Cartridge, at: number): string | undefined {
 
 const DRAINS = 'Whatever drains HP works the wrong way round on it.';
 const TOO_SOON = 'That magic can’t be had before this fight, so strike only with a full gauge.';
+/* of one they fight a second time: by then they have it */
+const TOO_SOON_AT_FIRST =
+    'That magic can’t be had when you first meet it, so strike only with a full gauge until you have it.';
 const PLAIN = 'Nothing hurts it more than the rest';
 
 /** A boss can't be held by anything: what hurts him, and what his own way to fight asks for. */
 export function bossTip(
     rom: Cartridge,
     at: number,
-    { trick, isTooSoon = false }: { trick?: string | undefined; isTooSoon?: boolean } = {},
+    {
+        trick,
+        isTooSoon = false,
+        isAgain = false,
+    }: { trick?: string | undefined; isTooSoon?: boolean; isAgain?: boolean } = {},
 ): string {
     const isUndead = (rom.byte(at + OF_FOE.family) & UNDEAD) !== 0;
+    const soon = isAgain ? TOO_SOON_AT_FIRST : TOO_SOON;
     return [
         wayToBeat(rom, at) ?? `${PLAIN}. Strike only with a full gauge.`,
-        isTooSoon ? TOO_SOON : '',
+        isTooSoon ? soon : '',
         ...(isUndead ? [DRAINS] : []),
         trick ?? '',
     ]

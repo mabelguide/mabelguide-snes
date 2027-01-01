@@ -12,6 +12,7 @@ import {
     CHANGES_ELEMENT,
     COMES_WITH,
     FIGHT_SET,
+    BEFORE_THE_SPIRIT,
     fightBytes,
     FIGHTS,
     FOUGHT,
@@ -183,11 +184,12 @@ describe('the bosses in the list', () => {
     const maps = new Maps(madeUpCartridge());
     const { actors } = foeNotes(maps);
     const facts = (kind: number) => need(actors[foeKey(kind)], `boss ${kind}`);
-    const fighting = (kind: number, place: string, marks: Marks) => {
+    /* whether the one is named while another is fought, or the same */
+    const named = (kind: number, place: string, fought: number, marks: Marks = NONE) => {
         const state = {
             ...stateWith(marks),
             locationId: place,
-            flagSets: { ...stateWith(marks).flagSets, [FIGHT_SET]: fightBytes([kind]) },
+            flagSets: { ...stateWith(marks).flagSets, [FIGHT_SET]: fightBytes([fought]) },
         };
         const seen = need(facts(kind).seenWhen, 'always there');
         return evaluate(seen, state, createEvaluationContext(catalogue, state)) === 'met';
@@ -200,11 +202,20 @@ describe('the bosses in the list', () => {
             const at = (value: number) => isSeen(seen, place, new Map([[past.mark, value]]));
             expect(at(past.least - 1), `${kind} before`).toBe(false);
             expect(at(past.least), `${kind} after`).toBe(true);
-            expect(fighting(kind, place, NONE), `${kind} in the fight`).toBe(true);
+            expect(named(kind, place, kind), `${kind} in the fight`).toBe(true);
             /* and no fight names another */
             for (const other of FIGHTS.filter(one => one.kind !== kind))
-                expect(fighting(other.kind, place, NONE) && isSeen(seen, place, NONE)).toBe(false);
+                expect(named(kind, place, other.kind), `${kind} by ${other.kind}`).toBe(false);
         }
+    });
+
+    it('MANA-92: the one of the cellars isn’t named by the look at Northtown that puts his mark far up for a while', () => {
+        const METAL_MANTIS = 99;
+        const seen = need(facts(METAL_MANTIS).seenWhen, 'always there');
+        const isNamed = [3, 4, 13, 14].map(value =>
+            isSeen(seen, 'empire-castle', new Map([[0x34, value]])),
+        );
+        expect(isNamed).toEqual([false, true, true, false]);
     });
 
     it('MANA-92: who comes with one is named with them, and is no boss', () => {
@@ -234,6 +245,13 @@ describe('the bosses in the list', () => {
     it('MANA-93: everybody of a fight has a tip, with their own way in it', () => {
         for (const [kind] of FOUGHT) expect(facts(kind).tip, `${kind}`).toBeTruthy();
         for (const [kind, trick] of TRICKS) expect(facts(kind).tip).toContain(trick);
+    });
+
+    it('MANA-93: one fought twice says of the first time alone that magic can’t be had yet', () => {
+        const isSaid = (text: string) =>
+            BEFORE_THE_SPIRIT.filter(kind => facts(kind).tip?.includes(text));
+        expect(isSaid('when you first meet it')).toEqual([113, 122]);
+        expect(isSaid('before this fight')).toEqual([87, 91, 92, 97, 126, 98]);
     });
 
     it('MANA-93: the one whose element changes is told to be weak to nothing', () => {

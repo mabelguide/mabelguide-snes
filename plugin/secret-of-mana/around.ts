@@ -79,6 +79,8 @@ interface Scene {
     }[];
     readonly others: readonly Other[];
     readonly isIn: (stretch: Stretch) => boolean;
+    /** the kinds of a fight told of on this map (toldOf) */
+    readonly told: ReadonlySet<number>;
 }
 
 /* somebody they are fighting already turns into him, with all his HP */
@@ -86,16 +88,26 @@ const TURNED_INTO: ReadonlySet<number> = new Set(
     FIGHTS.filter(({ isFrom }) => isFrom !== undefined).map(({ kind }) => kind),
 );
 const isBossy = (kind: number): boolean => kind >= FIRST_BOSS && kind < FIRST_HERO;
-/** A boss stands in his room as it loads, so nobody is told of him before he has been hurt. */
-function isTold({ kind, left, full }: Other): boolean {
-    if (left === 0 || NO_FOES.includes(kind)) return false;
-    if (TURNED_INTO.has(kind)) return true;
-    return isBossy(kind) || DOUBLES.includes(kind) ? left < full : true;
-}
+const isOfAFight = (kind: number): boolean => isBossy(kind) || DOUBLES.includes(kind);
+const isHurt = ({ left, full }: Other): boolean => left > 0 && left < full;
+
+/**
+ * The kinds of a fight that can be told of: a boss stands in his room as it loads, so none is before he has been
+ * hurt. Once told they stay so for as long as they are on that map: a wall brings back an eye with all its HP,
+ * and for a moment the one just beaten has none left and no mark in the save yet.
+ */
+export const toldOf = (others: readonly Other[], before: ReadonlySet<number>): Set<number> =>
+    new Set([
+        ...before,
+        ...others
+            .filter(
+                other => isOfAFight(other.kind) && (TURNED_INTO.has(other.kind) || isHurt(other)),
+            )
+            .map(({ kind }) => kind),
+    ]);
 
 /** The bosses, and who comes with one, that they are fighting: by kind, as Ref tells of them. */
-export const fought = (others: readonly Other[]): number[] =>
-    others.filter(other => isBossy(other.kind) && isTold(other)).map(({ kind }) => kind);
+export const fought = (told: ReadonlySet<number>): number[] => [...told].filter(isBossy);
 
 export function aroundThem({
     map,
@@ -103,6 +115,7 @@ export function aroundThem({
     party,
     others,
     isIn,
+    told,
 }: Scene): Pick<GameState, 'enemies' | 'npcs'> {
     const at = ({ x, y, facing }: { x: number; y: number; facing: number }) => {
         const [wx, wy, wz] = toWorld(x, y);
@@ -115,7 +128,13 @@ export function aroundThem({
             ...(headingDeg === undefined ? {} : { headingDeg }),
         };
     };
-    const foes = others.filter(other => other.kind < FIRST_HERO && isTold(other));
+    const foes = others.filter(
+        ({ kind, left }) =>
+            left > 0 &&
+            kind < FIRST_HERO &&
+            !NO_FOES.includes(kind) &&
+            (told.has(kind) || !isOfAFight(kind)),
+    );
     return {
         enemies: foes.map((foe): Actor => {
             const { kind, left, full, place } = foe;

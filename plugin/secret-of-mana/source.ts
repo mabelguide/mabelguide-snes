@@ -2,7 +2,7 @@ import type { Bytes, GameState } from '@mabelguide/sdk';
 import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk/plugin';
 import { need } from '../console/need.js';
 import { HERO, MAPS, MOMENT_BYTES, PLACED, RAM, RECORDS } from './addresses.js';
-import { aroundThem, fought, othersIn, type Other } from './around.js';
+import { aroundThem, fought, othersIn, toldOf, type Other } from './around.js';
 import { FIGHT_SET, fightBytes } from './boss-fights.js';
 import { BAG_BYTES, goodsIn, idsOf, weaponOf } from './carried.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
@@ -298,21 +298,27 @@ function spellsIn(party: readonly Hero[]): Required<Pick<GameState, 'flagSets' |
     };
 }
 
-function stateOf(raw: Raw, party: readonly Hero[], asOf: number, tracked: Tracked): GameState {
+interface Look {
+    readonly raw: Raw;
+    readonly party: readonly Hero[];
+    /** the kinds of a fight told of on this map */
+    readonly told: ReadonlySet<number>;
+}
+
+function stateOf({ raw, party, told }: Look, asOf: number, tracked: Tracked): GameState {
     const { locationId, position } = whereIn(raw);
     const spells = tracked.has('spells') ? spellsIn(party) : { flagSets: {}, inventory: [] };
     const counters = countersOf(raw, party, tracked);
     const inHand = counters[heroCounter(raw.led, 'weapon')];
     const isHeldRead = ['spells', 'carried', 'weapons'] as const;
+    /* in flight, and where nobody walks, there is nobody about, and nobody to fight */
+    const isAbout = position !== null && !raw.isInFlight;
     return {
         phase: 'in_stage',
         provenance: { source: 'ram', asOf },
         locationId,
         position: tracked.has('position') ? position : null,
-        /* in flight, and where nobody walks, there is nobody about */
-        ...(tracked.has('around') && position !== null && !raw.isInFlight
-            ? aroundThem({ ...raw, party })
-            : {}),
+        ...(tracked.has('around') && isAbout ? aroundThem({ ...raw, party, told }) : {}),
         objectives: {},
         flags: {},
         ...(isHeldRead.some(group => tracked.has(group))
@@ -321,17 +327,27 @@ function stateOf(raw: Raw, party: readonly Hero[], asOf: number, tracked: Tracke
         ...(inHand === undefined ? {} : { equipped: weaponId(inHand) }),
         flagSets: {
             ...spells.flagSets,
-            ...(tracked.has('around') ? { [FIGHT_SET]: fightBytes(fought(raw.others)) } : {}),
+            ...(tracked.has('around')
+                ? { [FIGHT_SET]: fightBytes(isAbout ? fought(told) : []) }
+                : {}),
             ...(tracked.has('story') ? { [STORY_SET]: [...raw.story] } : {}),
         },
         counters,
     };
 }
 
-type Look = { readonly says: GameState | null } | null;
+type Said = { readonly says: GameState | null } | null;
+
+/** Who of a fight was told of, and on which map: on another nobody was yet. */
+interface Told {
+    readonly map: number;
+    readonly kinds: ReadonlySet<number>;
+}
+const NOBODY: Told = { map: -1, kinds: new Set() };
 
 class Session {
     private last: GameState | null = null;
+    private told = NOBODY;
     /** what is next goes by the story's marks alone: worked out again only once they change */
     private next: { readonly marks: string; readonly flags: Record<string, boolean> } | null = null;
 
@@ -342,30 +358,40 @@ class Session {
 
     /** null when any of it can't be read, or before there is anything to say */
     sample(): GameState | null {
-        const { last } = this;
+        const { last, told } = this;
         const frame = (): number | null =>
             this.memory.read(WORK_RAM + BigInt(RAM.frames), 2)?.readUInt16LE(0) ?? null;
         /* a look the game moved on under may be of two moments: nothing of it is kept */
         const sample = seqlockSample(frame, () => {
             this.last = last;
+            this.told = told;
             return this.look();
         });
         if (sample) return sample.value.says;
         this.last = last;
+        this.told = told;
         return null;
     }
 
-    private look(): Look {
+    private look(): Said {
         const raw = readRaw(this.memory);
         if (!raw || !this.tracked.has('place')) return null;
         const asOf = Date.now();
         if (!raw.party || raw.map >= MAPS) {
             this.last = null;
+            this.told = NOBODY;
             return { says: outOfPlay(asOf) };
         }
         /* the next map's number is there before the heroes are: what was last so stands */
-        if (raw.isSeen && !raw.isLeaving)
-            this.last = this.withNext(stateOf(raw, raw.party, asOf, this.tracked));
+        if (raw.isSeen && !raw.isLeaving) {
+            const { map, kinds } = this.told;
+            this.told = {
+                map: raw.map,
+                kinds: toldOf(raw.others, raw.map === map ? kinds : NOBODY.kinds),
+            };
+            const now = { raw, party: raw.party, told: this.told.kinds };
+            this.last = this.withNext(stateOf(now, asOf, this.tracked));
+        }
         return { says: this.last };
     }
 

@@ -214,6 +214,7 @@ function bossFacts(maps: Maps, kind: number, places: readonly string[]): ActorFa
             ? bossTip(maps.rom, ROM.foes + kind * FOE_BYTES, {
                   trick,
                   isTooSoon: BEFORE_THE_SPIRIT.includes(kind),
+                  isAgain: FIGHTS.some(one => one.kind === kind && one.again !== undefined),
               })
             : trick,
         ...(drops ? { drops } : {}),

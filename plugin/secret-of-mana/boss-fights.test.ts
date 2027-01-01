@@ -186,18 +186,27 @@ describe.runIf(ROM !== undefined)('the bosses of the real cartridge', () => {
             );
         /* the last step at the place of the fight; where there is none, that of the fight before */
         let wonAt = 0;
+        const lastAt = (place: string): number => STEPS.map(step => step.place).lastIndexOf(place);
+        const weakOf = (kind: number): readonly string[] => actors[foeKey(kind)]?.weakTo ?? [];
         const tooSoon = FIGHTS.filter(({ kind, place }) => {
-            const last = STEPS.map(step => step.place).lastIndexOf(place);
+            const last = lastAt(place);
             wonAt = last < 0 ? wonAt : last;
-            const weak = actors[foeKey(kind)]?.weakTo ?? [];
-            return weak.some(element => hadAt(element) >= wonAt);
+            return weakOf(kind).some(element => hadAt(element) >= wonAt);
         }).map(({ kind }) => kind);
         const OF_THE_WALL = 126;
         expect([...tooSoon, OF_THE_WALL].sort()).toEqual([...BEFORE_THE_SPIRIT].sort());
-        for (const [kind] of FOUGHT)
-            expect(actors[foeKey(kind)]?.tip?.includes('before this fight')).toBe(
-                BEFORE_THE_SPIRIT.includes(kind),
-            );
+        /* by a second fight they have it all, and the card is for both */
+        const twice = FIGHTS.filter(({ again }) => again !== undefined).map(({ kind }) => kind);
+        for (const { kind, again } of FIGHTS)
+            if (again !== undefined)
+                for (const element of weakOf(kind))
+                    expect(hadAt(element), element).toBeLessThan(lastAt(again));
+        for (const [kind] of FOUGHT) {
+            const tip = actors[foeKey(kind)]?.tip ?? '';
+            const isSoon = BEFORE_THE_SPIRIT.includes(kind);
+            expect(tip.includes('before this fight')).toBe(isSoon && !twice.includes(kind));
+            expect(tip.includes('when you first meet it')).toBe(isSoon && twice.includes(kind));
+        }
     });
 
     it('MANA-94: where each was beaten is marked once he is, by his own picture, and not before', () => {

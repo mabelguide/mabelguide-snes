@@ -146,6 +146,8 @@ Asked for on 2027-01-01, as the block after the Manual _(the lead: on the Map in
 
 - **MANA-91** Every boss, and each of the three that only come with one, has the game's own drawing, put together from the player's cartridge as he stands when the fight begins. It is his mark on the Map.
 - **MANA-92** A boss is named in Ref from the first blow that lands on him, and for good once the save holds the mark that his end sets. His room doesn't name him, nor does another's fight. Who comes with one is named
-  with him, and is not called a boss. A boss another turns into is told of at once. Where each stands agrees with the cartridge, both ways. A place where nobody but a boss is met is offered in the list only once he is.
-- **MANA-93** A boss's card has his numbers, the orb his end gives, and a tip from his own numbers and how he moves. None says that a boss can be held. One whose element changes during the fight is told to be weak to nothing.
+  with him, and is not called a boss. A boss another turns into is told of at once. Once told they stay so for as long as
+  the heroes are on that map, at no HP and brought back with all of it, and in flight or where nobody walks nobody is fought. Where each stands agrees with the cartridge, both ways. A place where nobody but a boss is met is offered in the list only once he is.
+- **MANA-93** A boss's card has his numbers, the orb his end gives, and a tip from his own numbers and how he moves. None says that a boss can be held. Of one fought
+  twice it says of the first time alone that magic can't be had yet. One whose element changes during the fight is told to be weak to nothing.
 - **MANA-94** Where a boss was beaten is marked, ticked, by his own picture once the save says so. Until then nothing there says that a boss waits: the live mark alone shows him in his fight.
