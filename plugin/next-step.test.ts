@@ -7,7 +7,12 @@ import plugin from './live.js';
  * Steps that name a held-back thing on purpose, by pack: the step's id, and why ("the song it
  * teaches"). What the step hands the player (an item) needs no entry.
  */
-const SAID_ON_PURPOSE: Record<string, Record<string, string>> = {};
+const SAID_ON_PURPOSE: Record<string, Record<string, string>> = {
+    'super-mario-rpg': {
+        'step-door': 'Booster Pass is what the map of the world calls the place',
+        'step-tower': 'Booster Tower is what the map of the world calls the place',
+    },
+};
 
 /*
  * The Next card, the AI's facts and its question all say the next step's title, so that title may

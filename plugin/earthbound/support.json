@@ -15,7 +15,7 @@
     "geometry": "vector_surfaces",
     "layers": "per_room",
     "actors": {
-      "enemies": "dots",
+      "enemies": "tokens",
       "npcs": "none",
       "rivalsOrPlayers": "none"
     }
@@ -102,7 +102,12 @@
     },
     "map.enemyPictures": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “every enemy has a card the app takes, with its picture but for who is never drawn”"
+      "count": {
+        "have": 138,
+        "of": 139,
+        "missing": ["Magic Butterfly"]
+      },
+      "seen": "Held by tests, run 2027-01-01: “every enemy has a card the app takes, with its picture but for who is never drawn” and “is its own picture, in the open and in a fight, and plain for one that has none”. Looked at in the app at a phone's and an iPad's size with made-up states, 2027-01-01, not beside the running game: clear in the open, while a fight's row stands so close that they cover each other"
     },
     "map.enemyHealthBars": {
       "state": "partial",

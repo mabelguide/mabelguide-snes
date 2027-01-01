@@ -81,6 +81,8 @@ own words, and nothing told before he comes to it.
 - **EB-58** The card of one that walks about says how much Offense wins at a touch, and how strong the whole party has to be before it
   runs away at the latest: some run sooner, once what guards their place is beaten.
 - **EB-59** Each card has the picture the game draws in a fight, from the player's cartridge.
+- **EB-84** That picture is also the enemy's mark on the Map, in the open and in a fight, as in every game that has them _(the maintainer,
+  2027-01-01)_. One without a picture keeps the plain mark, and one he hasn't had on his screen has no mark.
 
 ## The Manual
 
@@ -100,7 +102,7 @@ own words, and nothing told before he comes to it.
 - **EB-70** Every thing of the game has a line of our own on what it does, in Ref and behind its name in the Inventory. How strong the gear is and how
   much food gives back is told by order and by band, never by the cartridge's numbers. Who alone can use it is named once they are in the story.
 - **EB-71** Where a thing is had is told a town at a time once he has been there: in a present, sold, or from somebody, who waits for the story to
-  be far enough. A thing itself is told once he has one, or has been where it is had.
+  be far enough. A thing itself is told once he has one, or has been where it is had, and while he stands in a shop that sells it.
 - **EB-72** "Show on map" opens a present with it that is still shut, else who gives it and hasn't yet, else who sells it furthest along. Never a
   place he can't get to at that point of the story, nor somebody who isn't there or whose door is shut. What lies where no way leads back to is told
   as that.
@@ -114,6 +116,9 @@ own words, and nothing told before he comes to it.
 - **EB-77** A step says what the game asks for there, where its scripts do. Where the game takes the thing before all of it is done, the rest is a
   step of its own, so nothing handed over reads as missing.
 - **EB-78** The few things the game draws anywhere have that picture in the Inventory. Every other one is its name, as in the game.
+- **EB-83** A shop's card can be read by whoever stands in the shop, whatever he has and wherever the story is. Afterwards what it sells stays
+  named once the game has marked the town as visited, which a few places do only at their end. A name that several things share is told with any one
+  of them. A thing with another's name inside its own ("Thick fry pan", "Fry pan") is kept back by the app until that other one is told of.
 
 ## Chat
 

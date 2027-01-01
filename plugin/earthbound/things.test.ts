@@ -1,4 +1,12 @@
-import { createEvaluationContext, evaluate, findPinIconAt, findRowPin, resolveNamedConditions } from '@mabelguide/sdk';
+import {
+    createEvaluationContext,
+    evaluate,
+    findPinIconAt,
+    findRowPin,
+    namesMatcher,
+    resolveNamedConditions,
+    unseenNames,
+} from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { madeUpCartridge } from './cartridge.fixtures.js';
@@ -12,8 +20,9 @@ import { FakeGame } from './running.fixtures.js';
 import { STEPS } from './steps.js';
 import { moments, stateWith } from './story.fixtures.js';
 import { NOTES_WRITTEN, THING_NOTES } from './thing-notes.js';
-import { GIVERS, KEEPERS, openedMark, PRESENTS } from './thing-places.js';
+import { GIVERS, KEEPER_TIMES, KEEPERS, openedMark, PRESENTS } from './thing-places.js';
 import { THING_NAMES } from './things.js';
+import { atTimes } from './thing-reference.js';
 
 /* What each thing does, where it is had and who has one: told only as far as he has been. */
 
@@ -201,6 +210,55 @@ describe('where a thing is had', () => {
             return findRowPin(entry(17).pins, now, createEvaluationContext(catalogue, now))?.pinId;
         };
         expect([shop([...onlyOnett, 805]), shop([...onlyOnett, 805, 632])]).toEqual(['shop-9', undefined]);
+    });
+
+    it('EB-83: a shop’s card can be read by whoever stands in the shop, with nothing bought', () => {
+        const keepers = [
+            ...KEEPERS.map(k => ({ ...k, times: KEEPER_TIMES.get(k.id) ?? {} })),
+            ...GIVERS.filter(g => g.sells).map(g => ({ ...g, sells: [g.thing], times: g })),
+        ];
+        const nameOf = (thing: number): string => need(THING_NAMES[thing], `no thing ${thing}`);
+        const inside = new Map(
+            [...new Set(THING_NAMES)].map(name => {
+                const isIn = namesMatcher([name]);
+                return [name, new Set(THING_NAMES.filter(isIn))] as const;
+            }),
+        );
+        const kept = new Set<string>();
+        let looked = 0;
+        /* as a save has the marks, and on the first visit, before a town’s own is made */
+        for (const marks of STEPS.flatMap(({ id }, at) => [marksAt(id), need(moments()[at], id).marks]))
+            for (const place of new Set(keepers.map(k => k.place))) {
+                const state = { ...stateWith(marks), locationId: place };
+                const ctx = createEvaluationContext(catalogue, state);
+                const wares = keepers
+                    .filter(k => k.place === place && atTimes(k.times).every(when => evaluate(when, state, ctx) === 'met'))
+                    .flatMap(({ sells }) => sells.map(nameOf));
+                looked += wares.length;
+                for (const level of ['left', 'found'] as const)
+                    for (const name of unseenNames({ catalogue, state, ctx, level, isRevealed: () => false, unvisitedAreas: [] }))
+                        for (const ware of wares) if (inside.get(name)?.has(ware)) kept.add(`${name}: ${ware}`);
+            }
+        expect(looked).toBeGreaterThan(10_000);
+        /* the app takes a short name inside a longer one for the short one's: each of these keeps its card back until
+         * the short one is told of. Once the app tells them apart this list is empty */
+        expect([...kept].sort()).toEqual([
+            'Bomb: Super bomb',
+            'Bottle rocket: Multi bottle rocket',
+            'Diamond: Diamond band',
+            'Fry pan: Chef’s fry pan',
+            'Fry pan: Deluxe fry pan',
+            'Fry pan: French fry pan',
+            'Fry pan: Holy fry pan',
+            'Fry pan: Thick fry pan',
+            'Ribbon: Defense ribbon',
+            'Ribbon: Red ribbon',
+            'Rust promoter: Rust promoter DX',
+            'Skip sandwich: Skip sandwich DX',
+            'Slingshot: Bionic slingshot',
+            'Yo-yo: Combat yo-yo',
+            'Yo-yo: Trick yo-yo',
+        ]);
     });
 
     it('EB-72: each of them is a place of the Map', () => {

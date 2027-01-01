@@ -31,6 +31,8 @@ const GO_TO_WORLD = 0x4b;
 const GO_TO_ROOM = 0x68;
 const COLOURS = 0x8a;
 const ONE_MORE = 0xaa;
+/* the scripts' number for the first thing of a room's list */
+const FIRST_THING = 20;
 /* the game's own count of hidden chests found, of 39: a byte from 0x70a0 on */
 const HIDDEN_FOUND = 0x28;
 /* 32 bytes of marks to each: goes on elsewhere where one is set, and sets one */
@@ -39,6 +41,14 @@ const SET_MARK: readonly number[] = [0xa0, 0xa1, 0xa2];
 const MARKS_A_CODE = 32;
 const GIVE = 0x50;
 const GIVE_FROG_COINS = 0x53;
+/* what flies out of a chest and is used at once, by the number of its flight */
+const FLIES_OUT = 0x3f;
+const FLIGHTS: ReadonlyMap<number, UsedAtOnce> = new Map([
+    [0, 'Flower'],
+    [1, 'Recovery Mushroom'],
+]);
+/* a chest of a room is full from now on, or with no top bit empty */
+const SET_CHEST = 0xf3;
 const JUMPS: readonly number[] = [0xd0, 0xd2, 0xd3];
 const BACK: readonly number[] = [0xfe, 0xff];
 
@@ -69,14 +79,20 @@ function addressOf(rom: Cartridge, event: number): { at: number; end: number } {
     throw new Error(`no event ${event}`);
 }
 
-/** The orders of an event one after the other, whatever they jump over. */
-export function* ordersOf(rom: Cartridge, event: number): Generator<Order> {
+/** One for somebody of the room, by the scripts' number for him: a script of his own, or one order. */
+export interface OrderForOne extends Order {
+    readonly who: number;
+}
+
+/** Every order of an event one after the other, those for somebody of the room too. */
+export function* allOrdersOf(rom: Cartridge, event: number): Generator<Order | OrderForOne> {
     const { at: first, end } = addressOf(rom, event);
     let at = first;
     while (at < end) {
         const code = rom.byte(at);
         if (code < FIRST_ORDER) {
             const what = rom.byte(at + 1);
+            yield { code: what, at: at + 2, who: code };
             if (what < OWN_SCRIPT_AFTER) at += 2 + (what & 0x7f);
             else if (what < FIRST_FOR_SOMEBODY) at += 3 + (rom.byte(at + 2) & 0x7f);
             else at += what <= LAST_WITH_WORD ? 4 : 2;
@@ -91,6 +107,11 @@ export function* ordersOf(rom: Cartridge, event: number): Generator<Order> {
         const isLong = code === LONG_ORDER && (rom.byte(at) & LONG_BITS) === LONG_IS;
         at += follow + (isLong ? 1 : 0);
     }
+}
+
+/** The orders of an event one after the other, whatever they jump over. */
+export function* ordersOf(rom: Cartridge, event: number): Generator<Order> {
+    for (const order of allOrdersOf(rom, event)) if (!('who' in order)) yield order;
 }
 
 export interface Leads {
@@ -137,11 +158,13 @@ export const marksSetBy = (rom: Cartridge, event: number): StoryMark[] =>
         .filter(({ code }) => SET_MARK.includes(code))
         .map(order => markOf(rom, need(SET_MARK[0], 'an order'), order));
 
+type UsedAtOnce = 'Flower' | 'Recovery Mushroom';
+
 export interface HiddenThing {
     /** its own mark, set as it is found */
     readonly found: StoryMark;
-    /** the thing it gives, by number, or a Frog Coin; null where its event decides more */
-    readonly gives: number | 'frog coin' | null;
+    /** the thing it gives, by number, or what the game keeps none of; null where its event decides more */
+    readonly gives: number | 'Frog Coin' | UsedAtOnce | null;
 }
 
 /**
@@ -160,8 +183,18 @@ export function hiddenThingOf(rom: Cartridge, event: number): HiddenThing | null
     guard(isSet, () => `event ${event}: it counts a hidden chest and never marks it`);
     const gives = orders.find(({ code }) => code === GIVE);
     if (gives) return { found, gives: rom.byte(gives.at) };
-    return { found, gives: orders.some(({ code }) => code === GIVE_FROG_COINS) ? 'frog coin' : null };
+    if (orders.some(({ code }) => code === GIVE_FROG_COINS)) return { found, gives: 'Frog Coin' };
+    const flies = orders.find(({ code }) => code === FLIES_OUT);
+    return { found, gives: (flies && FLIGHTS.get(rom.byte(flies.at))) ?? null };
 }
+
+/** The chests an event empties, by room and by their place among its things, as often as it says so. */
+export const chestsEmptiedBy = (rom: Cartridge, event: number): Array<{ room: number; thing: number }> =>
+    [...ordersOf(rom, event)].flatMap(({ code, at }) => {
+        const word = rom.word(at);
+        const isEmptied = code === SET_CHEST && word < 0x8000;
+        return isEmptied ? [{ room: word & 0x1ff, thing: (word >> 9) - FIRST_THING }] : [];
+    });
 
 export interface RowsPutOn {
     readonly row: number;

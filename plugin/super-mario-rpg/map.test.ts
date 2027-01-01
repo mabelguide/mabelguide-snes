@@ -24,10 +24,12 @@ import { superMarioRpgExtractor } from './extractor.js';
 import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
 import { floorId, PLACES, type FloorPlan } from './places.js';
 import { drawFloor } from './room-map.js';
-import { goalPins, goalSpot, pinsOf as pinsOfFloor } from './room-pins.js';
+import { tipAt } from './boss-pins.js';
+import { storyPins, goalSpot, pinsOf as pinsOfFloor } from './room-pins.js';
 import { roomOf, thingsOf, waysOf } from './rooms.js';
 import { hiddenThingOf, leadsOf } from './scripts.js';
 import { unpack } from './unpack.js';
+import { reachedWhen } from './reached.js';
 
 const bytes = madeUpCartridge();
 const rom = new Cartridge(bytes, hirom);
@@ -73,11 +75,17 @@ describe('what is taken', () => {
         expect(assets.map(({ id }) => id)).toEqual([
             'lists',
             'enemies',
+            'enemy-pictures',
+            'people-pictures',
+            'looks',
             ...PLACES.map(({ id }) => id),
         ]);
         expect(assets.map(({ label }) => label)).toEqual([
             'What things and moves do',
             'Enemies',
+            'Pictures of the enemies',
+            'Pictures of the people',
+            'Pictures for the pages',
             ...PLACES.map((_, i) => `Rooms ${i + 1}`),
         ]);
     });
@@ -272,6 +280,12 @@ describe('what is marked', () => {
                 .filter(({ world }) => String(world) === String(wrong))
                 .map(({ label }) => label),
         ).toEqual(['Where this leads depends on the ways taken before']);
+    });
+
+    it('SMRPG-48: a place says what of the save tells that he has been there', () => {
+        const place = buildOf('mushroom-way').find(o => o.kind === 'location');
+        if (place?.kind !== 'location') throw new Error('no place');
+        expect(place.location.reachedWhen).toEqual(need(reachedWhen('mushroom-way'), 'no step ends there'));
     });
 
     it.each([
@@ -469,7 +483,7 @@ describe('data gone wrong stops the build', () => {
         const pixels = new Uint8Array(0);
         const part = { left: 100, top: 100, width: 80, height: 60, pixels };
         const at = (cells: ReturnType<typeof ground>[], game = rom) =>
-            goalPins(game, place, { plan, cells, part }).map(({ world }) => world);
+            storyPins(game, place, { plan, cells, part }).map(({ world }) => world);
         /* most of the ground on the sheet is another room's */
         const others = [ground(900, 900), ground(910, 900), ground(920, 900)];
         expect(at([ground(110, 120), ...others])).toEqual([worldOf(110, 120)]);
@@ -483,8 +497,18 @@ describe('data gone wrong stops the build', () => {
         const spot = need(goalSpot(game, { room: 16, event: 1396 }), 'no spot');
         expect(at([ground(110, 120), ...others], game)).toEqual([worldOf(110, 120)]);
         const around = { ...part, left: spot.x - 9, top: spot.y - 9 };
-        const [pin] = goalPins(game, place, { plan, cells: others, part: around });
+        const [pin] = storyPins(game, place, { plan, cells: others, part: around });
         expect(pin?.world).toEqual(worldOf(spot.x, spot.y));
+    });
+
+    it('SMRPG-34: a goal’s mark at a big fight holds its advice back', () => {
+        const place = need(PLACES.find(({ id }) => id === 'mushroom-kingdom'), 'the kingdom');
+        const plan: FloorPlan = { name: 'Castle, Throne Room', rooms: [326] };
+        const part = { left: 0, top: 0, width: 80, height: 60, pixels: new Uint8Array(0) };
+        const pins = storyPins(rom, place, { plan, cells: [], part });
+        const goal = need(pins.find(({ id }) => id === 'goal-siege'), 'no goal');
+        expect(goal).toMatchObject(tipAt({ room: 326, event: 373 }));
+        expect(goal.contextRevealWhen).toBeDefined();
     });
 
     it('the fixture packs what the reader unpacks', () => {

@@ -5,7 +5,8 @@ import { GraphicsStore, paintRoom } from './graphics.js';
 import { CELL_HIGH, CELL_WIDE, groundOf, type Cell } from './ground.js';
 import { partOf, wholeOf, type Part } from './part.js';
 import { floorId, toWorld, type FloorPlan, type PlacePlan } from './places.js';
-import { goalPins, pinsOf, type PicturedFloor } from './room-pins.js';
+import { reachedWhen } from './reached.js';
+import { storyPins, pinsOf, type PicturedFloor } from './room-pins.js';
 import { floorsOf, roomOf, thingsOf, waysOf, type Spot } from './rooms.js';
 import { leadsFromWorld, leadsOf } from './scripts.js';
 
@@ -97,7 +98,7 @@ const layerOf = (rom: Cartridge, place: PlacePlan, floor: PicturedFloor): MapLay
     headingSign: 1,
     landmarks: [
         ...pinsOf(rom, place, floor),
-        ...goalPins(rom, place, floor),
+        ...storyPins(rom, place, floor),
         ...cornersOf(part),
     ],
     };
@@ -108,6 +109,7 @@ export function placeOutputs(rom: Cartridge, place: PlacePlan): AssetOutput[] {
     const floors = place.floors.map(plan => drawFloor(rom, store, place, plan));
     const [first] = floors;
     if (!first) return [];
+    const reached = reachedWhen(place.id);
     return [
         ...floors.flatMap((floor): AssetOutput[] => {
             const { width, height, pixels } = floor.part;
@@ -122,6 +124,7 @@ export function placeOutputs(rom: Cartridge, place: PlacePlan): AssetOutput[] {
             id: place.id,
             location: {
                 name: place.name,
+                ...(reached ? { reachedWhen: reached } : {}),
                 map: {
                     viewBox: [first.part.width, first.part.height],
                     hysteresisMs: HYSTERESIS_MS,

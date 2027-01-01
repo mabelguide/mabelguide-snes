@@ -8,9 +8,9 @@ import {
 } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
-import { BOSSES } from './foes.js';
+import { BOSSES, pageOfBoss } from './foes.js';
 import { CAVE, fileOf, FIRST } from './cartridge.fixtures.js';
-import { ENEMIES } from './enemy-list.js';
+import { ENEMIES, ENEMY_OF_KIND } from './enemy-list.js';
 import { ENEMIES_ASSET, ENEMIES_REFERENCE } from './enemy-reference.js';
 import { superMetroidExtractor } from './extractor.js';
 import { ABILITIES, BEAMS, SUITS } from './items.js';
@@ -48,7 +48,7 @@ describe('the page of each enemy', () => {
         cart.record(GEEMER, { health: 321, touch: 17, hurts: hurts(ways) });
         expect(page(cart, 'geemer')).toMatchObject({
             name: 'Geemer',
-            picture: 'enemy-geemer',
+            picture: 'geemer',
             hp: 321,
             stats: [
                 { label: 'Damage by touch', value: '17 in your first suit' },
@@ -178,15 +178,29 @@ describe('the page of each enemy', () => {
         expect(kind.choices.map(c => c.label)).toEqual(['Bosses']);
     });
 
+    it('SMETROID-57: a picture is kept under the very key a mark on the Map names', () => {
+        const cart = livingCartridge();
+        cart.acts([
+            { kind: GEEMER, parts: 0xb000 },
+            { kind: RIDLEY, parts: 0xb000 },
+        ]);
+        const { file, pictures } = fileIn(cart);
+        const marks = [need(ENEMY_OF_KIND.get(GEEMER), 'no geemer').key, pageOfBoss('Ridley')];
+        for (const key of marks) {
+            expect(pictures, key).toContain(key);
+            expect(file.actors[key], key).toMatchObject({ picture: key });
+        }
+    });
+
     it('SMETROID-44: a boss that can be drawn has its picture, on its page and for the Map', () => {
         const cart = livingCartridge();
         cart.record(RIDLEY, { health: 18000 });
         cart.acts([{ kind: RIDLEY, parts: 0xb000 }]);
         const { file, pictures } = fileIn(cart);
-        expect(file.actors['ridley']).toMatchObject({ hp: 18000, picture: 'enemy-ridley' });
+        expect(file.actors['ridley']).toMatchObject({ hp: 18000, picture: 'ridley' });
         expect(file.actors['kraid']).not.toHaveProperty('picture');
         /* the second is who is who's */
-        expect(pictures).toEqual(['enemy-ridley', 'who_leader']);
+        expect(pictures).toEqual(['ridley', 'who_leader']);
         const pages = BOSSES.map(({ name }) => actorLabelToSlug(name));
         expect(pages.filter(key => ENEMIES.some(e => e.key === key))).toEqual([]);
     });

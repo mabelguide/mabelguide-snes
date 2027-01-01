@@ -120,6 +120,12 @@ proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
 - **FFVI-80** Controls and Blitz stand on a picture of the pad, and each row of Controls names its buttons on it.
 - **FFVI-81** Whoever can come into a fight has a card and a mark like the rest, those who come in midway by another's orders or are
   fought for a bet alone too, and then the card says so. Who has no name in the cartridge has none.
+- **FFVI-82** Whoever hasn't joined yet is named nowhere, on the buttons under an answer in Chat neither. A shop's card can be read from the
+  start, but for two: the weapon shops of Jidoor and Maranda sell a thing with such a name in its own, so their cards wait until he has joined
+  (until the core's #1432 tells the two apart).
+- **FFVI-83** In a save opened midway, a room counts as visited by what only that room can set: a chest opened in it that no other room has, or
+  a mark of the story that no script outside it sets and none takes back. Never by a step that merely leads on. A room with neither counts
+  once this device sees him there.
 - **FFVI-71** An enemy's card says how to beat it: the story's fights in our own words by hand, the rest from what the cartridge
   says it is weak to, healed by or held back by. It says nothing where the cartridge has nothing.
 - **FFVI-72** Whoever is fought has the cartridge's own name and its card, by the same numbers.

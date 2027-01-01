@@ -10,7 +10,6 @@ import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { fileOf } from './cartridge.fixtures.js';
 import { ENEMIES } from './enemy-list.js';
-import { pictureId } from './enemy-pictures.js';
 import { ENEMIES_ASSET } from './enemy-reference.js';
 import { superMetroidExtractor } from './extractor.js';
 import { JU_BUILD } from './game-id.js';
@@ -140,6 +139,8 @@ describe.runIf(ROM)('the real cartridge', () => {
                 const page = actors[actorLabelToSlug(label)];
                 expect([id, page?.name, actorPictures.has(page?.picture ?? '')]).toEqual([id, label, true]);
                 expect(page?.tip, id).toBeTruthy();
+                /* SMETROID-57: the Map draws a boss's pin with the picture kept under its name */
+                expect(actorPictures.has(actorLabelToSlug(label)), id).toBe(true);
             }
             /* a mission's place is a mark on that place's map */
             const places = PLACES.map(({ id }) => ({
@@ -278,14 +279,14 @@ describe.runIf(ROM)('the real cartridge', () => {
             const json = outputs.flatMap(o => (o.kind === 'notes' ? [o.json] : []));
             const { actors } = ActorNotesFileSchema.parse(JSON.parse(need(json[0], 'no notes')));
             for (const { key, name } of ENEMIES)
-                expect(actors[key], key).toMatchObject({ name, picture: pictureId(key) });
+                expect(actors[key], key).toMatchObject({ name, picture: key });
             /* and those said to outlast everything are all whom every weapon is said to do nothing to */
             expect(ENEMIES.filter(e => e.outlasts === 'everything').map(e => e.key)).toEqual(
                 ENEMIES.filter(e => actors[e.key]?.immuneTo?.includes('Every weapon')).map(e => e.key),
             );
             const bosses = [...new Set(BOSSES.map(({ name }) => pageOfBoss(name)))];
             const built = outputs.flatMap(o => (o.kind === 'image' && o.purpose === 'actor' ? [o.id] : []));
-            expect([...built].sort()).toEqual([...ENEMIES.map(e => e.key), ...bosses].map(pictureId).sort());
+            expect([...built].sort()).toEqual([...ENEMIES.map(e => e.key), ...bosses].sort());
             /* and who is who, with the steps that give her nothing */
             const icons = pictures.filter(id => !built.includes(id));
             const named = JSON.stringify(pack.catalogue).match(/"(who|your)_[a-z]+"/g) ?? [];

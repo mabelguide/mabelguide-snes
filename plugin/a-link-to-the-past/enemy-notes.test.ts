@@ -4,6 +4,7 @@ import {
     actorLabelToSlug,
     createEvaluationContext,
     evaluate,
+    findPinPicture,
     type ActorFacts,
 } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
@@ -175,7 +176,7 @@ describe('the picture of an enemy', () => {
         );
         const pictures = outputsOf(rom).flatMap(o => (o.kind === 'image' ? [o] : []));
         const popo = need(
-            pictures.find(p => p.id === 'enemy-popo'),
+            pictures.find(p => p.id === 'popo'),
             'no picture of the popo',
         );
         expect(popo).toMatchObject({ purpose: 'actor', width: 24, height: 16 });
@@ -187,6 +188,40 @@ describe('the picture of an enemy', () => {
         expect(painted[4]).toBe('.......#########........');
         expect(painted[5]).toBe('........########........');
         expect(painted[8]).toBe('........................');
+    });
+
+    it('ALTTP-99: is the mark of a live enemy on the Map, and one with no picture keeps the plain mark', () => {
+        const actors = actorsOf(cartridge());
+        const marksWith = (pictures: readonly string[], options: FakeGameOptions, screenX: number) => {
+            const game = new FakeGame({ x: 600, y: 700, ...options });
+            game.word(RAM.screenX, screenX);
+            game.word(RAM.screenY, 600);
+            game.ram[BEING.kind] = HARDHAT;
+            game.ram[BEING.state] = 9;
+            game.ram[BEING.health] = 6;
+            game.ram[BEING.xLow] = 592 & 0xff;
+            game.ram[BEING.xHigh] = 592 >> 8;
+            game.ram[BEING.yLow] = 760 & 0xff;
+            game.ram[BEING.yHigh] = 760 >> 8;
+            const art = { actors: new Set(pictures), icons: new Set<string>(), actorNotes: actors };
+            const state = need(game.state(), 'no state');
+            const context = { pinRules: pack.catalogue.pinRules, locationId: state.locationId };
+            return (state.enemies ?? []).map(({ id, label, notes }) => ({
+                drawn: findPinPicture({ id, kind: 'enemy', label, notes }, art, context)?.id,
+                /* what Ref goes by at both lower levels */
+                isMet:
+                    evaluate(
+                        need(actors[notes ?? '']?.seenWhen, 'always named'),
+                        state,
+                        createEvaluationContext(pack.catalogue, state),
+                    ) === 'met',
+            }));
+        };
+        const all = ['hardhat', 'popo'];
+        expect(marksWith(all, {}, 500)).toEqual([{ drawn: 'hardhat', isMet: true }]);
+        expect(marksWith(['popo'], {}, 500)).toEqual([{ drawn: undefined, isMet: true }]);
+        /* not on the screen yet, and never met: no mark at all */
+        expect(marksWith(all, {}, 0)).toEqual([]);
     });
 
     it('ALTTP-92: is left out, card and all else kept, when nothing is drawn', () => {

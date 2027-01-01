@@ -27,8 +27,6 @@ const TILE_BYTES = 32;
 const COLOURS = 16;
 const RGBA = 4;
 
-export const foePictureId = (key: string): string => `foe-${key}`;
-
 /** Null for one the game never draws. */
 export function drawFoe(rom: Cartridge, { picture, colours }: FoeRecord): Picture | null {
     if (picture === 0) return null;
@@ -56,9 +54,10 @@ export function drawFoe(rom: Cartridge, { picture, colours }: FoeRecord): Pictur
     return out;
 }
 
+/** Under the key its card has and its mark on the Map names: the app draws the mark with it. */
 export const foePicture = (key: string, picture: Picture): AssetOutput => ({
     kind: 'image',
-    id: foePictureId(key),
+    id: key,
     purpose: 'actor',
     encoding: { format: 'webp', lossless: true },
     ...picture,

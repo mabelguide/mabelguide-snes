@@ -4,7 +4,7 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints |
+| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints |
 
 **3.5 stars: 74%**
 
@@ -203,6 +203,24 @@ A mark is one of 256 small numbers the save keeps, and most count up with the st
 | Chests of their own | 12 | A mark each, between 208 and 222: 1 once opened. The whip's is 1 once it stands, and 2 once opened, and the one beside it goes the same way |
 | Things people give | 3 looked at | The story's marks: 41 for the thing the king of Kakkara needs and his thanks, 92 for the dwarves' |
 | Spells | 42 | A bit each, for whom and which spirit |
+
+A mark doesn't only count up to where a step ends. 52, which says how far one is as a guest in the castle, stands at 14 from the first look at Northtown (event 1608)
+until the invitation sets it to 0 (event 1297), and doesn't come back to 14. 36 stands at 15 from the rescue until the king is home, and 144 and 147 at 14 or 15
+while their seeds are stolen. So the tests give each step the values its marks pass through, not only those that end a step.
+
+### Where the words are from
+
+What the manual says the sums do is from the program itself, by our own reading of it; nobody has measured it in play.
+
+| What is said | Where the cartridge has it |
+|---|---|
+| A blow before the gauge is full misses more often, and is weak more often | `C0:505B`: what decides whether it hits is halved while the weapon recharges, and `C0:51E7` decides by the same number whether it has its full strength |
+| Whoever strikes the last blow learns about twice as much | `C0:4358`: 9 less their skill, half of that against a lower level, and the other two get half, rounded down |
+| A spirit's magic goes up a level at 100 | `D0:4DCD` |
+| Mana Magic works only on a sword, in the Hero's hand | `C8:ECEA` and `C8:ED68`, its two halves: neither does anything unless he holds a weapon of kind 1 |
+| Silence confuses an enemy | Its line in the game says so, and its record gives the ailment that the game calls confused |
+| Change Form turns an enemy into another, weaker one | Its line says to a weaker level; its record's ailment picks one of eight shapes by lot (`C8:E52F`) |
+| Mara's husband did her work before her | Event 921, where she says so. The guard of the way to Northtown (event 931) sends away whoever hasn't heard her |
 
 ### What the runs proved
 

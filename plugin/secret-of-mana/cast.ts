@@ -75,7 +75,7 @@ const OTHERS: readonly Member[] = [
     { kind: 185, says: 'Meria’s grandson. He gives the orders on the Sandship, and likes it.' },
     {
         kind: 177,
-        says: 'An officer of the Empire, who comes again and again. He is proud of his machines.',
+        says: 'An officer of the Empire. He is proud of his machines.',
     },
     { kind: 174, says: 'Yes, that one. He wanted children to believe in him again.' },
     { kind: 173, says: 'He pulls the sleigh, and worries about his master.' },

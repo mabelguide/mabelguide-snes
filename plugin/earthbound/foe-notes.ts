@@ -9,7 +9,7 @@ import { need } from '../console/need.js';
 import type { Cartridge } from '../console/rom.js';
 import { findBoss, metBoss } from './bosses.js';
 import { FOE_AREAS } from './foe-areas.js';
-import { drawFoe, foePicture, foePictureId } from './foe-pictures.js';
+import { drawFoe, foePicture } from './foe-pictures.js';
 import { AREA_FILTER, BOSS_KIND, FOE_KIND, FOE_NOTES, KIND_FILTER } from './foe-reference.js';
 import { foeRecord, homesOf, type FoeRecord, type Home } from './foe-table.js';
 import { tipFor } from './foe-tips.js';
@@ -148,7 +148,7 @@ export function foeOutputs(gazetteer: Gazetteer): AssetOutput[] {
         const picture = drawnOf(rom, shapes);
         if (picture) pictures.push(foePicture(foe.key, picture));
         const at = homes.filter(home => foe.numbers.includes(home.foe));
-        return [foe.key, factsOf(foe, shapes, at, picture && foePictureId(foe.key))] as const;
+        return [foe.key, factsOf(foe, shapes, at, picture && foe.key)] as const;
     });
     const file: ActorNotesFile = {
         actors: Object.fromEntries([

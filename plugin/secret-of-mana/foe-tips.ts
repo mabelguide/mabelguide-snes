@@ -49,7 +49,7 @@ export const weakTo = (bits: number): Element[] =>
 const HOLDS = [
     [0x100, 'Balloon', 'holds it still for a while'],
     [0x10, 'Sleep Flower', 'puts it to sleep until the next blow'],
-    [0x80, 'Silence', 'makes it lose its way'],
+    [0x80, 'Silence', 'confuses it for a while'],
 ] as const;
 
 const DOES_TO_YOU = [

@@ -451,6 +451,9 @@ describe.runIf(ROM)('the real cartridge', () => {
         const unseen = Object.values(actors).filter(a => a.picture === undefined);
         expect(unseen.map(a => a.name)).toEqual(['Magic Butterfly']);
         const pictures = outputs.flatMap(o => (o.kind === 'image' ? [o] : []));
+        /* EB-84: under the key that its mark on the Map names */
+        expect(pictures.map(({ id }) => id).sort()).toEqual(FOES.map(({ key }) => key).sort());
+        expect(FOES.filter(({ key }) => actors[key]?.picture !== key)).toEqual([]);
         for (const { id, pixels } of pictures) {
             const painted = pixels.filter((value, i) => i % 4 === 3 && value !== 0).length;
             expect(painted, id).toBeGreaterThan(80);

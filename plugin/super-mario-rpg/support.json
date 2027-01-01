@@ -15,8 +15,8 @@
     "geometry": "vector_surfaces",
     "layers": "per_room",
     "actors": {
-      "enemies": "none",
-      "npcs": "none",
+      "enemies": "tokens",
+      "npcs": "tokens",
       "rivalsOrPlayers": "none"
     }
   },
@@ -24,8 +24,12 @@
     "hp",
     "mp"
   ],
-  "icons": "none",
+  "icons": "rom",
   "reference": [
+    "backstory",
+    "so-far",
+    "people",
+    "controls",
     "how-to-play",
     "special-moves",
     "enemies"
@@ -43,10 +47,11 @@
       "state": "no"
     },
     "map.tilt3d": {
-      "state": "no"
+      "state": "na"
     },
     "map.rotate": {
-      "state": "no"
+      "state": "partial",
+      "note": "Two fingers turn it, but a turned map is cut off at the edge of its own sheet"
     },
     "map.heightShading": {
       "state": "no"
@@ -56,16 +61,18 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "map.floorNames": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "map.floorsBelow": {
-      "state": "no"
+      "state": "na"
     },
     "map.wholeMap": {
       "state": "no"
     },
     "map.everyArea": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a named test on the player's own cartridge: “every place builds, with every mark on or beside its picture”. What is only ridden or run down has no map, and the README names it"
     },
     "map.playerPosition": {
       "state": "yes",
@@ -85,25 +92,45 @@
       "state": "no"
     },
     "map.enemies": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own saved moments in the emulator's core alone on a laptop, 2027-01-01: marks laid over 16 pictures of eight rooms, each at the feet of the one it names. Not seen: anybody past Bandit's Way"
     },
     "map.enemyPictures": {
-      "state": "no"
+      "state": "yes",
+      "count": {
+        "have": 140,
+        "of": 146,
+        "missing": [
+          "Formless",
+          "Mokura",
+          "Fire Crystal",
+          "Water Crystal",
+          "Earth Crystal",
+          "Wind Crystal"
+        ]
+      },
+      "note": "The cartridge has no drawing of six, which keep the plain mark",
+      "seen": "Held by tests, run 2027-01-01: “of an enemy, in the field and in a fight, and of somebody to talk to, is their own picture” and “everybody with a card has a picture but for a few the cartridge has none of”. Looked at in the app at a phone's and an iPad's size with made-up states, 2027-01-01, not beside the running game"
     },
     "map.enemyHealthBars": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own saved moments in the emulator's core alone on a laptop, 2027-01-01: Frogog had 66 of 80 after the screen showed a blow of 14, and one of two Goombas was gone once beaten"
     },
     "map.enemyTips": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by the SMRPG-32 tests and written for each fight of the story: 195 of 201 have a way to beat them"
     },
     "map.bosses": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests on the player's own cartridge and seen in the app at a phone's and an iPad's size with made-up states, 2027-01-01: no fight past Bandit's Way was seen beside the running game"
     },
     "map.bossTips": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests on the player's own cartridge and seen in the app at a phone's and an iPad's size with made-up states, 2027-01-01: no fight past Bandit's Way was seen beside the running game"
     },
     "map.people": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Our own saved moments in the emulator's core alone on a laptop, 2027-01-01: Toads and the chancellor, as above. Held by a named test on the player's own cartridge: “everybody in a room he can talk to has a name, and no name is for nobody”"
     },
     "map.rivals": {
       "state": "no"
@@ -121,7 +148,7 @@
     },
     "map.pointsOfInterest": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "Held by named tests on the player's own cartridge: “each keeper opens the lists told of him, and nobody is left out” and “each stands in his room, and has a mark on the Map”. Not yet beside the running game"
     },
     "map.clearsFound": {
       "state": "yes",
@@ -132,7 +159,8 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "map.routes": {
-      "state": "no"
+      "state": "partial",
+      "note": "A straight line to the pin"
     },
     "map.notes": {
       "state": "yes"
@@ -155,7 +183,7 @@
     },
     "items.level": {
       "state": "yes",
-      "seen": "Our own save states, on the gaming PC, 2026-12-31: levels 1 and 2, as in the menu"
+      "seen": "In the emulator's core alone on a laptop, 2027-01-01: the game's own status page says 29 and 19 to go, as the reader and the table do"
     },
     "items.gamePictures": {
       "state": "no"
@@ -165,13 +193,16 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "items.whereToFind": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by named tests on the player's own cartridge: “only a thing he holds is there to be tapped, so a lone one left in a chest is told by the Map alone”, “what an enemy leaves is told so, and what nobody sells or leaves isn’t” and “each chest told of is where the cartridge has it, and none is left out”. Not yet beside the running game"
     },
     "items.showOnMap": {
-      "state": "no"
+      "state": "partial",
+      "note": "103 of the 128 that lie or are sold somewhere; a thing there is only one of isn't in Items before he has it"
     },
     "missions.main": {
-      "state": "no"
+      "state": "partial",
+      "note": "The chapters of the story stand in for it"
     },
     "missions.walkthrough": {
       "state": "yes",
@@ -186,28 +217,31 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "missions.requirements": {
-      "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "state": "partial",
+      "note": "A side quest says what it needs; what a step needs is in its words"
     },
     "missions.collectibles": {
-      "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "state": "partial",
+      "note": "34 of the 39 hidden chests have a list; the scripts don't tell which the other five are"
     },
     "missions.showOnMap": {
       "state": "yes",
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "missions.timeline": {
-      "state": "no"
+      "state": "na"
     },
     "ref.controls": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “every button that does something is on the picture of the pad, and no other”. Each but the mine cart's was pressed in the emulator's core alone on a laptop"
     },
     "ref.controllerPicture": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “every button that does something is on the picture of the pad, and no other”"
     },
     "ref.onScreen": {
-      "state": "no"
+      "state": "partial",
+      "note": "A fight, and that walking shows nothing. Not the river, the mine cart or the other games"
     },
     "ref.howToPlay": {
       "state": "yes",
@@ -226,7 +260,8 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "ref.enemyPictures": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size, on moments read from our own saved play, 2027-01-01: Goomba, Sky Troopa, Spikey, Terrapin and Frogog. Not beside the running game"
     },
     "ref.enemyWeaknesses": {
       "state": "yes",
@@ -234,16 +269,19 @@
     },
     "ref.enemyFilters": {
       "state": "yes",
-      "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
+      "seen": "In the app at a phone's and an iPad's size with made-up states, 2027-01-01: kept to a place, and to the bosses"
     },
     "ref.storySoFar": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “then one thing more at a time, in the order it happens, to the last”"
     },
     "ref.backstory": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-01: “how things stood is told from the start, and nothing of the story so far”"
     },
     "ref.people": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “has those of the opening from the start, and everybody else once he has met them” and “each has a picture of their own”"
     },
     "ref.fillsInAsYouPlay": {
       "state": "yes",
@@ -251,13 +289,20 @@
     },
     "chat.knowsYourGame": {
       "state": "yes",
-      "seen": "In tests only: what is read is handed to the chat in words. Not asked in the app yet"
+      "seen": "Held by tests, run 2027-01-01: “who is with him, how they are and what they wear, and the FP they share” and “in a fight, who is before him and the HP left, and how one of the story’s is won”. Not asked of an AI yet"
     },
     "chat.suggestions": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “in a fight only the fight is asked about, and a big one has its own” and “a step where players get stuck has a question of its own, and no other step has it”"
     },
     "chat.hints": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “each answers while Next is its step, and no other then, a part more at a time” and “the file is what the hints make, one for each step”"
     }
+  },
+  "notInGameReasons": {
+    "map.tilt3d": "Each room is one painting",
+    "map.floorsBelow": "No room lies over another",
+    "missions.timeline": "The game keeps no timetable"
   }
 }

@@ -224,6 +224,35 @@ describe('a fight', () => {
     });
 });
 
+describe('whom a big fight is about', () => {
+    const MACK = 224;
+    const GONE = 0x40;
+    it('SMRPG-34: is kept while he leaps out of reach, and no longer than the fight', () => {
+        const game = new FakeGame();
+        game.foe(0, MACK, 400, 480);
+        game.foe(1, 225, 10, 10);
+        game.fight();
+        expect(counters(game)).toMatchObject({ against: MACK });
+        game.foe(0, MACK, 400, 480, GONE);
+        expect(counters(game)).toMatchObject({ against: MACK });
+        game.walking();
+        expect(counters(game)).toMatchObject({ against: 0 });
+        /* the next fight has its own */
+        game.fight();
+        expect(counters(game)).toMatchObject({ against: 0 });
+    });
+
+    it('SMRPG-34: is whoever is there now, when one goes and the next comes', () => {
+        const game = new FakeGame();
+        game.foe(0, 52, 9, 2000);
+        game.fight();
+        expect(counters(game)).toMatchObject({ against: 52 });
+        game.foe(0, 52, 0, 2000, GONE);
+        game.foe(1, 233, 1800, 1800);
+        expect(counters(game)).toMatchObject({ against: 233 });
+    });
+});
+
 describe('what he has', () => {
     it('SMRPG-15: is of those who walk with him, and what each wears', () => {
         const game = new FakeGame();
@@ -231,12 +260,15 @@ describe('what he has', () => {
         game.member(0, { level: 2, hp: 300, maxHp: 301, worn: [5, 0xff, 74] });
         game.member(4, { level: 1, hp: 9, maxHp: 20 });
         game.member(1, { level: 9, hp: 99, maxHp: 99 });
+        /* what each was given in all: 48 makes the third */
+        game.word(0x7ff800 + 10, 30);
+        game.word(0x7ff800 + 20 + 10, 700);
         game.word(0x7ff8af, 999);
         game.put(0x7ff8b1, 7, 12);
         game.word(0x7ff8b3, 300);
         game.put(0x403040 + 0x88, 3);
         expect(counters(game)).toEqual({
-            room: 16,
+            against: 0,
             member0_with: 1,
             member1_with: 0,
             member2_with: 0,
@@ -257,6 +289,8 @@ describe('what he has', () => {
             hiddenFound: 3,
             thingsHeld: 2,
             movesKnown: 2,
+            toNextLevel: 18,
+            levelStep: 32,
         });
     });
 
@@ -289,8 +323,8 @@ describe('what he has', () => {
 
 describe('a look', () => {
     it.each<[string, (game: FakeGame) => void]>([
-        ['walking', () => {}],
-        ['a fight', g => g.fight()],
+        ['walking', g => g.thing(0, { kind: 2, sprite: 0x106 })],
+        ['a fight', g => [g.foe(0, 6, 9, 9), g.fight()]],
         ['a menu', g => g.page(1)],
     ])('SMRPG-16: is nothing at all when any of it can’t be read: %s', (_, set) => {
         const whole = new FakeGame();
@@ -351,7 +385,7 @@ describe('what is shown', () => {
         expect(place).toMatchObject({ locationId: 'marios-pad', position: null });
         expect([place.inventory, place.counters, place.flagSets]).toEqual([
             undefined,
-            { room: 16 },
+            {},
             {},
         ]);
         const has: Record<string, (state: GameState) => unknown> = {
@@ -364,9 +398,10 @@ describe('what is shown', () => {
             story: state => state.flagSets?.story,
             hidden: state => state.counters?.hiddenFound,
             chests: state => state.flagSets?.chestsFull,
+            around: ({ npcs }) => npcs,
         };
-        /* every group but the one that all the others need */
-        expect(new Set(['place', ...Object.keys(has)])).toEqual(ALL_GROUPS);
+        /* every group but the one that all the others need, and the one that only a fight shows */
+        expect(new Set(['place', 'foes', ...Object.keys(has)])).toEqual(ALL_GROUPS);
         const armed = (groups: typeof ALL_GROUPS): FakeGame => {
             const game = new FakeGame(groups);
             game.member(0, { level: 1, hp: 20, maxHp: 20, worn: [5, 37, 74] });
@@ -381,6 +416,17 @@ describe('what is shown', () => {
                 );
             expect(of(stateOf(armed(ALL_GROUPS)))).toBeDefined();
         }
+    });
+
+    it('SMRPG-17: whom he fights is told only with its group on', () => {
+        const fought = (groups: typeof ALL_GROUPS): GameState['enemies'] => {
+            const game = new FakeGame(groups);
+            game.foe(0, 6, 9, 9);
+            game.fight();
+            return stateOf(game).enemies;
+        };
+        expect(fought(ALL_GROUPS)).toHaveLength(1);
+        expect(fought(new Set([...ALL_GROUPS].filter(g => g !== 'foes')))).toBeUndefined();
     });
 
     it('SMRPG-17: a count waits for everything it counts', () => {
@@ -419,8 +465,11 @@ describe('what is shown', () => {
             'Frog Coins',
             'Toadstool, Bowser and Geno',
             'A level above 2',
+            'Shops past Bandit’s Way, and when each opens',
             'Things kept for later',
+            'The story so far, who is who and Chat’s hints past Bandit’s Way',
             'Three of the eight ways he can face',
+            'Enemies and people past Bandit’s Way',
             'Places past Bandit’s Way',
         ]);
         /* no bullet there goes without the word */

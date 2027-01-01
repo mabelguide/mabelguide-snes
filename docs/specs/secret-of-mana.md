@@ -132,7 +132,7 @@ Asked for on 2027-01-01, as the block after the Map's marks _(the lead: hints sa
 
 - **MANA-82** A way to another room opens the floor it comes out on, by the name on its mark, and a way to another place opens the floor there. Where only the running game knows where one leads, nothing is opened.
 - **MANA-83** The Manual has eight pages. What came before is told from the start, and the story so far one thing at a time, once the step it tells of is over. No page says a name before the story has told it, nor a place whose name can't be read yet; what is told from the start names no place.
-- **MANA-84** Who is who has everybody the story names and the three, each with the game's own drawing: Hero and his two friends from the start, the others once their name is told, as on the Map.
+- **MANA-84** Who is who has everybody the story names and the three, each with the game's own drawing: Hero and his two friends from the start, the others once their name is told, as on the Map. A mark that stands high for a while before its time names nobody, and what is told once stays told.
 - **MANA-85** Controls has the buttons on a picture of the pad: on foot, in the rings, in a shop, and in the air once they can fly. Only what was pressed in the emulator's core is there.
 - **MANA-86** On screen shows the game's screen, from a piece of the player's own map with the gauge and the figures drawn by us, and a number at each part of it.
 - **MANA-87** Every spell and the charged blow of every kind of weapon is told once they have it, with its MP, what it does and who gives it.

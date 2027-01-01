@@ -7,17 +7,6 @@ export const HOW_TO_PLAY: ReferenceSection = {
     defaultOpen: false,
     entries: [
         {
-            id: 'how-buttons',
-            title: 'Buttons in a Fight',
-            rows: [
-                { label: 'A', detail: 'Strike' },
-                { label: 'Y', detail: 'Special moves, which use FP' },
-                { label: 'X', detail: 'Things from your bag' },
-                { label: 'B', detail: 'Defend, or run' },
-            ],
-            notes: ['Outside a fight X opens the menu.'],
-        },
-        {
             id: 'how-presses',
             title: 'Timed Presses',
             notes: [

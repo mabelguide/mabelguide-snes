@@ -1,7 +1,9 @@
 import {
     createEvaluationContext,
     evaluate,
+    namesMatcher,
     resolveNamedConditions,
+    unseenNames,
     type Condition,
     type GameState,
 } from '@mabelguide/sdk';
@@ -79,6 +81,35 @@ describe('where another is to be had', () => {
     it('FFVI-73: a town past the turn waits until he can go there again', () => {
         expect(rowsOf('Potion', at('leave-island'))).toEqual([]);
         expect(rowsOf('Potion', at('falling-house'))).toEqual(['Albrook: Item shop']);
+    });
+
+    it('FFVI-82: who hasn’t joined is named by nothing, and two shops’ cards wait with them', () => {
+        const JOINED_THREE = 0x2e3;
+        const waiting = ['20 Jidoor', '80 Maranda'];
+        let [before, after] = [0, 0];
+        for (const { marks, inventory } of moments())
+            for (const joined of [false, true]) {
+                const others = marks.filter(mark => mark !== JOINED_THREE);
+                const state = stateWith({ marks: joined ? [...others, JOINED_THREE] : others, inventory });
+                const ctx = createEvaluationContext(catalogue, state);
+                for (const level of ['left', 'found'] as const) {
+                    const isKept = namesMatcher(
+                        unseenNames({ catalogue, state, ctx, level, isRevealed: () => false, unvisitedAreas: [] }),
+                    );
+                    /* as on the button under an answer in Chat */
+                    expect(isKept('Who is Shadow?')).toBe(!joined);
+                    const kept = STOCKS.filter(([, , , kind, , sells]) =>
+                        isKept(
+                            `${kind}. Sells ${sells.map(item => need(ITEM_NAMES[item], `no thing ${item}`)).join(', ')}.`,
+                        ),
+                    );
+                    /* the thing they sell has the name in its own: until the core can tell them apart (its #1432) */
+                    expect([...new Set(kept.map(([shop, , town]) => `${shop} ${town}`))]).toEqual(joined ? [] : waiting);
+                    if (joined) after++;
+                    else before++;
+                }
+            }
+        expect(Math.min(before, after)).toBeGreaterThan(100);
     });
 
     it('FFVI-73: a keeper who is gone sells nothing', () => {

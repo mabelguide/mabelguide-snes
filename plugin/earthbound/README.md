@@ -4,7 +4,7 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
+| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
 **4 stars: 80%**
 
@@ -55,7 +55,7 @@ No player's guide was read: the steps are written from which script on the cartr
   machines, the eight Sanctuaries, and where Next is done. Ordinary houses are a kind of their own, off at first.
 - **People:** somebody he has met, by name, where they are at that point of the story, by the game's own marks for who is there. Who has something
   for him has a mark of its own, without saying who, until it is given.
-- **Enemies:** those on the screen with him, where the game has them; in a fight, those who are in it, with the HP each has left. The game
+- **Enemies:** those on the screen with him, where the game has them, each drawn as in a fight; in a fight, those who are in it, with the HP each has left. The game
   makes wild enemies just out of sight, and those aren't told. Who stands and fights has a mark once one has been met, and bosses as he comes
   before them. An enemy's number is written at two places in the whole cartridge, as a figure is made and as a wild enemy is put in
   it, so nothing stands there under another's. In a fight some thirty go over to a second number and back, for more tricks than four: both are
@@ -92,6 +92,8 @@ numbered, what each thing does and where it is had, who is who with the game's o
 - **Can be wrong:** the order of the steps comes from the cartridge's scripts. In both saves the steps done fitted where they stood, and a new
   game had none, but no step was seen to tick in play. Where the game leaves
   the order open, the steps have one. A melody passed by is next until its chapter is over, then only a side quest.
+- **Can be wrong:** a shop's card can stay back when a thing there has another's name inside its own ("Thick fry pan") and no place that sells or
+  holds the other has been visited. In the usual order of the towns that doesn't happen.
 - **Can be wrong:** a present in a place the story has shut for good stays a present not opened.
 - **Not supported:** the Japanese cartridge, translations and randomizers; other cores than Snes9x, and Windows.
 

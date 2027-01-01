@@ -97,8 +97,8 @@
       "seen": "Two fights of our own run on the gaming PC, 2027-01-01: who and how many as the game's screen had them. Held by the tests “whoever is read is whom the game’s own window lists” and “when the fight changes all of them, only the new ones are there, as new”. Not seen: a story fight, one that joins or hides, an attack from behind"
     },
     "map.enemyPictures": {
-      "state": "yes",
-      "seen": "Held by named tests on the player's own cartridge: “every map builds, and every way in leads to one that is drawn” has a picture of every enemy but one that is scenery, and “each enemy of a fight has the cartridge’s name, and nearly each a way to beat it”"
+      "state": "no",
+      "note": "Enemies are there only in a fight, a row with names and HP. The picture is on the card, a tap away"
     },
     "map.enemyHealthBars": {
       "state": "yes",

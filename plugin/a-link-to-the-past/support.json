@@ -15,7 +15,7 @@
     "geometry": "vector_surfaces",
     "layers": "multi_floor",
     "actors": {
-      "enemies": "dots",
+      "enemies": "tokens",
       "npcs": "none",
       "rivalsOrPlayers": "none"
     }
@@ -105,7 +105,11 @@
     },
     "map.enemyPictures": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every enemy on the list lives somewhere, and has its card and picture” and “is what its own routine draws, cut out of what is round it”"
+      "count": {
+        "have": 86,
+        "of": 86
+      },
+      "seen": "Held by tests, run 2027-01-01: “every enemy on the list lives somewhere, and has its card and picture” and “is the mark of a live enemy on the Map, and one with no picture keeps the plain mark”. Looked at in the app at a phone's and an iPad's size with made-up states, 2027-01-01, not beside the running game. A boss has no picture, and isn't counted here"
     },
     "map.enemyHealthBars": {
       "state": "partial",

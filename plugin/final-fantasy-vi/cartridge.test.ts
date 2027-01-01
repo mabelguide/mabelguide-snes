@@ -31,9 +31,10 @@ import { LEVEL_STEPS } from './levels.js';
 import { pinsOf } from './room-pins.js';
 import { roomAt } from './rooms.js';
 import { ADDS, BETS, CHESTS, DEFENSE, IN_CHESTS, ON_FOES, POWER, STOCKS } from './thing-numbers.js';
-import { ROM as ROM_AT } from './addresses.js';
+import { MAPS, ROM as ROM_AT } from './addresses.js';
 import { FOE_KEYS } from './foe-names.js';
 import { chestsOf, doorsOf, peopleOf, shopsOf, triggersOf } from './things.js';
+import { chestsByRoom, SET_IN, visitedWhen } from './visited.js';
 
 /* Every map from your own cartridge, where it is at hand (.env.local.example). */
 
@@ -57,6 +58,19 @@ const THINGS = 0xd85000;
 const COLOSSEUM = 0xdfb600;
 const LEVELS = 0xed8220;
 const NO_THING = 0xff;
+/* from here on the marks say who stands where */
+const WHO_STANDS = 0x300;
+/* what the game's own code writes too, so no script alone says when: who is in the party, which button is held, the Veldt,
+ * the airship, who ever joined */
+const ENGINE_SETS = [
+    [0x180, 0x187],
+    [0x1a0, 0x1bf],
+    [0x1c8, 0x1cf],
+    [0x1e8, 0x1ff],
+    [0x248, 0x24f],
+    [0x2b8, 0x2cf],
+    [0x2f0, 0x2ff],
+] as const;
 
 describe.runIf(ROM)('the real cartridge', () => {
     it('FFVI-54: is called what the core calls it, by its own header', () => {
@@ -347,6 +361,56 @@ describe.runIf(ROM)('the real cartridge', () => {
             expect(new Set(scripts.marking(0x079).map(c => c.map))).toEqual(new Set([391]));
             expect(new Set(scripts.marking(0x07b).map(c => c.map))).toEqual(new Set([377]));
         });
+
+        it(
+            'FFVI-83: a room counts as visited only by what nothing outside it can set',
+            () => {
+                const { rom, gazetteer } = open();
+                const scripts = new Scripts(rom, gazetteer).withTheRest(gazetteer);
+                const roomOf = ({ map, x, y }: Cause): string | null => {
+                    const rooms = gazetteer.maps.get(map)?.places ?? [];
+                    /* coming in tells of the room only where the map has the one */
+                    if (x < 0) return rooms.length === 1 ? need(rooms[0], 'no room').id : null;
+                    return gazetteer.placeAt(map, x, y)?.id ?? null;
+                };
+                const setIn: Record<string, number[]> = {};
+                for (let mark = 0; mark < WHO_STANDS; mark++) {
+                    if (ENGINE_SETS.some(([from, to]) => mark >= from && mark <= to)) continue;
+                    const [room, ...others] = new Set(scripts.marking(mark).map(roomOf));
+                    if (!room || others.length > 0 || scripts.clearing(mark).length > 0) continue;
+                    if (scripts.settingUnread(mark).length === 0) (setIn[room] ??= []).push(mark);
+                }
+                expect(SET_IN).toEqual(setIn);
+
+                /* a chest told of here stands in this room alone, whichever map has it */
+                const chests = chestsByRoom(rom, gazetteer);
+                const all = Array.from({ length: MAPS }, (_, map) =>
+                    chestsOf(rom, map).map(c => ({ bit: c.bit, room: gazetteer.placeAt(map, c.x, c.y)?.id })),
+                ).flat();
+                expect(chests.size).toBeGreaterThan(100);
+                for (const [room, bits] of chests)
+                    for (const bit of bits)
+                        expect(new Set(all.filter(c => c.bit === bit).map(c => c.room))).toEqual(new Set([room]));
+
+                const places = [...gazetteer.places.values()];
+                const told = places.filter(({ id }) => visitedWhen(id, chests.get(id)) !== undefined);
+                expect([told.length, places.length]).toEqual([209, 544]);
+                const names = new Set(told.map(p => p.names[0]));
+                /* of these the save tells nothing for certain: they count once this device sees him there */
+                expect([...new Set(places.map(p => p.names[0]))].filter(name => !names.has(name))).toEqual([
+                    'Chocobo Stable',
+                    'A Mountaintop',
+                    'Phantom Forest',
+                    'Baren Falls',
+                    'Mt. Crescent',
+                    'Owzer’s House',
+                    'The Last Scenes',
+                    'Out in the World',
+                    'Colosseum',
+                ]);
+            },
+            ALL_MS,
+        );
 
         it('FFVI-61, FFVI-63: every spot has somebody at it, or does something', () => {
             const { rom } = open();

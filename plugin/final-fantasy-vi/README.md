@@ -6,9 +6,9 @@
 |---|---|---|---|---|---|---|---|
 | [Final Fantasy VI](README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), chips, hints, wayfind UI |
 
-**4 stars: 81%**
+**4 stars: 79%**
 
-Map 20 of 29, Items 8 of 9, Missions 5 of 7, Manual 13 of 14, Chat 2 of 3
+Map 19 of 29, Items 8 of 9, Missions 5 of 7, Manual 13 of 14, Chat 2 of 3
 
 Not in this game: 3D tilt (The game is flat, or each place is one painting); Height shading (The ground of the game has no height); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -44,6 +44,8 @@ it. The check asks for three; the other two were not had. The facts in them come
 - **Many rooms, one sheet.** The game lays a building's or cave's rooms side by side on one sheet, with the dark between. Each is
   a place of its own here: the Map shows the one he is in and nothing of the rest, and a room he hasn't been in stays
   unnamed. The builder finds the rooms on the cartridge and the reader finds them the same way in the game's memory.
+- **A save opened midway** knows 209 of the 544 rooms by what was done in them: a chest opened, or a mark of the story that is set there
+  alone. Somebody who walked through and did neither is not known to have been there.
 - **Render** is the game's three layers with their colours added as the game does. **Outline** is the ground, what stands
   in the way, and the doors.
 - **World Map**: each world, 4096 by 4096 pixels from straight above.
@@ -83,6 +85,8 @@ story's fights by the step they are in; and the enemies already fought.
 ## Limitations
 
 - **Not shown:** the current between the worlds, and ways in the story opens by other scripts than the usual one.
+- **Not shown:** in a save opened midway, that he was in Mt. Crescent, Baren Falls, Phantom Forest, Owzer's House, the Colosseum, a chocobo
+  stable or most shops and inns: the save keeps no sure mark of it. Each counts once Mabel sees him there.
 - **Not shown:** mist, clouds and branches that go by in front of a place: they would hide it. Moving water and lights stand still.
 - **Not shown:** where somebody has walked to since, how far a spell is learned, who knows which, the names the player gave.
 - **Not shown:** once their fight is over, about 30 enemies the save keeps no mark for and no step tells of, those of the last
@@ -100,6 +104,8 @@ story's fights by the step they are in; and the enemies already fought.
 - **Can be wrong:** at the very end the game doesn't save, so its last step never ticks.
 - **Can be wrong:** two of the story's fights, both up in the air, come seconds after the only
   mark the game sets for them: their enemies are in Ref, and Next moves on, a moment before they are beaten.
+- **Can be wrong:** the weapon shops of Jidoor and Maranda can read "What's here, not seen yet" until somebody has joined whose name is
+  part of a thing's they sell. It waits for the core (mabelguide/mabelguide#1432).
 - **Can be wrong:** a far sky lies as it is seen from the middle of the room.
 - **Can be wrong:** scripts change the tiles of 126 maps. On 7 of them a change can join or cut a room, and the Map then has no
   picture for it until he leaves.

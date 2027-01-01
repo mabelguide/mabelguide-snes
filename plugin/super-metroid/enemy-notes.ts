@@ -9,7 +9,7 @@ import { BOSSES as BOSS_BEINGS, ENEMY, ENEMY_RECORD, ROM, STATE_CHECK } from './
 import { roomsIn } from './area-map.js';
 import { ENEMIES, type Enemy } from './enemy-list.js';
 import { drawBosses } from './boss-pictures.js';
-import { drawEnemies, pictureId, pictureOutput } from './enemy-pictures.js';
+import { drawEnemies, pictureOutput } from './enemy-pictures.js';
 import { AREA_FILTER, BOSS_KIND, ENEMIES_ASSET, KIND_FILTER } from './enemy-reference.js';
 import { bossBeaten, happened } from './flags.js';
 import { BOSSES, metBoss, pageOfBoss, type Boss } from './foes.js';
@@ -83,7 +83,7 @@ function factsOf(rom: Rom, enemy: Enemy, met: readonly Meeting[], isDrawn: boole
     return {
         name: enemy.name,
         seenWhen: { any: met.map(m => m.when) },
-        ...(isDrawn ? { picture: pictureId(enemy.key) } : {}),
+        ...(isDrawn ? { picture: enemy.key } : {}),
         filters: { [AREA_FILTER]: [...new Set(met.map(m => m.place))] },
         ...(enemy.outlasts ? {} : numbersOf(rom, kind)),
         stats: [
@@ -103,7 +103,7 @@ function bossFacts(rom: Rom, boss: Boss, isDrawn: boolean): ActorFacts {
     return {
         name: boss.name,
         seenWhen: metBoss(boss),
-        ...(isDrawn ? { picture: pictureId(page) } : {}),
+        ...(isDrawn ? { picture: page } : {}),
         filters: {
             [KIND_FILTER]: [BOSS_KIND],
             [AREA_FILTER]: [need(PLACES[boss.room.area], `no area for ${boss.name}`).id],

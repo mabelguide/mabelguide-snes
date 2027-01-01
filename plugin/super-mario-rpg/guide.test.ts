@@ -17,7 +17,7 @@ import { floorWith, PLACES } from './places.js';
 import { FakeGame } from './running.fixtures.js';
 import { SIDES, type Side } from './side-quests.js';
 import { STEPS, type Step } from './steps.js';
-import { moments, stateWith, TOLD_NAMES } from './story.fixtures.js';
+import { MAY_SAY, moments, stateWith, TOLD_NAMES } from './story.fixtures.js';
 
 /* as the app does before it asks anything of it */
 const catalogue = resolveNamedConditions(pack.catalogue);
@@ -107,21 +107,7 @@ describe('the story', () => {
         }
     });
 
-    /* whom or what he meets, and the first step that may say so: the one after he does */
-    it.each<[RegExp, may: Step['id'] | null]>([
-        [/\bMallow\b/, 'step-thief'],
-        [/\bCroco\b/, 'step-siege'],
-        [/\bMack\b|\bBelome\b|\bBowyer\b|\bPunchinello\b/, 'step-cart'],
-        [/\bGeno\b/, 'step-mines'],
-        [/\bToadstool\b/, 'step-hill'],
-        [/\bBowser\b/, 'step-tower'],
-        [/\bBooster\b(?! (?:Pass|Tower|Hill))/, 'step-tower'],
-        [/\bYaridovich\b/, 'step-shed'],
-        [/\bNimbus Land\b/, 'step-statue-maker'],
-        [/\bprince\b|\bValentina\b|\bDodo\b|\bAxem/i, null],
-        [/\bfactory\b/i, 'step-clerk'],
-        [/\bSmithy\b|\bExor\b|\bCulex\b|\bJinx\b/, null],
-    ])('SMRPG-20: gives nobody away: %s, before %s', (word, may) => {
+    it.each(MAY_SAY)('SMRPG-20: gives nobody away: %s, before %s', (word, may) => {
         const at = drawn.findIndex(s => s.id === may);
         expect(may === null || at > 0).toBe(true);
         const early = drawn.slice(0, may === null ? undefined : at);
@@ -219,7 +205,7 @@ describe('the special moves', () => {
             moves.entries.filter(e => holds(e.revealWhen, state) === 'met').map(e => e.title);
         expect(seen(alone)).toEqual(['What Mario Can Do']);
         expect(seen(joined)).toEqual(['What Mario Can Do', 'What Geno Can Do']);
-        const always = JSON.stringify([moves.title, moves.intro, catalogue.reference?.[0]]);
+        const always = JSON.stringify([moves.title, moves.intro, catalogue.reference?.find(s => s.id === 'how-to-play')]);
         expect(always).not.toMatch(/Toadstool|Bowser|Geno|Mallow/);
     });
 

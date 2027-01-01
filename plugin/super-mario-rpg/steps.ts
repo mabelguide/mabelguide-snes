@@ -49,7 +49,7 @@ const START: Chapter = {
         {
             id: 'step-way',
             title: 'Cross Mushroom Way',
-            text: 'Three clearings, one after the other. Somebody bars the last one: save before it, and press well when he strikes. Put on what he leaves behind, for it is your first weapon.',
+            text: 'Three clearings, one after the other. Save on Mario’s Pad first, for there is no block on the way. Somebody bars the last clearing: press well when he strikes. Put on what he leaves behind, for it is your first weapon.',
             room: 205,
             event: 2808,
             over: ['7052.6'],
@@ -151,6 +151,7 @@ const FOREST: Chapter = {
             title: 'Go down into the mines of Moleville',
             text: 'Moleville lies past Pipe Vault, and the mines are behind it. Somebody you know takes your coins there: hunt him through the tunnels, and use fire again. What he drops opens a way that is blocked.',
             room: 279,
+            event: 3201,
             over: ['7056.5'],
         },
         {
@@ -166,7 +167,8 @@ const FOREST: Chapter = {
             text: 'A or Y brakes, B jumps, and X uses up a mushroom you caught for speed. Brake before the bends and jump where the track is broken.',
             room: 284,
             event: 3190,
-            over: ['7057.4'],
+            /* not 7057.4: that is set before the ride, and this as all of them are home */
+            over: ['706E.6'],
         },
     ],
 };
@@ -204,6 +206,7 @@ const WEDDING: Chapter = {
             title: 'Break up the wedding in Marrymore',
             text: 'If the front of the chapel is shut to you, go in at the back, through the kitchen. Then gather the four things the bride has lost, and be quick about it. In the fight jumps are the thing, for fire, ice and thunder do nothing.',
             room: 154,
+            event: 663,
             over: ['704C.6', '7067.2'],
         },
         {
@@ -266,12 +269,13 @@ const SEA: Chapter = {
             title: 'Meet the captain of the Sunken Ship',
             text: 'The way leads on through the flooded hold. Beat his crew first. When he is alone and hurt he may call Mario out, one against one: heal before that, and press well.',
             room: 28,
+            event: 3286,
             over: ['7058.7'],
         },
         {
             id: 'step-beach',
             title: 'Bring the star to Seaside Town',
-            text: 'Save before you walk in. Whatever you answer there, it ends on the beach. Thunder hurts the one you fight there, and when there are two of him only one is real.',
+            text: 'Save in the caves of the Sea before you walk in. Whatever you answer there, it ends on the beach. Thunder hurts the one you fight there, and when there are two of him only one is real.',
             room: 315,
             over: ['7086.0'],
         },
@@ -302,13 +306,14 @@ const CLIFFS: Chapter = {
             title: 'Cross Land’s End and go below',
             text: 'Climb the cliffs, and in the desert let the whirls in the sand pull you under. Down there golden heads tell your fortune. In the deepest room an old enemy makes doubles of your friends, so fell those as they come. When it is over, step on the button behind him.',
             room: 268,
-            event: 1769,
+            /* his: the button behind him is at the same spot */
+            event: 1768,
             over: ['704F.3'],
         },
         {
             id: 'step-pipe',
             title: 'Leave the temple by its last pipe',
-            text: 'Save before you go down it if you haven’t for a while.',
+            text: 'It is beyond the deepest room. Nobody there picks a fight with you, nor where it comes out.',
             room: 427,
             event: 1677,
             over: ['7067.7'],
@@ -372,6 +377,7 @@ const CLOUDS: Chapter = {
             title: 'Find the key to the inner castle',
             text: 'A guard who has had enough gives you a first key. In the nest strike the egg, and strike back what is thrown at you. No fire there.',
             room: 409,
+            event: 3680,
             over: ['705F.5'],
         },
         {
@@ -467,7 +473,8 @@ const FACTORY: Chapter = {
             id: 'step-clerk',
             title: 'Stop the first machine',
             text: 'This is the Factory, and you go up from rank to rank. Strike the one in charge before his hammers.',
-            room: 406,
+            room: 469,
+            event: 2606,
             over: ['7059.4'],
         },
         {

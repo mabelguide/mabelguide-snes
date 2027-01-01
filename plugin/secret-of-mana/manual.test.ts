@@ -16,7 +16,7 @@ import { within } from './marks.js';
 import { SPELLS, WEAPONS } from './names.js';
 import { AT, DISC, ON_SCREEN, ON_SCREEN_ICON, SCREEN, TAKES } from './on-screen.js';
 import { pack } from './pack.js';
-import { PEOPLE } from './people.js';
+import { PEOPLE, personName } from './people.js';
 import { STEPS, type Step } from './steps.js';
 import { after, moments, stateWith, type Marks } from './story.fixtures.js';
 
@@ -149,6 +149,35 @@ describe('who is who', () => {
         const named = new Set(PEOPLE.flatMap(({ name }) => name ?? []));
         expect(new Set(titles)).toEqual(new Set(['Hero', 'Girl', 'Sprite', ...named]));
         expect(titles).toHaveLength(named.size + 3);
+    });
+
+    it('MANA-83, MANA-84: what is told once stays told, page by page, to the end', () => {
+        let before: string[] = [];
+        for (const { at, marks } of ALL) {
+            const now = pages.flatMap(({ id }) => idsIn(id, stateWith(marks)));
+            expect(
+                before.filter(id => !now.includes(id)),
+                at,
+            ).toEqual([]);
+            before = now;
+        }
+        expect(before.length).toBeGreaterThan(80);
+    });
+
+    it('MANA-84, MANA-62: nobody is named by a mark that stands high for a while before its time', () => {
+        /* 14 from the first look at Northtown, and set back by the invitation */
+        const [CLOAK, EARLY] = [176, 14];
+        const named = (marks: Marks) => {
+            const state = stateWith(marks);
+            const onMap = personName(CLOAK, undefined, when => isMet(within(when), state));
+            return [idsIn('people', state).includes(`who-${CLOAK}`), onMap];
+        };
+        for (const id of ['step-southtown', 'step-halls', 'step-news', 'step-invited'] as const) {
+            const early = new Map([...marksAt(id), [0x34, EARLY]]);
+            expect(named(early), id).toEqual([false, 'Man in a cloak']);
+        }
+        expect(marksAt('step-news').get(0x34)).toBe(EARLY);
+        expect(named(marksAt('step-cellars'))).toEqual([true, 'The Emperor']);
     });
 
     it('MANA-84: each has a picture of their own', () => {

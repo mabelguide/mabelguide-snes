@@ -1,5 +1,6 @@
 import { Bytes, type GameState } from '@mabelguide/sdk';
 import type { GameMemory } from '@mabelguide/sdk/plugin';
+import type { Standing } from './around.js';
 import { ALL_GROUPS, type EvidenceGroup } from './evidence.js';
 import { US_BUILD } from './game-id.js';
 import { sourceFor } from './source.js';
@@ -37,6 +38,7 @@ export class FakeGame {
         this.fill(0x7ff864, 75, EMPTY);
         this.at(0x402000, 383, 280);
         this.at(0x7f6000, 1, 1);
+        for (let place = 0; place < 8; place++) this.foe(place, 0xff, 9, 9, 0x80);
         this.session = sourceFor(tracked).createSession(this.memory);
     }
 
@@ -116,6 +118,27 @@ export class FakeGame {
     fighter(place: number, who: number, hp: number): void {
         this.put(0x7efa80 + place * 128 + 1, who);
         this.word(0x7efa80 + place * 128 + 0x11, hp);
+    }
+
+    /** somebody in the room beside him, in the order the game lists them; a spot in pixels */
+    thing(place: number, has: Partial<Omit<Standing, 'place'>>): void {
+        const at = 0x4022a0 + place * 0x60;
+        const { x = 0, y = 0, height = 0, way = 2, isShown = true, kind = 0, sprite = 0x3ff } = has;
+        this.at(at, x, y, height, way);
+        this.put(at + 7, isShown ? 0x80 : 0x7f);
+        this.put(at + 0x20, place + 1);
+        this.word(0x3490 + (place + 1) * 12, sprite);
+        this.put(at + 0x58, kind | 0xf0);
+        this.word(at + 0x52, (has.event ?? 0) | 0xf000);
+        if (has.pack !== undefined) this.put(at + 0x53, has.pack);
+        this.put(at + 0x59, ((has.starts ?? 0) << 4) | 0xf);
+        this.put(0x3100, place + 1);
+    }
+    foe(place: number, foe: number, left: number, full: number, state = 0): void {
+        const at = 0x7efc00 + place * 128;
+        this.put(at, state, foe);
+        this.word(at + 0x11, left);
+        this.word(at + 0x13, full);
     }
 
     readonly memory: GameMemory = {
