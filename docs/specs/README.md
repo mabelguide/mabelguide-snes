@@ -28,7 +28,7 @@ particular to these games is here.
 | File | Ids |
 |---|---|
 | [alttp.md](alttp.md) | ALTTP-01 to ALTTP-61: A Link to the Past |
-| [super-metroid.md](super-metroid.md) | SMETROID-01 to SMETROID-56: Super Metroid |
+| [super-metroid.md](super-metroid.md) | SMETROID-01 to SMETROID-57: Super Metroid |
 | [final-fantasy-vi.md](final-fantasy-vi.md) | FFVI-01 to FFVI-60: Final Fantasy VI |
 | [earthbound.md](earthbound.md) | EB-01 to EB-46: EarthBound |
 | [super-mario-rpg.md](super-mario-rpg.md) | SMRPG-01 to SMRPG-28: Super Mario RPG |

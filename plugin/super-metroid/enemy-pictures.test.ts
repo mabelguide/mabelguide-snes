@@ -3,7 +3,7 @@ import { need } from '../console/need.js';
 import type { Picture } from '../console/tiles.js';
 import { doorsNamed } from './blocks.js';
 import { FIRST } from './cartridge.fixtures.js';
-import { drawEnemies, pictureId, pictureOutput } from './enemy-pictures.js';
+import { drawEnemies, pictureOutput } from './enemy-pictures.js';
 import { GEEMER, GREY_GEEMER, livingCartridge, type LivingCartridge } from './living.fixtures.js';
 import { Rom } from './rom.js';
 import { findRooms } from './rooms.js';
@@ -30,7 +30,7 @@ describe('the enemies’ pictures', () => {
         expect(look(all.get('geemer'))).toEqual(['rr']);
         expect(look(all.get('geemer-grey'))).toEqual(['rr', 'rr']);
         const output = pictureOutput('geemer', need(all.get('geemer'), 'no picture'));
-        expect(output).toMatchObject({ kind: 'image', purpose: 'actor', id: pictureId('geemer') });
+        expect(output).toMatchObject({ kind: 'image', purpose: 'actor', id: 'geemer' });
     });
 
     it('SMETROID-46: one that is never seen in its rooms has none, and the rest have theirs', () => {

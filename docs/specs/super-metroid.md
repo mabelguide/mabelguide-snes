@@ -63,6 +63,9 @@ what there is to find in them. The same day: Items with the game's own pictures,
   fought, waits outside the room or isn't there yet is left out, and a failed read shows no state at all.
 - **SMETROID-44** A boss is the same mark as its pin, also while it hides, with its picture. The four whose bodies the
   game draws into the picture behind the room, and the one with a tail, are put together as the game does it.
+- **SMETROID-57** Each enemy, and each boss, is drawn on the Map with its own picture, the one its card shows, as in every game that
+  has them _(the maintainer, 2027-01-01)_. One that has no picture keeps the plain mark. A boss whose room she hasn't been in is not
+  marked, and only who is in the room with her is drawn.
 - **SMETROID-45** An enemy's health is as the game has it. It is shown as a bar where its full health is known: once she
   was seen to come into the room, from one not hurt yet. One the game gives no real end to, or that no weapon wears
   down, has none.

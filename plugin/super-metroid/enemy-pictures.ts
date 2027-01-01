@@ -11,8 +11,6 @@ import { SLOTS, Stage, THEIR_TILES } from './stage.js';
  * life (stage.ts), and it is drawn the first time there is something of it to see.
  */
 
-/** The picture of each kind it could be drawn of, by the enemy's key. */
-export const pictureId = (key: string): string => `enemy-${key}`;
 const WANTED: ReadonlyMap<number, string> = new Map(
     ENEMIES.map(({ key, kinds: [kind] }) => [kind, key] as const),
 );
@@ -227,9 +225,10 @@ export function drawEnemies(
     return new Map([...found].map(([kind, picture]) => [wanted.get(kind) ?? '', picture]));
 }
 
+/** Kept under the very key of its entry: the Map finds a mark's picture by that name (SMETROID-57). */
 export const pictureOutput = (key: string, picture: Picture): AssetOutput => ({
     kind: 'image',
-    id: pictureId(key),
+    id: key,
     purpose: 'actor',
     encoding: { format: 'webp', lossless: true },
     ...picture,

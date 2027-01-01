@@ -4,7 +4,7 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (10), chips, wayfind UI |
+| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (10), chips, wayfind UI |
 
 **4 stars: 86%**
 
@@ -38,8 +38,8 @@ this same file) and `InsaneFirebat/sm_disassembly` (0BSD). They were read for fa
 - **Doors** that need more than a shot, in their own colour, gone once open for good; **save and map rooms**;
   **refills**; **lifts and ways out**, which open the other area's map; **bosses**, ticked once beaten, each with its picture
   and how to beat it once you have been in its room.
-- **Enemies**: each one in the room with you, where it is now, with its name and how much health it has left. Tap one for
-  its picture, what hurts it and what doesn't, and how to fight it. A boss is the same mark as its pin.
+- **Enemies**: each one in the room with you, where it is now, drawn with its own picture, with its name and how much
+  health it has left. Tap one for what hurts it and what doesn't, and how to fight it. A boss is the same mark as its pin.
 - **You**: an arrow where Samus is, pointing the way she faces.
 
 The Map needs a Mabel that draws flat maps with ordinary pictures (MAP-598, in core 2.4.2). An older one draws the
