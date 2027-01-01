@@ -1,0 +1,51 @@
+/*
+ * What each spell does, in our own words, from the line the cartridge has for it and from the numbers it goes by;
+ * and the MP it takes. In the order of `SPELLS`. `cartridge.test.ts` holds the MP.
+ */
+
+type Words = readonly [label: string, mp: number, does: string];
+/* prettier-ignore */
+export const SPELL_WORDS: readonly Words[] = [
+    ['Stone Saber', 4, 'Makes some blows of one of you stronger, and they can turn an enemy to stone.'],
+    ['Speed Up', 3, 'For a while, one of you hits more often and is hit less.'],
+    ['Defender', 2, 'Raises the defense of one of you for a while.'],
+    ['Ice Saber', 2, 'Makes some blows of one of you stronger, and they can freeze an enemy.'],
+    ['Remedy', 1, 'Takes away whatever ails you: poison, sleep and the like.'],
+    ['Cure Water', 2, 'Gives back HP.'],
+    ['Flame Saber', 2, 'Makes some blows of one of you stronger, and they can set an enemy on fire.'],
+    ['Fire Bouquet', 3, 'Burns an enemy and lowers its attack for a while.'],
+    ['Blaze Wall', 4, 'Burns an enemy, and can set it on fire.'],
+    ['Thunder Saber', 3, 'Makes some blows of one of you stronger.'],
+    ['Balloon', 2, 'Holds an enemy still for a while.'],
+    ['Analyzer', 1, 'Shows what an enemy is weak to, and whether a chest has a trap.'],
+    ['Moon Saber', 3, 'Makes some blows of one of you stronger, and they give back HP.'],
+    ['Lunar Boost', 2, 'Raises the attack of one of you for a while, but makes them easier to hit.'],
+    ['Moon Energy', 2, 'The next few blows of one of you are sure to be critical hits.'],
+    ['Revivifier', 10, 'Brings back one of you who has fallen.'],
+    ['Wall', 6, 'Throws some spells back at whoever cast them.'],
+    ['Mana Magic', 1, 'Works only on a sword, in the Hero’s hand.'],
+    ['Light Saber', 5, 'Makes some blows of one of you stronger.'],
+    ['Lucent Beam', 8, 'Strikes an enemy with light.'],
+    ['Lucid Barrier', 4, 'Takes damage in place of one of you, up to a point.'],
+    ['Earth Slide', 3, 'Brings rocks down on an enemy.'],
+    ['Gem Missile', 2, 'Hurls sharp diamonds at an enemy.'],
+    ['Speed Down', 1, 'Makes an enemy slow for a while.'],
+    ['Freeze', 2, 'Strikes an enemy with ice.'],
+    ['Acid Storm', 3, 'Hurts an enemy and lowers its defense for a while.'],
+    ['Energy Absorb', 2, 'Takes HP from an enemy and gives it to the Sprite.'],
+    ['Fireball', 2, 'Throws fire at an enemy.'],
+    ['Exploder', 4, 'Blows an enemy up in flames.'],
+    ['Lava Wave', 3, 'Washes over an enemy with lava.'],
+    ['Air Blast', 2, 'Strikes an enemy with a gust of wind.'],
+    ['Thunderbolt', 4, 'Strikes an enemy with lightning.'],
+    ['Silence', 2, 'Makes an enemy lose its way for a while.'],
+    ['Change Form', 5, 'Turns an enemy into another, weaker one.'],
+    ['Magic Absorb', 1, 'Takes MP from an enemy and gives it to the Sprite.'],
+    ['Lunar Magic', 8, 'Something odd happens, to an enemy or to you.'],
+    ['Sleep Flower', 2, 'Puts an enemy to sleep.'],
+    ['Burst', 4, 'Strikes an enemy with hidden energy.'],
+    ['Mana Magic', 1, 'Works only on a sword, in the Hero’s hand.'],
+    ['Evil Gate', 8, 'Takes a share of an enemy’s HP, whatever its defense.'],
+    ['Dark Force', 2, 'Makes an enemy’s own energy blow up.'],
+    ['Dispel Magic', 4, 'Takes the magic off an enemy and empties its gauge.'],
+];

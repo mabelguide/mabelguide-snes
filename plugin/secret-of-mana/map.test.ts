@@ -1,3 +1,4 @@
+import { reachedWhen } from './reached.js';
 import { evaluate, isValidAssetOutput, type AssetOutput, type Condition } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
@@ -107,16 +108,24 @@ describe('the parts to build', () => {
     it('MANA-01: are the places of the game and the world, told by number only', () => {
         const { assets, notes } = extractor.listAssets([fileOf(bytes, 'x.bin'), file], 'folder');
         expect(notes).toEqual([]);
-        /* the world, and three that belong to no place: the list of enemies and two of pictures */
-        expect(assets).toHaveLength(GAZETTEER.length + 4);
+        /* the world, and six that belong to no place: the list of enemies and five of pictures */
+        expect(assets).toHaveLength(GAZETTEER.length + 7);
         expect(assets[0]).toEqual({ id: FIRST, label: 'Maps 1', locations: [FIRST] });
-        expect(assets.at(-4)).toEqual({ id: 'world', label: 'The world', locations: ['world'] });
-        expect(assets.slice(-3).map(({ id }) => id)).toEqual([
+        expect(assets.at(-7)).toEqual({ id: 'world', label: 'The world', locations: ['world'] });
+        expect(assets.slice(-6).map(({ id }) => id)).toEqual([
             'enemies',
             'enemy-pictures',
             'people-pictures',
+            'item-pictures',
+            'looks',
+            'screen-picture',
         ]);
-        for (const id of [FIRST, ...assets.slice(-4).map(one => one.id)])
+        /* MANA-79: and says what of the save tells that they have been there */
+        const place = built(FIRST).find(output => output.kind === 'location');
+        expect(place?.kind === 'location' && place.location.reachedWhen).toEqual(
+            need(reachedWhen(FIRST), 'a step is done there'),
+        );
+        for (const id of [FIRST, ...assets.slice(-5).map(one => one.id)])
             for (const output of built(id)) expect(isValidAssetOutput(output)).toBe(true);
         expect(() => built('nowhere')).toThrow(/no part called nowhere/);
     });
@@ -252,6 +261,20 @@ describe('the ways out', () => {
             /* where the first step is done */
             { label: 'Here', at: [504, -952], area: undefined, opensPlace: undefined },
         ]);
+    });
+
+    it('MANA-82: a tap goes to the floor it comes out on, in this place or in the next', () => {
+        const [out, home, back] = pinsOf(STREAM);
+        const floorOf = (name: string) =>
+            need(
+                partOf(STREAM) && GAZETTEER.find(p => p.id === 'below-the-falls'),
+                'no place',
+            ).parts.find(part => part.name === name)?.map;
+        expect(out?.opensFloor).toMatch(/^map-\d+$/);
+        expect(partOf(Number(out?.opensFloor?.slice('map-'.length)))?.place).toBe('potos');
+        expect(home?.opensFloor).toBe(`map-${floorOf('The way home 1')}`);
+        /* and nowhere where only the running game knows */
+        expect(back).not.toHaveProperty('opensFloor');
     });
 
     it('MANA-14: are there only while the story has them there', () => {

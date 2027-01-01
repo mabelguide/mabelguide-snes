@@ -41,7 +41,7 @@ reader. A second part, asked for the same day: Missions and Next, and the chests
 - **MANA-25** A scene nobody walks about in is no place.
 - **MANA-26** At the title nothing is said of a save.
 - **MANA-30** Each of the three is shown while there, with level, HP and MP, and the money is the party's.
-- **MANA-31** A weapon is told of once it is found, with how often it was forged.
+- **MANA-31** A weapon is told of once it is found, by the name it has as often as it was forged: each form takes the place of the one before it.
 - **MANA-32** Each of the 42 spells is told of once its spirit has given it, under that spirit, and to whom.
 - **MANA-33** The top line has where they are, and everyone's HP.
 
@@ -90,4 +90,52 @@ Asked for on 2027-01-01, as the first of the blocks that bring this game to four
   where it is met; one that stands there for a part of the story only, just for that part and after it; and the one at Tasnica only once its king is safe. The list can be kept to a place,
   in the order the steps lead there, and to a weakness. It and the cartridge's maps agree, both ways, on who stands where and for which part of the story.
 - **MANA-65** Each enemy and each person has the game's own drawing on the card, put together from the cartridge.
-- **MANA-66** No drawing is a mark on the Map itself yet: one switch holds that, and it is off.
+- **MANA-66** An enemy's mark on the Map is its own drawing, and so is a person's _(the maintainer, 2027-01-01)_. The other two heroes keep the plain mark with their names, and their drawings are on their cards. One
+  without a drawing (the heroes' three doubles) keeps the plain mark. Only who stands near them is marked, so nobody is drawn there before they are met; no built map marks an enemy.
+
+## What they have, and where it is had
+
+Asked for on 2027-01-01, as the second of the blocks that bring this game to four stars.
+
+- **MANA-67** Items shows each thing carried with how many there are, and each piece that is worn on head, body or arms once, whoever wears it. Nothing there is none of is shown,
+  and a number the game itself passes over is left out.
+- **MANA-68** Under each of the three stands what they wear on head, body and arms, from their own record. Where nothing is worn nothing is said.
+- **MANA-69** How much experience each still needs for the next level is shown as the game's own status page has it, and the Map says it of the one the player leads.
+- **MANA-70** The weapon in hand is the one of whoever is led.
+- **MANA-71** Chat is told who is along, their level, HP and MP, what they wear and have in hand, what is carried and which spells they have.
+- **MANA-72** A tap on anything in Items says what it does and how one comes by it. Every name, price and number is the cartridge's. That line names no place, so it can be read from the start. A weapon forged on keeps the names it had, and the name of its kind, known. An enemy that leaves a thing is named on its card, once the enemy may be named. What nobody sells and nothing leaves is said so.
+- **MANA-73** Where a thing is sold or forged is told, with the price, only for a place that may be named: the player is there, the save holds a mark that only the place itself sets
+  (MANA-79), a step done was done there, or a step they have come to names the place in its title, which Next shows at every level. That the story has led near it is not enough, so a
+  place no mark and no title tells of is named only while they are in it. And a keeper is told of only once they have come there: a title may name a place they have yet to get to. The one the story came to last is first, and a keeper is told of only while there and selling. Nothing is said
+  of what one will sell some day. What tells that they have come to a keeper is a mark of the story, and for nine places only another place sets it (README.md), so one who went by is told of them too, once the
+  place may be named.
+- **MANA-74** "Show on map" opens the keeper the story came to last of those who have the thing; for a weapon, a smith who can forge it further.
+- **MANA-75** The Map marks who sells, who forges, where one can sleep and the cannons, each only while there and at work. Somebody marked so has no second mark as a person. What is sold there, and for how much, can be read in the place, and from afar once the story has led there: that card names no place. The mark and the row in Items go by the same values of the
+  same mark; the one difference is a village that has shut behind them, which the row leaves out. The list is the cartridge's, both ways: everybody whose orders open a shop, a
+  forge or an inn, what each sells, and at which values of the story. Once one may read that, nothing named there is kept back while the keeper is there, and no ware is named for a keeper who is not.
+- **MANA-76** Two numbers in Items open a list: the Mana Seeds at rest and the chests opened. The number says as many as the list ticks.
+- **MANA-77** A chest in the list is named once the story has led to its place. One that shuts whether or not it was opened leaves the list.
+- **MANA-78** Every thing, piece, weapon and spell has the small picture the game's own ring has of it, built from the player's cartridge.
+- **MANA-79** A place counts as visited once the save holds a mark that only something on that place's own maps can set, though this device never saw them there. Nothing on any other map the game has sets it, but for four in no place of ours, each listed with why it tells nothing. A step that is over proves nothing by itself, for many are ticked from another place, nor does a place that lies on the way. Eighteen places have no such mark and count only once the device has seen them there.
+- **MANA-80** Who is said to save the game does: every inn and every cat but one. A step that says to save names an inn or a cat who does.
+
+## What is there, and what is missing
+
+Asked for on 2027-01-01 _(the maintainer: be granular in the record, a bare "yes" hides what is missing)_.
+
+- **MANA-81** The support record answers the full list. Each count in it says how many of how many, where the game's own number comes from, and what is missing by name: the first ten of more than 120. Bosses are
+  counted apart from the other enemies. What the pack and the cartridge can settle is held to them by a test; what only a running game shows says when it was looked at.
+
+## Between floors, the Manual and Chat
+
+Asked for on 2027-01-01, as the block after the Map's marks _(the lead: hints say the place and the one trick, never a guide's steps; Controls says only what was pressed)_.
+
+- **MANA-82** A way to another room opens the floor it comes out on, by the name on its mark, and a way to another place opens the floor there. Where only the running game knows where one leads, nothing is opened.
+- **MANA-83** The Manual has eight pages. What came before is told from the start, and the story so far one thing at a time, once the step it tells of is over. No page says a name before the story has told it, nor a place whose name can't be read yet; what is told from the start names no place.
+- **MANA-84** Who is who has everybody the story names and the three, each with the game's own drawing: Hero and his two friends from the start, the others once their name is told, as on the Map.
+- **MANA-85** Controls has the buttons on a picture of the pad: on foot, in the rings, in a shop, and in the air once they can fly. Only what was pressed in the emulator's core is there.
+- **MANA-86** On screen shows the game's screen, from a piece of the player's own map with the gauge and the figures drawn by us, and a number at each part of it.
+- **MANA-87** Every spell and the charged blow of every kind of weapon is told once they have it, with its MP, what it does and who gives it.
+- **MANA-88** Each step and each of the app's five pages has a small picture from the cartridge. None shows somebody the step doesn't speak of.
+- **MANA-89** Chat offers a question only where it fits: about what is sold, forged, met or soon lost where they are, in its own place and step where players get stuck, and about HP and MP once little is left. None says a name.
+- **MANA-90** Chat has a hint in three parts for each step, and answers with it while that step is next: a nudge that names no place, the place and the one trick, and what Next says. None says who or what is at the end of it.

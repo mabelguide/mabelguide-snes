@@ -1,7 +1,8 @@
 import { guard, type Condition, type MapLandmark } from '@mabelguide/sdk';
 import { givenBy } from './events.js';
 import type { Part } from './gazetteer.js';
-import { DWARF_ELDER, giftPin, ISLANDER, KAKKARA_KING } from './guide.js';
+import { DWARF_ELDER, GIFT_MARKS, giftPin, ISLANDER, KAKKARA_KING } from './guide.js';
+import { STANDS } from './keepers.js';
 import type { Maps, Thing } from './maps.js';
 import { atLeast, ORB_MARKS, SEED_MARKS, within } from './marks.js';
 import { WEAPONS } from './names.js';
@@ -102,9 +103,9 @@ const seed = ({ map }: Part, thing: Thing, mark: number): MapLandmark => ({
 });
 
 const GIFTS: readonly (Goal & { over: Condition; from?: Condition })[] = [
-    { ...ISLANDER, over: atLeast(0x29, 1) },
-    { ...KAKKARA_KING, over: atLeast(0x29, 2), from: atLeast(0x29, 1) },
-    { ...DWARF_ELDER, over: atLeast(0x5c, 1), from: atLeast(0x1e, 5) },
+    { ...ISLANDER, over: GIFT_MARKS.tail },
+    { ...KAKKARA_KING, over: GIFT_MARKS.belt, from: GIFT_MARKS.tail },
+    { ...DWARF_ELDER, over: GIFT_MARKS.mallet, from: atLeast(0x1e, 5) },
 ];
 
 function gifts({ map }: Part, thing: Thing): MapLandmark[] {
@@ -117,6 +118,32 @@ function gifts({ map }: Part, thing: Thing): MapLandmark[] {
         collectedBy: gift.over,
         ...(gift.from ? { hiddenWhen: { not: gift.from } } : {}),
     }));
+}
+
+const CATEGORY_OF = {
+    shop: { category: PIN_CATEGORIES.shops },
+    inn: { category: PIN_CATEGORIES.inns },
+    smith: { category: PIN_CATEGORIES.smiths },
+    cannon: { category: PIN_CATEGORIES.cannons },
+} as const;
+/** Who sells, forges or has a bed, and the cannons, while each is there and at work. */
+function stands({ map }: Part, things: readonly Thing[]): MapLandmark[] {
+    return STANDS.filter(stand => stand.map === map).map(
+        ({ id, what, event, label, context, isOpen, told }) => {
+            const thing = things.find(t => eventOf(t) === event);
+            guard(thing !== undefined, () => `nobody on map ${map} has event ${event}`);
+            return {
+                id,
+                label,
+                world: spotOf(thing),
+                kind: what === 'cannon' ? 'exit' : 'npc',
+                ...CATEGORY_OF[what],
+                context,
+                contextRevealWhen: told,
+                ...(isOpen ? { hiddenWhen: { not: isOpen } } : {}),
+            };
+        },
+    );
 }
 
 /** Where a step of the story is done: drawn for Next alone. */
@@ -148,5 +175,5 @@ export function thingPins(maps: Maps, part: Part): MapLandmark[] {
     });
     /* a seed is listed once for each way it looks */
     const once = pins.filter((pin, i) => pins.findIndex(p => p.id === pin.id) === i);
-    return [...once, ...goals(part, things)];
+    return [...once, ...stands(part, things), ...goals(part, things)];
 }

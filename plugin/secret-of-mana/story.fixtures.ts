@@ -1,6 +1,16 @@
 import type { GameState } from '@mabelguide/sdk';
 import { STORY_SET, storyBytes } from './marks.js';
+import { HEROES, SPELLS } from './names.js';
+import { PEOPLE } from './people.js';
 import { STEPS, type Step } from './steps.js';
+
+/** Names a page may say though the pack tells of them only once they are known: what says one waits as long itself, which
+ * `manual.test.ts` asks of every page at every moment. The girl and the sprite go by what they are. */
+export const TOLD_NAMES: readonly string[] = [
+    ...HEROES,
+    ...PEOPLE.flatMap(({ name }) => name ?? []),
+    ...SPELLS.map(({ label }) => label),
+];
 
 /* A state with only the story's marks in it. */
 

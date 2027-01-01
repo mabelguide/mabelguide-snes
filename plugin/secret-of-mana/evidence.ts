@@ -12,6 +12,8 @@ export const EVIDENCE_GROUPS = [
     'money',
     /* which kinds of weapon are found, how far each is forged, and who holds which */
     'weapons',
+    /* the bags: what they wear, and the things they carry with how many of each */
+    'carried',
     /* which spells the girl and the sprite have */
     'spells',
     /* the marks of the story: steps, seeds, chests, and how many orbs of each kind were found */

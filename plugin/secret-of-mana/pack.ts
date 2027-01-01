@@ -7,15 +7,22 @@ import {
     type PackViewContext,
     type StatusStripView,
 } from '@mabelguide/sdk';
+import { CHIPS } from './chips.js';
 import { FOES_FILE, FOES_REFERENCE } from './foes.js';
 import { GAME_ID } from './game-id.js';
 import { GUIDE } from './guide.js';
-import { COUNTERS, ITEMS, LAYOUTS } from './held.js';
+import { COUNTERS, ITEMS, LAYOUTS, LEVEL_PROGRESS } from './held.js';
+import { ITEM_GUIDE } from './item-guide.js';
+import { HAD_CONDITIONS } from './keepers.js';
+import { LISTS } from './lists.js';
+import { TAB_ICONS } from './looks.js';
+import { MANUAL, MANUAL_PAGES } from './manual.js';
 import { STORY_SET } from './marks.js';
-import { HEROES } from './names.js';
+import { HEROES, SPELLS } from './names.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS } from './places.js';
-import { heroCounter, spellSet } from './source.js';
+import { goodCounter, heroCounter, spellSet } from './source.js';
+import { ARMOR, GOODS, WEAPON_FORMS } from './things.js';
 
 const LOW = 0.25;
 
@@ -24,12 +31,16 @@ const catalogue: Catalogue = {
     counters: COUNTERS,
     flagSets: [spellSet(2), spellSet(3), STORY_SET],
     counterRow: [{ kind: 'count', counter: 'money' }],
+    levelProgress: LEVEL_PROGRESS,
+    itemGuide: [...ITEM_GUIDE],
     inventoryLayouts: LAYOUTS,
     ...GUIDE,
-    reference: [],
+    conditions: { ...GUIDE.conditions, ...HAD_CONDITIONS },
+    reference: [...MANUAL_PAGES],
+    manual: MANUAL,
     actorNotes: { file: FOES_FILE, reference: FOES_REFERENCE },
-    collectibles: [],
-    chips: [],
+    collectibles: [...LISTS],
+    chips: [...CHIPS],
     pinRules: [],
     pinCategories: CATEGORY_LIST,
 };
@@ -67,6 +78,48 @@ function statusStrip(
     };
 }
 
+/** "Hero: level 3; 40/60 HP; has the Rusty Sword in hand; wears Overalls" */
+function heroLines({ counters = {} }: GameState): string[] {
+    return HEROES.flatMap((name, i) => {
+        const of = (key: Parameters<typeof heroCounter>[1]): number | undefined =>
+            counters[heroCounter(i + 1, key)];
+        const [hp, maxHp, mp, maxMp, level] = [
+            of('hp'),
+            of('maxHp'),
+            of('mp'),
+            of('maxMp'),
+            of('level'),
+        ];
+        if (hp === undefined || maxHp === undefined) return [];
+        const weapon = WEAPON_FORMS.find(({ number }) => number === of('weapon'));
+        const worn = (['head', 'body', 'arms'] as const).flatMap(
+            key => ARMOR.get(of(key) ?? 0) ?? [],
+        );
+        const all = [
+            ...(level === undefined ? [] : [`level ${level}`]),
+            `${hp}/${maxHp} HP`,
+            ...(mp === undefined || maxMp === undefined || maxMp === 0
+                ? []
+                : [`${mp}/${maxMp} MP`]),
+            ...(weapon ? [`has the ${weapon.name} in hand`] : []),
+            ...(worn.length > 0 ? [`wears ${worn.join(', ')}`] : []),
+        ];
+        return [`${name}: ${all.join('; ')}`];
+    });
+}
+
+function carriedLines({ counters = {}, inventory = [] }: GameState): string[] {
+    const goods = GOODS.flatMap((name, good) => {
+        const many = counters[goodCounter(good)] ?? 0;
+        return many > 0 ? [many > 1 ? `${name} x${many}` : name] : [];
+    });
+    const spells = SPELLS.filter(({ id }) => inventory.includes(id)).map(({ label }) => label);
+    return [
+        ...(goods.length > 0 ? [`carries ${goods.join(', ')}`] : []),
+        ...(spells.length > 0 ? [`knows the spells ${[...new Set(spells)].join(', ')}`] : []),
+    ];
+}
+
 /** What the chat is told beside the items themselves. */
 function describe(
     state: GameState,
@@ -76,8 +129,9 @@ function describe(
     const { money } = state.counters ?? {};
     return [
         `at ${placeName(state.locationId, context)}`,
-        ...healthOf(state).map(({ name, hp, maxHp }) => `${name} ${hp}/${maxHp} HP`),
+        ...heroLines(state),
         ...(money === undefined ? [] : [`${money} GP`]),
+        ...carriedLines(state),
     ];
 }
 
@@ -86,7 +140,10 @@ export const pack: GamePack = {
     title: 'Secret of Mana',
     world: { unitsPerMeter: 16, northIsPositiveZ: true },
     /* deep forest under a great tree, and the gold of the title */
-    theme: themeFromSeeds({ base: '#12302c', accent: '#f2c14e', page: ['#a9cdb8', '#7fa893'] }),
+    theme: {
+        ...themeFromSeeds({ base: '#12302c', accent: '#f2c14e', page: ['#a9cdb8', '#7fa893'] }),
+        tabIcons: TAB_ICONS,
+    },
     catalogue,
     ui: { statusStrip },
     describeState: describe,

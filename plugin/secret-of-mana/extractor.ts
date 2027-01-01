@@ -4,8 +4,10 @@ import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { need } from '../console/need.js';
 import { foeNotes, FOES_ASSET } from './foes.js';
 import { GAZETTEER, WORLD } from './gazetteer.js';
+import { itemPictures } from './item-pictures.js';
 import { Maps } from './maps.js';
-import { foePictures, peoplePictures } from './pictures.js';
+import { onScreenPicture } from './on-screen-picture.js';
+import { foePictures, lookPictures, peoplePictures } from './pictures.js';
 import { placeOutputs, worldOutputs, type Read } from './place-map.js';
 import { entriesOf } from './way-back.js';
 import { walkedLayers } from './ways.js';
@@ -14,6 +16,9 @@ import { walkedLayers } from './ways.js';
 
 const FOE_PICTURES = 'enemy-pictures';
 const PEOPLE_PICTURES = 'people-pictures';
+const ITEM_PICTURES = 'item-pictures';
+const LOOKS = 'looks';
+const SCREEN_PICTURE = 'screen-picture';
 
 /* what the cartridge calls itself, its checksum, and which pressing it is */
 const TITLE = 'Secret of MANA';
@@ -54,6 +59,9 @@ export function secretOfManaExtractor(): AssetExtractor {
                     { id: FOES_ASSET, label: 'Enemies' },
                     { id: FOE_PICTURES, label: 'Pictures of the enemies' },
                     { id: PEOPLE_PICTURES, label: 'Pictures of the people' },
+                    { id: ITEM_PICTURES, label: 'Pictures of the things in Items' },
+                    { id: LOOKS, label: 'Pictures for the steps and the people of Ref' },
+                    { id: SCREEN_PICTURE, label: 'The game’s screen, for Ref' },
                 ],
                 notes: [],
             };
@@ -68,6 +76,9 @@ export function secretOfManaExtractor(): AssetExtractor {
                 return [{ kind: 'notes', id: FOES_ASSET, json: JSON.stringify(foeNotes(rom)) }];
             if (id === FOE_PICTURES) return foePictures(rom);
             if (id === PEOPLE_PICTURES) return peoplePictures(rom);
+            if (id === ITEM_PICTURES) return itemPictures(rom);
+            if (id === LOOKS) return lookPictures(rom);
+            if (id === SCREEN_PICTURE) return [onScreenPicture(read.maps)];
             const place = GAZETTEER.find(p => p.id === id);
             return placeOutputs(read, need(place, `no part called ${id}`));
         },

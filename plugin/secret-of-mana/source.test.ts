@@ -20,15 +20,17 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
+/** The spells among the things Items may show. */
+const spellItems = pack.catalogue.items.filter(({ id }) => id.startsWith('spell'));
 const stateOf = (game: FakeGame): GameState => need(game.look(), 'no state');
 
 describe('a sample', () => {
     it('MANA-20: is nothing at all when any of it cannot be read', () => {
         const whole = new FakeGame();
         stateOf(whole);
-        /* the clock; the screen, the moment, the heroes and who is near, the list of the map, names, weapons, marks, money; the clock again */
+        /* the clock; the screen, the moment, the heroes and who is near, the list of the map, names, bags, weapons, marks, money; the clock again */
         expect(whole.reads).toEqual([
-            0xf4, 0x29, 0xd4, 0xe000, 0xc800, 0xcc00, 0xcc54, 0xcf00, 0xcc6a, 0xf4,
+            0xf4, 0x29, 0xd4, 0xe000, 0xc800, 0xcc00, 0xcc24, 0xcc54, 0xcf00, 0xcc6a, 0xf4,
         ]);
         for (const failing of whole.reads.slice(1).keys()) {
             const game = new FakeGame();
@@ -53,7 +55,9 @@ describe('a sample', () => {
     it('MANA-21: says nothing of what no run has proved', () => {
         expect(new FakeGame(new Set()).look()).toBeNull();
         const only = (
-            ...groups: ('position' | 'party' | 'money' | 'weapons' | 'spells' | 'story')[]
+            ...groups: (
+                'position' | 'party' | 'money' | 'weapons' | 'carried' | 'spells' | 'story'
+            )[]
         ) => {
             const game = new FakeGame(new Set(['place', ...groups]));
             game.weapon(1, 0, 1);
@@ -69,12 +73,19 @@ describe('a sample', () => {
         ]);
         expect(only('position').position).not.toBeNull();
         expect(only('money').counters).toEqual({ money: 0 });
-        expect(only('weapons').counters).toEqual({ hero1_weapon: 1, weapon1: 1 });
-        expect(Object.keys(only('party').counters ?? {})).toHaveLength(5);
+        expect(only('weapons')).toMatchObject({
+            counters: { hero1_weapon: 9 },
+            equipped: 'weapon-9',
+            inventory: ['weapon-9'],
+        });
+        expect(only('money').inventory).toBeUndefined();
+        expect(Object.keys(only('party').counters ?? {})).toHaveLength(8);
+        expect(only('carried')).toMatchObject({ counters: { carried0: 0 }, inventory: [] });
+        expect(only('carried').equipped).toBeUndefined();
         expect(Object.keys(only('spells').flagSets ?? {})).toEqual(['spells2', 'spells3']);
         const story = only('story');
         expect([story.counters, Object.keys(story.flagSets ?? {})]).toEqual([
-            { orbs1: 2 },
+            { orbs1: 2, seedsAtRest: 0, chestsOpened: 0 },
             ['story'],
         ]);
     });
@@ -100,6 +111,7 @@ describe('a sample', () => {
             'Spells',
             'Every weapon but the sword',
             'How far a weapon is forged',
+            'Things carried, and anything worn but the first clothes',
             'The Girl and the Sprite',
             'A level above 1',
             'Weapon orbs but the sword’s first',
@@ -221,7 +233,7 @@ describe('what they have', () => {
     const three = (): FakeGame => {
         const game = new FakeGame();
         game.join(1, { level: 12, hp: 87, maxHp: 304, weapon: 1 });
-        game.join(2, { level: 11, hp: 300, maxHp: 301, mp: 9, maxMp: 20, weapon: 5 });
+        game.join(2, { level: 11, hp: 300, maxHp: 301, mp: 9, maxMp: 20, weapon: 5, forged: 3 });
         game.join(3, { level: 10, hp: 0, maxHp: 290, mp: 3, maxMp: 30, weapon: 6 });
         game.weapon(1, 0, 1);
         game.weapon(5, 3, 4, 2);
@@ -231,28 +243,28 @@ describe('what they have', () => {
     it('MANA-30: level, HP and MP are of whoever is there, and gold is the party’s', () => {
         const game = three();
         game.money(0x012345);
-        expect(stateOf(game).counters).toEqual({
+        expect(stateOf(game).counters).toMatchObject({
             money: 0x012345,
             hero1_level: 12,
             hero1_hp: 87,
             hero1_maxHp: 304,
             hero1_mp: 0,
             hero1_maxMp: 0,
-            hero1_weapon: 1,
+            hero1_weapon: 9,
             hero2_level: 11,
             hero2_hp: 300,
             hero2_maxHp: 301,
             hero2_mp: 9,
             hero2_maxMp: 20,
-            hero2_weapon: 5,
+            hero2_weapon: 48,
             hero3_level: 10,
             hero3_hp: 0,
             hero3_maxHp: 290,
             hero3_mp: 3,
             hero3_maxMp: 30,
-            weapon1: 1,
-            weapon5: 4,
         });
+        /* the sprite holds a kind that isn’t found */
+        expect(stateOf(game).counters).not.toHaveProperty('hero3_weapon');
         game.leave(2);
         const left = Object.keys(stateOf(game).counters ?? {});
         expect(left.filter(key => key.startsWith('hero2'))).toEqual([]);
@@ -275,14 +287,26 @@ describe('what they have', () => {
 
     it('MANA-31: a weapon is told of once it is found: the sword is in the pack from the start', () => {
         const game = new FakeGame();
+        const weapons = () => {
+            const { inventory = [], counters, equipped } = stateOf(game);
+            return [
+                inventory.filter(id => id.startsWith('weapon')),
+                counters?.hero1_weapon,
+                equipped,
+            ];
+        };
         game.weapon(1, 0, 0);
         game.weapon(2, 0, 0);
-        expect(Object.keys(stateOf(game).counters ?? {}).filter(k => /weapon/.test(k))).toEqual([]);
+        expect(weapons()).toEqual([[], undefined, undefined]);
         game.weapon(1, 0, 1);
-        expect(stateOf(game).counters).toMatchObject({ hero1_weapon: 1, weapon1: 1 });
-        /* the most there is: forged eight times */
+        expect(weapons()).toEqual([['weapon-9'], 9, 'weapon-9']);
+        /* the most there is: forged eight times. It takes the place of the one before it */
         game.weapon(1, 8, 8);
-        expect(stateOf(game).counters).toMatchObject({ weapon1: 9 });
+        game.join(1, { level: 3, hp: 40, maxHp: 60, weapon: 1, forged: 8 });
+        expect(weapons()).toEqual([['weapon-17'], 17, 'weapon-17']);
+        /* and what is none is left out: some scenes have 0xf1 there */
+        game.ram[0xe1e3] = 0xf1;
+        expect(weapons()).toEqual([['weapon-17'], undefined, undefined]);
     });
 
     it('MANA-54: how many orbs of a kind were found is told from the first on', () => {
@@ -318,7 +342,7 @@ describe('what they have', () => {
         const game = three();
         const known = () => {
             const state = stateOf(game);
-            return pack.catalogue.items
+            return spellItems
                 .filter(item => evaluate(need(item.revealWhen, 'no gate'), state) === 'met')
                 .map(({ label, category }) => `${category ?? ''}: ${label}`);
         };
@@ -326,7 +350,11 @@ describe('what they have', () => {
         /* her three are the bits from 3 on; the fifth spirit's first two come before its last */
         game.join(2, { spells: [0x20, 0, 0, 0, 0, 0x18, 0, 0] });
         expect(known()).toEqual(['Gnome: Defender', 'Dryad: Revivifier', 'Dryad: Wall']);
-        expect(stateOf(game).inventory).toEqual(['spell-2-0-2', 'spell-2-5-0', 'spell-2-5-1']);
+        expect(stateOf(game).inventory?.filter(id => id.startsWith('spell'))).toEqual([
+            'spell-2-0-2',
+            'spell-2-5-0',
+            'spell-2-5-1',
+        ]);
         game.join(3, { spells: [0x01, 0, 0, 0, 0, 0, 0x04, 0] });
         expect(known().slice(3)).toEqual(['Gnome: Earth Slide', 'Shade: Dispel Magic']);
         /* whoever isn't there has none, rather than "not known" */
@@ -359,8 +387,8 @@ describe('the pack', () => {
         expect(strip()).toMatchObject({ label: 'Maps not built yet' });
         expect(pack.describeState?.(stateOf(game))).toEqual([
             'at Maps not built yet',
-            'Hero 40/60 HP',
-            'Girl 11/45 HP',
+            'Hero: level 3; 40/60 HP',
+            'Girl: level 1; 11/45 HP',
             '0 GP',
         ]);
     });
@@ -371,13 +399,17 @@ describe('the pack', () => {
 
     it('MANA-32: has the game’s 42 spells, three for each spirit and who has it', () => {
         expect(SPIRITS).toHaveLength(8);
-        expect(pack.catalogue.items).toHaveLength(42);
-        expect(new Set(pack.catalogue.items.map(({ id }) => id)).size).toBe(42);
+        expect(spellItems).toHaveLength(42);
+        expect(new Set(pack.catalogue.items.map(({ id }) => id)).size).toBe(42 + 11 + 72 + 60);
     });
 });
 
 it('MANA-21: everything a row, a pin or a step asks is something the reader sends', () => {
-    const state = stateOf(new FakeGame());
+    /* with all three there: nobody has any HP before they have come along */
+    const game = new FakeGame();
+    game.join(2, { hp: 30, maxHp: 30 });
+    game.join(3, { hp: 30, maxHp: 30 });
+    const state = stateOf(game);
     /* a mark of the story that isn't sent is refused where it is asked (marks.ts), on the maps too */
     expect(unreadConditions(pack.catalogue, state, { places: {}, sharedLayers: [] })).toEqual([]);
     expect(pack.catalogue.flagSets.filter(set => !(set in (state.flagSets ?? {})))).toEqual([]);

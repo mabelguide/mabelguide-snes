@@ -1,11 +1,12 @@
-import { ActorNotesFileSchema, type GameState } from '@mabelguide/sdk';
+import { ActorNotesFileSchema, findPinPicture, type GameState } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
-import { foeKey, personKey, pictureId } from './actor-keys.js';
+import { foeKey, personKey } from './actor-keys.js';
 import { COLOURS, fileOf, madeUpCartridge, SOMEBODY } from './cartridge.fixtures.js';
 import { secretOfManaExtractor } from './extractor.js';
 import { FOE_NAMES } from './foe-names.js';
 import { DOUBLES, FIRST_BOSS, FIRST_HERO } from './foe-places.js';
+import { pack } from './pack.js';
 import { PEOPLE, personName } from './people.js';
 import { FakeGame } from './running.fixtures.js';
 
@@ -130,6 +131,16 @@ describe('who is near', () => {
         ]);
     });
 
+    it('MANA-75: who sells is marked as the shop, and as a person only while they don’t', () => {
+        const game = new FakeGame();
+        game.goTo(257, 100, 100);
+        game.near(0, { kind: 207, event: 768 });
+        game.near(1, { kind: 207, event: 220 });
+        expect(stateOf(game).npcs).toHaveLength(1);
+        game.mark(0x10, 5);
+        expect(stateOf(game).npcs).toHaveLength(2);
+    });
+
     it('MANA-62: a thing that stands about is nobody', () => {
         const game = new FakeGame();
         for (const [i, kind] of [212, 223, 235].entries()) game.near(i, { kind });
@@ -232,22 +243,17 @@ describe('what the cartridge says of them', () => {
                 place: ['below-the-falls', 'potos-field', 'pandora-field', 'dwarf-village'],
                 weak: ['water'],
             },
-            picture: 'foe-0-card',
+            picture: 'foe-0',
         });
         /* no words of ours for a person: only the picture */
-        expect(actors[personKey(154)]).toEqual({ picture: 'person-154-card' });
+        expect(actors[personKey(154)]).toEqual({ picture: 'person-154' });
     });
 
     it('MANA-65: a picture is put together from its squares, the front one over the one behind', () => {
         const [foe] = built('enemy-pictures');
         const [person] = built('people-pictures');
         if (foe?.kind !== 'image' || person?.kind !== 'image') throw new Error('no picture');
-        expect([foe.id, foe.purpose, foe.width, foe.height]).toEqual([
-            'foe-0-card',
-            'actor',
-            24,
-            16,
-        ]);
+        expect([foe.id, foe.purpose, foe.width, foe.height]).toEqual(['foe-0', 'actor', 24, 16]);
         const row = ({ width, pixels }: { width: number; pixels: Uint8Array }): string =>
             Array.from({ length: width }, (_, x) => {
                 const [r, g, , a] = pixels.slice(x * 4, x * 4 + 4);
@@ -258,8 +264,46 @@ describe('what the cartridge says of them', () => {
         expect(row(person)).toBe(`GGGG....${'R'.repeat(16)}`);
     });
 
-    it('MANA-66: no picture is a mark on the Map while the switch is off', () => {
-        expect(pictureId('foe-0')).toBe('foe-0-card');
-        expect(pictureId('foe-0', true)).toBe('foe-0');
+    describe('MANA-66: a mark on the Map', () => {
+        const outputs = [...built('enemy-pictures'), ...built('people-pictures')];
+        const ids = new Set(outputs.flatMap(o => (o.kind === 'image' ? [o.id] : [])));
+        const [notes] = built('enemies');
+        if (notes?.kind !== 'notes') throw new Error('no notes');
+        const { actors } = ActorNotesFileSchema.parse(JSON.parse(notes.json));
+        const art = { actors: ids, icons: new Set<string>(), actorNotes: actors };
+        const drawn = (actor: { label: string; notes?: string | undefined }, kind: string) =>
+            findPinPicture({ id: 'near', kind, ...actor }, art, {
+                pinRules: pack.catalogue.pinRules,
+                locationId: 'below-the-falls',
+            })?.id;
+
+        it('of an enemy or of somebody who stands about is their own picture', () => {
+            const game = new FakeGame();
+            game.near(0, { kind: RABITE });
+            game.near(1, { kind: 154 });
+            const { enemies, npcs } = stateOf(game);
+            expect((enemies ?? []).map(foe => drawn(foe, 'enemy'))).toEqual(['foe-0']);
+            expect((npcs ?? []).map(one => drawn(one, 'npc'))).toEqual(['person-154']);
+        });
+
+        it('stays plain for the other two heroes, whose picture is on the card', () => {
+            const game = new FakeGame();
+            game.join(2, {});
+            game.join(3, {});
+            const others = need(stateOf(game).npcs, 'nobody');
+            expect(others).toHaveLength(2);
+            for (const hero of others) {
+                expect(drawn(hero, 'npc')).toBeUndefined();
+                const { picture } = need(actors[need(hero.notes, 'no notes')], hero.label);
+                expect(picture).toBe(`${hero.notes}-card`);
+            }
+        });
+
+        it('stays plain for one the cartridge has no picture of', () => {
+            const game = new FakeGame();
+            game.near(0, { kind: need(DOUBLES[0], 'no double'), left: 1, full: 500 });
+            const [double] = need(stateOf(game).enemies, 'nobody');
+            expect(drawn(need(double, 'nobody'), 'enemy')).toBeUndefined();
+        });
     });
 });

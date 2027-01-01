@@ -21,7 +21,14 @@ export interface FakeHero {
     maxHp?: number;
     mp?: number;
     maxMp?: number;
+    /** its kind, and how often it was forged */
     weapon?: number;
+    forged?: number;
+    /** the pieces on head, body and arms */
+    worn?: readonly [number, number, number];
+    /** what the next level begins at, and how much there is */
+    next?: number;
+    experience?: number;
     spells?: readonly number[];
 }
 
@@ -48,7 +55,9 @@ export class FakeGame {
     constructor(tracked: ReadonlySet<EvidenceGroup> = ALL_GROUPS) {
         this.ram[0x29] = 9;
         this.bright(15);
-        this.ram.fill(0xff, 0xcc54, 0xcc5c);
+        this.ram.fill(0xff, 0xcc24, 0xcc5c);
+        /* each row of what is worn has a byte behind it that ends it */
+        for (const end of [0xcc2f, 0xcc3b, 0xcc47]) this.ram[end] = 0xfe;
         this.join(1, { level: 3, hp: 40, maxHp: 60 });
         this.goTo(128, 500, 440);
         this.session = sourceFor(tracked).createSession(this.memory);
@@ -103,6 +112,10 @@ export class FakeGame {
         this.ram[at + 0x186] = has.mp ?? 0;
         this.ram[at + 0x187] = has.maxMp ?? 0;
         this.ram.set(has.spells ?? [0, 0, 0, 0, 0, 0, 0, 0], at + 0x1c8);
+        this.long(at + 0x17d, has.next ?? 16);
+        this.long(at + 0x18d, has.experience ?? 0);
+        this.ram.set(has.worn ?? [0, 0, 0], at + 0x1e0);
+        this.ram[at + 0x1e3] = (has.weapon ?? 1) * 9 + (has.forged ?? 0);
         this.ram[at + 0x1e4] = has.weapon ?? 1;
     }
     /** somebody near, in one of the nine records behind the heroes' */
@@ -133,7 +146,18 @@ export class FakeGame {
         this.ram[HEROES + (who - 1) * HERO_BYTES] = 0x80;
     }
     money(amount: number): void {
-        this.ram.set([amount & 0xff, (amount >> 8) & 0xff, amount >> 16], 0xcc6a);
+        this.long(0xcc6a, amount);
+    }
+    long(offset: number, value: number): void {
+        this.ram.set([value & 0xff, (value >> 8) & 0xff, value >> 16], offset);
+    }
+    /** a place of the bag of things: which, and how many */
+    carry(place: number, good: number, many: number): void {
+        this.ram[0xcc48 + place] = (many << 5) | good;
+    }
+    /** a place in the row of what is worn on the head (0), the body or the arms; whoever has it on, or nobody */
+    own(row: number, place: number, piece: number, by = 0): void {
+        this.ram[0xcc24 + row * 12 + place] = (by << 6) | piece;
     }
     /** what the save remembers: the high half of the byte is something else's */
     mark(number: number, value: number): void {

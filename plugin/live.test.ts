@@ -18,6 +18,7 @@ import { TOLD_NAMES as FANTASY_NAMES } from './final-fantasy-vi/story.fixtures.j
 import { FakeGame as FakeMarioRpg } from './super-mario-rpg/running.fixtures.js';
 import { TOLD_NAMES as MARIO_RPG_NAMES } from './super-mario-rpg/story.fixtures.js';
 import { FakeGame as FakeMana } from './secret-of-mana/running.fixtures.js';
+import { TOLD_NAMES as MANA_NAMES } from './secret-of-mana/story.fixtures.js';
 import { FakeGame as FakeMetroid } from './super-metroid/running.fixtures.js';
 
 /** Names a page may say though the pack gates a thing of that name, by game. */
@@ -29,6 +30,7 @@ const TOLD_NAMES: Record<string, readonly string[]> = {
     'final-fantasy-vi': FANTASY_NAMES,
     earthbound: EARTHBOUND_NAMES,
     'super-mario-rpg': MARIO_RPG_NAMES,
+    'secret-of-mana': MANA_NAMES,
 };
 
 /*

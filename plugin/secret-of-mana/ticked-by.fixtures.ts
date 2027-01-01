@@ -5,8 +5,8 @@ import {
     type Condition,
 } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
-import { ROM } from './addresses.js';
-import { GAZETTEER } from './gazetteer.js';
+import { MAPS, ROM } from './addresses.js';
+import { GAZETTEER, partOf } from './gazetteer.js';
 import type { Maps } from './maps.js';
 import { MARKS } from './marks.js';
 import { pack } from './pack.js';
@@ -29,6 +29,24 @@ const ALL = Array.from({ length: VALUES }, (_, i) => i);
 const ENDLESS = 298;
 /* the list of what stands on this one belongs to no map */
 const NO_LIST = 243;
+/* no door leads to the last one, and its list runs on into whatever is behind the table */
+const NO_MAP = 511;
+/**
+ * Maps in no place of ours that can tick something all the same, and why that says nothing of where they have been.
+ * Any other such map fails the tests.
+ */
+export const PASSED_BY: ReadonlyMap<number, string> = new Map([
+    [8, 'the opening before the first map: nobody walks on it, and it goes on below the falls'],
+    [15, 'no way, door or event leads to it'],
+    [253, 'the last fight: its end shows old scenes again, and the game saves nothing of it'],
+    [488, 'a fight that only the fortress itself goes on to'],
+]);
+/** Every other map the cartridge has a list for, in a place of ours or in none. */
+export const WALKED: readonly number[] = Array.from({ length: MAPS }, (_, map) => map).filter(
+    map => map !== NO_LIST && map !== NO_MAP && !PASSED_BY.has(map),
+);
+/* asked of no mark in particular: then each goes either way */
+const NO_MARK = -1;
 const END = 0x00;
 const BACK = 0x02;
 const UP = 0x29;
@@ -36,11 +54,12 @@ const DOWN = 0x2a;
 const LONG_ONE = 0x2d;
 const SET = 0x30;
 const IF = 0x42;
+/* a question: behind it an event for no answer, which moves nothing, one for each answer, and the end */
 const ASK = 0x5b;
-/* whether the next order is done hangs on these too: what one holds, has given, or answers */
-const MAYBE = new Set([0x38, 0x3b, 0x3c, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e, ASK]);
-/* as many orders as a question has answers may go either way */
 const MOST_ANSWERS = 4;
+const GO_ON = 0x10;
+/* whether the next order is done hangs on these too: what one holds or has given */
+const MAYBE = new Set([0x38, 0x3b, 0x3c, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e]);
 const LENGTHS = new Map([
     ...[0x30, 0x31, 0x32, 0x33, 0x34, 0x36, 0x37, 0x42, 0x43, ASK].map(o => [o, 3] as const),
     ...[0x38, 0x3b, 0x3c, 0x54, 0x55, 0x56, 0x57, 0x59, 0x5a, 0x5c].map(o => [o, 2] as const),
@@ -103,11 +122,20 @@ interface At {
     readonly back: readonly { event: number; at: number }[];
 }
 
+interface Order {
+    readonly event: number;
+    readonly order: number;
+    readonly one: number;
+    /** the mark before it and after */
+    readonly before: number;
+    readonly value: number;
+}
+
 export class Events {
     private readonly known = new Map<string, number[]>();
     constructor(private readonly maps: Maps) {}
 
-    private startOf(event: number): number {
+    startOf(event: number): number {
         const table = ROM.eventStarts[event < EVENTS_A_BANK ? 0 : 1];
         return (table & 0xff0000) | this.maps.rom.word(table + (event % EVENTS_A_BANK) * 2);
     }
@@ -121,12 +149,15 @@ export class Events {
         return LENGTHS.get(order) ?? (order < SET ? 2 : 1);
     }
 
-    /** The events whose orders take the mark to where it is done, once `event` is set off. */
-    private movedBy(event: number, { mark, done }: Tick, from: number): number[] {
-        const key = [event, mark, from, ...done].join();
-        const known = this.known.get(key);
-        if (known) return known;
-        const found = new Set<number>();
+    /**
+     * Goes every way an event can go with the mark at a value, and shows each order to `see`, with what it
+     * makes of the mark if it changes it. The way ends where `see` says so.
+     */
+    private follow(
+        event: number,
+        { mark, from }: { mark: number; from: number },
+        see: (order: Order) => boolean,
+    ): void {
         const seen = new Set<string>();
         const begin = (number: number) => ({ event: number, at: this.startOf(number) });
         const left: At[] = [{ ...begin(event), value: from, maybe: 0, back: [] }];
@@ -146,13 +177,20 @@ export class Events {
                 maybe: Math.max(0, now.maybe - 1),
             };
             if (now.maybe > 0) left.push(next);
+            const moves = one === mark && (order === UP || order === DOWN || order === SET);
+            const value = !moves
+                ? now.value
+                : order === SET
+                  ? two & 15
+                  : Math.min(MOST, Math.max(0, now.value + (order === UP ? 1 : -1)));
+            if (see({ event: now.event, order, one, before: now.value, value })) continue;
             const goesBack = (): void => {
                 const [last] = now.back.slice(-1);
                 if (last) left.push({ ...next, ...last, maybe: 0, back: now.back.slice(0, -1) });
             };
             const toward = begin(((order & 7) << 8) | one);
             if (order === END || order === BACK) goesBack();
-            else if ((order & 0xf8) === 0x10) left.push({ ...next, ...toward, maybe: 0 });
+            else if ((order & 0xf8) === GO_ON) left.push({ ...next, ...toward, maybe: 0 });
             else if ((order & 0xf8) === 0x20) {
                 const isRound = now.back.some(b => b.event === toward.event);
                 if (isRound || now.back.length > 8) left.push(next);
@@ -168,20 +206,43 @@ export class Events {
                 const after = { ...next, at: next.at + this.lengthAt(next.at) };
                 if (one !== mark || holds) left.push(next);
                 if (one !== mark || !holds) left.push(after);
-            } else if (one === mark && (order === UP || order === DOWN || order === SET)) {
-                const value =
-                    order === SET
-                        ? two & 15
-                        : Math.min(MOST, Math.max(0, now.value + (order === UP ? 1 : -1)));
-                if (!done.has(now.value) && done.has(value)) found.add(now.event);
-                else left.push({ ...next, value });
-            } else if (MAYBE.has(order))
-                left.push({ ...next, maybe: order === ASK ? MOST_ANSWERS : 1 });
-            else left.push(next);
+            } else if (order === ASK) {
+                let answer = next.at;
+                for (let i = 0; i < MOST_ANSWERS && (rom.byte(answer) & 0xf8) === GO_ON; i++) {
+                    left.push({ ...next, at: answer, maybe: 0 });
+                    answer += this.lengthAt(answer);
+                }
+                left.push({ ...next, at: answer });
+            } else if (MAYBE.has(order)) left.push({ ...next, maybe: 1 });
+            else left.push({ ...next, value });
         }
+    }
+
+    /** The events whose orders take the mark to where it is done, once `event` is set off. */
+    private movedBy(event: number, { mark, done }: Tick, from: number): number[] {
+        const key = [event, mark, from, ...done].join();
+        const known = this.known.get(key);
+        if (known) return known;
+        const found = new Set<number>();
+        this.follow(event, { mark, from }, ({ event: by, before, value }) => {
+            if (done.has(before) || !done.has(value)) return false;
+            found.add(by);
+            return true;
+        });
         const events = [...found].sort((a, b) => a - b);
         this.known.set(key, events);
         return events;
+    }
+
+    /** What comes with the first of this order on each way the event can go: none if it never comes. */
+    firstOf(wanted: number, event: number, mark: number, from: number): number[] {
+        const found = new Set<number>();
+        this.follow(event, { mark, from }, ({ order, one }) => {
+            if (order !== wanted) return false;
+            found.add(one);
+            return true;
+        });
+        return [...found].sort((a, b) => a - b);
     }
 
     /** What a map sets off, and from which values of a mark it can. */
@@ -207,14 +268,40 @@ export class Events {
     }
 
     /** Every event that can tick it: by number, and with how where a map sets it off by itself. */
-    thatTick(condition: Condition): string[] {
+    thatTick(condition: Condition, on: Iterable<number> = WALKED): string[] {
         const found = new Set<string>();
         for (const tick of ticksOf(condition))
-            for (const { map } of PARTS)
+            for (const map of on)
                 for (const { how, event, from } of this.setOffBy(map, tick.mark))
                     for (const value of from.filter(v => !tick.done.has(v)))
                         for (const by of this.movedBy(event, tick, value))
                             found.add(`${by.toString(16)}${how === 'thing' ? '' : ` ${how}`}`);
         return [...found].sort();
+    }
+
+    /** What a map sets off that can go on to this event, the marks being as they may. */
+    comesTo(map: number, wanted: number): number[] {
+        const isLed = (event: number): boolean => {
+            let found = false;
+            this.follow(event, { mark: NO_MARK, from: 0 }, ({ event: by }) => {
+                found ||= by === wanted;
+                return found;
+            });
+            return found;
+        };
+        return [...new Set(this.setOffBy(map, NO_MARK).map(({ event }) => event))].filter(isLed);
+    }
+
+    /** The places on whose maps something can tick it, and by number each map in no place where something can. */
+    placesThatTick(condition: Condition): string[] {
+        const ticks = ticksOf(condition);
+        const isTicked = (map: number): boolean =>
+            ticks.some(tick =>
+                this.setOffBy(map, tick.mark).some(({ event, from }) =>
+                    from.some(v => !tick.done.has(v) && this.movedBy(event, tick, v).length > 0),
+                ),
+            );
+        const found = WALKED.filter(isTicked).map(map => partOf(map)?.place ?? `map ${map}`);
+        return [...new Set(found)].sort();
     }
 }
