@@ -152,6 +152,7 @@ export interface StandPin extends Stand {
     /** once they are in the place or the story has led them there: what it sells can be read then */
     readonly told: Condition;
 }
+const pinId = (what: StandPin['what'], { map, event }: Stand): string => `${what}-${map}-${event}`;
 const pinned = (what: StandPin['what'], stand: Stand): Omit<StandPin, 'label' | 'context'> => {
     const isOpen = openOf(stand);
     const { map, event } = stand;
@@ -162,7 +163,7 @@ const pinned = (what: StandPin['what'], stand: Stand): Omit<StandPin, 'label' | 
         what,
         map,
         event,
-        id: `${what}-${map}-${event}`,
+        id: pinId(what, stand),
         told: hasBeen(place, since ?? null),
         ...(isOpen ? { isOpen } : {}),
     };
@@ -223,24 +224,32 @@ export interface Had {
     readonly when: Condition;
     readonly pin: { readonly pinId: string; readonly locationId: string };
 }
-function hadAt(
-    what: StandPin['what'],
-    stand: Stand & Pick<Keeper, 'since' | 'shut'>,
-    says: string,
-): Had {
+const hadName = (what: StandPin['what'], { map, event }: Stand): string =>
+    `had-${what}-${map}-${event}`;
+function hadWhen(stand: Keeper | Smith): Condition {
     const { place } = need(partOf(stand.map), `map ${stand.map} is in no place`);
     const isOpen = openOf(stand);
+    return both([
+        /* a title may name a place they have yet to get to */
+        mayName(place),
+        hasBeen(place, stand.since),
+        ...(isOpen ? [isOpen] : []),
+        ...('shut' in stand && stand.shut ? [{ not: stand.shut }] : []),
+    ]);
+}
+/** When each who sells or forges is told of from afar, by name: many things ask the same, and a copy in each made
+ * the pack three times as long to load. */
+export const HAD_CONDITIONS: Readonly<Record<string, Condition>> = Object.fromEntries([
+    ...KEEPERS.map(keeper => [hadName('shop', keeper), hadWhen(keeper)] as const),
+    ...SMITHS.map(smith => [hadName('smith', smith), hadWhen(smith)] as const),
+]);
+function hadAt(what: 'shop' | 'smith', stand: Keeper | Smith, says: string): Had {
+    const { place } = need(partOf(stand.map), `map ${stand.map} is in no place`);
     return {
         place: placeName(place) ?? place,
         says,
-        when: both([
-            /* a title may name a place they have yet to get to */
-            mayName(place),
-            hasBeen(place, stand.since),
-            ...(isOpen ? [isOpen] : []),
-            ...(stand.shut ? [{ not: stand.shut }] : []),
-        ]),
-        pin: { pinId: pinned(what, stand).id, locationId: place },
+        when: { ref: hadName(what, stand) },
+        pin: { pinId: pinId(what, stand), locationId: place },
     };
 }
 

@@ -12,6 +12,7 @@ import { GAME_ID } from './game-id.js';
 import { GUIDE } from './guide.js';
 import { COUNTERS, ITEMS, LAYOUTS, LEVEL_PROGRESS } from './held.js';
 import { ITEM_GUIDE } from './item-guide.js';
+import { HAD_CONDITIONS } from './keepers.js';
 import { LISTS } from './lists.js';
 import { STORY_SET } from './marks.js';
 import { HEROES, SPELLS } from './names.js';
@@ -31,6 +32,7 @@ const catalogue: Catalogue = {
     itemGuide: [...ITEM_GUIDE],
     inventoryLayouts: LAYOUTS,
     ...GUIDE,
+    conditions: { ...GUIDE.conditions, ...HAD_CONDITIONS },
     reference: [],
     actorNotes: { file: FOES_FILE, reference: FOES_REFERENCE },
     collectibles: [...LISTS],

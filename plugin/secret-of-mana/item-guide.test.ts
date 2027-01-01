@@ -487,3 +487,14 @@ it('MANA-73: each keeper is told of from afar at some point of the story, but wh
         'mountain-road',
     ]);
 });
+
+/* a copy of it in each of 185 things made the whole plugin twice as slow to load, near what the app allows */
+it('says once when a keeper is told of, however many things they have', () => {
+    const asked = (pack.catalogue.itemGuide ?? []).flatMap(({ rows = [], pins = [] }) => [
+        ...rows.map(row => row.revealWhen),
+        ...pins.map(pin => pin.when),
+    ]);
+    expect(asked.length).toBeGreaterThan(0);
+    for (const when of asked) expect(JSON.stringify(when).length).toBeLessThan(200);
+    expect(JSON.stringify(pack.catalogue).length).toBeLessThan(500_000);
+});
