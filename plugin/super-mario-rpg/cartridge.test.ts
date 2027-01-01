@@ -249,7 +249,12 @@ describe.runIf(ROM)('the real cartridge', () => {
             const forest = eventsIn(rom, roomsOf('forest-maze'));
             expect(setters(rom, '706E.4').map(event => forest.has(event))).toEqual([true, true]);
             const own = eventsIn(rom, roomsOf('pipe-vault'));
-            expect(setters(rom, VAULT_PASSED).map(event => own.has(event))).toEqual([true]);
+            const passed = setters(rom, VAULT_PASSED);
+            expect(passed.map(event => own.has(event))).toEqual([true]);
+            /* and the event that sets it takes him to the isle, whatever the story says */
+            const isle = roomsOf('yoster-isle');
+            for (const isSet of [true, false])
+                expect(passed.flatMap(event => runOf(rom, event, () => isSet).rooms).map(room => isle.includes(room))).toEqual([true]);
         });
 
         it('SMRPG-28: the cart’s step ends as all are home, and not as the ride begins', () => {

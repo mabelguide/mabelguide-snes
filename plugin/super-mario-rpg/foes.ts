@@ -149,7 +149,9 @@ export const TOLD: readonly Told[] = [
 /** Who is told of first in each place, which stands for the place. */
 function firstOf(place: string): Told | undefined {
     const order = ({ by }: Told): number => STEPS.findIndex(({ id }) => id === by);
-    return TOLD.filter(t => t.place === place && t.by).sort((a, b) => order(a) - order(b))[0];
+    const there = TOLD.filter(t => t.place === place);
+    /* those of a place he can walk past go by no step */
+    return there.filter(({ by }) => by).sort((a, b) => order(a) - order(b))[0] ?? there[0];
 }
 const PLACE_CHOICES = PLACES.flatMap(({ id, name }) => {
     if (!TOLD.some(({ place }) => place === id)) return [];

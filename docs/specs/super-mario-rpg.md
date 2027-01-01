@@ -125,7 +125,7 @@ Read, and shown group by group (SMRPG-17).
   no place, and nobody is told to save where there is no block.
 
 - **SMRPG-48** A place counts as visited once the save is past a step that ends in it or beyond it, though this device never saw him there. A place
-  no step ends in counts by the step it alone leads to, and one he can leave out only when he is seen in it.
+  no step ends in counts by the step it alone leads to, and one he can leave out by a mark set in it, or only when he is seen there.
 
 ## Who is about
 

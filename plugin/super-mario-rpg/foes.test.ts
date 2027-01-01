@@ -181,7 +181,10 @@ describe('the list of enemies', () => {
             places.choices.filter(({ revealWhen }) => isMet(revealWhen, state)).map(({ id }) => id);
         expect(shown(stateWith())).toEqual([]);
         expect(shown({ ...stateWith(), locationId: 'forest-maze' })).toEqual(['forest-maze']);
-        for (const { step, marks } of moments()) {
+        /* and with the mark of Pipe Vault, whose enemies go by no step */
+        const all = moments().flatMap(({ step, marks }) => [{ step, marks }, { step, marks: [...marks, '706E.5' as const] }]);
+        expect(shown(stateWith(['706E.5']))).toEqual(['pipe-vault']);
+        for (const { step, marks } of all) {
             const state = stateWith(marks);
             const told = new Set(TOLD.filter(t => isMet(t.seenWhen, state)).map(({ place }) => place));
             const open = shown(state);

@@ -8,7 +8,7 @@ import { reachedWhen } from './reached.js';
 import { STEPS, type Step } from './steps.js';
 import { moments, stateWith } from './story.fixtures.js';
 
-const CAN_BE_LEFT_OUT = ['pipe-vault', 'yoster-isle', 'vista-hill', 'casino'];
+const CAN_BE_LEFT_OUT = ['vista-hill', 'casino'];
 
 describe('where he has been, by the save alone', () => {
     const reachedWith = (marks: readonly Mark[]): string[] => {
@@ -60,19 +60,21 @@ describe('where he has been, by the save alone', () => {
             places.push(...(NEW[id] ?? []));
             expect(reachedWith(marks).sort(), id).toEqual([...places].sort());
         }
-        expect(places).toHaveLength(PLACES.length - CAN_BE_LEFT_OUT.length);
+        /* the vault and the isle wait for the mark of the pipe between them, and that says nothing of another place */
+        expect(places).toHaveLength(PLACES.length - CAN_BE_LEFT_OUT.length - 2);
+        expect(reachedWith([...marks, '706E.5']).sort()).toEqual([...places, 'pipe-vault', 'yoster-isle'].sort());
+        expect(reachedWith(['706E.5'])).toEqual(['pipe-vault', 'yoster-isle']);
     });
 
     it('SMRPG-48: those he can leave out never do', () => {
         expect(PLACES.filter(({ id }) => !reachedWhen(id)).map(({ id }) => id)).toEqual(CAN_BE_LEFT_OUT);
     });
 
-    it('SMRPG-39, SMRPG-48: a hidden chest he is told of is in a place that counts, or in one he can leave out', () => {
-        const state = stateWith(moments().flatMap(({ step }) => step.over.slice(0, 1)));
+    it('SMRPG-39, SMRPG-48: a hidden chest he is told of is in a place that counts', () => {
+        const state = stateWith([...moments().flatMap(({ step }) => step.over.slice(0, 1)), '706E.5']);
         for (const { locationId } of need(HIDDEN_LIST.entries, 'no rows')) {
-            const when = reachedWhen(need(locationId, 'no place'));
-            if (when) expect(evaluate(when, state), locationId).toBe('met');
-            else expect(CAN_BE_LEFT_OUT).toContain(locationId);
+            const when = need(reachedWhen(need(locationId, 'no place')), `${locationId} never counts`);
+            expect(evaluate(when, state), locationId).toBe('met');
         }
     });
 });

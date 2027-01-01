@@ -116,8 +116,8 @@ card there opens what each thing does, and one the special moves learned.
   the boss of Seaside Town.
 - **Things and moves:** the numbers and the game's own line for each. When a move is learned is the cartridge's.
 - **Where he has been** is known from the save too, so what names a place is told on a device that never saw him there. Each counts by a mark that is set in it,
-  or in the one place it alone leads to. Pipe Vault, which he can walk past, Yo'ster Isle, Vista Hill and the Casino count only once he is seen there. The vault's
-  enemies, and the hidden chests there and on the isle, are told once he has gone down its last pipe.
+  or in the one place it alone leads to. Pipe Vault, which he can walk past, and Yo'ster Isle count once he
+  has gone down the pipe from one to the other, and so do the vault's enemies and the hidden chests of both. Vista Hill and the Casino count only once he is seen there.
 - **The story, and who is who,** are in our own words. What tells of the story waits until the save is past it, and a person until he has met them; the
   fifteen have the cartridge's drawings.
 - **The buttons** of walking, the menu and a fight were each pressed in the emulator's core alone on a laptop (2027-01-01). L, R, Select and Start do nothing by
