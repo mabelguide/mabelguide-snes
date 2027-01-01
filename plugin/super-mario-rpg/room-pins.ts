@@ -7,6 +7,7 @@ import { PIN_CATEGORIES } from './pin-categories.js';
 import type { Part } from './part.js';
 import { floorId, floorWith, RIDES, toWorld, type FloorPlan, type PlacePlan } from './places.js';
 import { firstChestOf, floorsOf, roomOf, thingsOf, waysOf, type Spot, type Thing } from './rooms.js';
+import { bossesIn, tipAt } from './boss-pins.js';
 import { goalPin } from './guide.js';
 import { SIDES, sidePin } from './side-quests.js';
 import { STEPS } from './steps.js';
@@ -238,7 +239,7 @@ function thingPins(rom: Cartridge, { rooms }: FloorPlan): MapLandmark[] {
 interface Goal {
     readonly pin: string;
     readonly room: number;
-    readonly event?: number;
+    readonly event?: number | undefined;
 }
 const GOALS: readonly Goal[] = [
     ...STEPS.map(step => ({ pin: goalPin(step), room: step.room, event: step.event })),
@@ -265,16 +266,16 @@ export function goalSpot(rom: Cartridge, { room, event }: Pick<Goal, 'room' | 'e
     return spot && pixelOf(spot.at);
 }
 
-/** Where a step or a side quest is done: drawn for Next or Show on map alone. Rooms share a sheet,
+/** Where a step or a side quest is done, drawn for Next or Show on map alone, and where a big fight is. Rooms share a sheet,
  *  and who only comes in once a scene begins waits beside the picture, so what is off it doesn't count. */
-export function goalPins(rom: Cartridge, place: PlacePlan, { plan, cells, part }: PicturedFloor): MapLandmark[] {
+export function storyPins(rom: Cartridge, place: PlacePlan, { plan, cells, part }: PicturedFloor): MapLandmark[] {
     const isOnPicture = ({ x, y }: Way['at']): boolean =>
         x >= part.left &&
         x < part.left + part.width &&
         y >= part.top &&
         y < part.top + part.height;
-    return GOALS.filter(({ room }) => plan.rooms.includes(room)).map(goal => {
-        const spot = goalSpot(rom, goal);
+    const worldOf = (at: Pick<Goal, 'room' | 'event'>): MapLandmark['world'] => {
+        const spot = goalSpot(rom, at);
         const { x, y } =
             spot && isOnPicture(spot)
                 ? spot
@@ -282,14 +283,21 @@ export function goalPins(rom: Cartridge, place: PlacePlan, { plan, cells, part }
                       x: part.left + part.width / 2,
                       y: part.top + part.height / 2,
                   });
+        return toWorld(x, y);
+    };
+    const goals = GOALS.filter(({ room }) => plan.rooms.includes(room)).map((goal): MapLandmark => {
+        const tip = tipAt(goal);
         return {
             id: goal.pin,
             label: 'Here',
-            world: toWorld(x, y),
+            world: worldOf(goal),
             kind: 'objective',
             goal: { locationId: place.id, pinId: goal.pin },
+            ...(tip === undefined ? {} : { context: tip }),
         };
     });
+    const bosses = bossesIn(plan.rooms).map(({ room, event, pin }) => ({ ...pin, world: worldOf({ room, event }) }));
+    return [...goals, ...bosses];
 }
 
 export const pinsOf = (

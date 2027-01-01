@@ -151,6 +151,7 @@ const FOREST: Chapter = {
             title: 'Go down into the mines of Moleville',
             text: 'Moleville lies past Pipe Vault, and the mines are behind it. Somebody you know takes your coins there: hunt him through the tunnels, and use fire again. What he drops opens a way that is blocked.',
             room: 279,
+            event: 3201,
             over: ['7056.5'],
         },
         {
@@ -204,6 +205,7 @@ const WEDDING: Chapter = {
             title: 'Break up the wedding in Marrymore',
             text: 'If the front of the chapel is shut to you, go in at the back, through the kitchen. Then gather the four things the bride has lost, and be quick about it. In the fight jumps are the thing, for fire, ice and thunder do nothing.',
             room: 154,
+            event: 663,
             over: ['704C.6', '7067.2'],
         },
         {
@@ -266,6 +268,7 @@ const SEA: Chapter = {
             title: 'Meet the captain of the Sunken Ship',
             text: 'The way leads on through the flooded hold. Beat his crew first. When he is alone and hurt he may call Mario out, one against one: heal before that, and press well.',
             room: 28,
+            event: 3286,
             over: ['7058.7'],
         },
         {
@@ -302,7 +305,8 @@ const CLIFFS: Chapter = {
             title: 'Cross Land’s End and go below',
             text: 'Climb the cliffs, and in the desert let the whirls in the sand pull you under. Down there golden heads tell your fortune. In the deepest room an old enemy makes doubles of your friends, so fell those as they come. When it is over, step on the button behind him.',
             room: 268,
-            event: 1769,
+            /* his: the button behind him is at the same spot */
+            event: 1768,
             over: ['704F.3'],
         },
         {
@@ -372,6 +376,7 @@ const CLOUDS: Chapter = {
             title: 'Find the key to the inner castle',
             text: 'A guard who has had enough gives you a first key. In the nest strike the egg, and strike back what is thrown at you. No fire there.',
             room: 409,
+            event: 3680,
             over: ['705F.5'],
         },
         {
@@ -467,7 +472,8 @@ const FACTORY: Chapter = {
             id: 'step-clerk',
             title: 'Stop the first machine',
             text: 'This is the Factory, and you go up from rank to rank. Strike the one in charge before his hammers.',
-            room: 406,
+            room: 469,
+            event: 2606,
             over: ['7059.4'],
         },
         {

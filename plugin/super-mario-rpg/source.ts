@@ -3,6 +3,7 @@ import type { GameMemory, GamePlugin } from '@mabelguide/sdk/plugin';
 import { need } from '../console/need.js';
 import { aroundHim, headingOf, inFight } from './around.js';
 import type { Member } from './carried.js';
+import { fightOf, leadOf } from './foe-places.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
 import { CHESTS_SET, GAME_ID, STORY_SET, US_BUILD, WORN_SET } from './game-id.js';
 import { memberCounter, STRENGTHS, withHim, WORN } from './members.js';
@@ -25,8 +26,8 @@ const WORN_BYTES = 32;
 
 export const HIDDEN_FOUND = 'hiddenFound';
 export const FIGHTING = 'fighting';
-/** the room by the game's own number: a boss is named while he is fought there */
-export const ROOM = 'room';
+/** whom a big fight is about, by the cartridge's number, while it goes on; else 0 */
+export const AGAINST = 'against';
 
 const title = (asOf: number): GameState => ({
     phase: 'title',
@@ -93,11 +94,16 @@ function movesKnown({ who, carried }: InPlay): number {
     return known.length;
 }
 
+function against(fight: Extract<InPlay, { kind: 'fighting' }>['fight']): number {
+    const [boss] = (fight?.foes ?? []).flatMap(({ foe }) => fightOf(foe) ?? []);
+    return boss === undefined ? 0 : leadOf(boss);
+}
+
 function countersOf(moment: InPlay, tracked: Tracked): Record<string, number> {
     const { coins, fp, maxFp, frogCoins } = moment.carried;
     const inFight = moment.kind === 'fighting' ? moment.fight : null;
     return {
-        ...(moment.kind === 'world' ? {} : { [ROOM]: moment.room }),
+        ...(tracked.has('foes') ? { [AGAINST]: against(inFight) } : {}),
         ...partyOf(moment, tracked),
         ...(tracked.has('party') ? { movesKnown: movesKnown(moment) } : {}),
         ...(tracked.has('bag') && tracked.has('gear') ? { thingsHeld: thingsHeld(moment) } : {}),

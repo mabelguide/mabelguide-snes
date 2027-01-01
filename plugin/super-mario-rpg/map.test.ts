@@ -24,7 +24,7 @@ import { superMarioRpgExtractor } from './extractor.js';
 import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
 import { floorId, PLACES, type FloorPlan } from './places.js';
 import { drawFloor } from './room-map.js';
-import { goalPins, goalSpot, pinsOf as pinsOfFloor } from './room-pins.js';
+import { storyPins, goalSpot, pinsOf as pinsOfFloor } from './room-pins.js';
 import { roomOf, thingsOf, waysOf } from './rooms.js';
 import { hiddenThingOf, leadsOf } from './scripts.js';
 import { unpack } from './unpack.js';
@@ -75,6 +75,7 @@ describe('what is taken', () => {
             'enemies',
             'enemy-pictures',
             'people-pictures',
+            'looks',
             ...PLACES.map(({ id }) => id),
         ]);
         expect(assets.map(({ label }) => label)).toEqual([
@@ -82,6 +83,7 @@ describe('what is taken', () => {
             'Enemies',
             'Pictures of the enemies',
             'Pictures of the people',
+            'Pictures for the pages',
             ...PLACES.map((_, i) => `Rooms ${i + 1}`),
         ]);
     });
@@ -473,7 +475,7 @@ describe('data gone wrong stops the build', () => {
         const pixels = new Uint8Array(0);
         const part = { left: 100, top: 100, width: 80, height: 60, pixels };
         const at = (cells: ReturnType<typeof ground>[], game = rom) =>
-            goalPins(game, place, { plan, cells, part }).map(({ world }) => world);
+            storyPins(game, place, { plan, cells, part }).map(({ world }) => world);
         /* most of the ground on the sheet is another room's */
         const others = [ground(900, 900), ground(910, 900), ground(920, 900)];
         expect(at([ground(110, 120), ...others])).toEqual([worldOf(110, 120)]);
@@ -487,7 +489,7 @@ describe('data gone wrong stops the build', () => {
         const spot = need(goalSpot(game, { room: 16, event: 1396 }), 'no spot');
         expect(at([ground(110, 120), ...others], game)).toEqual([worldOf(110, 120)]);
         const around = { ...part, left: spot.x - 9, top: spot.y - 9 };
-        const [pin] = goalPins(game, place, { plan, cells: others, part: around });
+        const [pin] = storyPins(game, place, { plan, cells: others, part: around });
         expect(pin?.world).toEqual(worldOf(spot.x, spot.y));
     });
 

@@ -26,7 +26,7 @@ export const stateWith = (marks: readonly Mark[] = []): GameState => ({
     position: null,
     objectives: {},
     inventory: [],
-    counters: { member0_with: 1 },
+    counters: { member0_with: 1, against: 0 },
     flags: { fighting: false },
     flagSets: { story: storyOf(marks) },
     provenance: { source: 'ram', asOf: 0 },

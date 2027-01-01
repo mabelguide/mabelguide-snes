@@ -12,12 +12,12 @@ import { need } from '../console/need.js';
 import { DRY_BONES, fileOf, MACK, madeUpCartridge, SHIRT, SPIKEY } from './cartridge.fixtures.js';
 import { superMarioRpgExtractor } from './extractor.js';
 import { BOSSES, MET_IN } from './foe-places.js';
-import { marksSince, TOLD } from './foes.js';
+import { FOES_REFERENCE, marksSince, TOLD } from './foes.js';
 import { pack } from './pack.js';
 import { floorWith, PLACES } from './places.js';
 import { FakeGame } from './running.fixtures.js';
 import { STEPS } from './steps.js';
-import { stateWith } from './story.fixtures.js';
+import { moments, stateWith } from './story.fixtures.js';
 
 const file = fileOf(madeUpCartridge());
 const notesOf = (id: string): unknown => {
@@ -43,7 +43,7 @@ describe('the enemies', () => {
             weakTo: ['Thunder'],
             immuneTo: ['Fire'],
             where: ['Mushroom Kingdom'],
-            filters: { kind: ['boss'] },
+            filters: { kind: ['boss'], place: ['mushroom-kingdom'] },
             /* the same thing in both places: always */
             drops: [{ item: 'Cookie', itemId: 'thing_20' }],
         });
@@ -55,7 +55,7 @@ describe('the enemies', () => {
             drops: [{ item: 'Cookie', itemId: 'thing_20', chance: 25 / 101 }],
         });
         expect(foe(SPIKEY).stats).toContainEqual({ label: 'Yoshi Cookie gives', value: 'Cookie' });
-        expect(foe(SPIKEY)).not.toHaveProperty('filters');
+        expect(foe(SPIKEY).filters).toEqual({ place: ['mushroom-way'] });
         expect(foe(MACK).stats?.map(s => s.label)).not.toContain('Yoshi Cookie gives');
         /* no HP to take: nothing is said of 0 */
         expect(foe(DRY_BONES)).not.toHaveProperty('hp');
@@ -92,28 +92,34 @@ describe('the enemies', () => {
 
     it('SMRPG-25: a boss is named while he is fought and after, and not in his room before', () => {
         const { seenWhen } = foe(MACK);
-        const inRoom = (fighting: boolean): GameState => ({
-            ...stateWith(['7081.7']),
-            flags: { fighting },
-            counters: { room: 326 },
-        });
-        expect(isMet(seenWhen, inRoom(false))).toBe(false);
-        expect(isMet(seenWhen, inRoom(true))).toBe(true);
-        expect(isMet(seenWhen, { ...inRoom(true), counters: { room: 18 } })).toBe(false);
+        const before = (foe?: number): GameState => {
+            const game = new FakeGame();
+            game.room(326);
+            if (foe !== undefined) {
+                /* one who helps stands before him in the game's list */
+                game.foe(0, SPIKEY, 5, 9);
+                game.foe(1, foe, 5, 9);
+                game.fight();
+            }
+            const { counters = {} } = need(game.look(), 'no state');
+            return { ...stateWith(['7081.7']), counters };
+        };
+        expect(isMet(seenWhen, before())).toBe(false);
+        expect(isMet(seenWhen, before(MACK))).toBe(true);
+        expect(isMet(seenWhen, before(199))).toBe(false);
+        /* any one of several fought at once tells of them all */
+        const pair = BOSSES.find(({ id }) => id === 'pair');
+        for (const n of need(pair, 'the pair').foes)
+            expect(before(n).counters?.against, `${n}`).toBe(221);
         expect(isMet(seenWhen, stateWith(['7062.1']))).toBe(true);
     });
 
-    it('SMRPG-25: every one is in a place of the Map, once, and every boss’s rooms are the game’s', () => {
+    it('SMRPG-25: every one is in a place of the Map, once, and every boss’s room is in his', () => {
         const foes = TOLD.map(({ foe: n }) => n);
         expect(foes.filter((n, i) => foes.indexOf(n) !== i)).toEqual([]);
         const places = PLACES.map(({ id }) => id);
         expect(TOLD.filter(({ place }) => !places.includes(place))).toEqual([]);
-        for (const { over, mark, rooms = [], tip } of BOSSES) {
-            expect(over ?? mark ?? rooms.length, tip).toBeTruthy();
-            /* one is fought in a room of his own that no map has */
-            for (const room of rooms)
-                expect([351, 496, 289].includes(room) || floorWith(room), `${room}`).toBeTruthy();
-        }
+        for (const { id, place, room } of BOSSES) expect(floorWith(room)?.place.id, id).toBe(place);
     });
 
     it('SMRPG-24: who only comes with a boss has no tip of his', () => {
@@ -126,7 +132,7 @@ describe('the enemies', () => {
         const helpers = BOSSES.flatMap(({ others = [] }) => others);
         expect(helpers.length).toBeGreaterThan(15);
         for (const n of helpers) {
-            expect(foe(n), `${n}`).not.toHaveProperty('filters');
+            expect(foe(n).filters, `${n}`).not.toHaveProperty('kind');
             const game = new FakeGame();
             game.foe(0, n, 5, 9);
             game.fight();
@@ -142,6 +148,36 @@ describe('the enemies', () => {
             expect(since.slice(0, step.over.length)).toEqual(step.over);
             const later = STEPS.slice(i).flatMap(({ over }) => over);
             expect(since.every(mark => later.includes(mark))).toBe(true);
+        }
+    });
+});
+
+describe('the list of enemies', () => {
+    const places = need(
+        FOES_REFERENCE.filters?.find(({ id }) => id === 'place'),
+        'no choice of places',
+    );
+
+    it('SMRPG-36: can be kept to a place, and opens on the one he is in', () => {
+        expect(places.startsOnHere).toBe(true);
+        for (const { id, locationId } of places.choices) expect(locationId).toBe(id);
+        const { actors } = ActorNotesFileSchema.parse(notesOf('enemies'));
+        const choices = places.choices.map(({ id }) => id);
+        const tagged = Object.values(actors).flatMap(({ filters }) => filters?.place ?? []);
+        expect(new Set(choices)).toEqual(new Set(tagged));
+    });
+
+    it('SMRPG-36: a place is no choice before he could know of it, and is one once anybody of it is told of', () => {
+        const shown = (state: GameState): string[] =>
+            places.choices.filter(({ revealWhen }) => isMet(revealWhen, state)).map(({ id }) => id);
+        expect(shown(stateWith())).toEqual([]);
+        expect(shown({ ...stateWith(), locationId: 'forest-maze' })).toEqual(['forest-maze']);
+        for (const { step, marks } of moments()) {
+            const state = stateWith(marks);
+            const told = new Set(TOLD.filter(t => isMet(t.seenWhen, state)).map(({ place }) => place));
+            const open = shown(state);
+            expect([...told].filter(place => !open.includes(place)), step.id).toEqual([]);
+            expect(open.filter(place => !told.has(place)), step.id).toEqual([]);
         }
     });
 });

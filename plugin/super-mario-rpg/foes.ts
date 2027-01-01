@@ -9,14 +9,16 @@ import type { Cartridge } from '../console/rom.js';
 import { foeKey, personKey, pictureId } from './actor-keys.js';
 import { ROM } from './addresses.js';
 import { FOE_SPRITES } from './around.js';
-import { BOSSES, MET_IN, type Boss, type Meeting } from './foe-places.js';
+import { BOSSES, MET_IN, leadOf, type Boss, type Meeting } from './foe-places.js';
 import { elementsIn, OF_FOE, tipFor } from './foe-tips.js';
 import { anyOf, happened, type Mark } from './marks.js';
+import { foesOfPack } from './packs.js';
 import { PEOPLE_SPRITES } from './people.js';
 import { PLACES } from './places.js';
-import { FIGHTING, ROOM } from './source.js';
+import { thingsOf } from './rooms.js';
+import { AGAINST } from './source.js';
 import { spritePicture } from './sprites.js';
-import { CHAPTERS, stepWith, type Step } from './steps.js';
+import { CHAPTERS, STEPS, stepWith, type Step } from './steps.js';
 import { nameAt, thingNameOf } from './text.js';
 import { thingId } from './things.js';
 
@@ -30,11 +32,11 @@ export const FOES_ASSET = 'enemies';
 export const FOES_FILE = `notes/${FOES_ASSET}.json`;
 const KIND_FILTER = 'kind';
 const BOSS = 'boss';
-export const FOES_REFERENCE: ActorNotesReference = {
+const PLACE_FILTER = 'place';
+const FOES_PAGE: ActorNotesReference = {
     id: 'enemies',
     title: 'Enemies',
     intro: 'What each is weak to and what it leaves, from your own cartridge. Those of a place are named here once you have been there, and a boss once you have met him.',
-    filters: [{ id: KIND_FILTER, label: 'Kind', choices: [{ id: BOSS, label: 'Bosses' }] }],
 };
 
 /* a word in the list for each, to what it leaves */
@@ -80,6 +82,13 @@ function dropsOf(rom: Cartridge, at: number): ActorFacts['drops'] {
     return drops.length > 0 ? drops : undefined;
 }
 
+/** While the fight with him goes on. */
+export const isFought = (boss: Boss): Condition => ({
+    counter: AGAINST,
+    gte: leadOf(boss),
+    lte: leadOf(boss),
+});
+
 /** These files hold no named conditions, so the marks after a step are written out: its chapter's, and
  *  how each later chapter ends. */
 export function marksSince(step: Step): Mark[] {
@@ -91,17 +100,11 @@ export function marksSince(step: Step): Mark[] {
     return [...steps.slice(steps.indexOf(step)), ...ends].flatMap(({ over }) => over);
 }
 
-const isFoughtIn = (rooms: readonly number[]): Condition => ({
-    all: [
-        { flag: FIGHTING },
-        { any: rooms.map(room => ({ counter: ROOM, gte: room, lte: room })) },
-    ],
-});
-const bossSeen = ({ over, mark, rooms }: Boss): Condition => ({
+const bossSeen = (boss: Boss): Condition => ({
     any: [
-        ...(over ? marksSince(stepWith(over)) : []).map(happened),
-        ...(mark ? [happened(mark)] : []),
-        ...(rooms ? [isFoughtIn(rooms)] : []),
+        ...(boss.over ? marksSince(stepWith(boss.over)) : []).map(happened),
+        ...(boss.mark ? [happened(boss.mark)] : []),
+        isFought(boss),
     ],
 });
 const meetingSeen = ({ place, since, isLater }: Meeting): Condition => ({
@@ -112,6 +115,8 @@ interface Told {
     readonly foe: number;
     readonly seenWhen: Condition;
     readonly place: string;
+    /** he has met him once this step is over */
+    readonly by?: Step['id'] | undefined;
     readonly tip?: string;
     readonly isBoss: boolean;
 }
@@ -121,6 +126,7 @@ export const TOLD: readonly Told[] = [
             foe,
             seenWhen: meetingSeen(meeting),
             place: meeting.place,
+            by: meeting.since,
             isBoss: false,
         })),
     ),
@@ -129,13 +135,52 @@ export const TOLD: readonly Told[] = [
             foe,
             seenWhen: bossSeen(boss),
             place: boss.place,
+            by: boss.over,
             ...(boss.foes.includes(foe) ? { tip: boss.tip } : {}),
             isBoss: boss.foes.includes(foe),
         })),
     ),
 ];
 
-function factsOf(rom: Cartridge, told: Told, name: string): ActorFacts {
+/** Who is told of first in each place, which stands for the place. */
+function firstOf(place: string): Told | undefined {
+    const order = ({ by }: Told): number => STEPS.findIndex(({ id }) => id === by);
+    return TOLD.filter(t => t.place === place && t.by).sort((a, b) => order(a) - order(b))[0];
+}
+const PLACE_CHOICES = PLACES.flatMap(({ id, name }) => {
+    if (!TOLD.some(({ place }) => place === id)) return [];
+    const first = firstOf(id);
+    const revealWhen: Condition = { any: [{ at: id }, ...(first ? [first.seenWhen] : [])] };
+    return [{ id, label: name, locationId: id, revealWhen }];
+});
+/** The list, which opens on whoever is where he is, and can be kept to a place or to the bosses. */
+export const FOES_REFERENCE: ActorNotesReference = {
+    ...FOES_PAGE,
+    filters: [
+        { id: KIND_FILTER, label: 'Kind', choices: [{ id: BOSS, label: 'Bosses' }] },
+        {
+            id: PLACE_FILTER,
+            label: 'Place',
+            /* a place is a choice once somebody of it is told of */
+            choices: PLACE_CHOICES,
+            startsOnHere: true,
+        },
+    ],
+};
+
+/** The places whose rooms send each into a fight; one only a script sends is where he is told to be. */
+function livesIn(rom: Cartridge): (foe: number) => string[] {
+    const homes = PLACES.map(({ id, floors }) => {
+        const packs = floors
+            .flatMap(({ rooms }) => rooms)
+            .flatMap(room => thingsOf(rom, room))
+            .flatMap(({ kind, pack }) => (kind === 'monster' ? [pack & 0xff] : []));
+        return { id, foes: new Set([...new Set(packs)].flatMap(pack => foesOfPack(rom, pack))) };
+    });
+    return foe => homes.filter(({ foes }) => foes.has(foe)).map(({ id }) => id);
+}
+
+function factsOf(rom: Cartridge, told: Told, name: string, homes: readonly string[]): ActorFacts {
     const { foe, seenWhen, place, tip, isBoss } = told;
     const at = inBank(rom, ROM.foes, foe);
     const reward = inBank(rom, ROM.foeRewards, foe);
@@ -180,7 +225,10 @@ function factsOf(rom: Cartridge, told: Told, name: string): ActorFacts {
         ...(immuneTo.length > 0 ? { immuneTo } : {}),
         ...(drops ? { drops } : {}),
         ...(how === undefined ? {} : { tip: how }),
-        ...(isBoss ? { filters: { [KIND_FILTER]: [BOSS] } } : {}),
+        filters: {
+            ...(isBoss ? { [KIND_FILTER]: [BOSS] } : {}),
+            [PLACE_FILTER]: [...new Set([place, ...homes])],
+        },
     };
 }
 
@@ -204,10 +252,11 @@ export function foeNotes(rom: Cartridge): ActorNotesFile {
             ? withHp
             : `${withHp} (${alike.findIndex(f => f.told.foe === told.foe) + 1})`;
     };
+    const homesOf = livesIn(rom);
     const actors: ActorNotesFile['actors'] = {};
     for (const foe of all) {
         const key = foeKey(foe.told.foe);
-        const facts = factsOf(rom, foe.told, titleOf(foe));
+        const facts = factsOf(rom, foe.told, titleOf(foe), homesOf(foe.told.foe));
         actors[key] = { ...facts, ...pictureFor(rom, key, FOE_SPRITES + foe.told.foe) };
     }
     /* a person has a picture on the card and no words of ours: Ref lists only those with a name */

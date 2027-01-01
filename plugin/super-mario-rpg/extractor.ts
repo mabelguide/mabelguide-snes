@@ -3,8 +3,10 @@ import type { AssetExtractor } from '@mabelguide/sdk/plugin';
 import { cartridgeNameOf, readCartridge } from '../console/cartridge.js';
 import { need } from '../console/need.js';
 import { Cartridge, hirom } from '../console/rom.js';
+import { BOSS_LOOKS } from './boss-pins.js';
 import { foeNotes, FOES_ASSET } from './foes.js';
 import { listsOf, LISTS_ASSET } from './lists.js';
+import { looksOf } from './looks.js';
 import { foePictures, peoplePictures } from './pictures.js';
 import { PLACES } from './places.js';
 import { placeOutputs } from './room-map.js';
@@ -19,6 +21,7 @@ const VERSION = 0;
 /* their drawings, in parts of their own: a job draws a few hundred at most */
 const FOE_PICTURES = 'enemy-pictures';
 const PEOPLE_PICTURES = 'people-pictures';
+const LOOKS = 'looks';
 
 const isOurs = (file: InputFile): boolean => {
     if (isCoreInput(file.name)) return false;
@@ -49,6 +52,7 @@ export function superMarioRpgExtractor(): AssetExtractor {
                 { id: FOES_ASSET, label: 'Enemies' },
                 { id: FOE_PICTURES, label: 'Pictures of the enemies' },
                 { id: PEOPLE_PICTURES, label: 'Pictures of the people' },
+                { id: LOOKS, label: 'Pictures for the pages' },
             ];
             return { assets: [...lists, ...assets], notes: [] };
         },
@@ -60,6 +64,7 @@ export function superMarioRpgExtractor(): AssetExtractor {
             if (id === FOES_ASSET)
                 return [{ kind: 'notes', id: FOES_ASSET, json: JSON.stringify(foeNotes(rom)) }];
             if (id === FOE_PICTURES) return foePictures(rom);
+            if (id === LOOKS) return looksOf(rom, BOSS_LOOKS);
             if (id === PEOPLE_PICTURES) return peoplePictures(rom);
             const place = need(
                 PLACES.find(p => p.id === id),

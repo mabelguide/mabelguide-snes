@@ -91,20 +91,3 @@ export const packsSentBy = (rom: Cartridge, event: number): number[] =>
         if (code === FIGHT_PACK) return [rom.word(at)];
         return code === KEEP_WORD && rom.byte(at) === PACK_KEPT ? [rom.word(at + 1)] : [];
     });
-
-const LINE_UPS = 3;
-const LINE_UP_BYTES = 26;
-const IN_LINE_UP = 8;
-
-/** Everybody a pack may bring, those who wait hidden for their turn with them. */
-export function foesOfPack(rom: Cartridge, pack: number): number[] {
-    const record = ROM.packs + pack * 4;
-    const foes = Array.from({ length: LINE_UPS }, (_, i) => {
-        const ninth = (rom.byte(record + 3) >> i) & 1;
-        const at = ROM.lineUps + (rom.byte(record + i) | (ninth << 8)) * LINE_UP_BYTES;
-        return Array.from({ length: IN_LINE_UP }, (__, place) => place)
-            .filter(place => (rom.byte(at) >> (7 - place)) & 1)
-            .map(place => rom.byte(at + 2 + place * 3));
-    }).flat();
-    return [...new Set(foes)];
-}

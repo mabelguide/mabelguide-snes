@@ -69,6 +69,12 @@ Read, and shown group by group (SMRPG-17).
   cartridge's own scripts close the way to it, and never where it may have been done in an order that leaves no mark.
 - **SMRPG-27** The Map marks where Next is, and each side quest that has a spot, on the very spot or person the game's script belongs to.
   A step or side quest that names only a room is marked in the middle of it.
+- **SMRPG-34** The Map marks each big fight on the spot or the one that starts it, else in the middle of its room, from when he can come to
+  it. Its name, its picture and how he is beaten wait until the fight begins. Where Next ends at that very spot, Next's own mark is there
+  until then, and its card has how the fight is won, naming nobody. It is ticked by the step it ends, or by a mark of its own; two fought
+  without a rest between have one mark, and one that was passed by for good has none.
+- **SMRPG-35** Each step has a picture of something its own words tell of, and each page of the app one on its tab: the game's own drawings, built
+  from the player's cartridge. A step's picture is never whoever its words call somebody.
 
 ## Ref
 
@@ -77,14 +83,17 @@ Read, and shown group by group (SMRPG-17).
 - **SMRPG-24** An enemy's HP, strengths, weaknesses, what does nothing to it, and what it leaves and how often are the cartridge's own
   numbers, built on the player's PC. An HP of 0 isn't told. Two that share a name are told apart. Those the game never sends into a
   fight are left out.
-- **SMRPG-25** An enemy is named once he has been where it lives, or the story is past that place. A boss is named while he is fought and
-  after, by a mark that the fight with him alone sets, not while one stands in his room before. One who only comes to a place later isn't named at the first visit.
+- **SMRPG-25** An enemy is named once he has been where it lives, or the story is past that place. A boss is named while he is fought, by who
+  stands before him, and after, by a mark that the fight with him alone sets, not while he only waits in his room. One who only comes to a place later isn't named at the first visit.
 - **SMRPG-26** What a thing does is told in the game's own line with its numbers, once he has it, in the bag or on somebody; a move's
   once whoever has it walks with him and has learned it.
 - **SMRPG-32** An enemy with no advice written for its own fight has what its numbers say: what hurts it twice as much, whether blows or
   special moves do more, and what does nothing. One whose numbers say nothing of the kind has none.
 - **SMRPG-33** An enemy's card, in Ref and on the Map, has the game's own drawing of it, and a person's card on the Map has theirs, all built
   from the player's cartridge. One the cartridge has no drawing of goes without. On the Map itself they are marks, not drawings.
+
+- **SMRPG-36** The list of enemies can be kept to a place, and opens on the one he is in, or to the bosses. An enemy is under every place whose
+  rooms send it into a fight. A place is a choice once he is there or somebody of it is told of.
 
 ## Who is about
 

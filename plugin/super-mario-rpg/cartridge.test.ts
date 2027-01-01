@@ -16,7 +16,10 @@ import { GraphicsStore, paintRoom, SQUARE_PX } from './graphics.js';
 import { groundOf } from './ground.js';
 import { placeOf, type Mark } from './marks.js';
 import { MOVES_OF } from './moves.js';
+import { foesOfPack } from './packs.js';
 import { NAMED_PEOPLE, PEOPLE_SPRITES, personName } from './people.js';
+import { BOSS_LOOKS } from './boss-pins.js';
+import { lookId, looksOf, OF_STEP, TAB_ICONS } from './looks.js';
 import { floorWith, PLACES } from './places.js';
 import { goalSpot } from './room-pins.js';
 import { floorsOf, roomOf, thingsOf, waysOf } from './rooms.js';
@@ -25,7 +28,6 @@ import {
     eventOnEntry,
     eventsFrom,
     fights,
-    foesOfPack,
     givenWith,
     packsSentBy,
     settersOf,
@@ -362,7 +364,7 @@ describe.runIf(ROM)('the real cartridge', () => {
                 const entry = eventOnEntry(rom, room);
                 const foes = [
                     ...(entry === undefined ? [] : foesSentBy(rom, entry)),
-                    ...BOSSES.filter(({ rooms = [] }) => rooms.includes(room)).flatMap(b => [...b.foes, ...(b.others ?? [])]),
+                    ...BOSSES.filter(b => b.room === room).flatMap(b => [...b.foes, ...(b.others ?? [])]),
                 ];
                 return isNameOf(name, foes);
             });
@@ -389,6 +391,63 @@ describe.runIf(ROM)('the real cartridge', () => {
             const isHome = (t: (typeof early)[number]): boolean => t.name === 'Toadstool' && t.room === 20;
             expect([...new Set(early.filter(t => !isHome(t)).map(t => `${t.room} ${t.name}`))]).toEqual([]);
         });
+    });
+
+    it('SMRPG-34: each big fight is at the spot or the one that starts it, in its room', () => {
+        const rom = new Cartridge(read(), hirom);
+        const without: string[] = [];
+        const elsewhere: string[] = [];
+        for (const { id, room, event, foes } of BOSSES) {
+            if (event === undefined) {
+                without.push(id);
+                continue;
+            }
+            expect(goalSpot(rom, { room, event }), id).toBeDefined();
+            const sent = eventsFrom(rom, event).flatMap(e => packsSentBy(rom, e).flatMap(p => foesOfPack(rom, p & 0xff)));
+            if (!sent.some(foe => foes.includes(foe))) elsewhere.push(id);
+        }
+        /* he stands there as the room's own scene fights him; the bird fights as any monster does */
+        expect(elsewhere).toEqual(['captain', 'bird']);
+        /* these begin as he comes in, or by a scene there: the script that fights, and the room's own */
+        const scenes = [
+            ['thief', 1710, 1708],
+            ['bombs', 593, 593],
+            ['curtains', 1369, undefined],
+            ['beach', 1147, 1145],
+            ['queen', 738, 738],
+            ['volcano', 3331, 3330],
+            ['doors', 2209, 2208],
+            ['pair', 1894, 1893],
+        ] as const;
+        /* the last of all is fought in a room that no map has */
+        expect(without).toEqual([...scenes.map(([id]) => id), 'forge']);
+        for (const [id, script, entry] of scenes) {
+            const { room, foes } = need(BOSSES.find(b => b.id === id), id);
+            const sent = packsSentBy(rom, script).flatMap(p => foesOfPack(rom, p & 0xff));
+            expect(sent.some(foe => foes.includes(foe)), id).toBe(true);
+            if (entry !== undefined) expect(eventOnEntry(rom, room), id).toBe(entry);
+        }
+        const spots = BOSSES.flatMap(({ id, room, event, follows }) =>
+            event === undefined || follows ? [] : [{ id, ...need(goalSpot(rom, { room, event }), id), room }],
+        );
+        const keys = spots.map(({ x, y, room }) => `${room} ${x} ${y}`);
+        expect(keys.filter((key, i) => keys.indexOf(key) !== i)).toEqual([]);
+        /* where Next ends at a fight's spot it ends with that fight, or a "?" lies under its ring */
+        const under = STEPS.flatMap(({ id, room, event }) => {
+            const at = goalSpot(rom, { room, event });
+            const fight = spots.find(s => at && s.room === room && s.x === at.x && s.y === at.y);
+            return fight && BOSSES.find(b => b.id === fight.id)?.event !== event ? [id] : [];
+        });
+        expect(under).toEqual([]);
+    });
+
+    it('SMRPG-34, SMRPG-35: each big fight, step and page has its picture on the cartridge', () => {
+        const rom = new Cartridge(read(), hirom);
+        const sprites = [...BOSS_LOOKS, ...Object.values(OF_STEP)];
+        expect(sprites.filter(sprite => spritePicture(rom, sprite) === null)).toEqual([]);
+        const built = looksOf(rom, BOSS_LOOKS).map(({ id }) => id);
+        expect(new Set(built).size).toBe(built.length);
+        expect(built).toEqual(expect.arrayContaining([...sprites.map(lookId), ...Object.values(TAB_ICONS)]));
     });
 
     it('SMRPG-29: whoever fights at a touch and isn’t marked is a boss, or nobody to see', () => {

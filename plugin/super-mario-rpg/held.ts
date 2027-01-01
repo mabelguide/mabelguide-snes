@@ -2,7 +2,7 @@ import type { Catalogue, CatalogueCounter, CatalogueLayout, Condition } from '@m
 import { need } from '../console/need.js';
 import { LIST_COUNTERS } from './lists.js';
 import { MEMBERS, memberCounter, withHim, WORN, type MemberKey } from './members.js';
-import { HIDDEN_FOUND, ROOM } from './source.js';
+import { AGAINST, HIDDEN_FOUND } from './source.js';
 import { KINDS, thingId, THING_NAMES, THINGS, type KindId } from './things.js';
 
 /* What he carries, who walks with him and what each wears. A thing is drawn once he has it, and a
@@ -44,7 +44,7 @@ export const HELD_COUNTERS: readonly CatalogueCounter[] = [
     { id: 'maxFp', label: 'Max FP', amount: true },
     /* a plain number: not all 39 are known by place, so no list of what is left can be opened */
     { id: HIDDEN_FOUND, label: `Hidden chests found, of ${HIDDEN_IN_ALL}`, amount: true },
-    { id: ROOM, label: 'Room', amount: true },
+    { id: AGAINST, label: 'Whom he fights', amount: true },
     ...MEMBERS.flatMap((name, who): CatalogueCounter[] => [
         { id: withHim(who), label: `${name} walks with you`, amount: true },
         {

@@ -7,11 +7,13 @@ import {
     type PackViewContext,
     type StatusStripView,
 } from '@mabelguide/sdk';
+import { BOSS_RULES } from './boss-pins.js';
 import { FOES_FILE, FOES_REFERENCE } from './foes.js';
 import { CHESTS_SET, GAME_ID, STORY_SET, WORN_SET } from './game-id.js';
 import { GUIDE } from './guide.js';
 import { HELD_CONDITIONS, HELD_COUNTERS, HELD_LAYOUTS, ITEMS } from './held.js';
 import { LIST_COUNTERS, LISTS } from './lists.js';
+import { TAB_ICONS } from './looks.js';
 import { memberCounter, MEMBERS } from './members.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS, WORLD } from './places.js';
@@ -33,7 +35,7 @@ const catalogue: Catalogue = {
     conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS },
     collectibles: [...LISTS],
     chips: [],
-    pinRules: [],
+    pinRules: BOSS_RULES,
     pinCategories: CATEGORY_LIST,
     actorNotes: { file: FOES_FILE, reference: FOES_REFERENCE },
 };
@@ -83,7 +85,10 @@ export const pack: GamePack = {
     title: 'Super Mario RPG',
     world: { unitsPerMeter: 16, northIsPositiveZ: true },
     /* a night of falling stars, and the yellow of one */
-    theme: themeFromSeeds({ base: '#1b1f4a', accent: '#ffd24a', page: ['#b9c6ea', '#8c9ac6'] }),
+    theme: {
+        ...themeFromSeeds({ base: '#1b1f4a', accent: '#ffd24a', page: ['#b9c6ea', '#8c9ac6'] }),
+        tabIcons: TAB_ICONS,
+    },
     catalogue,
     ui: { statusStrip },
     describeState: describe,

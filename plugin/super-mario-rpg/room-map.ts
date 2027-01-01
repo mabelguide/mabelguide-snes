@@ -5,7 +5,7 @@ import { GraphicsStore, paintRoom } from './graphics.js';
 import { CELL_HIGH, CELL_WIDE, groundOf, type Cell } from './ground.js';
 import { partOf, wholeOf, type Part } from './part.js';
 import { floorId, toWorld, type FloorPlan, type PlacePlan } from './places.js';
-import { goalPins, pinsOf, type PicturedFloor } from './room-pins.js';
+import { storyPins, pinsOf, type PicturedFloor } from './room-pins.js';
 import { floorsOf, roomOf, thingsOf, waysOf, type Spot } from './rooms.js';
 import { leadsFromWorld, leadsOf } from './scripts.js';
 
@@ -97,7 +97,7 @@ const layerOf = (rom: Cartridge, place: PlacePlan, floor: PicturedFloor): MapLay
     headingSign: 1,
     landmarks: [
         ...pinsOf(rom, place, floor),
-        ...goalPins(rom, place, floor),
+        ...storyPins(rom, place, floor),
         ...cornersOf(part),
     ],
     };

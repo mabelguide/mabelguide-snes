@@ -24,7 +24,7 @@
     "hp",
     "mp"
   ],
-  "icons": "none",
+  "icons": "rom",
   "reference": [
     "how-to-play",
     "special-moves",
@@ -104,10 +104,12 @@
       "seen": "Held by the SMRPG-32 tests and written for each fight of the story: 195 of 201 have a way to beat them"
     },
     "map.bosses": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests on the player's own cartridge and seen in the app at a phone's and an iPad's size with made-up states, 2027-01-01: no fight past Bandit's Way was seen beside the running game"
     },
     "map.bossTips": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests on the player's own cartridge and seen in the app at a phone's and an iPad's size with made-up states, 2027-01-01: no fight past Bandit's Way was seen beside the running game"
     },
     "map.people": {
       "state": "yes",
@@ -245,8 +247,8 @@
       "seen": "In the app at a phone's and an iPad's size with made-up states: not yet beside the running game"
     },
     "ref.enemyFilters": {
-      "state": "partial",
-      "note": "Only the bosses can be picked out"
+      "state": "yes",
+      "seen": "In the app at a phone's and an iPad's size with made-up states, 2027-01-01: kept to a place, and to the bosses"
     },
     "ref.storySoFar": {
       "state": "no"

@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear; missions (main+side+collectibles) | ref (3), wayfind UI |
+| [Super Mario RPG](README.md) | `SNES-SUPER-MARIO-RPG.3BB4.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (3), wayfind UI |
 
-**3 stars: 62%**
+**3 stars: 66%**
 
-Map 17 of 30, Items 5 of 9, Missions 4 of 7, Manual 7 of 14, Chat 1 of 3
+Map 19 of 30, Items 5 of 9, Missions 4 of 7, Manual 8 of 14, Chat 1 of 3
 
 Not in this game: 3D tilt (Each room is one painting); Other floors shown faintly (No room lies over another); Timeline or best results (The game keeps no timetable)
 
@@ -64,7 +64,10 @@ reads both is needed, which sdk 0.61.0 stands for, so that is the plugin's `minS
   ground there nearly everywhere, and each chest hangs three steps or more over the shadow drawn for it. A picture goes up as far as
   its highest chest.
 - **Enemies** stand where the game has them, as marks with their names; the picture is on the card. In a fight the Map has whom he fights, in a row
-  before him, with HP. A boss waiting in his room is not marked, so as not to give him away.
+  before him, with HP. A boss waiting in his room is not named, so as not to give him away.
+- **Big fights:** 36 marks for the 37 fights, for the last two on the Keep's roof are one scene. A "?" stands where one waits once the story is that far, or
+  Next's own mark does where the step ends there; the name, the picture and how to win come as the fight begins. Nine begin as he comes in
+  or by a scene, so their mark is in the middle of the room.
 - **People** he can talk to are marked too, by name where the game names them and else by what they are: Toad, Mole, Villager. They are there only while the game draws them.
 - **Names** of the rooms are ours, by what is there or where it lies.
 
@@ -94,6 +97,7 @@ card there opens what each thing does, and one the special moves learned.
 - **Enemies:** HP, strengths, weaknesses, what they leave and what a Yoshi Cookie gives are the cartridge's. Where each is met comes from the
   fights of each room and script, and a test asks the cartridge for every one. Left out: the five of the lessons on Mario's Pad and in Monstro
   Town, one with no name, and those no room or script sends, Drill Bit among them.
+- **Places:** the list can be kept to one place, and opens on the one he is in.
 - **Advice** for each of the story's own fights is written by hand. For the others it is made from the cartridge's numbers: 195 of 201 have some.
 - **Pictures:** 194 of the 201 have the game's own drawing. Seven have none there: the Formless, the Mokura, the four crystals and
   the boss of Seaside Town.
@@ -132,6 +136,8 @@ cartridge's own scripts write it. [Limitations](#limitations) has the rest, and 
 
 - **Not tracked:** the chest that bites in Bean Valley. The game sets the same mark after any chest that bites, so it is no side quest, and whoever
   sits in it is named in Ref only while he is fought.
+- **Not tracked:** when the boss at the forge, the chest that bites in Bean Valley, and the second of the Factory's two bosses in a row are beaten. The last is ticked with the
+  boss after him, the other two never.
 - **Not tracked:** 23 of the 161 chests marked. Each is there again in a later state of its room, with a mark of its own in the game for each.
 - **Not shown:** the river itself in Midas River, and Booster Hill: they are ridden and run down. The ways there say "Down Midas River" and
   "To Booster Hill" and open nothing.

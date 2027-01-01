@@ -5,6 +5,7 @@ export const PIN_CATEGORIES = {
     chests: 'chests',
     hidden: 'hidden',
     saves: 'saves',
+    bosses: 'bosses',
 } as const;
 
 export const CATEGORY_LIST: PinCategory[] = [
@@ -24,5 +25,6 @@ export const CATEGORY_LIST: PinCategory[] = [
         icon: 'item',
         doneWord: 'Opened',
     },
+    { id: PIN_CATEGORIES.bosses, label: 'Bosses', shownByDefault: true, icon: 'enemy', doneWord: 'Beaten' },
     { id: PIN_CATEGORIES.saves, label: 'Save blocks', shownByDefault: true, icon: 'start' },
 ];

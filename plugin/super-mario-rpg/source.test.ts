@@ -236,7 +236,7 @@ describe('what he has', () => {
         game.word(0x7ff8b3, 300);
         game.put(0x403040 + 0x88, 3);
         expect(counters(game)).toEqual({
-            room: 16,
+            against: 0,
             member0_with: 1,
             member1_with: 0,
             member2_with: 0,
@@ -351,7 +351,7 @@ describe('what is shown', () => {
         expect(place).toMatchObject({ locationId: 'marios-pad', position: null });
         expect([place.inventory, place.counters, place.flagSets]).toEqual([
             undefined,
-            { room: 16 },
+            {},
             {},
         ]);
         const has: Record<string, (state: GameState) => unknown> = {
