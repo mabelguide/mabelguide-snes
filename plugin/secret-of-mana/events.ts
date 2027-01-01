@@ -23,14 +23,22 @@ const GIVE = 0x1e;
 const MONEY = 0x36;
 /* the bytes an order takes, where that isn't one */
 const LENGTHS = new Map([
-    ...[0x30, 0x31, 0x32, 0x33, 0x34, 0x36, 0x37, 0x42, 0x43].map(o => [o, 3] as const),
-    ...[0x38, 0x3b, 0x3c].map(o => [o, 2] as const),
+    ...[0x30, 0x31, 0x32, 0x33, 0x34, 0x36, 0x37, 0x42, 0x43, 0x5b].map(o => [o, 3] as const),
+    ...[0x38, 0x3b, 0x3c, 0x54, 0x55, 0x56, 0x57, 0x59, 0x5a, 0x5c].map(o => [o, 2] as const),
     ...[0x39, 0x3a, 0x48, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e].map(o => [o, 4] as const),
     ...[0x40, 0x41].map(o => [o, 5] as const),
 ]);
 
-const lengthOf = (order: number): number => {
+/* this one has two bytes more behind some of its numbers */
+const COLOURS = 0x2d;
+const isLong = (number: number): boolean =>
+    number === 5 || number === 6 || (number >= 0x80 && number < 0x90);
+
+/** The bytes of the order that begins here. */
+export const lengthAt = (rom: Cartridge, at: number): number => {
+    const order = rom.byte(at);
     if (order < TWO_BYTES_FROM) return 1;
+    if (order === COLOURS && isLong(rom.byte(at + 1))) return 4;
     return order < LONGER_FROM ? 2 : (LENGTHS.get(order) ?? 1);
 };
 
@@ -59,7 +67,7 @@ function walk(
         visit(order, at);
         if ((order & FAMILY) === JUMP || (order & FAMILY) === CALL)
             walk(rom, numberAt(rom, at), seen, visit);
-        at += lengthOf(order);
+        at += lengthAt(rom, at);
     }
 }
 

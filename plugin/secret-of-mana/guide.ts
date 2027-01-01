@@ -3,7 +3,7 @@ import { need } from '../console/need.js';
 import { endsOf } from './been.js';
 import { atLeast, SEED_MARKS, within } from './marks.js';
 import { lookOfStep } from './looks.js';
-import { CHAPTERS, sealed, STEPS, type Step } from './steps.js';
+import { CHAPTERS, goalPin, sealed, STEPS, type Step } from './steps.js';
 
 /*
  * The steps as the app's pages, and what the save says of them. A step is over by its own mark alone:
@@ -53,8 +53,7 @@ export function onStep(id: Step['id']): Condition {
     return { all: [...(come ? [come] : []), ...(done ? [{ not: done }] : [])] };
 }
 
-const pinOf = ({ goal, pin }: Step): string | undefined =>
-    pin ?? (goal && `goal-${goal.map}-${goal.event}`);
+const pinOf = ({ goal, pin }: Step): string | undefined => pin ?? (goal && goalPin(goal));
 
 const walkthrough: Walkthrough = {
     chapters: CHAPTERS.map(({ id, title, steps }) => {
@@ -74,7 +73,7 @@ const walkthrough: Walkthrough = {
                     id: step.id,
                     title: step.title,
                     text: step.text,
-                    locationId: step.place,
+                    locationId: step.sets ?? step.place,
                     shows: [{ icon: lookOfStep(step.id) }],
                     ...(pinId === undefined ? {} : { pinId }),
                     ...(done ? { done } : {}),
@@ -97,13 +96,19 @@ export interface Seal {
     readonly pin: string;
     readonly where: string;
     readonly near: Condition;
+    readonly reward: string;
 }
+/* the program holds the spirits' magic at a level that only these raise (README) */
+const GROWS = 'All your magic can grow one level further.';
+const SPIRIT_FOR = (who: string): string => `A spirit there gives ${who} its magic. ${GROWS}`;
+const BOTH = 'the Girl and the Sprite';
 const seal = (
     [title, mark, pin]: readonly [string, number, string],
     place: string,
     where: string,
     near: Condition,
-): Seal => ({ title, mark, place, pin, where, near });
+    reward = GROWS,
+): Seal => ({ title, mark, place, pin, where, near, reward });
 const LAST_THREE = atLeast(0x35, 8);
 export const SEALS: readonly Seal[] = [
     seal(
@@ -117,12 +122,14 @@ export const SEALS: readonly Seal[] = [
         'underground-palace',
         'Below the Dwarf Village',
         atLeast(0x18, 2),
+        SPIRIT_FOR(BOTH),
     ),
     seal(
         ['The seed of wind', WIND, 'seed-273'],
         'wind-palace',
         'Behind the village the wood hides',
         atLeast(0x21, 2),
+        SPIRIT_FOR(BOTH),
     ),
     seal(['The seed of fire', FIRE, 'seed-349'], 'fire-palace', 'Kakkara Desert', atLeast(0x26, 6)),
     seal(
@@ -130,18 +137,21 @@ export const SEALS: readonly Seal[] = [
         'dark-palace',
         'A cave on the Mountain Road',
         LAST_THREE,
+        SPIRIT_FOR('the Sprite'),
     ),
     seal(
         ['The seed of light', LIGHT, 'seed-120'],
         'gold-tower',
         'The tower of Gold City',
         LAST_THREE,
+        SPIRIT_FOR('the Girl'),
     ),
     seal(
         ['The seed of the moon', MOON, 'seed-351'],
         'moon-palace',
         'At the end of the Kakkara Desert',
         LAST_THREE,
+        SPIRIT_FOR(BOTH),
     ),
 ];
 
@@ -158,7 +168,7 @@ const MALLET = atLeast(0x5c, 1);
 export const GIFT_MARKS = { tail: TAIL, belt: BELT, mallet: MALLET } as const;
 
 const missions: CatalogueMission[] = [
-    ...SEALS.map(({ title, mark, place, pin, where, near }, i): CatalogueMission => {
+    ...SEALS.map(({ title, mark, place, pin, where, near, reward }, i): CatalogueMission => {
         const done = within(sealed(mark));
         return {
             id: `seed-${i + 1}`,
@@ -166,6 +176,7 @@ const missions: CatalogueMission[] = [
             group: 'side',
             section: SEEDS,
             where,
+            reward,
             done,
             revealWhen: { any: [near, done] },
             pins: [{ locationId: place, pinId: pin }],
@@ -177,7 +188,8 @@ const missions: CatalogueMission[] = [
         group: 'side',
         section: FAVOURS,
         where: 'Turtle Island, far out at sea, then Kakkara',
-        detail: 'Somebody inside the island has far too many of what the king needs. He thanks you with a belt.',
+        detail: 'Somebody inside the island has far too many of what the king needs. He has something for you in return.',
+        reward: 'The Moogle Belt. It turns one of you into a moogle, or back again.',
         steps: [
             { id: 'favour-tail-got', label: 'Ask inside Turtle Island', done: TAIL },
             { id: 'favour-tail-given', label: 'Bring it to the king in Kakkara', done: BELT },
@@ -200,6 +212,7 @@ const missions: CatalogueMission[] = [
         section: FAVOURS,
         where: 'Dwarf Village',
         detail: 'Speak to him again once the thieves are gone and the seed is home.',
+        reward: 'The Midge Mallet. It makes one of you tiny, or as big as before.',
         done: MALLET,
         revealWhen: { any: [atLeast(0x1e, 5), MALLET] },
         pins: [{ locationId: 'dwarf-village', pinId: giftPin(DWARF_ELDER) }],

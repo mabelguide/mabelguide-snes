@@ -72,6 +72,16 @@ export function listOf({ rom }: Maps, map: number): number[] {
     return Array.from({ length: count }, (_, i) => rom.word(bank | (at(map) + i * 2)) & 0xfff);
 }
 
+/** Walked over at one moment of the story, these show a scene and bring the heroes back: no way out. By event. */
+export const SCENES: ReadonlyMap<number, string> = new Map([
+    [0x11f, 'Potos Field: the fright on the road, and out of it again'],
+    [
+        0x6e9,
+        'the seed’s chamber of the Water Palace: it counts who walks to and fro there, and ends in the chamber itself',
+    ],
+    [0x6ea, 'the same, on its other spot'],
+]);
+
 export function spotsOf(maps: Maps, map: number, which: 0 | 1, layer: Layer): Spot[] {
     const { eventBlocks, hasArrivalEvent } = maps.header(map);
     const list = listOf(maps, map).slice(hasArrivalEvent ? 1 : 0);
@@ -87,7 +97,7 @@ export function spotsOf(maps: Maps, map: number, which: 0 | 1, layer: Layer): Sp
             let entry = block >= first ? block - first : -1;
             if ((marks & OWN_FIELD) !== 0) entry = eventBlocks + own++;
             const what = list[entry];
-            const to = what === undefined ? [] : leadsTo(maps.rom, what);
+            const to = what === undefined || SCENES.has(what) ? [] : leadsTo(maps.rom, what);
             if (what !== undefined && to.length > 0) spots.push({ x, y, what, to });
             else if ((marks & WAY_BACK) !== 0) spots.push({ x, y, what: null, to: [] });
         }

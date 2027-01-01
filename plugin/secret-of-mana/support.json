@@ -27,6 +27,7 @@
     "people",
     "controls",
     "how-to-play",
+    "in-the-way",
     "magic",
     "blows",
     "enemies"
@@ -469,13 +470,14 @@
         }
       },
       "count": {
-        "have": 120,
+        "have": 119,
         "of": 123,
         "from": "The doors of the cartridge, by the maps they stand on and lead to",
         "missing": [
           "A way on, Upper Land: Summer",
           "A way on, Moogle Village: Village 2",
-          "A way on, Frosty Forest: South-west"
+          "A way on, Frosty Forest: South-west",
+          "A way on, Pure Land: Temple 3"
         ]
       }
     },
@@ -584,47 +586,20 @@
       }
     },
     "map.nextMarked": {
-      "state": "partial",
-      "note": "The other steps say the place only",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the old sword was pulled out where its mark is",
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge too: each spot is there as its step comes, or once what comes first in the same place is done",
       "proof": {
         "kind": "test",
-        "file": "plugin/secret-of-mana/counted.test.ts",
-        "name": "MANA-81: are what the pack has, with what is missing by name"
+        "file": "plugin/secret-of-mana/quests.test.ts",
+        "name": "MANA-95: each spot is there as the step comes, and what is done there ends it",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
       },
       "count": {
-        "have": 24,
-        "of": 52,
-        "missing": [
-          "Go home to the village",
-          "Speak to your friends in the village",
-          "Hear what the elder decides",
-          "Look in at Pandora Castle",
-          "Go down into Gaia’s Navel",
-          "Find out what shakes the ground",
-          "Find the castle in the Haunted Forest",
-          "Look behind the waterfall",
-          "Look into the ruins south of Pandora",
-          "Go after the thieves",
-          "Give the moogles their village back",
-          "Walk once through the whole year",
-          "Call on the king of Matango",
-          "Take the cannon to the desert",
-          "Find the other two on the ship",
-          "Find out what keeps the snow warm",
-          "Climb the castle of ice",
-          "Search the ruins of Northtown",
-          "Go back to those who hide in Northtown",
-          "Go to the castle as a guest",
-          "Get out of the cellars",
-          "Take the king home to Matango",
-          "Go into the palace on the coral",
-          "Find a way through the city below",
-          "Reach the round room",
-          "Fly to the land behind the clouds",
-          "Walk on to the great tree",
-          "Go aboard the fortress"
-        ]
+        "have": 52,
+        "of": 52
       }
     },
     "map.routes": {
@@ -738,73 +713,20 @@
       }
     },
     "items.showOnMap": {
-      "state": "partial",
-      "note": "What is sold, and a smith for weapons. Where a spirit gives its spells, or a chest or somebody the rest, isn’t shown",
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge too, from our list to it and back. Not on the Map: what only enemies leave, and a weapon no smith can better",
       "proof": {
         "kind": "test",
-        "file": "plugin/secret-of-mana/counted.test.ts",
-        "name": "MANA-81: are what the pack has, with what is missing by name"
+        "file": "plugin/secret-of-mana/quests.test.ts",
+        "name": "MANA-97: each spell and thing had once is given where its card opens, and nowhere else, from there and back",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
       },
       "count": {
-        "have": 115,
-        "of": 170,
-        "missing": [
-          "Stone Saber",
-          "Speed Up",
-          "Defender",
-          "Ice Saber",
-          "Remedy",
-          "Cure Water",
-          "Flame Saber",
-          "Fire Bouquet",
-          "Blaze Wall",
-          "Thunder Saber",
-          "Balloon",
-          "Analyzer",
-          "Moon Saber",
-          "Lunar Boost",
-          "Moon Energy",
-          "Revivifier",
-          "Wall",
-          "Mana Magic",
-          "Light Saber",
-          "Lucent Beam",
-          "Lucid Barrier",
-          "Earth Slide",
-          "Gem Missile",
-          "Speed Down",
-          "Freeze",
-          "Acid Storm",
-          "Energy Absorb",
-          "Fireball",
-          "Exploder",
-          "Lava Wave",
-          "Air Blast",
-          "Thunderbolt",
-          "Silence",
-          "Change Form",
-          "Magic Absorb",
-          "Lunar Magic",
-          "Sleep Flower",
-          "Burst",
-          "Mana Magic (2)",
-          "Evil Gate",
-          "Dark Force",
-          "Dispel Magic",
-          "Magic Rope",
-          "Flammie Drum",
-          "Moogle Belt",
-          "Midge Mallet",
-          "Aura Glove",
-          "Dragon Buster",
-          "Mana Sword",
-          "Doom Axe",
-          "Daedalus Lance",
-          "Gigas Flail",
-          "Garuda Buster",
-          "Ninja’s Trump",
-          "Valkyrian"
-        ]
+        "have": 161,
+        "of": 161
       }
     },
     "items.countOpensList": {
@@ -876,21 +798,20 @@
       }
     },
     "missions.rewards": {
-      "state": "no",
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: what each seed lets magic do, what the spirit beside it gives, and the two things",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/quests.test.ts",
+        "name": "MANA-96: each seed lets magic grow a level further, and the spirits beside them give what is said",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
       "count": {
-        "have": 0,
-        "of": 9,
-        "missing": [
-          "The seed of water",
-          "The seed of earth",
-          "The seed of wind",
-          "The seed of fire",
-          "The seed of darkness",
-          "The seed of light",
-          "The seed of the moon",
-          "Something for a king who is thirsty",
-          "A thank-you from the dwarves’ elder"
-        ]
+        "have": 9,
+        "of": 9
       }
     },
     "missions.collectibles": {
@@ -917,47 +838,20 @@
       }
     },
     "missions.showOnMap": {
-      "state": "partial",
-      "note": "The other steps open their place, with no spot marked in it",
-      "seen": "In the emulator's core alone on a laptop, 2026-12-31: the first step’s spot; the others are held to be on their maps by a test over the cartridge",
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge too: each spot is there as its step comes, or once what comes first in the same place is done",
       "proof": {
         "kind": "test",
-        "file": "plugin/secret-of-mana/counted.test.ts",
-        "name": "MANA-81: are what the pack has, with what is missing by name"
+        "file": "plugin/secret-of-mana/quests.test.ts",
+        "name": "MANA-95: each spot is there as the step comes, and what is done there ends it",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
       },
       "count": {
-        "have": 33,
-        "of": 61,
-        "missing": [
-          "Go home to the village",
-          "Speak to your friends in the village",
-          "Hear what the elder decides",
-          "Look in at Pandora Castle",
-          "Go down into Gaia’s Navel",
-          "Find out what shakes the ground",
-          "Find the castle in the Haunted Forest",
-          "Look behind the waterfall",
-          "Look into the ruins south of Pandora",
-          "Go after the thieves",
-          "Give the moogles their village back",
-          "Walk once through the whole year",
-          "Call on the king of Matango",
-          "Take the cannon to the desert",
-          "Find the other two on the ship",
-          "Find out what keeps the snow warm",
-          "Climb the castle of ice",
-          "Search the ruins of Northtown",
-          "Go back to those who hide in Northtown",
-          "Go to the castle as a guest",
-          "Get out of the cellars",
-          "Take the king home to Matango",
-          "Go into the palace on the coral",
-          "Find a way through the city below",
-          "Reach the round room",
-          "Fly to the land behind the clouds",
-          "Walk on to the great tree",
-          "Go aboard the fortress"
-        ]
+        "have": 61,
+        "of": 61
       }
     },
     "missions.hiddenUntilReached": {
@@ -1246,7 +1140,22 @@
       }
     },
     "ref.waysOn": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: what a blow does to each field, and what each crystal orb answers to",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/quests.test.ts",
+        "name": "MANA-98: a blow does to each field what is said, and each crystal orb answers to one spirit",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 6,
+        "of": 6,
+        "from": "What a blow does to each field of the maps, and what the crystal orbs answer to"
+      }
     },
     "ref.fillsInAsYouPlay": {
       "state": "yes",

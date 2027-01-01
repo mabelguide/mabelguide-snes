@@ -192,15 +192,9 @@ describe('what a tap on a thing says', () => {
         ).toEqual([false, true, true, false]);
     });
 
-    it('MANA-73: what is carried once, or only enemies leave, has no shop to show', () => {
+    it('MANA-73: what only enemies leave, and the sword at its last, has no shop to show', () => {
         const last = at('step-fortress');
-        for (const name of [
-            'Magic Rope',
-            'Moogle Belt',
-            'Griffin Helm',
-            'Ruby Armet',
-            'Mana Sword',
-        ])
+        for (const name of ['Griffin Helm', 'Ruby Armet', 'Mana Sword'])
             expect([rowsOf(name, last), pinsOf(name, last)], name).toEqual([[], []]);
     });
 

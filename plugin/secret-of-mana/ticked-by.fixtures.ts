@@ -6,9 +6,10 @@ import {
 } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
 import { MAPS, ROM } from './addresses.js';
+import { lengthAt } from './events.js';
 import { GAZETTEER, partOf } from './gazetteer.js';
 import type { Maps } from './maps.js';
-import { MARKS } from './marks.js';
+import { MARKS, type Stretch } from './marks.js';
 import { pack } from './pack.js';
 import { stateWith } from './story.fixtures.js';
 import { thingPins } from './thing-pins.js';
@@ -50,7 +51,6 @@ const END = 0x00;
 const BACK = 0x02;
 const UP = 0x29;
 const DOWN = 0x2a;
-const LONG_ONE = 0x2d;
 const SET = 0x30;
 const IF = 0x42;
 /* a question: behind it an event for no answer, which moves nothing, one for each answer, and the end */
@@ -59,12 +59,6 @@ const MOST_ANSWERS = 4;
 const GO_ON = 0x10;
 /* whether the next order is done hangs on these too: what one holds or has given */
 const MAYBE = new Set([0x38, 0x3b, 0x3c, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e]);
-const LENGTHS = new Map([
-    ...[0x30, 0x31, 0x32, 0x33, 0x34, 0x36, 0x37, 0x42, 0x43, ASK].map(o => [o, 3] as const),
-    ...[0x38, 0x3b, 0x3c, 0x54, 0x55, 0x56, 0x57, 0x59, 0x5a, 0x5c].map(o => [o, 2] as const),
-    ...[0x39, 0x3a, 0x48, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e].map(o => [o, 4] as const),
-    ...[0x40, 0x41].map(o => [o, 5] as const),
-]);
 
 /** How an event is set off: by coming to a map, by a spot walked on, or by who or what stands there. */
 type How = 'arrival' | 'floor' | 'thing';
@@ -125,6 +119,8 @@ interface Order {
     readonly event: number;
     readonly order: number;
     readonly one: number;
+    /** where the order is on the cartridge */
+    readonly at: number;
     /** the mark before it and after */
     readonly before: number;
     readonly value: number;
@@ -140,12 +136,7 @@ export class Events {
     }
 
     private lengthAt(at: number): number {
-        const order = this.maps.rom.byte(at);
-        const next = this.maps.rom.byte(at + 1);
-        if (order === LONG_ONE && (next === 5 || next === 6 || (next >= 0x80 && next < 0x90)))
-            return 4;
-        if (order < 0x10) return 1;
-        return LENGTHS.get(order) ?? (order < SET ? 2 : 1);
+        return lengthAt(this.maps.rom, at);
     }
 
     /**
@@ -182,7 +173,8 @@ export class Events {
                 : order === SET
                   ? two & 15
                   : Math.min(MOST, Math.max(0, now.value + (order === UP ? 1 : -1)));
-            if (see({ event: now.event, order, one, before: now.value, value })) continue;
+            if (see({ event: now.event, order, one, at: now.at, before: now.value, value }))
+                continue;
             const goesBack = (): void => {
                 const [last] = now.back.slice(-1);
                 if (last) left.push({ ...next, ...last, maybe: 0, back: now.back.slice(0, -1) });
@@ -278,6 +270,23 @@ export class Events {
         return [...found].sort();
     }
 
+    /** Whether what this event sets off can tick it, from any value of the mark. */
+    canTick(event: number, condition: Condition): boolean {
+        return ticksOf(condition).some(tick =>
+            ALL.some(v => !tick.done.has(v) && this.movedBy(event, tick, v).length > 0),
+        );
+    }
+
+    /** Whether anything on these maps can bring a mark into a stretch of its values. */
+    canBring(on: readonly number[], { mark, least, most }: Stretch): boolean {
+        const tick = { mark, done: new Set(ALL.filter(v => v >= least && v <= most)) };
+        return on.some(map =>
+            this.setOffBy(map, mark).some(({ event, from }) =>
+                from.some(v => !tick.done.has(v) && this.movedBy(event, tick, v).length > 0),
+            ),
+        );
+    }
+
     /** What a map sets off that can go on to this event, the marks being as they may. */
     comesTo(map: number, wanted: number): number[] {
         const isLed = (event: number): boolean => {
@@ -289,6 +298,26 @@ export class Events {
             return found;
         };
         return [...new Set(this.setOffBy(map, NO_MARK).map(({ event }) => event))].filter(isLed);
+    }
+
+    /** Every order of these kinds that a map can set off, as its bytes, by what sets it off. */
+    ordersOn(map: number, wanted: ReadonlySet<number>): { by: number; bytes: number[] }[] {
+        const begins = [...new Set(this.setOffBy(map, NO_MARK).map(({ event }) => event))];
+        return begins.flatMap(by => this.ordersOf(by, wanted).map(bytes => ({ by, bytes })));
+    }
+
+    /** Every order of these kinds in an event and whatever it leads to, as its bytes. */
+    ordersOf(event: number, wanted: ReadonlySet<number>): number[][] {
+        const found = new Map<number, number[]>();
+        this.follow(event, { mark: NO_MARK, from: 0 }, ({ order, at }) => {
+            if (wanted.has(order))
+                found.set(
+                    at,
+                    Array.from({ length: this.lengthAt(at) }, (_, i) => this.maps.rom.byte(at + i)),
+                );
+            return false;
+        });
+        return [...found.values()];
     }
 
     /** The places on whose maps something can tick it, and by number each map in no place where something can. */

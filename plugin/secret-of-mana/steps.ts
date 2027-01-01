@@ -12,6 +12,14 @@ export interface Goal {
     readonly map: number;
     readonly event: number;
 }
+/** A way out of a map that a step is done by: the one to that map. */
+export interface WayGoal {
+    readonly map: number;
+    readonly to: number;
+}
+export const isWay = (goal: Goal | WayGoal): goal is WayGoal => 'to' in goal;
+export const goalPin = (goal: Goal | WayGoal): string =>
+    isWay(goal) ? `goal-${goal.map}-to-${goal.to}` : `goal-${goal.map}-${goal.event}`;
 
 export interface Step {
     /** Never changes once released: a player's own ticks are kept by it. */
@@ -19,8 +27,10 @@ export interface Step {
     readonly title: string;
     readonly text: string;
     readonly place: string;
-    readonly goal?: Goal;
-    /** a seed or a chest, which has a pin of its own */
+    /** where one sets out for it, with its spot there, if that is another place */
+    readonly sets?: string;
+    readonly goal?: Goal | WayGoal;
+    /** a seed, a chest or somebody with a pin of their own */
     readonly pin?: string;
     /** None for the last, which the game never saves. */
     readonly over: Stretch | null;
@@ -56,6 +66,7 @@ const SWORD: Chapter = {
             title: 'Go home to the village',
             text: 'The sword cuts the bushes in the way. In a fight, wait for the gauge to fill again before each blow: one struck early is weak.',
             place: 'potos',
+            goal: { map: 131, event: 0x10c },
             over: from(0x10, 5),
         },
         {
@@ -63,6 +74,7 @@ const SWORD: Chapter = {
             title: 'Speak to your friends in the village',
             text: 'You end up below, with something large. Keep away from it while your gauge fills, then strike once and step back.',
             place: 'potos',
+            goal: { map: 131, event: 0x10c },
             over: from(0x10, 7),
         },
         {
@@ -70,6 +82,7 @@ const SWORD: Chapter = {
             title: 'Hear what the elder decides',
             text: 'Before you leave the village, open the chest downstairs in his house.',
             place: 'potos',
+            goal: { map: 131, event: 0x10b },
             over: from(0x10, 11),
         },
         {
@@ -92,6 +105,7 @@ const THREE: Chapter = {
             title: 'Look in at Pandora Castle',
             text: 'If you are caught on the road there, wait: help comes. Whoever storms out of the castle without you can be found again in the Haunted Forest.',
             place: 'pandora-castle',
+            goal: { map: 266, event: 0x180 },
             over: from(0x13, 2),
         },
         {
@@ -99,6 +113,7 @@ const THREE: Chapter = {
             title: 'Go down into Gaia’s Navel',
             text: 'The cave is past Pandora Field. It leads down to the Dwarf Village.',
             place: 'gaias-navel',
+            goal: { map: 25, to: 284 },
             over: from(0x11, 12),
         },
         {
@@ -122,6 +137,7 @@ const THREE: Chapter = {
             title: 'Find out what shakes the ground',
             text: 'Walk back into the village with your HP full. Nothing happens until the smith has seen to your sword.',
             place: 'dwarf-village',
+            goal: { map: 295, to: 287 },
             over: from(0x14, 4),
         },
         {
@@ -137,6 +153,7 @@ const THREE: Chapter = {
             title: 'Find the castle in the Haunted Forest',
             text: 'Go north from Gaia’s Navel. If the girl isn’t with you, look for her in the forest first.',
             place: 'haunted-forest',
+            goal: { map: 31, to: 196 },
             over: from(0x17, 1),
         },
         {
@@ -144,7 +161,7 @@ const THREE: Chapter = {
             title: 'Climb to the lady of the castle',
             text: 'Afterwards open both chests in her chamber: one holds the whip, which takes you over gaps from here on.',
             place: 'witchs-castle',
-            pin: 'chest-306-1673',
+            goal: { map: 306, event: 0x1e3 },
             over: from(0xd9, 2),
         },
         {
@@ -152,6 +169,7 @@ const THREE: Chapter = {
             title: 'Look behind the waterfall',
             text: 'The cave is beside the Water Palace. Have the whip in hand where a post stands across a gap. Whoever is freed there gives you magic.',
             place: 'underground-cave',
+            goal: { map: 277, event: 0x233 },
             over: from(0xa9, 1),
         },
     ],
@@ -182,6 +200,7 @@ const SEEDS: Chapter = {
             title: 'Look into the ruins south of Pandora',
             text: 'Hear what they say at Pandora Castle first. The people inside the ruins aren’t themselves.',
             place: 'pandora-ruins',
+            goal: { map: 167, event: 0x173 },
             over: from(0x1a, 8),
         },
         {
@@ -197,6 +216,7 @@ const SEEDS: Chapter = {
             title: 'Go after the thieves',
             text: 'Climb down the hole in the Dwarf Village. A chest on their ship holds a weapon orb.',
             place: 'iron-ship',
+            goal: { map: 317, event: 0x36a },
             over: from(0x1b, 5),
         },
         {
@@ -225,8 +245,9 @@ const UPPER: Chapter = {
         {
             id: 'step-moogles',
             title: 'Give the moogles their village back',
-            text: 'It is reached from the summer wood. Two chests with weapon orbs stand there: open them now, for each is gone once you have found two of its kind.',
+            text: 'It is reached from the summer wood. Beat everyone who has moved in, then walk out of it. Two chests with weapon orbs stand there: open them now, for each is gone once you have found two of its kind.',
             place: 'moogle-village',
+            goal: { map: 58, to: 59 },
             over: from(0x20, 3),
         },
         {
@@ -234,6 +255,7 @@ const UPPER: Chapter = {
             title: 'Walk once through the whole year',
             text: 'Speak to a moogle in the village first. Then go from spring through summer, autumn and winter into spring again, and never turn back.',
             place: 'upper-land',
+            goal: { map: 49, to: 52 },
             over: from(0x21, 2),
         },
         {
@@ -257,6 +279,7 @@ const UPPER: Chapter = {
             title: 'Call on the king of Matango',
             text: 'He sends you to the cave behind the castle. The chest upstairs in his bedroom holds a weapon orb: open it now, for it is gone once you have found two of its kind.',
             place: 'matango',
+            goal: { map: 337, event: 0x261 },
             over: from(0x24, 3),
         },
         {
@@ -279,6 +302,8 @@ const SAND: Chapter = {
             title: 'Take the cannon to the desert',
             text: 'The cannon in the north of the Upper Land flies there. Wherever you land, keep walking: you are picked up before long.',
             place: 'desert',
+            sets: 'upper-land',
+            pin: 'cannon-158-208',
             over: from(0x28, 1),
         },
         {
@@ -286,6 +311,7 @@ const SAND: Chapter = {
             title: 'Find the other two on the ship',
             text: 'The sailor in Cabins 2 helps you past the guards. Look in the stores, then in the captain’s room.',
             place: 'sandship',
+            goal: { map: 319, event: 0x296 },
             over: from(0x28, 12),
         },
         {
@@ -293,6 +319,7 @@ const SAND: Chapter = {
             title: 'Find out what keeps the snow warm',
             text: 'The cannon in Kakkara flies to the Ice Country. In the resort, knock on the big stove.',
             place: 'snow-town',
+            pin: 'gift-194-908',
             over: from(0xaa, 1),
         },
         {
@@ -300,6 +327,7 @@ const SAND: Chapter = {
             title: 'Climb the castle of ice',
             text: 'The cat in the Frosty Forest is the last to save your game before it. In the pool all three have to be beaten before the way goes on.',
             place: 'ice-castle',
+            goal: { map: 364, event: 0x66d },
             over: from(0x26, 6),
         },
         {
@@ -333,6 +361,7 @@ const EMPIRE: Chapter = {
             title: 'Search the ruins of Northtown',
             text: 'Two chests with weapon orbs stand outside, and one is inside. Go in with your HP full: two fights follow close on each other.',
             place: 'northtown-ruins',
+            goal: { map: 408, event: 0x559 },
             over: from(0x32, 2),
         },
         {
@@ -340,6 +369,7 @@ const EMPIRE: Chapter = {
             title: 'Go back to those who hide in Northtown',
             text: 'Shop and have your weapons bettered before you follow them. The castle comes next, and you don’t choose when you leave it.',
             place: 'northtown',
+            goal: { map: 115, to: 123 },
             over: from(0x32, 3),
         },
         {
@@ -347,6 +377,7 @@ const EMPIRE: Chapter = {
             title: 'Go to the castle as a guest',
             text: `${CASTLE_SHUTS}. Until you go into the throne room you can still fetch what it holds, but for one chest in the cellars. Nobody saves your game in there: do it at the inn in Northtown first.`,
             place: 'empire-castle',
+            goal: { map: 387, event: 0x51d },
             over: asGuest(2),
         },
         {
@@ -354,6 +385,7 @@ const EMPIRE: Chapter = {
             title: 'Get out of the cellars',
             text: 'Speak to everyone there, then to the guard. The chest in Cellars 1 holds 1000 GP.',
             place: 'empire-castle',
+            goal: { map: 380, event: 0x526 },
             over: asGuest(4),
         },
         {
@@ -370,6 +402,7 @@ const EMPIRE: Chapter = {
             title: 'Take the king home to Matango',
             text: 'He tells you how to fly. After that every place on the world is open, in any order.',
             place: 'matango',
+            goal: { map: 224, event: 0x278 },
             /* 15 from the rescue until he is home, and 10 from then on */
             over: { mark: 0x24, least: 10, most: 10 },
         },
@@ -454,6 +487,7 @@ const SUNKEN: Chapter = {
             title: 'Go into the palace on the coral',
             text: 'It stands on the coral in the southern sea. A chest in Hall 3 holds a sword orb.',
             place: 'tree-palace',
+            goal: { map: 238, event: 0x4b4 },
             /* the eighth seed's own mark comes down again near the end */
             over: from(0x45, 2),
         },
@@ -462,6 +496,7 @@ const SUNKEN: Chapter = {
             title: 'Find a way through the city below',
             text: 'Speak to the knight above first. Chests with weapon orbs stand in the tunnels and in the ruins.',
             place: 'lost-continent',
+            goal: { map: 434, event: 0x59b },
             over: from(0x40, 4),
         },
         {
@@ -469,6 +504,7 @@ const SUNKEN: Chapter = {
             title: 'Reach the round room',
             text: 'More than one fight waits there. Go in with full HP and MP.',
             place: 'tree-palace',
+            goal: { map: 237, event: 0x4a4 },
             over: from(0x41, 3),
         },
     ],
@@ -483,6 +519,7 @@ const CLOUDS: Chapter = {
             title: 'Fly to the land behind the clouds',
             text: 'Hear what they tell you above the city, then fly to where the clouds have parted.',
             place: 'pure-land',
+            goal: { map: 204, event: 0x5ed },
             over: from(0x46, 1),
         },
         {
@@ -490,6 +527,7 @@ const CLOUDS: Chapter = {
             title: 'Walk on to the great tree',
             text: 'A guardian keeps each part of the way shut, and each leaves you a weapon orb. Offered to save on the way, say yes.',
             place: 'pure-land',
+            goal: { map: 235, to: 236 },
             over: from(0x46, 7),
         },
         {
@@ -497,6 +535,7 @@ const CLOUDS: Chapter = {
             title: 'Go aboard the fortress',
             text: 'The last way of all. Have every weapon bettered and your bags full before you land on it.',
             place: 'mana-fortress',
+            goal: { map: 255, to: 248 },
             over: null,
         },
     ],

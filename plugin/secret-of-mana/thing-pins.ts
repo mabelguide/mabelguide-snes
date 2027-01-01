@@ -1,18 +1,20 @@
-import { guard, type Condition, type MapLandmark } from '@mabelguide/sdk';
+import { guard, type MapLandmark } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
 import { foeKey } from './actor-keys.js';
 import { FIGHTS } from './boss-fights.js';
 import { givenBy } from './events.js';
 import { FOE_NAMES } from './foe-names.js';
 import type { Part } from './gazetteer.js';
-import { DWARF_ELDER, GIFT_MARKS, giftPin, ISLANDER, KAKKARA_KING } from './guide.js';
+import { GIFTS } from './givers.js';
+import { giftPin } from './guide.js';
 import { STANDS } from './keepers.js';
 import type { Maps, Thing } from './maps.js';
 import { atLeast, ORB_MARKS, SEED_MARKS, within } from './marks.js';
 import { WEAPONS } from './names.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { toWorld } from './places.js';
-import { sealed, STEPS, type Goal } from './steps.js';
+import { goalPin, isWay, sealed, STEPS } from './steps.js';
+import { walkedLayers, waysOverTime } from './ways.js';
 
 /*
  * What stands on a map and is worth a mark: chests, Mana Seeds, whoever has a gift, and where a step
@@ -106,12 +108,6 @@ const seed = ({ map }: Part, thing: Thing, mark: number): MapLandmark => ({
     collectedBy: within(sealed(mark)),
 });
 
-const GIFTS: readonly (Goal & { over: Condition; from?: Condition })[] = [
-    { ...ISLANDER, over: GIFT_MARKS.tail },
-    { ...KAKKARA_KING, over: GIFT_MARKS.belt, from: GIFT_MARKS.tail },
-    { ...DWARF_ELDER, over: GIFT_MARKS.mallet, from: atLeast(0x1e, 5) },
-];
-
 function gifts({ map }: Part, thing: Thing): MapLandmark[] {
     return GIFTS.filter(gift => gift.map === map && gift.event === eventOf(thing)).map(gift => ({
         id: giftPin(gift),
@@ -175,14 +171,26 @@ export function bossPins({ map }: Part, things: readonly Thing[]): MapLandmark[]
 }
 
 /** Where a step of the story is done: drawn for Next alone. */
-function goals({ map, place }: Part, things: readonly Thing[]): MapLandmark[] {
-    const events = new Set(STEPS.flatMap(({ goal }) => (goal?.map === map ? [goal.event] : [])));
-    return [...events].flatMap((event): MapLandmark[] => {
-        const thing = things.find(t => eventOf(t) === event);
-        guard(thing !== undefined, () => `nothing on map ${map} sets off event ${event}`);
-        const id = `goal-${map}-${event}`;
-        const goal = { locationId: place, pinId: id };
-        return [{ id, label: 'Here', world: spotOf(thing), kind: 'objective', goal }];
+function goals(maps: Maps, { map, place }: Part, things: readonly Thing[]): MapLandmark[] {
+    const here = STEPS.flatMap(({ goal }) => (goal?.map === map ? [goal] : []));
+    const byId = new Map(here.map(goal => [goalPin(goal), goal]));
+    return [...byId].map(([id, goal]): MapLandmark => {
+        const target = isWay(goal)
+            ? waysOverTime(maps, map, walkedLayers(maps).get(map) ?? 0).find(({ to }) =>
+                  to.includes(goal.to),
+              )
+            : things.find(thing => eventOf(thing) === goal.event);
+        guard(target !== undefined, () => `nothing on map ${map} is ${id}`);
+        return {
+            id,
+            label: 'Here',
+            /* a way's middle is counted from the corner of its field, and somebody stands in the middle of one */
+            world: isWay(goal)
+                ? toWorld(target.x * FIELD_PX, target.y * FIELD_PX)
+                : toWorld((target.x + 0.5) * FIELD_PX, (target.y + 0.5) * FIELD_PX),
+            kind: 'objective',
+            goal: { locationId: place, pinId: id },
+        };
     });
 }
 
@@ -203,5 +211,10 @@ export function thingPins(maps: Maps, part: Part): MapLandmark[] {
     });
     /* a seed is listed once for each way it looks */
     const once = pins.filter((pin, i) => pins.findIndex(p => p.id === pin.id) === i);
-    return [...once, ...stands(part, things), ...bossPins(part, things), ...goals(part, things)];
+    return [
+        ...once,
+        ...stands(part, things),
+        ...bossPins(part, things),
+        ...goals(maps, part, things),
+    ];
 }

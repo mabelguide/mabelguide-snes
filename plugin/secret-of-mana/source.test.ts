@@ -116,6 +116,7 @@ describe('a sample', () => {
             'A level above 1',
             'Weapon orbs but the sword’s first',
             'The story after the first village',
+            'Spirits and others who give something',
             'Chests but the elder’s',
             'Names of people',
             'A boss but the first',

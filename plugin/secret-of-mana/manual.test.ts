@@ -59,6 +59,7 @@ describe('Ref', () => {
             ['Controls', 'controls'],
             ['On screen', 'onScreen'],
             ['How to play', 'people'],
+            ['In the way', 'obstacles'],
             ['Magic', 'moves'],
             ['Charged blows', 'moves'],
             ['Enemies', 'bestiary'],

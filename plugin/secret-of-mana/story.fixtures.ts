@@ -47,6 +47,7 @@ const PASSES: Readonly<Partial<Record<Step['id'], readonly (readonly [number, nu
     'step-castle': [[0x90, 1]] /* 516: the seed of water is sealed */,
     'step-rope': [[0x90, 15]] /* 371: it is taken */,
     'step-upper': [[0x90, 1]] /* 1416: and back */,
+    'step-desert': [[0x24, 8]] /* 1252: and one more at its end */,
     'step-stove': [[0x93, 14]] /* 718: so is the seed of fire */,
     'step-fire': [[0x93, 15]] /* 1597: and is not back yet */,
     'step-southtown': [[0x34, 14]] /* 1608: the first look at Northtown */,

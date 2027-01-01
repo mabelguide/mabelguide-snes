@@ -83,9 +83,10 @@ const SPELL_NAMES = SPELLS.map(({ label, who }) =>
 const hasPin = (id: string): boolean => (guide.get(id)?.pins ?? []).length > 0;
 const whereOf = (id: string): string => guide.get(id)?.where ?? '';
 const isNowhere = (id: string): boolean => whereOf(id).startsWith('We found nothing');
-/* a spirit, a smith, a chest or somebody of the story gives it */
+/* a spirit, a chest or somebody of the story gives it. A weapon that can't be forged any further has no place: any
+ * smith made it, and none has more to do with it */
 const isOfOnePlace = (id: string): boolean =>
-    /^(spell|weapon)-/.test(id) || whereOf(id).includes('only one');
+    id.startsWith('spell-') || whereOf(id).includes('only one');
 const KEPT = [
     'Money',
     'How many of each thing',
@@ -150,7 +151,10 @@ export const ofPack = (): Record<string, RecordedCount> => ({
     }),
     'items.showOnMap': share(
         items.filter(({ id }) => hasPin(id) || isOfOnePlace(id)),
-        { has: ({ id }) => hasPin(id), name: one => one.label },
+        {
+            has: ({ id }) => hasPin(id),
+            name: one => one.label,
+        },
     ),
     'missions.main': { have: pack.catalogue.walkthrough?.chapters.length ?? 0 },
     'missions.walkthrough': share(steps, {
@@ -171,6 +175,14 @@ export const ofPack = (): Record<string, RecordedCount> => ({
             ('pinId' in one ? one.pinId : 'pins' in one ? one.pins : undefined) !== undefined,
         name: ({ title }) => title,
     }),
+    'missions.rewards': share(pack.catalogue.missions, {
+        has: ({ reward }) => reward !== undefined,
+        name: ({ title }) => title,
+    }),
+    'ref.waysOn': every(
+        pageOf('in-the-way').length,
+        'What a blow does to each field of the maps, and what the crystal orbs answer to',
+    ),
     'ref.controls': written(
         ['The D-pad', 'A', 'B', 'X', 'Y', 'L', 'R', 'Start', 'Select'],
         [],

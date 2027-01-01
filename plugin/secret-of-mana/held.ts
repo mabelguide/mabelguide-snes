@@ -54,6 +54,8 @@ const anyForm = (kind: number, least = 1): Condition[] =>
     WEAPON_FORMS.filter(form => form.kind === kind && form.level >= least).map(({ number }) => ({
         has: weaponId(number),
     }));
+/** They have a weapon of this kind, however far it is forged. */
+export const kindHeld = (kind: number): Condition => ({ any: anyForm(kind) });
 /* an orb is counted by the name of its kind, which is the plain name of one form of four of them */
 export const kindKnown = (kind: number): Condition => ({
     any: [...anyForm(kind), atLeast(need(ORB_MARKS[kind], `no kind ${kind}`), 1)],

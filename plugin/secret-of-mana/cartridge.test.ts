@@ -162,6 +162,14 @@ const TICKED_BY: Readonly<Record<string, string>> = {
     'chest-368-1678': '68e',
     'seed-375': '4b3 arrival, 58d, 5f9 floor',
     'gift-449-761': '2f9',
+    'gift-276-558': '22e, 237',
+    'gift-278-1409': '581',
+    'gift-194-908': '582',
+    'gift-273-594': '583',
+    'gift-351-1412': '584',
+    'gift-431-1205': '4b6',
+    'gift-375-1414': '586',
+    'gift-120-1415': '587',
 };
 /* what a map sets off by itself, on coming to it or on a spot of its floor, and why it may tick */
 const BY_ITSELF: Readonly<Record<string, string>> = {
@@ -352,7 +360,7 @@ describe.runIf(ROM)('the real cartridge', () => {
             const of = (category: string) =>
                 all.flatMap(l => l.landmarks.filter(p => p.category === category));
             expect([of('chests'), of('orbs'), of('people')].map(p => p.length)).toEqual([
-                12, 21, 3,
+                12, 21, 11,
             ]);
             const standing = ['shops', 'inns', 'smiths', 'cannons'].map(what => of(what).length);
             expect(standing).toEqual([KEEPERS, INNS, SMITHS, CANNONS].map(all => all.length));

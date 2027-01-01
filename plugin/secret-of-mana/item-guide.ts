@@ -1,6 +1,7 @@
 import type { Catalogue } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
 import { HEROES, SPELLS, WEAPONS } from './names.js';
+import { givenAt } from './givers.js';
 import { forgedBy, soldBy, type Had } from './keepers.js';
 import { SPELL_WORDS } from './spell-words.js';
 import { ARMOR_NUMBERS, ON_FOES, WEAPON_NUMBERS } from './thing-numbers.js';
@@ -79,7 +80,8 @@ function ways(isSold: boolean, isLeft: boolean): string | undefined {
 }
 
 const goods = GOODS.map((title, good): Entry => {
-    const had = soldBy({ good });
+    const sold = soldBy({ good });
+    const had = [...sold, ...givenAt(goodId(good))];
     const [summary, where] = need(DOES[good], `nothing says what ${title} does`);
     return {
         id: `about-${goodId(good)}`,
@@ -89,7 +91,7 @@ const goods = GOODS.map((title, good): Entry => {
         where: need(
             where ??
                 ways(
-                    had.length > 0,
+                    sold.length > 0,
                     ON_FOES.goods.some(one => one === good),
                 ),
             `nobody has ${title}`,
@@ -171,6 +173,7 @@ const spells = SPELLS.map(({ id, label, spirit, who }, i): Entry => {
         item: id,
         summary: `${does} Takes ${mp} MP.`,
         where: `${spirit} gives it to the ${HEROES[who - 1] ?? ''}.`,
+        ...whereRows(givenAt(id)),
     };
 });
 

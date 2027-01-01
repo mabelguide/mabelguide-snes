@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints |
+| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens), NPCs (tokens) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (9), chips, hints |
 
-**3.5 stars: 74%**
+**3.5 stars: 77%**
 
-Map 18 of 29, Items 6 of 9, Missions 1 of 7, Manual 13 of 14, Chat 3 of 3
+Map 19 of 29, Items 7 of 9, Missions 2 of 7, Manual 13 of 14, Chat 3 of 3
 
 Not in this game: 3D tilt (The game is flat, or each place is one painting); Other floors shown faintly (No place's floors lie over each other); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -75,7 +75,7 @@ what they wear on head, body and arms. Then what they carry between them, each w
 name of the form each is forged to, and pieces to wear, whoever has them on; and the spells each spirit has given, under the spirit's name.
 
 **A tap on any of them** says what it does in numbers, and how one comes by it: the shops, with the price, in every place the story has brought them to and whose name they can read, the last one first; the enemies that
-leave it; for a weapon the smiths. "Show on map" opens the last of them. All of it is from the cartridge: 11 things, 60 pieces, 72 weapons, 42 spells,
+leave it; for a weapon the smiths; and where a spell or a thing there is only one of was given, once it was. "Show on map" opens the last of them. All of it is from the cartridge: 11 things, 60 pieces, 72 weapons, 42 spells,
 and the 16 lists the shops sell from. What each spell does is in our own words.
 
 Two numbers open a list of what is left: the seven Mana Seeds, and the 12 chests with a mark of their own.
@@ -89,9 +89,9 @@ throne room, which shuts the Empire's castle, ends the five steps that led there
 with a step that needs all of it the story still asks for. The walk counts too much rather than too little: it lets every spell and whip post be had. Beside it are the seven Mana Seeds one seals, and two favours that end in a gift. Nobody of the story is
 named. No player's guide was read: the steps are from the game's own events.
 
-Each step has a small picture: the thing, or somebody it speaks of.
+Each step has a small picture: the thing, or somebody it speaks of; and its spot on the Map, which for some is the way out to take. Each seed and each favour says what it gives.
 
-**Ref** has what came before, the story so far, who is who (34, with their drawings), the buttons, the game's screen, how to play, and all 42 spells and the charged
+**Ref** has what came before, the story so far, who is who (34, with their drawings), the buttons, the game's screen, how to play, what bars the way and what moves it, and all 42 spells and the charged
 blow of each of the eight kinds of weapon. Everything that tells of the story waits for the save. All of it is in our own words, from what the cartridge says.
 
 **Chat** offers questions that fit where they are, and has a hint in three parts for each step.
@@ -130,6 +130,7 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **A level above 1 (untested):** no run gained one.
 - **Weapon orbs but the sword’s first (untested):** no run found another.
 - **The story after the first village (untested):** each step, Mana Seed and favour is ticked by a mark the cartridge's events set, and no run saw one of those set.
+- **Spirits and others who give something (untested):** each is ticked by the mark its own event sets.
 - **Chests but the elder’s (untested):** each is ticked by the mark its own event sets.
 - **Names of people (untested):** each waits for a mark the cartridge's events set. No run was there as one was told, so all were seen without.
 - **A boss but the first (untested):** each is marked once his HP is down, and was seen so in the pit alone. No run fought another.
@@ -158,7 +159,6 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Can be wrong:** the world is drawn with the sunken land in its purple mist, as it is for most of the game. The land that rises late isn't drawn, though its
   sign is there once visited.
 - **Can be wrong:** a sign on the world is where the game's table puts a landing; no landing was seen.
-- **Can be wrong:** one way out, in the Pure Land's Temple 3, says only "A way on": it leads to two places, by the story.
 - **Can be wrong:** a few doors come out on ground the Outline has as solid, some thirty of a thousand: there the story lays a piece later.
 - **Can be wrong:** an enemy's card names the first place it is met in by our order of the story. Where the order is free, that can be a place they haven't been to.
 - **Can be wrong:** a piece that adds to an ability adds 5 by the cartridge's numbers. The program goes astray with some together, and can take 2 away instead.
@@ -220,6 +220,10 @@ What the manual says the sums do is from the program itself, by our own reading 
 | Mana Magic works only on a sword, in the Hero's hand | `C8:ECEA` and `C8:ED68`, its two halves: neither does anything unless he holds a weapon of kind 1 |
 | Silence confuses an enemy | Its line in the game says so, and its record gives the ailment that the game calls confused |
 | Change Form turns an enemy into another, weaker one | Its line says to a weaker level; its record's ailment picks one of eight shapes by lot (`C8:E52F`) |
+| Each seed, held up to, lets all magic grow a level further | `D0:4DCD` holds it at the mark 252, which event 1428 puts up by one: the sword's first time at the water seed (516) and the sealing of each of the others lead there |
+| Which spirit gives whom what | The orders of the events that the spirits set off (558, 1409, 908, 594, 1412, 1205, 1414, 1415) |
+| What a blow does to what is in the way | `C1:D293`, by the last two bytes of each field: the sword or the axe cuts bushes, the axe breaks boulders. A post asks for the whip in hand (event 1784), the horned figures for the axe (492) |
+| What a crystal orb answers to | Events 848 to 855, one for each spirit: the numbers of its spells for the Sprite, and for light the one that strikes. The Analyzer is asked after by itself |
 | Mara's husband did her work before her | Event 921, where she says so. The guard of the way to Northtown (event 931) sends away whoever hasn't heard her |
 
 ### What the runs proved

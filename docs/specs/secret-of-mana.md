@@ -21,7 +21,7 @@ reader. A second part, asked for the same day: Missions and Next, and the chests
 ## The ways out
 
 - **MANA-10** Each way out is marked and says where it leads, from the game's own doors; another place's name waits until they have been
-  there. A scene or a fight on the way there isn't named. Where the story picks between several places, it says only that it goes on.
+  there. A scene or a fight on the way there isn't named, and a spot that only shows one is no way out. Where the story picks between several places, it says only that it goes on.
   One that only leads back has the name of the map its room is entered from; it says "Back the way you came" only where there are several.
 - **MANA-11** On one floor, one mark opens a place's map, however many lead there.
 - **MANA-12** The world seen from above is a place of its own, drawn from its own tiles, and its Outline has water and where one can land.
@@ -70,7 +70,7 @@ Decided with milestone 2 (2026-12-31): the place and the one trick, never a guid
 - **MANA-51** A chest with a weapon orb has no mark of its own: it stands until so many orbs of its kind are found. It is marked while it stands, says until how many,
   and is never ticked.
 - **MANA-52** Each Mana Seed is marked where it rests, once however many ways it looks.
-- **MANA-53** Where a step is done with somebody or something, that spot is marked while the step is next, and at no other time. Every spot a page speaks of is on the map it names.
+- **MANA-53** Where a step is done, be it with somebody, with something or by a way out, that spot is marked while the step is next, and at no other time. Every spot a page speaks of is on the map it names.
 - **MANA-54** How many weapon orbs of a kind were found is shown as a count, from the first on. Which orbs they were isn't said.
 
 ## Who is about
@@ -109,7 +109,7 @@ Asked for on 2027-01-01, as the second of the blocks that bring this game to fou
   place no mark and no title tells of is named only while they are in it. And a keeper is told of only once they have come there: a title may name a place they have yet to get to. The one the story came to last is first, and a keeper is told of only while there and selling. Nothing is said
   of what one will sell some day. What tells that they have come to a keeper is a mark of the story, and for nine places only another place sets it (README.md), so one who went by is told of them too, once the
   place may be named.
-- **MANA-74** "Show on map" opens the keeper the story came to last of those who have the thing; for a weapon, a smith who can forge it further.
+- **MANA-74** "Show on map" opens the keeper the story came to last of those who have the thing; for a weapon, a smith who can forge it further. What was given once opens the spot where it was given (MANA-97).
 - **MANA-75** The Map marks who sells, who forges, where one can sleep and the cannons, each only while there and at work. Somebody marked so has no second mark as a person. What is sold there, and for how much, can be read in the place, and from afar once the story has led there: that card names no place. The mark and the row in Items go by the same values of the
   same mark; the one difference is a village that has shut behind them, which the row leaves out. The list is the cartridge's, both ways: everybody whose orders open a shop, a
   forge or an inn, what each sells, and at which values of the story. Once one may read that, nothing named there is kept back while the keeper is there, and no ware is named for a keeper who is not.
@@ -131,7 +131,7 @@ Asked for on 2027-01-01 _(the maintainer: be granular in the record, a bare "yes
 Asked for on 2027-01-01, as the block after the Map's marks _(the lead: hints say the place and the one trick, never a guide's steps; Controls says only what was pressed)_.
 
 - **MANA-82** A way to another room opens the floor it comes out on, by the name on its mark, and a way to another place opens the floor there. Where only the running game knows where one leads, nothing is opened.
-- **MANA-83** The Manual has eight pages. What came before is told from the start, and the story so far one thing at a time, once the step it tells of is over. No page says a name before the story has told it, nor a place whose name can't be read yet; what is told from the start names no place.
+- **MANA-83** The Manual has nine pages. What came before is told from the start, and the story so far one thing at a time, once the step it tells of is over. No page says a name before the story has told it, nor a place whose name can't be read yet; what is told from the start names no place.
 - **MANA-84** Who is who has everybody the story names and the three, each with the game's own drawing: Hero and his two friends from the start, the others once their name is told, as on the Map. A mark that stands high for a while before its time names nobody, and what is told once stays told.
 - **MANA-85** Controls has the buttons on a picture of the pad: on foot, in the rings, in a shop, and in the air once they can fly. Only what was pressed in the emulator's core is there.
 - **MANA-86** On screen shows the game's screen, from a piece of the player's own map with the gauge and the figures drawn by us, and a number at each part of it.
@@ -151,3 +151,10 @@ Asked for on 2027-01-01, as the block after the Manual _(the lead: on the Map in
 - **MANA-93** A boss's card has his numbers, the orb his end gives, and a tip from his own numbers and how he moves. None says that a boss can be held. Of one fought
   twice it says of the first time alone that magic can't be had yet. One whose element changes during the fight is told to be weak to nothing.
 - **MANA-94** Where a boss was beaten is marked, ticked, by his own picture once the save says so. Until then nothing there says that a boss waits: the live mark alone shows him in his fight.
+
+## The quests
+
+- **MANA-95** Every step has its spot on the Map, in the place it is done in, or where one sets out for it. It is there as the step comes, or once what comes first in the same place is done; and what is done there ends the step or brings on its end.
+- **MANA-96** Each seed and each favour says what it gives: how far magic can grow, whose magic the spirit beside it gives, or the thing. All of it is the cartridge's. A fight won and a favour done stay so, and only the seed the story takes back comes undone.
+- **MANA-97** Each spell, and each thing had in one place alone, tells where it was given once it was, and "Show on map" opens that spot. Who gives something is marked "Speak here" and ticked once it is given. The list is the cartridge's, both ways.
+- **MANA-98** In the way has each kind of thing that bars a way, what moves it, and "Open to you" once they have that. What a blow does to a field and what a crystal orb answers to is the cartridge's.

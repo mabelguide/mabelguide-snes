@@ -5,6 +5,7 @@ import { FOES_REFERENCE } from './foes.js';
 import { overStep } from './guide.js';
 import { HOW_TO_PLAY } from './how-to.js';
 import { BLOWS, MAGIC } from './moves.js';
+import { OBSTACLES } from './obstacles.js';
 import { ON_SCREEN } from './on-screen.js';
 import type { Step } from './steps.js';
 
@@ -229,6 +230,7 @@ export const MANUAL_PAGES: readonly ReferenceSection[] = [
     CAST,
     CONTROLS,
     HOW_TO_PLAY,
+    OBSTACLES,
     MAGIC,
     BLOWS,
 ];
@@ -240,6 +242,7 @@ export const MANUAL: Manual = {
         { id: 'buttons', title: 'Controls', kind: 'controls', ref: CONTROLS.id },
         ON_SCREEN,
         { id: 'play', title: 'How to play', kind: 'people', ref: HOW_TO_PLAY.id },
+        { id: 'ways', title: 'In the way', kind: 'obstacles', ref: OBSTACLES.id },
         { id: 'magic', title: 'Magic', kind: 'moves', ref: MAGIC.id },
         { id: 'blows', title: 'Charged blows', kind: 'moves', ref: BLOWS.id },
         { id: 'foes', title: 'Enemies', kind: 'bestiary', ref: FOES_REFERENCE.id },
