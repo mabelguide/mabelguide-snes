@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (1) |
+| [Secret of Mana](README.md) | `SNES-Secret-of-MANA.51FC.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (dots), NPCs (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints |
 
-**3 stars: 56%**
+**3.5 stars: 71%**
 
-Map 15 of 29, Items 6 of 9, Missions 1 of 7, Manual 5 of 14, Chat 1 of 3
+Map 16 of 29, Items 6 of 9, Missions 1 of 7, Manual 13 of 14, Chat 3 of 3
 
 Not in this game: 3D tilt (The game is flat, or each place is one painting); Other floors shown faintly (No place's floors lie over each other); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
@@ -17,7 +17,7 @@ Not in this game: 3D tilt (The game is flat, or each place is one painting); Oth
 **The Map, Missions and the reader. Run once on a gaming PC, for five minutes on the first map, and never played with Mabel beside it.** On that map
 his place and heading were set beside the game's own screen; HP and money read as a new game has them, with neither on the screen. The rest was set beside the
 screen in the emulator's core alone, from a new game to the way out of the first village ("What the runs proved", below). Every step after the
-first four is from the cartridge's own events, and unseen in play. Of a manual there is only the list of enemies.
+first four is from the cartridge's own events, and unseen in play. The buttons of the manual were pressed in the emulator's core alone.
 
 ## Builds & Asset Extraction
 
@@ -58,7 +58,7 @@ No player's guide was read.
   edges, and bushes or stones a weapon clears away.
 - **How big a map is drawn:** many are laid in a corner of a much larger sheet, so a map is cut to where one can stand and eight squares more.
 - **Pins:** the ways out, from the game's own table of doors and the events that open one, by the name of where they lead; ways inside a place are named by
-  the floor. A way out the story moves, opens or shuts (21 maps) is marked only while the save says it is there.
+  the floor, and a tap opens the floor one comes out on, here or there. A way out the story moves, opens or shuts (21 maps) is marked only while the save says it is there.
 - **Chests:** 12 with a mark of their own, ticked once opened, and what is in them. **Weapon orbs:** 21 chests, marked while they stand ("What can be missed", below).
   **Mana Seeds:** where each rests, ticked once at rest. Three people with a gift.
 - **Who sells, forges or has a bed, and the cannons:** 22 shops with what they sell and the price, 11 inns, 10 smiths and 7 cannons, each marked while it is there and at work.
@@ -74,7 +74,7 @@ HP of everyone there at the top. Then money, and for each of the three while the
 what they wear on head, body and arms. Then what they carry between them, each with the game's own small picture: things with how many there are, the weapons by the
 name of the form each is forged to, and pieces to wear, whoever has them on; and the spells each spirit has given, under the spirit's name.
 
-**A tap on any of them** says what it does in numbers, and how one comes by it: the shops, with the price, in every place they have been to or a step has named, the last one first; the enemies that
+**A tap on any of them** says what it does in numbers, and how one comes by it: the shops, with the price, in every place the story has brought them to and whose name they can read, the last one first; the enemies that
 leave it; for a weapon the smiths. "Show on map" opens the last of them. All of it is from the cartridge: 11 things, 60 pieces, 72 weapons, 42 spells,
 and the 16 lists the shops sell from. What each spell does is in our own words.
 
@@ -89,7 +89,14 @@ throne room, which shuts the Empire's castle, ends the five steps that led there
 with a step that needs all of it the story still asks for. The walk counts too much rather than too little: it lets every spell and whip post be had. Beside it are the seven Mana Seeds one seals, and two favours that end in a gift. Nobody of the story is
 named. No player's guide was read: the steps are from the game's own events.
 
-**Ref** lists the 84 enemies that are no bosses, from the cartridge: HP, level, strength and defenses, what hurts them twice as much, what they leave and how often, where they are met first, and a tip of ours.
+Each step has a small picture: the thing, or somebody it speaks of.
+
+**Ref** has what came before, the story so far, who is who (34, with their drawings), the buttons, the game's screen, how to play, and all 42 spells and the charged
+blow of each of the eight kinds of weapon. Everything that tells of the story waits for the save. All of it is in our own words, from what the cartridge says.
+
+**Chat** offers questions that fit where they are, and has a hint in three parts for each step.
+
+**Ref** also lists the 84 enemies that are no bosses, from the cartridge: HP, level, strength and defenses, what hurts them twice as much, what they leave and how often, where they are met first, and a tip of ours.
 Each is named once one has been where it is met; one that stands there for a part of the story only, from then on, and the one at Tasnica once its king is safe. The list opens on where the player is, and can be kept to a place or a weakness. Two stand on no map: another enemy calls the one or turns into the other.
 Bosses come later.
 
@@ -135,8 +142,11 @@ orders write it. [Limitations](#limitations) has the rest, and "What the runs pr
 - **Not shown:** orbs that bosses leave behind or people give, how good each is with a weapon or a spirit, and anything on a boss but the live mark.
 - **Not shown:** what the game's program never comes to. A weapon has a kind of enemy it is made against, and a piece a bit for wisdom, and nothing reads either.
 - **Not shown:** the Ruby Armet's whereabouts: no shop, chest, enemy or event we found gives it.
+- **Not shown:** in Controls, what nobody pressed: a cannon, the page where a name is typed, a second and third player, and the buttons that start the game again.
 - **Not shown:** pictures of the heroes' three doubles, which the cartridge has no frames for of their own.
 - **Not shown:** the names the player gave, but for the other two heroes' marks on the Map. In the top line and Items the three are Hero, Girl and Sprite.
+- **Can be wrong:** that they have come to a shop or a smith. For nine places (Neko's, Pandora, Kippo Village, Kakkara, Todo Village, Frosty Forest, Southtown, Mandala and
+  Mountain Road) the save keeps only that the story was near, so one who went by is told of what is sold there. The place's own name still waits until it may be read.
 - **Can be wrong:** 81 of the 365 maps change with the story, and are drawn as the story first finds them. A wall that has opened since is still drawn shut, in
   Outline too. The ways out on them do follow the save, one mark of the story at a time.
 - **Can be wrong:** what ends a step past the first village is read from the cartridge's events and was seen in no run, and so are the seeds and the favours.
@@ -205,6 +215,7 @@ This reader was run over the console's memory, kept every fifteenth of a second 
 - `names`: the other two brought in by the game's own orders, twice, and named on its own screen each time (2027-01-01).
 - `bag`: on from `three`: things and pieces given by the game's orders, a candy eaten and a bandanna put on through its own ring; then two shops opened the same way,
   for what they sell and the price (2027-01-01).
+- `keys`: every button pressed one by one: on foot, in a fight, in the rings, in a shop and in a flight, each with a picture before and after (2027-01-01).
 - `pc`: on the gaming PC, in RetroArch, silent and without a screen: a new game, the opening, and the stream. The reader ran beside it for 2,727 looks, a
   thousandth of a second at most each. Four of them told nothing. The pictures show where
   he stands and which way he faces; HP, level and money were on none of them, so they prove nothing of those.
@@ -222,6 +233,7 @@ The presses and the pictures stay on the laptop they were made on, for they show
 | `near` | `new` and `three`; each map, the spot and the marks of the story asked for by us | `near22.py` | `near1`, `near2` |
 | `names` | `fight` | `names.py` | `names1`, `names2` |
 | `bag` | `three`; `home` for the shops; the things, and the shops' lists, by the game's orders | `bag.py`, `bag2.py`, `bag3.py`, `bag6.py`, `shop.py` | `bag1`, `bag3`, `bag4`, `bag7`, `shop1` |
+| `keys` | `fight`, `home`, `three` and `bag`; for the charged blow the skill with the sword put in by us, and the flight asked for by us | `keys.py`, `keys2.py` to `keys8.py` | `keys1` to `keys8` |
 | `pc` | the console switched on, no save | `verify/secret-of-mana-first.steps` | `pc1` |
 
 `status.py` (`status1`) opened the status page after `new`, `fight` and `home`, for the money.

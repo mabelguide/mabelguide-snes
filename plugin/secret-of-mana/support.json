@@ -21,7 +21,16 @@
   },
   "vitals": ["hp", "mp"],
   "icons": "rom",
-  "reference": ["enemies"],
+  "reference": [
+    "backstory",
+    "so-far",
+    "people",
+    "controls",
+    "how-to-play",
+    "magic",
+    "blows",
+    "enemies"
+  ],
   "displayName": "Secret of Mana",
   "featureList": 2,
   "features": {
@@ -317,7 +326,7 @@
     },
     "map.enemyPictures": {
       "state": "yes",
-      "seen": "Held by tests, on the player’s own cartridge too: every kind has its drawing but the heroes’ three doubles, and the Map draws the mark with it",
+      "seen": "Held by tests, on the player’s own cartridge too: every kind has its drawing but the heroes’ three doubles, and the Map draws the mark with it. The lead looked at the Map with them, 2027-01-01",
       "count": {
         "have": 81,
         "of": 84,
@@ -591,7 +600,7 @@
     },
     "map.tapExit": {
       "state": "partial",
-      "note": "A way to another place opens it; one to another room of the same place doesn’t yet",
+      "note": "The others lead to a room of the same place, and a tap opens that room",
       "count": {
         "have": 152,
         "of": 1076,
@@ -610,7 +619,8 @@
       }
     },
     "map.stairLinks": {
-      "state": "no",
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: each of them opens the floor its mark names",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
@@ -621,20 +631,8 @@
         }
       },
       "count": {
-        "have": 0,
-        "of": 833,
-        "missing": [
-          "Below the Falls: The stream to The way home 1",
-          "Below the Falls: The way home 1 to The stream",
-          "Below the Falls: The way home 1 to The way home 2",
-          "Below the Falls: The way home 2 to The way home 1",
-          "Potos Village: Village to Houses 1",
-          "Potos Village: Village to Houses 2",
-          "Potos Village: Village to Houses 2 (2)",
-          "Potos Village: Village to Houses 2 (3)",
-          "Potos Village: Village to Inn",
-          "Potos Village: Houses 1 to Houses 1"
-        ]
+        "have": 725,
+        "of": 725
       }
     },
     "map.lockedDoors": {
@@ -963,69 +961,16 @@
       }
     },
     "missions.stepPictures": {
-      "state": "no",
+      "state": "yes",
+      "seen": "In the app at a phone’s and an iPad’s size, on recorded moments, 2027-01-01",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 0,
-        "of": 52,
-        "missing": [
-          "Find a way out of the stream",
-          "Go home to the village",
-          "Speak to your friends in the village",
-          "Hear what the elder decides",
-          "Go to the Water Palace",
-          "Look in at Pandora Castle",
-          "Go down into Gaia’s Navel",
-          "Have the smith see to your sword",
-          "See the dwarves’ show",
-          "Find out what shakes the ground",
-          "Buy the axe",
-          "Find the castle in the Haunted Forest",
-          "Climb to the lady of the castle",
-          "Look behind the waterfall",
-          "Cool the lava below the dwarves",
-          "Reach the seed below the earth",
-          "Look into the ruins south of Pandora",
-          "Fetch a rope from Gaia’s Navel",
-          "Go after the thieves",
-          "Bring the seed back where it belongs",
-          "Fly to the Upper Land",
-          "Give the moogles their village back",
-          "Walk once through the whole year",
-          "Reach the seed of the wind",
-          "Open the way out of the wood",
-          "Call on the king of Matango",
-          "Search the cave behind Matango",
-          "Take the cannon to the desert",
-          "Find the other two on the ship",
-          "Find out what keeps the snow warm",
-          "Climb the castle of ice",
-          "Take the seed back to the Fire Palace",
-          "Slip into Northtown",
-          "Search the ruins of Northtown",
-          "Go back to those who hide in Northtown",
-          "Go to the castle as a guest",
-          "Get out of the cellars",
-          "Climb to the throne room",
-          "Take the king home to Matango",
-          "Reach the seed in the mountains",
-          "Ask in Gold City about the tower",
-          "Look for the tower’s key in Southtown",
-          "Climb the golden tower",
-          "Cross the sea of stars",
-          "See the king of Tasnica",
-          "Take the sage’s test",
-          "Go into the palace on the coral",
-          "Find a way through the city below",
-          "Reach the round room",
-          "Fly to the land behind the clouds",
-          "Walk on to the great tree",
-          "Go aboard the fortress"
-        ]
+        "have": 52,
+        "of": 52
       }
     },
     "missions.side": {
@@ -1152,11 +1097,11 @@
       "state": "no"
     },
     "look.tabIcons": {
-      "state": "no",
+      "state": "yes",
+      "seen": "In the app at a phone’s and an iPad’s size, on recorded moments, 2027-01-01",
       "count": {
-        "have": 0,
-        "of": 5,
-        "missing": ["map", "inventory", "missions", "reference", "chat"]
+        "have": 5,
+        "of": 5
       }
     },
     "look.colours": {
@@ -1164,39 +1109,75 @@
       "seen": "In the app at a phone’s and an iPad’s size, 2027-01-01"
     },
     "ref.controls": {
-      "state": "no",
+      "state": "yes",
+      "seen": "Each was pressed in the emulator’s core alone on a laptop, 2027-01-01: on foot, in the rings, in a shop and in the air",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 0,
+        "have": 9,
         "of": 9,
-        "from": "The buttons pressed one by one in the running game, and its own page of them",
-        "missing": ["The D-pad", "A", "B", "X", "Y", "L", "R", "Start", "Select"]
+        "from": "The buttons pressed one by one in the running game, and its own page of them"
       }
     },
     "ref.controllerPicture": {
-      "state": "no"
-    },
-    "ref.onScreen": {
-      "state": "no"
-    },
-    "ref.howToPlay": {
-      "state": "no"
-    },
-    "ref.moves": {
-      "state": "no",
+      "state": "yes",
+      "seen": "In the app at a phone’s and an iPad’s size, on recorded moments, 2027-01-01",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 0,
+        "have": 20,
+        "of": 20
+      }
+    },
+    "ref.onScreen": {
+      "state": "yes",
+      "seen": "In the app at a phone’s and an iPad’s size, on recorded moments, 2027-01-01",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 6,
+        "of": 6,
+        "from": "What the running game was seen to show while one walks and fights"
+      }
+    },
+    "ref.howToPlay": {
+      "state": "yes",
+      "seen": "In the app at a phone’s and an iPad’s size, on recorded moments, 2027-01-01"
+    },
+    "ref.moves": {
+      "state": "yes",
+      "seen": "In the app at a phone’s and an iPad’s size, on recorded moments, 2027-01-01",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 50,
         "of": 50,
-        "from": "The list of spells on the cartridge, and the eight kinds of weapon",
+        "from": "The list of spells on the cartridge, and the eight kinds of weapon"
+      }
+    },
+    "ref.moveButtons": {
+      "state": "partial",
+      "note": "The spells are chosen in the rings, which Controls tells of",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 8,
+        "of": 50,
         "missing": [
           "Stone Saber",
           "Speed Up",
@@ -1215,7 +1196,7 @@
           "Moon Energy",
           "Revivifier",
           "Wall",
-          "Mana Magic of the Girl",
+          "Mana Magic",
           "Light Saber",
           "Lucent Beam",
           "Lucid Barrier",
@@ -1236,23 +1217,12 @@
           "Lunar Magic",
           "Sleep Flower",
           "Burst",
-          "Mana Magic of the Sprite",
+          "Mana Magic (2)",
           "Evil Gate",
           "Dark Force",
-          "Dispel Magic",
-          "The charged blows of the Glove",
-          "The charged blows of the Sword",
-          "The charged blows of the Axe",
-          "The charged blows of the Spear",
-          "The charged blows of the Whip",
-          "The charged blows of the Bow",
-          "The charged blows of the Boomerang",
-          "The charged blows of the Javelin"
+          "Dispel Magic"
         ]
       }
-    },
-    "ref.moveButtons": {
-      "state": "no"
     },
     "ref.enemies": {
       "state": "yes",
@@ -1425,69 +1395,59 @@
       "seen": "In the app at a phone's and an iPad's size, on recorded moments, 2027-01-01. Not beside the running game"
     },
     "ref.storySoFar": {
-      "state": "no"
-    },
-    "ref.backstory": {
-      "state": "no"
-    },
-    "ref.people": {
-      "state": "no",
+      "state": "yes",
+      "seen": "Held by tests: one thing more at a time, and no name before the story tells it",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 0,
+        "have": 34,
+        "of": 34
+      }
+    },
+    "ref.backstory": {
+      "state": "yes",
+      "seen": "In the app at a phone’s and an iPad’s size, on recorded moments, 2027-01-01"
+    },
+    "ref.people": {
+      "state": "yes",
+      "seen": "Held by tests: everybody the story names, once it has",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/secret-of-mana/counted.test.ts",
+        "name": "MANA-81: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 34,
         "of": 34,
-        "from": "Those who stand on a map of the cartridge and whom a scene gives a name, and the three",
-        "missing": [
-          "Hero",
-          "Girl",
-          "Sprite",
-          "Gnome",
-          "Undine",
-          "Salamando",
-          "Sylphid",
-          "Lumina",
-          "Shade",
-          "Luna",
-          "Dryad",
-          "Watts",
-          "King Truffle",
-          "Jema",
-          "Luka",
-          "Sage Joch",
-          "Jehk",
-          "Scorpion leader",
-          "One of the Scorpion Army",
-          "Phanna",
-          "Krissie",
-          "Sergo",
-          "Dyluck",
-          "Rudolph",
-          "Santa",
-          "The Emperor",
-          "Geshtar",
-          "Meria",
-          "Morie",
-          "Elinee",
-          "Thanatos",
-          "Elliott",
-          "Timothy",
-          "Mara"
-        ]
+        "from": "Those who stand on a map of the cartridge and whom a scene gives a name, and the three"
       }
     },
     "ref.peoplePictures": {
-      "state": "no"
+      "state": "yes",
+      "seen": "In the app at a phone’s and an iPad’s size, on recorded moments, 2027-01-01",
+      "count": {
+        "have": 34,
+        "of": 41,
+        "missing": [
+          "Wait for the Gauge",
+          "Skill With a Weapon",
+          "Orbs and the Smith",
+          "Magic Grows With Use",
+          "The Two You Don’t Lead",
+          "What Hurts Whom",
+          "Where to Save"
+        ]
+      }
     },
     "ref.waysOn": {
       "state": "no"
     },
     "ref.fillsInAsYouPlay": {
       "state": "yes",
-      "seen": "Held by tests: an enemy is named once you have been where it is met. There are no pages of people or of the story yet",
+      "seen": "Held by tests: an enemy is named once you have been where it is met, somebody of the story once it names them, a spell once you have it",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
@@ -1515,72 +1475,20 @@
       "state": "no"
     },
     "chat.suggestions": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests: each only where it fits"
     },
     "chat.hints": {
-      "state": "no",
+      "state": "yes",
+      "seen": "Held by tests: each answers while its step is next, and no other then",
       "proof": {
         "kind": "test",
         "file": "plugin/secret-of-mana/counted.test.ts",
         "name": "MANA-81: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 0,
-        "of": 52,
-        "missing": [
-          "Find a way out of the stream",
-          "Go home to the village",
-          "Speak to your friends in the village",
-          "Hear what the elder decides",
-          "Go to the Water Palace",
-          "Look in at Pandora Castle",
-          "Go down into Gaia’s Navel",
-          "Have the smith see to your sword",
-          "See the dwarves’ show",
-          "Find out what shakes the ground",
-          "Buy the axe",
-          "Find the castle in the Haunted Forest",
-          "Climb to the lady of the castle",
-          "Look behind the waterfall",
-          "Cool the lava below the dwarves",
-          "Reach the seed below the earth",
-          "Look into the ruins south of Pandora",
-          "Fetch a rope from Gaia’s Navel",
-          "Go after the thieves",
-          "Bring the seed back where it belongs",
-          "Fly to the Upper Land",
-          "Give the moogles their village back",
-          "Walk once through the whole year",
-          "Reach the seed of the wind",
-          "Open the way out of the wood",
-          "Call on the king of Matango",
-          "Search the cave behind Matango",
-          "Take the cannon to the desert",
-          "Find the other two on the ship",
-          "Find out what keeps the snow warm",
-          "Climb the castle of ice",
-          "Take the seed back to the Fire Palace",
-          "Slip into Northtown",
-          "Search the ruins of Northtown",
-          "Go back to those who hide in Northtown",
-          "Go to the castle as a guest",
-          "Get out of the cellars",
-          "Climb to the throne room",
-          "Take the king home to Matango",
-          "Reach the seed in the mountains",
-          "Ask in Gold City about the tower",
-          "Look for the tower’s key in Southtown",
-          "Climb the golden tower",
-          "Cross the sea of stars",
-          "See the king of Tasnica",
-          "Take the sage’s test",
-          "Go into the palace on the coral",
-          "Find a way through the city below",
-          "Reach the round room",
-          "Fly to the land behind the clouds",
-          "Walk on to the great tree",
-          "Go aboard the fortress"
-        ]
+        "have": 52,
+        "of": 52
       }
     }
   },

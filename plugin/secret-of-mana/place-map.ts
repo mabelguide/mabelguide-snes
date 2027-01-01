@@ -138,6 +138,18 @@ export function wayName(here: Part, { to }: Pick<Way, 'to'>): string {
     return `To: ${first.name}`;
 }
 
+/** The floor a way comes out on, in the place it opens: none where the story decides, or on the same floor. */
+export function floorBeyond(
+    here: Part,
+    { to }: Pick<Way, 'to'>,
+    place: string | null,
+): string | null {
+    const parts = to.flatMap(map => partOf(map) ?? []);
+    const [arrival] = parts.filter(part => part.place === (place ?? here.place));
+    const isSure = place !== null || parts.every(part => part.place === here.place);
+    return arrival && isSure && arrival.map !== here.map ? layerId(arrival.map) : null;
+}
+
 function wayPins(here: Part, ways: readonly TimedWay[]): MapLandmark[] {
     /* the app takes one pin of a floor as the way to a place; the others lead there all the same */
     const opened = new Set<string>([here.place]);
@@ -145,6 +157,8 @@ function wayPins(here: Part, ways: readonly TimedWay[]): MapLandmark[] {
         const place = placeBeyond(here, way);
         const isFirst = place !== null && !opened.has(place);
         if (place !== null) opened.add(place);
+        /* a floor is one of the place the mark opens, or of this one: a mark that opens none names none */
+        const floor = place === null || isFirst ? floorBeyond(here, way, place) : null;
         return {
             id: `way-${here.map}-${i + 1}`,
             label: wayName(here, way),
@@ -153,6 +167,7 @@ function wayPins(here: Part, ways: readonly TimedWay[]): MapLandmark[] {
             category: PIN_CATEGORIES.ways,
             ...(place === null ? {} : { area: place }),
             ...(isFirst ? { opensPlace: place } : {}),
+            ...(floor === null ? {} : { opensFloor: floor }),
             ...(way.when === null ? {} : { hiddenWhen: { not: way.when } }),
         };
     });

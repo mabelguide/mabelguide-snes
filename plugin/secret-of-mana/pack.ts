@@ -7,6 +7,7 @@ import {
     type PackViewContext,
     type StatusStripView,
 } from '@mabelguide/sdk';
+import { CHIPS } from './chips.js';
 import { FOES_FILE, FOES_REFERENCE } from './foes.js';
 import { GAME_ID } from './game-id.js';
 import { GUIDE } from './guide.js';
@@ -14,6 +15,8 @@ import { COUNTERS, ITEMS, LAYOUTS, LEVEL_PROGRESS } from './held.js';
 import { ITEM_GUIDE } from './item-guide.js';
 import { HAD_CONDITIONS } from './keepers.js';
 import { LISTS } from './lists.js';
+import { TAB_ICONS } from './looks.js';
+import { MANUAL, MANUAL_PAGES } from './manual.js';
 import { STORY_SET } from './marks.js';
 import { HEROES, SPELLS } from './names.js';
 import { CATEGORY_LIST } from './pin-categories.js';
@@ -33,10 +36,11 @@ const catalogue: Catalogue = {
     inventoryLayouts: LAYOUTS,
     ...GUIDE,
     conditions: { ...GUIDE.conditions, ...HAD_CONDITIONS },
-    reference: [],
+    reference: [...MANUAL_PAGES],
+    manual: MANUAL,
     actorNotes: { file: FOES_FILE, reference: FOES_REFERENCE },
     collectibles: [...LISTS],
-    chips: [],
+    chips: [...CHIPS],
     pinRules: [],
     pinCategories: CATEGORY_LIST,
 };
@@ -136,7 +140,10 @@ export const pack: GamePack = {
     title: 'Secret of Mana',
     world: { unitsPerMeter: 16, northIsPositiveZ: true },
     /* deep forest under a great tree, and the gold of the title */
-    theme: themeFromSeeds({ base: '#12302c', accent: '#f2c14e', page: ['#a9cdb8', '#7fa893'] }),
+    theme: {
+        ...themeFromSeeds({ base: '#12302c', accent: '#f2c14e', page: ['#a9cdb8', '#7fa893'] }),
+        tabIcons: TAB_ICONS,
+    },
     catalogue,
     ui: { statusStrip },
     describeState: describe,

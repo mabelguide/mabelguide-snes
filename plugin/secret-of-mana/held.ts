@@ -55,7 +55,7 @@ const anyForm = (kind: number, least = 1): Condition[] =>
         has: weaponId(number),
     }));
 /* an orb is counted by the name of its kind, which is the plain name of one form of four of them */
-const kindKnown = (kind: number): Condition => ({
+export const kindKnown = (kind: number): Condition => ({
     any: [...anyForm(kind), atLeast(need(ORB_MARKS[kind], `no kind ${kind}`), 1)],
 });
 /* forging one leaves the forms before it behind, which they have seen all the same */

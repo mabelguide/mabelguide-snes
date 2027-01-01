@@ -1,5 +1,6 @@
 import type { RecordedCount } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
+import hintFile from '../registry/games/secret-of-mana/hints.json';
 import { FIRST_BOSS, FIRST_HERO, HELPERS, TOLD_FOES } from './foe-places.js';
 import { FOE_NAMES } from './foe-names.js';
 import { GAZETTEER, type Part } from './gazetteer.js';
@@ -8,6 +9,7 @@ import type { Maps } from './maps.js';
 import { SPELLS, WEAPONS } from './names.js';
 import { pack } from './pack.js';
 import { PEOPLE } from './people.js';
+import { floorBeyond } from './place-map.js';
 import { thingPins } from './thing-pins.js';
 
 import { walkedLayers, waysOverTime } from './ways.js';
@@ -66,6 +68,9 @@ const isNumbered = ({ name }: Part): boolean => /\d$/.test(name);
 const WITH_FLOORS = GAZETTEER.filter(({ parts }) => parts.length > 1);
 const steps = (pack.catalogue.walkthrough?.chapters ?? []).flatMap(({ steps: all }) => all);
 const items = pack.catalogue.items;
+const pageOf = (id: string) =>
+    (pack.catalogue.reference ?? []).find(page => page.id === id)?.entries ?? [];
+const MOVES = [...pageOf('magic'), ...pageOf('blows')];
 const guide = new Map((pack.catalogue.itemGuide ?? []).map(entry => [entry.item, entry]));
 /* the girl and the sprite have one spell of the same name */
 const WHO = { 2: 'the Girl', 3: 'the Sprite' } as const;
@@ -164,23 +169,56 @@ export const ofPack = (): Record<string, RecordedCount> => ({
         name: ({ title }) => title,
     }),
     'ref.controls': written(
-        [],
         ['The D-pad', 'A', 'B', 'X', 'Y', 'L', 'R', 'Start', 'Select'],
+        [],
         'The buttons pressed one by one in the running game, and its own page of them',
     ),
-    'ref.moves': written(
-        [],
-        [...SPELL_NAMES, ...WEAPONS.map(weapon => `The charged blows of the ${weapon}`)],
-        'The list of spells on the cartridge, and the eight kinds of weapon',
+    'ref.moves': share(
+        [
+            ...SPELLS.map(({ id }, i) => ({ id: `cast-${id}`, name: SPELL_NAMES[i] ?? id })),
+            ...WEAPONS.map((weapon, i) => ({
+                id: `blow-${i}`,
+                name: `The charged blows of the ${weapon}`,
+            })),
+        ],
+        {
+            has: ({ id }) => MOVES.some(entry => entry.id === id),
+            name: ({ name }) => name,
+            from: 'The list of spells on the cartridge, and the eight kinds of weapon',
+        },
     ),
-    'ref.people': written(
-        [],
+    'ref.moveButtons': share(MOVES, {
+        /* how a spell is cast names its ring and spirit, and no button */
+        has: ({ id }) => id.startsWith('blow-'),
+        name: ({ title }) => title,
+    }),
+    'ref.people': share(
         ['Hero', 'Girl', 'Sprite', ...new Set(PEOPLE.flatMap(({ name }) => name ?? []))],
-        'Those who stand on a map of the cartridge and whom a scene gives a name, and the three',
+        {
+            has: one => pageOf('people').some(({ title }) => title === one),
+            name: one => one,
+            from: 'Those who stand on a map of the cartridge and whom a scene gives a name, and the three',
+        },
+    ),
+    'ref.controllerPicture': share(
+        pageOf('controls').flatMap(({ rows = [] }) => rows),
+        { has: ({ buttons = [] }) => buttons.length > 0, name: ({ detail }) => detail },
+    ),
+    'ref.storySoFar': share(pageOf('so-far'), {
+        has: ({ revealWhen }) => revealWhen !== undefined,
+        name: ({ title }) => title,
+    }),
+    'ref.onScreen': written(
+        ['Faces', 'Who is led', 'HP', 'The gauge', 'Words at the top', 'The rings'],
+        [],
+        'What the running game was seen to show while one walks and fights',
     ),
     'ref.fillsInAsYouPlay': every(TOLD_FOES.size),
     'chat.knowsYourGame': every(4),
-    'chat.hints': share(steps, { has: () => false, name: ({ title }) => title }),
+    'chat.hints': share(steps, {
+        has: ({ id }) => hintFile.hints.some(hint => hint.id === `hint-${id}`),
+        name: ({ title }) => title,
+    }),
 });
 
 /* its list is another map's, or none */
@@ -208,11 +246,14 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
     const ways = drawn.flatMap(part =>
         waysOverTime(maps, part.map, layers.get(part.map) ?? 0).flatMap(way => {
             const to = [...new Set(way.to.map(placeOf))];
-            return to.length === 0 ? [] : [{ part, to, first: way.to[0] }];
+            return to.length === 0 ? [] : [{ part, to, way, first: way.to[0] }];
         }),
     );
     const between = ways.filter(({ part, to }) => to.length > 1 || to[0] !== part.place);
-    const inside = ways.filter(({ part, to }) => to.length === 1 && to[0] === part.place);
+    /* one that comes out on the floor it starts from goes between no floors */
+    const inside = ways.filter(
+        ({ part, to, first }) => to.length === 1 && to[0] === part.place && first !== part.map,
+    );
     const landed = new Set(squareMaps(maps.rom).map(placeOf));
     return {
         'map.overworld': share(GAZETTEER, {
@@ -235,7 +276,7 @@ export function ofCartridge(maps: Maps): Record<string, RecordedCount> {
             from: 'The doors of the cartridge, by the maps they stand on and lead to',
         }),
         'map.stairLinks': share(inside, {
-            has: () => false,
+            has: ({ part, way }) => floorBeyond(part, way, null) !== null,
             name: ({ part, first }) =>
                 `${part.in}: ${part.name} to ${PARTS.find(({ map }) => map === first)?.name ?? ''}`,
         }),

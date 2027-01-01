@@ -9,6 +9,7 @@ import { GAME_ID, US_BUILD } from './game-id.js';
 import { partOf, WORLD } from './gazetteer.js';
 import { CHEST_COUNTER, chestsOpened, SEED_COUNTER, seedsAtRest } from './lists.js';
 import { MARKS, ORB_MARKS, STORY_SET, storyBytes, type Stretch } from './marks.js';
+import { nextFlags } from './next.js';
 import { GIRL, HEROES, SPELLS, SPIRITS, SPRITE, WEAPONS } from './names.js';
 import { flightHeading, headingOf, MENUS, toWorld, WORLD_ROOM } from './places.js';
 import { givenName } from './text.js';
@@ -329,6 +330,8 @@ type Look = { readonly says: GameState | null } | null;
 
 class Session {
     private last: GameState | null = null;
+    /** what is next goes by the story's marks alone: worked out again only once they change */
+    private next: { readonly marks: string; readonly flags: Record<string, boolean> } | null = null;
 
     constructor(
         private readonly memory: GameMemory,
@@ -359,8 +362,16 @@ class Session {
             return { says: outOfPlay(asOf) };
         }
         /* the next map's number is there before the heroes are: what was last so stands */
-        if (raw.isSeen && !raw.isLeaving) this.last = stateOf(raw, raw.party, asOf, this.tracked);
+        if (raw.isSeen && !raw.isLeaving)
+            this.last = this.withNext(stateOf(raw, raw.party, asOf, this.tracked));
         return { says: this.last };
+    }
+
+    private withNext(state: GameState): GameState {
+        const marks = state.flagSets?.[STORY_SET]?.join();
+        if (marks === undefined) return state;
+        if (this.next?.marks !== marks) this.next = { marks, flags: nextFlags(state) };
+        return { ...state, flags: { ...state.flags, ...this.next.flags } };
     }
 }
 

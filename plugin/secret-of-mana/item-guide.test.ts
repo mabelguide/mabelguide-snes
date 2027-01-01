@@ -97,7 +97,7 @@ describe('what a tap on a thing says', () => {
         ['Chakra Hand', /Adds 1 to intelligence and 1 to wisdom/, /^Forged/],
         ['Watt’s Axe', 'Axe, level 1. Attack 4.', 'A smith sells it, once.'],
         ['Whip', /level 1/, 'In a chest, and there is only one.'],
-        ['Mana Sword', /level 9/, 'No smith makes it.'],
+        ['Mana Sword', /level 9/, /Girl and the Sprite turn his sword into it/],
         ['Cure Water', 'Gives back HP. Takes 2 MP.', 'Undine gives it to the Girl.'],
     ])('MANA-72: %s', (name, summary, where) => {
         const entry = entryOf(name);

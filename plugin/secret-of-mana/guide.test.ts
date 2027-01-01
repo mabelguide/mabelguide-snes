@@ -14,7 +14,7 @@ import { INNS, KEEPERS } from './keepers.js';
 import { atLeast, SEED_MARKS, storyBytes, within } from './marks.js';
 import { pack } from './pack.js';
 import { STEPS } from './steps.js';
-import { after, moments, stateWith, type Marks } from './story.fixtures.js';
+import { after, moments, stateWith, TOLD_NAMES, type Marks } from './story.fixtures.js';
 
 /* as the app does before it asks anything of it */
 const catalogue = resolveNamedConditions(pack.catalogue);
@@ -267,7 +267,7 @@ describe('the story', () => {
         const names =
             /\b(Randi|Primm|Purim|Popoi|Luka|Jema|Dyluck|Thanatos|Geshtar|Fanha|Sheex|Vandole|Phanna|Krissie|Elinee|Joch|Truffle|Flammie|Watts|Undine|Gnome|Sylphid|Salamando|Lumina|Shade|Luna|Dryad|dragon|dies?|dead)\b/i;
         expect(names.exec(told)?.[0]).toBeUndefined();
-        expect(spoilerProblems(catalogue)).toEqual([]);
+        expect(spoilerProblems(catalogue, { allowedNames: TOLD_NAMES })).toEqual([]);
     });
 });
 

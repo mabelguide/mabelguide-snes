@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
 import { foeKey, pictureId } from './actor-keys.js';
 import { ROM as AT } from './addresses.js';
+import { isOver } from './been.js';
 import { fileOf } from './cartridge.fixtures.js';
+import { CAST_KINDS } from './cast.js';
 import { doorAt, DOORS } from './events.js';
 import { secretOfManaExtractor } from './extractor.js';
 import { US_BUILD } from './game-id.js';
@@ -24,7 +26,10 @@ import { dropsOf, foeNotes } from './foes.js';
 import { itemPictures } from './item-pictures.js';
 import { CANNONS, INNS, KEEPERS, SMITHS, STANDS } from './keepers.js';
 import { SPELLS } from './names.js';
-import { foePictures, peoplePictures } from './pictures.js';
+import { LOOK_KINDS, lookId } from './looks.js';
+import { AT as AT_SCREEN, ON_SCREEN_ICON, SCREEN } from './on-screen.js';
+import { onScreenPicture } from './on-screen-picture.js';
+import { foePictures, lookPictures, peoplePictures } from './pictures.js';
 import { SPELL_WORDS } from './spell-words.js';
 import { ARMOR_NUMBERS, GOOD_PRICES, ON_FOES, STOCKS, WEAPON_NUMBERS } from './thing-numbers.js';
 import { thingPins } from './thing-pins.js';
@@ -35,7 +40,7 @@ import { nameIn } from './text.js';
 import { GAZETTEER, partOf } from './gazetteer.js';
 import { fieldsOf } from './ground.js';
 import { Maps } from './maps.js';
-import { atLeast } from './marks.js';
+import { atLeast, within } from './marks.js';
 import { pack } from './pack.js';
 import { reachedWhen } from './reached.js';
 import { allThatTick, Events, PASSED_BY, WALKED } from './ticked-by.fixtures.js';
@@ -286,6 +291,24 @@ describe.runIf(ROM)('the real cartridge', () => {
             const pins = all.flatMap(l => l.landmarks.filter(p => p.kind === 'exit'));
             expect(pins.length).toBeGreaterThan(900);
             expect(pins.flatMap(p => p.opensPlace ?? []).filter(id => !floors.has(id))).toEqual([]);
+            /* MANA-82: each way to another room opens that room, by the name on its mark */
+            const within = [...floors].flatMap(([place, layers]) =>
+                layers.flatMap(layer =>
+                    layer.landmarks
+                        .filter(p => p.kind === 'exit' && p.label.startsWith('To: '))
+                        .map(p => ({ place, pin: p })),
+                ),
+            );
+            expect(within.length).toBeGreaterThan(700);
+            const floorNamed = (place: string, id: string | undefined) =>
+                floors.get(place)?.find(layer => layer.id === id)?.name;
+            for (const { place, pin } of within)
+                expect(`To: ${floorNamed(place, pin.opensFloor)}`, pin.id).toBe(pin.label);
+            const named = pins.filter(p => p.opensPlace !== undefined && p.id.startsWith('way-'));
+            expect(named.filter(p => !floorNamed(p.opensPlace ?? '', p.opensFloor))).toEqual([]);
+            /* a mark that opens no place of its own would look for the floor in this one */
+            const stray = pins.filter(p => p.area && !p.opensPlace && p.opensFloor);
+            expect(stray).toEqual([]);
             /* one goes on without a name only where the story picks between two places */
             expect(pins.filter(p => p.label === 'A way on').length).toBeLessThan(3);
             /* and says only that it leads back where a room is entered from several */
@@ -633,6 +656,66 @@ describe.runIf(ROM)('the real cartridge', () => {
         },
         ALL_MS,
     );
+
+    it(
+        'MANA-73: what tells that they have come to a shop or a smith is set elsewhere for nine places, each known',
+        () => {
+            const events = new Events(new Maps(read()));
+            const setIn = new Map<string, string>();
+            for (const { map, since } of [...KEEPERS, ...SMITHS]) {
+                if (since === null) continue;
+                const ends = typeof since === 'string' ? isOver(since) : [within(since)];
+                const { place } = need(partOf(map), `map ${map}`);
+                expect(ends, place).toHaveLength(1);
+                const places = ends.flatMap(end => events.placesThatTick(end));
+                expect(places.length, place).toBeGreaterThan(0);
+                if (!places.includes(place)) setIn.set(place, places.join());
+            }
+            /* README.md, “Limitations”: one who went by the place is told of its shop all the same */
+            expect(Object.fromEntries(setIn)).toEqual({
+                nekos: 'iron-ship,tree-palace,water-palace',
+                pandora: 'haunted-forest,pandora-castle,pandora-ruins',
+                kippo: 'gaias-navel,iron-ship,tree-palace,water-palace',
+                kakkara: 'desert,sandship',
+                todo: 'ice-castle',
+                'frosty-forest': 'ice-castle',
+                southtown: 'northtown,northtown-ruins',
+                mandala: 'dark-palace,pure-land,tree-palace',
+                'mountain-road': 'dark-palace,pure-land,tree-palace',
+            });
+        },
+        ALL_MS,
+    );
+
+    it('MANA-86, MANA-88: the picture of the screen shows each part where its page says, and every small picture is drawn', () => {
+        const maps = new Maps(read());
+        const drawn = onScreenPicture(maps);
+        if (drawn.kind !== 'image') throw new Error('no picture');
+        expect([drawn.id, drawn.width, drawn.height]).toEqual([
+            ON_SCREEN_ICON,
+            SCREEN.width * 2,
+            SCREEN.height * 2,
+        ]);
+        /* black lines and white figures are in no ground of that map */
+        const dotAt = (x: number, y: number) => {
+            const at = (y * 2 * drawn.width + x * 2) * 4;
+            return [...drawn.pixels.subarray(at, at + 3)].join();
+        };
+        const { face, gauge } = AT_SCREEN;
+        expect(dotAt(face.x, face.y + 8)).toBe('232,152,16');
+        expect(dotAt(gauge.x + 2, gauge.y + 3)).toBe('255,246,222');
+        /* and the ground shows through the gauge */
+        expect(dotAt(gauge.x + 30, gauge.y + 4)).not.toBe('255,246,222');
+        const figures = Array.from({ length: 50 * 5 }, (_, i) =>
+            dotAt(AT_SCREEN.hp.x + (i % 50), AT_SCREEN.hp.y + Math.floor(i / 50)),
+        );
+        expect(figures.filter(dot => dot === '255,255,255').length).toBeGreaterThan(60);
+        const looks = lookPictures(maps.rom);
+        expect(new Set(looks.map(({ id }) => id)).size).toBe(looks.length);
+        expect(looks.map(({ id }) => id).sort()).toEqual(
+            [...new Set([...LOOK_KINDS, ...CAST_KINDS])].map(lookId).sort(),
+        );
+    });
 
     it(
         'MANA-47, MANA-79: a map in no place that ticks something is one of four, each of which still does',

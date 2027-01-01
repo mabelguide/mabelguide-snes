@@ -405,7 +405,11 @@ describe('the pack', () => {
 });
 
 it('MANA-21: everything a row, a pin or a step asks is something the reader sends', () => {
-    const state = stateOf(new FakeGame());
+    /* with all three there: nobody has any HP before they have come along */
+    const game = new FakeGame();
+    game.join(2, { hp: 30, maxHp: 30 });
+    game.join(3, { hp: 30, maxHp: 30 });
+    const state = stateOf(game);
     /* a mark of the story that isn't sent is refused where it is asked (marks.ts), on the maps too */
     expect(unreadConditions(pack.catalogue, state, { places: {}, sharedLayers: [] })).toEqual([]);
     expect(pack.catalogue.flagSets.filter(set => !(set in (state.flagSets ?? {})))).toEqual([]);

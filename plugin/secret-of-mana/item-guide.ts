@@ -136,7 +136,8 @@ const isForgedFurther = (kind: number, level: number): boolean =>
     level < (kind === SWORD ? FORMS_A_KIND - 1 : FORMS_A_KIND);
 function madeBy(kind: number, level: number): string {
     /* the save never counts enough orbs for the sword's ninth */
-    if (kind === SWORD && level === FORMS_A_KIND) return 'No smith makes it.';
+    if (kind === SWORD && level === FORMS_A_KIND)
+        return 'No smith makes it: the Girl and the Sprite turn his sword into it with Mana Magic.';
     if (level > 1) return 'Forged from the one before it, with an orb of its kind.';
     if (kind === AXE) return 'A smith sells it, once.';
     return kind === WHIP ? ONLY_ONE : 'The story gives it to you.';

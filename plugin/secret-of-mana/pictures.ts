@@ -2,6 +2,9 @@ import type { AssetOutput } from '@mabelguide/sdk';
 import type { Cartridge } from '../console/rom.js';
 import { foeKey, personKey, pictureId } from './actor-keys.js';
 import { TOLD_FOES } from './foe-places.js';
+import { need } from '../console/need.js';
+import { CAST_KINDS } from './cast.js';
+import { LOOK_KINDS, lookId } from './looks.js';
 import { PEOPLE_KINDS } from './people.js';
 import { spritePicture } from './sprites.js';
 
@@ -26,3 +29,13 @@ export const foePictures = (rom: Cartridge): AssetOutput[] =>
     [...TOLD_FOES.keys()].flatMap(kind => pictureOf(rom, foeKey(kind), kind));
 export const peoplePictures = (rom: Cartridge): AssetOutput[] =>
     PEOPLE_KINDS.flatMap(kind => pictureOf(rom, personKey(kind), kind));
+
+/** Those that stand for a step, a page or somebody in Ref, each once. */
+export const lookPictures = (rom: Cartridge): AssetOutput[] =>
+    [...new Set([...LOOK_KINDS, ...CAST_KINDS])].map(kind => ({
+        kind: 'image',
+        id: lookId(kind),
+        purpose: 'icon',
+        encoding: { format: 'webp', lossless: true },
+        ...need(spritePicture(rom, kind), `kind ${kind} has no drawing`),
+    }));

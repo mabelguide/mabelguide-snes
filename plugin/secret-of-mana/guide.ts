@@ -1,6 +1,8 @@
 import type { Catalogue, CatalogueMission, Condition, Walkthrough } from '@mabelguide/sdk';
+import { need } from '../console/need.js';
 import { endsOf } from './been.js';
 import { atLeast, SEED_MARKS, within } from './marks.js';
+import { lookOfStep } from './looks.js';
 import { CHAPTERS, sealed, STEPS, type Step } from './steps.js';
 
 /*
@@ -20,6 +22,17 @@ export const CONDITIONS: Record<string, Condition> = Object.fromEntries(
     ),
 );
 
+/** Holds once it is behind them, by name; a step nothing ends has none. */
+export const overStep = (id: Step['id']): Condition =>
+    need(
+        isOver(
+            need(
+                STEPS.find(step => step.id === id),
+                id,
+            ),
+        ),
+        `${id} never ends`,
+    );
 /** Holds once it is behind them: done, or shut. */
 const isOver = (step: Step): Condition | undefined =>
     step.over === null ? undefined : { ref: overName(step) };
@@ -28,6 +41,16 @@ function reached(step: Step): Condition | undefined {
     const before = STEPS.slice(0, STEPS.indexOf(step)).filter(s => !s.isFree || !step.isFree);
     const last = before[before.length - 1];
     return last && isOver(last);
+}
+
+/** Holds while they are on it: come to, and not behind them. */
+export function onStep(id: Step['id']): Condition {
+    const step = need(
+        STEPS.find(one => one.id === id),
+        id,
+    );
+    const [come, done] = [reached(step), isOver(step)];
+    return { all: [...(come ? [come] : []), ...(done ? [{ not: done }] : [])] };
 }
 
 const pinOf = ({ goal, pin }: Step): string | undefined =>
@@ -52,6 +75,7 @@ const walkthrough: Walkthrough = {
                     title: step.title,
                     text: step.text,
                     locationId: step.place,
+                    shows: [{ icon: lookOfStep(step.id) }],
                     ...(pinId === undefined ? {} : { pinId }),
                     ...(done ? { done } : {}),
                     ...(told ? { revealWhen: told } : {}),

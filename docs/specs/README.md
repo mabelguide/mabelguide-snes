@@ -32,4 +32,4 @@ particular to these games is here.
 | [final-fantasy-vi.md](final-fantasy-vi.md) | FFVI-01 to FFVI-60: Final Fantasy VI |
 | [earthbound.md](earthbound.md) | EB-01 to EB-46: EarthBound |
 | [super-mario-rpg.md](super-mario-rpg.md) | SMRPG-01 to SMRPG-28: Super Mario RPG |
-| [secret-of-mana.md](secret-of-mana.md) | MANA-01 to MANA-81: Secret of Mana |
+| [secret-of-mana.md](secret-of-mana.md) | MANA-01 to MANA-90: Secret of Mana |
