@@ -751,6 +751,57 @@ describe.runIf(ROM)('the real cartridge', () => {
         expect(partOf(doorAt(maps.rom, LAST).map)?.place).toBe('desert');
     });
 
+    it('MANA-84: the castle’s mark is high before the invitation, and not again after it', () => {
+        const events = new Events(new Maps(read()));
+        const { rom } = new Maps(read());
+        const bytes = (at: number, length: number) =>
+            Array.from({ length }, (_, i) => rom.byte(at + i));
+        /* only the first look at Northtown sets it to 14, and only while the next mark is at 0 to 2 */
+        const [LOOK, SETS, INVITED] = [1569, 1608, 1297];
+        expect(events.thatTick(within({ mark: 0x34, least: 14, most: 14 }))).toEqual([
+            `${SETS.toString(16)} arrival`,
+        ]);
+        expect(bytes(events.startOf(SETS), 3)).toEqual([0x30, 0x34, 14]);
+        expect(bytes(events.startOf(LOOK), 12).join()).toContain(
+            [0x42, 0x32, 0x02, 0x20 | (SETS >> 8), SETS & 0xff].join(),
+        );
+        /* the invitation moves that mark on to 3 and sets this one back */
+        const invited = bytes(events.startOf(INVITED), 900).join();
+        expect(invited).toContain([0x30, 0x32, 3, 9, 0x30, 0x34, 0].join());
+    });
+
+    it('MANA-84: nobody gets by the guard to Northtown before Mara has told of her husband and herself', () => {
+        const events = new Events(new Maps(read()));
+        const { rom } = new Maps(read());
+        const [TELLS, GUARD] = [0x399, 0x3a3];
+        const at = events.startOf(GUARD);
+        const first = Array.from({ length: 7 }, (_, i) => rom.byte(at + i));
+        /* at 2 or more he lets you try, and else sends you away */
+        expect(first).toEqual([0x42, 0x30, 0x2f, 0x13, 0xa4, 0x15, 0xb1]);
+        expect(events.thatTick(atLeast(0x30, 2))).toEqual([TELLS.toString(16)]);
+    });
+
+    it('MANA-83, MANA-87: what is said of the gauge, of skill and of three spells is what the program does', () => {
+        const { rom } = new Maps(read());
+        const has = (at: number, ...order: number[]) =>
+            expect(
+                order.map((_, i) => rom.byte(at + i)),
+                at.toString(16),
+            ).toEqual(order);
+        /* a weapon that still recharges halves the percentage that decides whether a blow hits, and how hard */
+        has(0xc0509d, 0xb9, 0xed, 0xe1, 0xf0, 0x05, 0xa5, 0x8d, 0x4a, 0x85, 0x8d);
+        /* 9 less the skill there is, and half of that for the other two */
+        has(0xc04358, 0xa9, 9, 0x38, 0xf9, 0x9c, 0xe1, 0x85, 0xa6);
+        has(0xc04372, 0x20, 0xb7, 0x43, 0x46, 0xa6);
+        /* at 100 a spirit's magic goes up a level */
+        has(0xd04e0b, 0xc9, 100, 0x90);
+        /* Mana Magic, either half: nothing unless the first of them holds a sword */
+        for (const at of [0xc8ecea, 0xc8ed68])
+            has(at, 0xa6, 0x85, 0xad, 0xe4, 0xe1, 0xc9, 1, 0xf0, 1, 0x60);
+        /* Silence confuses, and Change Form makes another shape of an enemy */
+        expect([0x14, 0x18].map(spell => rom.word(0xd02add + spell * 64))).toEqual([0x80, 0x800]);
+    });
+
     it('MANA-80: who is said to save the game does, and nobody else but on the way through the Pure Land', () => {
         /* “Save your game”, with a yes and a no */
         const SAVE = 0x50;

@@ -38,7 +38,7 @@ export const SPELL_WORDS: readonly Words[] = [
     ['Lava Wave', 3, 'Washes over an enemy with lava.'],
     ['Air Blast', 2, 'Strikes an enemy with a gust of wind.'],
     ['Thunderbolt', 4, 'Strikes an enemy with lightning.'],
-    ['Silence', 2, 'Makes an enemy lose its way for a while.'],
+    ['Silence', 2, 'Confuses an enemy for a while.'],
     ['Change Form', 5, 'Turns an enemy into another, weaker one.'],
     ['Magic Absorb', 1, 'Takes MP from an enemy and gives it to the Sprite.'],
     ['Lunar Magic', 8, 'Something odd happens, to an enemy or to you.'],

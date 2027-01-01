@@ -1,5 +1,5 @@
 import type { Stretch } from './marks.js';
-import { from, SEED_MARKS } from './marks.js';
+import { asGuest, from, SEED_MARKS } from './marks.js';
 
 /*
  * Who stands about, by the kind the running game has for how they look: it never holds a name. A
@@ -70,7 +70,7 @@ export const PEOPLE: readonly Person[] = [
     { kind: 173, looks: 'Reindeer', name: 'Rudolph', since: ICE },
     { kind: 174, looks: 'Old man', name: 'Santa', since: ICE },
     { kind: 175, looks: 'Villager' },
-    { kind: 176, looks: 'Man in a cloak', name: 'The Emperor', since: from(0x34, 2) },
+    { kind: 176, looks: 'Man in a cloak', name: 'The Emperor', since: asGuest(2) },
     { kind: 177, looks: 'Officer', name: 'Geshtar', since: SANDSHIP },
     { kind: 178, looks: 'Officer' },
     { kind: 180, looks: 'Officer' },

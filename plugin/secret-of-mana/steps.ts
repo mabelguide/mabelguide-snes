@@ -1,4 +1,4 @@
-import { from, type Stretch } from './marks.js';
+import { asGuest, from, type Stretch } from './marks.js';
 
 /*
  * The story in short steps, in our own words: the place, and the one trick worth knowing. Nothing here
@@ -316,9 +316,6 @@ const SAND: Chapter = {
 /* said twice, for both are the last calls before the way back shuts */
 const CASTLE_SHUTS = 'Nobody gets back into this castle once you have left it';
 
-/* the mark stands at 14 from the first look at Northtown until the invitation sets it back */
-const INVITED_MOST = 13;
-
 const EMPIRE: Chapter = {
     id: 'chapter-empire',
     title: 'In the Empire',
@@ -350,14 +347,14 @@ const EMPIRE: Chapter = {
             title: 'Go to the castle as a guest',
             text: `${CASTLE_SHUTS}. Until you go into the throne room you can still fetch what it holds, but for one chest in the cellars. Nobody saves your game in there: do it at the inn in Northtown first.`,
             place: 'empire-castle',
-            over: { ...from(0x34, 2), most: INVITED_MOST },
+            over: asGuest(2),
         },
         {
             id: 'step-cellars',
             title: 'Get out of the cellars',
             text: 'Speak to everyone there, then to the guard. The chest in Cellars 1 holds 1000 GP.',
             place: 'empire-castle',
-            over: { ...from(0x34, 4), most: INVITED_MOST },
+            over: asGuest(4),
         },
         {
             id: 'step-throne',

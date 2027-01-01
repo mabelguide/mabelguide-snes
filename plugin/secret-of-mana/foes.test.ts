@@ -189,7 +189,7 @@ describe('what an enemy is told to be', () => {
         [{ [OF_FOE.elements]: 0, [OF_FOE.guards + 1]: 1 }, /Sleep Flower, once you have it, puts/],
         [
             { [OF_FOE.elements]: 0, [OF_FOE.guards + 1]: 1, [OF_FOE.guards]: 0x10 },
-            /Silence, once you have it, makes/,
+            /Silence, once you have it, confuses/,
         ],
         [{ [OF_FOE.family]: 0x20 }, /drains HP works the wrong way round/],
     ])('MANA-64: a way to beat one with %j', (bytes, words) => {

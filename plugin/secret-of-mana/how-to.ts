@@ -1,6 +1,7 @@
 import type { ReferenceSection } from '@mabelguide/sdk';
 
-/* How the game is played, in our own words. The numbers are the cartridge's (README.md). */
+/* How the game is played, in our own words. What the sums say is in README.md ("Where the words are from"), and
+ * `cartridge.test.ts` holds them. */
 export const HOW_TO_PLAY: ReferenceSection = {
     id: 'how-to-play',
     title: 'How to Play',
@@ -10,7 +11,7 @@ export const HOW_TO_PLAY: ReferenceSection = {
             id: 'how-gauge',
             title: 'Wait for the Gauge',
             notes: [
-                'After a blow the gauge has to fill again. A blow struck before that is at most half as strong, and hits half as often. Running empties it too.',
+                'After a blow the gauge has to fill again. A blow struck before that misses more often, and is weak more often. Running empties it too.',
                 'So strike, step away, and come back when it is full.',
             ],
         },
@@ -18,7 +19,7 @@ export const HOW_TO_PLAY: ReferenceSection = {
             id: 'how-skill',
             title: 'Skill With a Weapon',
             notes: [
-                'Everybody gets better with the weapon they have in hand as enemies are beaten. The higher the skill already is, the slower it grows, and the two you don’t lead learn half as much.',
+                'Everybody gets better with the weapon they have in hand as enemies are beaten. The higher the skill already is, the slower it grows. Whoever strikes the last blow learns about twice as much as the other two.',
                 'Skill goes no further than the weapon has been forged. Each step of it lets you charge a blow for longer.',
             ],
         },

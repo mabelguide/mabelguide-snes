@@ -63,3 +63,7 @@ export function within({ mark, least, most }: Stretch): Condition {
 }
 
 export const from = (mark: number, least: number): Stretch => ({ mark, least, most: MOST });
+
+/** So far into the visit to the castle. Its mark stands at 14 from the first look at Northtown until the invitation
+ * sets it back (events 1608 and 1297), and never comes back to 14: a plain `from` would hold too early. */
+export const asGuest = (least: number): Stretch => ({ mark: 0x34, least, most: 13 });
