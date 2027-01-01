@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Final Fantasy VI](README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom | player (heading) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9) |
+| [Final Fantasy VI](README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9) |
 
-**2.5 stars: 54%**
+**3 stars: 60%**
 
-Map 14 of 32, Items 7 of 9, Missions 4 of 8, Manual 10 of 14, Chat 1 of 3
+Map 18 of 32, Items 7 of 9, Missions 4 of 8, Manual 10 of 14, Chat 1 of 3
 
 <!-- mabel:game-support:end -->
 
@@ -45,6 +45,8 @@ the same program.
 - **Pins:** ways out, chests, save points, shops. A castle that moves is marked where it is.
 - **The story's pins:** where the next step ends; whoever is fought, with their picture and how to beat them, once he has come to
   it; and each errand, lost friend and dragon, once it can be done. Each spot is one the cartridge's own scripts use.
+- **Whoever he fights**, in a row before him while the fight lasts: the game's name, the HP each has left, and a card with its
+  picture, what it is weak to and how to beat it. A fight has no place of its own on a map, so the row is ours.
 - **People** who have something to say, where the game first stands them. This layer is off until he turns it on.
 - **Our own names:** 190 rooms have none in the game (the airship, places only the story leads to). `areas.ts` names their
   maps by what they are part of, from the doors, scripts and people in them.
@@ -67,12 +69,14 @@ story's fights by the step they are in; and the enemies already fought.
 - **Not shown:** the current between the worlds, and ways in the story opens by other scripts than the usual one.
 - **Not shown:** mist, clouds and branches that go by in front of a place: they would hide it. Moving water and lights stand still.
 - **Not shown:** where somebody has walked to since, how far a spell is learned, who knows which, the names the player gave.
-- **Not shown:** about 30 enemies the save keeps no mark for and no step tells of, those of the last fights among them: they
-  aren't listed.
+- **Not shown:** once their fight is over, about 30 enemies the save keeps no mark for and no step tells of, those of the last
+  fights among them: Ref forgets them again.
 - **Not shown:** a mark for six steps with no one spot (the three roads, the last tower with three parties), three of the story's fights, and two
   errands that are met by chance.
 - **Not shown:** among the people to talk to, eight who stand where a step, a fight or an errand has its own mark.
-- **Can be wrong:** an enemy met only on the way to an ending the save doesn't keep (the last fights) stays unnamed.
+- **Can be wrong:** an enemy's HP goes down up to a second before the game shows the number: it has done the sum by then.
+- **Can be wrong:** not seen in play, on the Map: a fight of the story, an enemy that joins or hides, one that turns into another, and an attack
+  from behind. What the cartridge's own code does then is what the reader follows.
 - **Can be wrong:** at the very end the game doesn't save, so its last step never ticks.
 - **Can be wrong:** two of the story's fights, both up in the air, come seconds after the only
   mark the game sets for them: their enemies are in Ref, and Next moves on, a moment before they are beaten.
@@ -109,7 +113,7 @@ What is known, and how:
 ### What the runs proved
 
 Twelve runs on the gaming PC, 2026-12-30, 20:47 to 21:14: RetroArch's Snes9x, silent and without a screen, from two saves of our own that
-the game's list of saves took. The core attached by the id above, and this reader ran beside it, a look a second. Each value
+the game's list of saves took. The core attached by the id above, and this reader ran beside it, a look a second. A thirteenth, 2027-01-01, for the enemies of a fight. Each value
 below was read as the game's screen showed it. The presses are in `verify/final-fantasy-vi-<run>.steps`. What is in `evidence.ts` is what is named here.
 
 | Group | Run | What agreed |
@@ -123,6 +127,7 @@ below was read as the game's screen showed it. The presses are in `verify/final-
 | `items` | `load-save`, `more` | The bag's page; one more out of a chest |
 | `espers` | `more` | The game's page of them |
 | `gear` | `fight`, `more` | The Equip and Relic pages of one person each |
+| `foes` | `foes` (2027-01-01) | Two fights: two Iron Fists and two Mind Candies, then four Mind Candies. Who, how many and their HP at the start; 82 on the screen took one from 83 to 1; each that fell was gone; nothing of the first fight in the second |
 | `spells` | `more` | Learned to the end counts, 40% doesn't |
 | `met` | `fight` | The game set one mark as a fight was won: the battle with the very enemies on the screen |
 | `chests` | `more` | The game set one mark as a chest was opened: that chest's |

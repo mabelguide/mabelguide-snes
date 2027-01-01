@@ -17,6 +17,8 @@ export const EVIDENCE_GROUPS = [
     'espers',
     /** what each person wears, and the esper they have on */
     'gear',
+    /** in a fight: who each enemy is, and their HP */
+    'foes',
     /** which spells anybody has learned */
     'spells',
     /** which battles were fought */
@@ -39,6 +41,7 @@ export const TRACKED: ReadonlySet<EvidenceGroup> = new Set<EvidenceGroup>([
     'items',
     'espers',
     'gear',
+    'foes',
     'spells',
     'met',
     'chests',

@@ -6,7 +6,8 @@ import {
     type Condition,
 } from '@mabelguide/sdk';
 import { ROM } from './addresses.js';
-import { happened, hasMet } from './flags.js';
+import { happened, hasMet, isFought } from './flags.js';
+import { elementsIn, OF_FOE, tipFor } from './foe-tips.js';
 import type { Gazetteer } from './gazetteer.js';
 import { ITEM_NAMES } from './names.js';
 import { foePictureId, hasPicture } from './pictures.js';
@@ -36,8 +37,6 @@ export const FOES_REFERENCE: ActorNotesReference = {
 const FOES = 384;
 const FOE_BYTES = 32;
 const NAME_BYTES = 10;
-const OF_FOE = { hp: 8, mp: 10, exp: 12, gp: 14, level: 16, absorbs: 23, immune: 24, weak: 25 };
-const ELEMENTS = ['Fire', 'Ice', 'Bolt', 'Poison', 'Wind', 'Pearl', 'Earth', 'Water'] as const;
 const NOTHING = 0xff;
 
 const BATTLES = 576;
@@ -117,7 +116,7 @@ interface Told {
     readonly place: string;
     readonly tip?: string;
 }
-const TOLD: readonly Told[] = [
+export const TOLD: readonly Told[] = [
     ...STEPS.flatMap(step =>
         (step.fights ?? []).flatMap(({ foes, tip }) =>
             foes ? [{ foes, when: isOver(step), place: step.place, tip }] : [],
@@ -126,7 +125,6 @@ const TOLD: readonly Told[] = [
     ...SIDES.flatMap(({ foes, done, where }) => (foes ? [{ foes, when: done, place: where }] : [])),
 ];
 
-const elements = (bits: number): string[] => ELEMENTS.filter((_, i) => (bits >> i) & 1);
 const itemName = (item: number): string => ITEM_NAMES[item] ?? `Item ${item}`;
 const MOST_LINES = 8;
 /* of eight times it falls, seven bring the common thing */
@@ -179,19 +177,30 @@ function carries(rom: Rom, foe: number): Pick<ActorFacts, 'drops' | 'stats'> {
     };
 }
 
-export function foeNotes(rom: Rom, gazetteer: Gazetteer): ActorNotesFile {
+/** Each enemy's card, and which numbers of the cartridge are of it. */
+export function foeCards(
+    rom: Rom,
+    gazetteer: Gazetteer,
+): Array<{ readonly key: string; readonly numbers: readonly number[]; readonly facts: ActorFacts }> {
     const chance = whereByChance(rom, gazetteer);
     const met = new Map<number, number[]>();
+    const fought = new Set<number>();
     for (let battle = 0; battle < BATTLES; battle++) {
         const foes = foesIn(rom, battle);
+        for (const foe of foes) fought.add(foe);
         if (isMarked(rom, battle, foes))
             for (const foe of new Set(foes)) met.set(foe, [...(met.get(foe) ?? []), battle]);
     }
     const all = Array.from({ length: FOES }, (_, n) => readFoe(rom, n)).flatMap(foe => {
         const told = TOLD.filter(({ foes }) => foes.includes(foe.number));
-        const when = [...(met.get(foe.number) ?? []).map(hasMet), ...told.map(t => t.when)];
+        /* in the fight itself too, before the save has its mark; some never get one */
+        const when = [
+            isFought(foe.number),
+            ...(met.get(foe.number) ?? []).map(hasMet),
+            ...told.map(t => t.when),
+        ];
         /* a scene's stand-in has no name, and one in no battle is never met */
-        return foe.name === '' || when.length === 0 ? [] : [{ ...foe, when, told }];
+        return foe.name === '' || !fought.has(foe.number) ? [] : [{ ...foe, when, told }];
     });
     const facts = (
         { number, level, when, told }: (typeof all)[number],
@@ -199,11 +208,11 @@ export function foeNotes(rom: Rom, gazetteer: Gazetteer): ActorNotesFile {
     ): ActorFacts => {
         const at = ROM.foes + number * FOE_BYTES;
         const { stats = [], drops } = carries(rom, number);
-        const tip = told[0]?.tip;
+        const tip = told.find(t => t.tip !== undefined)?.tip ?? tipFor(rom, at);
         const lists = {
-            weakTo: elements(rom.byte(at + OF_FOE.weak)),
-            absorbs: elements(rom.byte(at + OF_FOE.absorbs)),
-            immuneTo: elements(rom.byte(at + OF_FOE.immune)),
+            weakTo: elementsIn(rom.byte(at + OF_FOE.weak)),
+            absorbs: elementsIn(rom.byte(at + OF_FOE.absorbs)),
+            immuneTo: elementsIn(rom.byte(at + OF_FOE.immune)),
         };
         const placeOf = (id: string): string => {
             const place = [...gazetteer.maps.values()]
@@ -249,14 +258,20 @@ export function foeNotes(rom: Rom, gazetteer: Gazetteer): ActorNotesFile {
         const title = titleOf(foe);
         byTitle.set(title, [...(byTitle.get(title) ?? []), foe]);
     }
-    return {
-        actors: Object.fromEntries(
-            [...byTitle].flatMap(([title, [first, ...rest]]) => {
-                if (!first) return [];
-                const when = [first, ...rest].flatMap(foe => foe.when);
-                const id = `${actorLabelToSlug(title) || 'enemy'}-${first.number}`;
-                return [[id, facts({ ...first, when }, title)] as const];
-            }),
-        ),
-    };
+    return [...byTitle].flatMap(([title, alike]) => {
+        const [first] = alike;
+        if (!first) return [];
+        const when = alike.flatMap(foe => foe.when);
+        return [
+            {
+                key: `${actorLabelToSlug(title) || 'enemy'}-${first.number}`,
+                numbers: alike.map(foe => foe.number),
+                facts: facts({ ...first, when }, title),
+            },
+        ];
+    });
 }
+
+export const foeNotes = (rom: Rom, gazetteer: Gazetteer): ActorNotesFile => ({
+    actors: Object.fromEntries(foeCards(rom, gazetteer).map(({ key, facts }) => [key, facts])),
+});

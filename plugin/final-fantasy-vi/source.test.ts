@@ -353,8 +353,10 @@ describe('a fight', () => {
         const game = withFight();
         const first = game.reads.length;
         stateOf(game);
-        /* two looks: the clock, where he is, the save, the fight, the clock */
-        expect(game.reads.slice(first, first + 5)).toEqual([0x21d, 0, 0x1503, 0x3bf4, 0x21d]);
+        /* two looks: the clock, where he is, the save, the fight, its enemies, the clock */
+        expect(game.reads.slice(first, first + 8)).toEqual([
+            0x21d, 0, 0x1503, 0x3bf4, 0x2001, 0x3a75, 0x2001, 0x21d,
+        ]);
         game.failing = game.reads.length + 3;
         expect(game.look()).toBeNull();
     });
@@ -363,6 +365,121 @@ describe('a fight', () => {
         const game = new FakeGame();
         game.ram[0x1503] = BATTLE;
         expect(game.state()).toBeNull();
+    });
+});
+
+/** Puts an enemy in one of the fight's six places. */
+function foe(game: FakeGame, place: number, number: number, left: number, full: number): void {
+    game.word(0x2001 + place * 2, number);
+    game.word(0x3bfc + place * 2, left);
+    game.word(0x3c24 + place * 2, full);
+}
+const IRON_FIST = 108;
+const MIND_CANDY = 140;
+/** As the first fight of our own run began: two and two, and nobody in the last places. */
+function withFoes(): FakeGame {
+    const game = withFight();
+    foe(game, 0, IRON_FIST, 333, 333);
+    foe(game, 1, IRON_FIST, 93, 333);
+    foe(game, 2, MIND_CANDY, 290, 290);
+    foe(game, 3, MIND_CANDY, 290, 290);
+    foe(game, 4, 0xffff, 0, 0);
+    foe(game, 5, 0xffff, 0, 0);
+    game.ram[0x3a75] = 0b001111;
+    return game;
+}
+const seen = (game: FakeGame) =>
+    (stateOf(game).enemies ?? []).map(({ id, label, health }) => [id, label, health?.left]);
+
+describe('whom he fights', () => {
+    it('FFVI-69: are marked before him, each by name with the HP it has', () => {
+        const game = withFoes();
+        const { enemies = [], position } = stateOf(game);
+        expect(enemies.map(e => [e.id, e.label, e.notes, e.health])).toEqual([
+            ['foe-0', 'Iron Fist', 'iron_fist-108', { left: 333, full: 333 }],
+            ['foe-1', 'Iron Fist', 'iron_fist-108', { left: 93, full: 333 }],
+            ['foe-2', 'Mind Candy', 'mind_candy-140', { left: 290, full: 290 }],
+            ['foe-3', 'Mind Candy', 'mind_candy-140', { left: 290, full: 290 }],
+        ]);
+        const at = enemies.map(({ x = 0 }) => x - need(position, 'no place').x);
+        expect(at).toEqual([-36, -12, 12, 36]);
+        expect(enemies.every(e => e.z === need(position, 'no place').z + 32)).toBe(true);
+        expect(enemies.some(e => e.boss)).toBe(false);
+    });
+
+    it('FFVI-69: leave out the fallen, and who is not there yet', () => {
+        const game = withFoes();
+        /* its HP is gone before the game takes it off its list */
+        foe(game, 1, IRON_FIST, 0, 333);
+        game.ram[0x3a75] = 0b001011;
+        expect(seen(game)).toEqual([
+            ['foe-0', 'Iron Fist', 333],
+            ['foe-3', 'Mind Candy', 290],
+        ]);
+    });
+
+    it('FFVI-70: when the fight changes all of them, only the new ones are there, as new', () => {
+        const game = withFoes();
+        expect(seen(game)).toHaveLength(4);
+        /* 267 is a boss of the story */
+        foe(game, 0, 267, 3276, 3276);
+        for (const place of [1, 2, 3]) foe(game, place, 0xffff, 0, 0);
+        game.ram[0x3a75] = 1;
+        const { enemies, flagSets = {} } = stateOf(game);
+        expect(enemies).toHaveLength(1);
+        expect(enemies?.[0]).toMatchObject({
+            id: 'foe-0',
+            label: 'Number 128',
+            boss: true,
+            health: { left: 3276, full: 3276 },
+        });
+        const fought = (flagSets.foes ?? []).flatMap((byte, i) =>
+            [0, 1, 2, 3, 4, 5, 6, 7].filter(b => (byte >> b) & 1).map(b => i * 8 + b),
+        );
+        expect(fought).toEqual([267]);
+        /* and one that leaves its place empty is gone */
+        foe(game, 0, 0xffff, 0, 0);
+        expect(stateOf(game)).not.toHaveProperty('enemies');
+    });
+
+    it('FFVI-70: says nothing when they change between who they are and the HP they have', () => {
+        const game = withFoes();
+        stateOf(game);
+        const first = game.reads.length;
+        game.look();
+        const list = game.reads.slice(first).lastIndexOf(0x2001);
+        expect(game.reads[first + list - 1]).toBe(0x3a75);
+        game.before.set(game.reads.length + list, () => foe(game, 0, 267, 3276, 3276));
+        expect(game.look()).toBeNull();
+        expect(seen(game)[0]).toEqual(['foe-0', 'Number 128', 3276]);
+    });
+
+    it('FFVI-69: are gone with the fight, and from no list kept after it', () => {
+        const game = withFoes();
+        expect(seen(game)).toHaveLength(4);
+        game.ram[0x1503] = FIELD;
+        /* the map is put together again: the last of the fight still stands, without them */
+        const between = game.look();
+        expect(between).not.toBeNull();
+        expect(between).not.toHaveProperty('enemies');
+        expect(stateOf(game)).not.toHaveProperty('enemies');
+        expect(stateOf(game).flagSets?.foes?.some(byte => byte !== 0)).toBe(false);
+    });
+
+    it('FFVI-20, FFVI-69: any of their lists that can’t be read gives no sample', () => {
+        const game = withFoes();
+        stateOf(game);
+        const first = game.reads.length;
+        game.look();
+        const reads = game.reads.slice(first);
+        const theirs = reads.flatMap((at, i) => (at === 0x2001 || at === 0x3a75 ? [i] : []));
+        expect(theirs).toHaveLength(3);
+        for (const i of theirs) {
+            game.failing = game.reads.length + i;
+            expect(game.look(), `read ${i}`).toBeNull();
+            game.failing = -1;
+            expect(seen(game)).toHaveLength(4);
+        }
     });
 });
 

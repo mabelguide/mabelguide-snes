@@ -24,7 +24,8 @@ import { STEPS, type Spot } from './steps.js';
 import { SIDES } from './side-quests.js';
 import { moments, stateWith } from './story.fixtures.js';
 import { pageLetters } from './text.js';
-import { readFoe } from './foes.js';
+import { foeCards, readFoe } from './foes.js';
+import { FOE_KEYS } from './foe-names.js';
 import { chestsOf, doorsOf, peopleOf, triggersOf } from './things.js';
 
 /* Every map from your own cartridge, where it is at hand (.env.local.example). */
@@ -63,6 +64,20 @@ describe.runIf(ROM)('the real cartridge', () => {
         expect(guests.length).toBeGreaterThan(10);
         for (const [who, { name }] of guests) expect(named(who)).toBe(name.toUpperCase());
         expect(PEOPLE.map((_, who) => named(who))).toEqual(PEOPLE.map(p => p.toUpperCase()));
+    });
+
+    it('FFVI-72: each enemy of a fight has the cartridge’s name, and nearly each a way to beat it', () => {
+        const rom = new Rom(new Uint8Array(fs.readFileSync(need(ROM, 'no cartridge'))));
+        const cards = foeCards(rom, new Gazetteer(rom));
+        const found = cards.flatMap(({ key, numbers }) =>
+            numbers.map(n => [n, { key, name: readFoe(rom, n).name }] as const),
+        );
+        expect(found.length).toBeGreaterThan(350);
+        expect(new Map(found)).toEqual(FOE_KEYS);
+        const told = cards.filter(({ facts }) => facts.tip !== undefined);
+        expect(told.length / cards.length).toBeGreaterThan(0.95);
+        const drawn = cards.filter(({ facts }) => facts.picture !== undefined);
+        expect(drawn.length / cards.length).toBeGreaterThan(0.95);
     });
 
     it('FFVI-60: those whose gear the menu won’t change have names for all they come in', () => {

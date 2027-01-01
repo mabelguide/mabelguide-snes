@@ -12,7 +12,9 @@ export const MET_SET = 'met';
 export const SPELLS_SET = 'spells';
 /** which things somebody who joined has on: the bag doesn't count those */
 export const WORN_SET = 'worn';
-export const FLAG_SETS = [CHESTS_SET, EVENTS_SET, MET_SET, SPELLS_SET, WORN_SET];
+/** who is before him in a fight now, by the cartridge's number: not the save's */
+export const FOES_SET = 'foes';
+export const FLAG_SETS = [CHESTS_SET, EVENTS_SET, MET_SET, SPELLS_SET, WORN_SET, FOES_SET];
 
 export const isMarked = (set: string, bit: number): Condition => ({
     bit: { set, index: bit >> 3, mask: 1 << (bit & 7) },
@@ -38,5 +40,6 @@ export const isLed = (person: number): Condition => ({ has: `person_${person}` }
 
 /** Whether he has fought this battle, of those the save keeps a mark for. */
 export const hasMet = (battle: number): Condition => isMarked(MET_SET, battle);
+export const isFought = (foe: number): Condition => isMarked(FOES_SET, foe);
 export const isWorn = (item: number): Condition => isMarked(WORN_SET, item);
 export const knowsSpell = (spell: number): Condition => isMarked(SPELLS_SET, spell);

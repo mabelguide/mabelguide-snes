@@ -125,6 +125,15 @@ export const RAM = {
     fightMp: 0x3c08,
     fightMaxHp: 0x3c1c,
     fightMaxMp: 0x3c30,
+    /**
+     * Whom they fight, in six places more of the same lists: their numbers in the cartridge, a word
+     * each, written only as a fight is set up and when its script changes all six at once (C2/2C34,
+     * from C2/24A1 and C2/50A4); and a bit for each that is there and alive.
+     */
+    foes: 0x2001,
+    foesThere: 0x3a75,
+    foeHp: 0x3bfc,
+    foeMaxHp: 0x3c24,
     /** the jump the console takes at each frame: its bank is the part of the game that runs */
     partRunning: 0x1503,
     /** the save as it is in play, laid out as in the cartridge's own memory */

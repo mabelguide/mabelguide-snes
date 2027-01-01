@@ -3,7 +3,9 @@ import { seqlockSample, type GameMemory, type GamePlugin } from '@mabelguide/sdk
 import { FIRST_FIELD, RAM, SAVE, SAVE_BYTES } from './addresses.js';
 import { TRACKED, type EvidenceGroup } from './evidence.js';
 import { KINDS, sizeInRecord, TILE_PX } from './field.js';
-import { CHESTS_SET, EVENTS_SET, MET_SET, SPELLS_SET, WORN_SET } from './flags.js';
+import { CHESTS_SET, EVENTS_SET, FOES_SET, MET_SET, SPELLS_SET, WORN_SET } from './flags.js';
+import { FOE_COUNT } from './foe-names.js';
+import { FOE_LIST_BYTES, FOES, fightersIn, foesNear, type Fighter } from './foes-near.js';
 import { GAME_ID, US_BUILD } from './game-id.js';
 import { EVERYBODY, ITEM_NAMES, SPELL_NAMES } from './names.js';
 import { headingOf, MENUS, roomId, toWorld, WORLD_IDS } from './places.js';
@@ -111,6 +113,7 @@ function stateOf(raw: Raw, where: Where, asOf: number, tracked: Tracked): GameSt
         ...(tracked.has('met') ? { [MET_SET]: [...met] } : {}),
         ...(tracked.has('spells') ? { [SPELLS_SET]: marksOf(spells, SPELL_NAMES.length) } : {}),
         ...(tracked.has('gear') ? { [WORN_SET]: marksOf(save.worn, ITEM_NAMES.length) } : {}),
+        ...(tracked.has('foes') ? { [FOES_SET]: marksOf([], FOE_COUNT) } : {}),
     };
     return {
         phase: 'in_stage',
@@ -283,10 +286,26 @@ class Session {
     private inBattle(raw: Raw): Look {
         if (!this.last) return { says: null };
         const fight = this.memory.read(WORK_RAM + BigInt(FIGHT.from), FIGHT.bytes);
-        if (!fight) return null;
+        const fighters = this.readFighters();
+        if (!fight || !fighters) return null;
         /* kept: until the clock goes on after it, what is said is as the fight left it */
         this.last = fighting(this.last, raw, fight);
-        return { says: this.last };
+        if (!this.tracked.has('foes')) return { says: this.last };
+        /* whom he fights is not kept: they are gone with the fight */
+        const { flagSets, ...near } = foesNear(fighters, this.last.position);
+        return { says: { ...this.last, ...near, flagSets: { ...this.last.flagSets, ...flagSets } } };
+    }
+
+    /* who they are is read before and after their HP: a fight may change all of them at once */
+    private readFighters(): Fighter[] | null {
+        const who = (): Bytes | null =>
+            this.memory.read(WORK_RAM + BigInt(RAM.foes), FOE_LIST_BYTES);
+        const before = who();
+        const lists = this.memory.read(WORK_RAM + BigInt(FOES.from), FOES.bytes);
+        const after = who();
+        if (!before || !lists || !after) return null;
+        const isSame = before.data.every((byte, i) => byte === after.data[i]);
+        return isSame ? fightersIn(before, lists) : null;
     }
 
     /**

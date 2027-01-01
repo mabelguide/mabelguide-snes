@@ -15,7 +15,7 @@
     "geometry": "vector_surfaces",
     "layers": "per_room",
     "actors": {
-      "enemies": "none",
+      "enemies": "dots",
       "npcs": "none",
       "rivalsOrPlayers": "none"
     }
@@ -90,16 +90,20 @@
       "state": "no"
     },
     "map.enemies": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Two fights of our own run on the gaming PC, 2027-01-01: who and how many as the game's screen had them. Held by the tests “whoever is read is whom the game’s own window lists” and “when the fight changes all of them, only the new ones are there, as new”. Not seen: a story fight, one that joins or hides, an attack from behind"
     },
     "map.enemyPictures": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a named test on the player's own cartridge: “each enemy of a fight has the cartridge’s name, and nearly each a way to beat it”"
     },
     "map.enemyHealthBars": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Two fights of our own run on the gaming PC, 2027-01-01: a hit of 82 on the screen took one from 83 to 1. Held by the test “each begins whole, with the HP the cartridge gives it, and only ever loses”. Not seen: a story fight"
     },
     "map.enemyTips": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a named test on the player's own cartridge: “each enemy of a fight has the cartridge’s name, and nearly each a way to beat it”"
     },
     "map.bosses": {
       "state": "yes",

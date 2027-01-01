@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { need } from '../console/need.js';
 import { fileOf, FOE, madeUpCartridge, MARKED_BATTLE, STORY_FOE } from './cartridge.fixtures.js';
+import { isFought } from './flags.js';
 import { finalFantasyViExtractor } from './extractor.js';
 
 const file = fileOf(madeUpCartridge());
@@ -47,11 +48,14 @@ describe('the enemies', () => {
     it('FFVI-48: are named once fought, by the save’s own mark or the story’s', () => {
         expect(foe(FOE)?.seenWhen).toEqual({
             any: [
+                isFought(FOE),
                 { bit: { set: 'met', index: MARKED_BATTLE >> 3, mask: 1 << (MARKED_BATTLE & 7) } },
             ],
         });
-        /* nothing in the save tells whether this one was met */
-        expect(foe(7)).toBeUndefined();
+        /* nothing in the save tells whether this one was met: known while he fights it */
+        expect(foe(7)?.seenWhen).toEqual({ any: [isFought(7)] });
+        /* and one in no fight has no card */
+        expect(Object.keys(actors)).toHaveLength(4);
         const boss = foe(STORY_FOE);
         expect(boss?.filters).toEqual({ kind: ['boss'] });
         expect(boss?.tip).toBeTruthy();

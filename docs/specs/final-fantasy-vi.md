@@ -69,6 +69,9 @@ proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
 - **FFVI-55** Who is with him for a while and never joins has their own name and face, the game's, never those of the one whose
   place in the save they stand in. Somebody the pack has no name for is left out.
 - **FFVI-56** In a fight HP and MP are the fight's own. When the fight has none for somebody, none is given: never the ones from before.
+- **FFVI-69** In a fight, whoever is fought is on the Map before him, each by the game's name with the HP it has left. The fallen,
+  whoever hasn't come in yet and, once it is over, all of them are not.
+- **FFVI-70** When a fight changes who is in it, the new ones are there with their own names and HP, and nothing of the old.
 - **FFVI-57** What anybody who ever joined has on counts as held, with him now or not, wherever a page asks whether he has it. A
   guest's doesn't.
 - **FFVI-34** What each in the party wears and the esper they have on, and how many espers, spells and kinds of things he
@@ -96,7 +99,11 @@ proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
 
 - **FFVI-47** Each enemy has its HP, level, what it is weak to and takes in, what can be stolen and what it leaves, and where
   it comes by chance, from the player's own cartridge.
-- **FFVI-48** An enemy is named once he has fought it. One no mark tells of isn't listed.
+- **FFVI-48** An enemy is named once he has fought it, and while he fights it. One the save has no mark for is known only for
+  as long as the fight lasts.
+- **FFVI-71** An enemy's card says how to beat it: the story's fights in our own words by hand, the rest from what the cartridge
+  says it is weak to, healed by or held back by. It says nothing where the cartridge has nothing.
+- **FFVI-72** Whoever is fought has the cartridge's own name and its card, by the same numbers.
 - **FFVI-49** Faces, espers, enemies and the signs before the names of things are the game's own drawings.
 - **FFVI-50** Items says what each thing he has does, what each esper teaches and how fast, and what each spell he knows costs, in
   the game's own words.

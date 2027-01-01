@@ -1,0 +1,250 @@
+# From our own save, outside beside Jidoor: a fight that comes by chance as he walks to and fro on the World Map, won by A
+# alone, with a picture and the fight's own lists every few blows; then a second one, which the walk starts again.
+wait 30s
+A              # ends the opening, to the list of saves
+wait 5s
+A              # the first
+wait 2s
+A              # yes
+wait 9s
+Right 2s
+wait 1s
+shot walked
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+shot fight1-begun
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight1-1
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight1-2
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight1-3
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight1-4
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight1-5
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight1-6
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight1-7
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight1-8
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+wait 4s
+shot over1
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+Right 1.3s
+Left 1.3s
+shot fight2-begun
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight2-1
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight2-2
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight2-3
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight2-4
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight2-5
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight2-6
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight2-7
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+A
+wait 700ms
+shot fight2-8
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+A
+wait 1s
+wait 4s
+shot over2
