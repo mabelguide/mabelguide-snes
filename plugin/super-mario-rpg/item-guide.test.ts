@@ -2,7 +2,9 @@ import {
     createEvaluationContext,
     evaluate,
     layoutSlotViews,
+    namesMatcher,
     resolveNamedConditions,
+    unseenNames,
     type Condition,
     type GameState,
 } from '@mabelguide/sdk';
@@ -13,6 +15,8 @@ import { ITEM_GUIDE } from './item-guide.js';
 import { LEVELS_AT, nextLevel } from './levels.js';
 import { type Mark } from './marks.js';
 import { pack } from './pack.js';
+import { floorWith, PLACES } from './places.js';
+import { reachedWhen } from './reached.js';
 import { MAY_SAY, moments, stateWith } from './story.fixtures.js';
 import { STANDS } from './shops.js';
 import { STEPS, type Step } from './steps.js';
@@ -106,6 +110,35 @@ describe('where another is to be had', () => {
         expect(rowsOf('Troopa Shell', at('step-shed'))).toEqual([]);
         expect(rowsOf('Troopa Shell', at('step-true-elder'))).toContain('Seaside Town: Weapon shop');
         for (const { context } of STANDS) expect(context).not.toMatch(/\blater\b.*\bBeetle/i);
+    });
+
+    it('SMRPG-41: a shop’s card names nothing the app keeps back, with nothing bought', () => {
+        let looked = 0;
+        const kept = new Set<string>();
+        for (const { marks } of moments()) {
+            const state = stateWith(marks);
+            const ctx = createEvaluationContext(catalogue, state);
+            const unvisited = PLACES.filter(({ id }) => {
+                const reached = reachedWhen(id);
+                return !reached || !isMet(reached, state);
+            });
+            for (const level of ['left', 'found'] as const)
+                for (const { id, room, label, context } of STANDS) {
+                    looked++;
+                    const here = need(floorWith(room), id).place.id;
+                    const names = unseenNames({
+                        catalogue,
+                        state,
+                        ctx,
+                        level,
+                        isRevealed: () => false,
+                        unvisitedAreas: unvisited.filter(place => place.id !== here).map(({ name }) => name),
+                    });
+                    if (namesMatcher(names)(`${label}. ${context}`)) kept.add(id);
+                }
+        }
+        expect(looked).toBeGreaterThan(3000);
+        expect([...kept]).toEqual([]);
     });
 
     it('SMRPG-38: a shop is named once the story has led him there, and is the thing’s mark on the Map', () => {

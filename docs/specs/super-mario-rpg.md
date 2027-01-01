@@ -101,7 +101,7 @@ Read, and shown group by group (SMRPG-17).
 
 - **SMRPG-41** The Map marks who sells something and where he can sleep, in the place they stand, with what is sold by name or in a line. The lists are
   the cartridge's own. Whoever only comes once he does something says so. One is marked only while the scripts have them there and selling, and says nothing
-  of what they sell later.
+  of what they sell later. What a mark says can be read with nothing bought.
 - **SMRPG-37** Every thing he holds says how one comes by another, in a line that names no place and nobody: in shops, in chests, from enemies, from side
   quests, or else what it is. Where nothing was found that gives it, the line says only what the cartridge shows: nobody sells or leaves it.
 - **SMRPG-38** A shop that sells such a thing, a chest with it and a side quest that gives it are rows of their own: the shop once the story has led him
