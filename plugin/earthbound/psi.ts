@@ -286,10 +286,8 @@ export const PSI_ENTRIES: readonly ReferenceEntry[] = LEARNERS.flatMap(({ who, n
                 id: `psi-${name.toLowerCase()}-${psi.id}`,
                 title: `${psi.name} (${name})`,
                 summary: psi.text,
-                rows: [
-                    { label: 'Buttons', detail: `In a fight: A on PSI, then ${psi.list}` },
-                    { label: 'Learnt', detail: learnt.map(levelled).join(', ') },
-                ],
+                sequence: ['In a fight:', 'A on PSI,', `then ${psi.list}`],
+                rows: [{ label: 'Learnt', detail: learnt.map(levelled).join(', ') }],
                 revealWhen: { counter: personCounter(who, 'level'), gte: first[1] },
             },
         ];

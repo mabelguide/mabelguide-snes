@@ -127,3 +127,8 @@ own words, and nothing told before he comes to it.
 - **EB-81** Each question is offered only while it fits (a place to rest once somebody is down to a quarter of their HP), and none names a friend, an enemy or a place before its time.
 - **EB-82** There is a hint for every step, in three parts that say more each time. It answers only while Next is that step, wherever he is, and the
   last part is what Next says.
+
+## The support record
+
+- **EB-85** Every mark of the support record that is of a number gives it, so many of so many, with what is missing by name: counted from the pack, from the
+  player's cartridge, or from what was seen of the running game. A place or an enemy counts as seen only where the reader told it from the game's own memory.

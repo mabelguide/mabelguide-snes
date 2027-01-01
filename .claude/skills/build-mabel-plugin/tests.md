@@ -433,3 +433,6 @@ Read before you write the plugin's tests.
   the save room named three sentences later.
 - **A mark on an object is checked against what the object does.** Found on the disc isn't right: The Wind Waker's barrier has its spot in the
   middle of its ring, under the castle, and is cut from the edge. Hold a pin to the doors and floors round it (2026-12-30).
+- **A tour through the game's own doors counts what a few saves can't.** In the emulator's core alone, put each door and each
+  fight on the game's own list of things to do, and keep its memory. Read each fight with the looks from before it: a reader
+  that keeps the last place through a fight says nothing when it starts inside one, which looked like 109 fights unread (2027-01-01).

@@ -139,18 +139,31 @@ const SO_FAR: ReferenceSection = {
             'He strikes from long ago, where nothing alive can go. So the four of you went without your bodies.',
             isPast('step-distorter'),
         ),
-        told('over', 'It is quiet', 'He is gone, and you are all home in one piece.', isPast('step-past')),
+        told(
+            'over',
+            'It is quiet',
+            'He is gone, and you are all home in one piece.',
+            isPast('step-past'),
+        ),
     ],
 };
 
-export const REFERENCE: ReferenceSection[] = [BACKSTORY, SO_FAR, CONTROLS, HOW_TO_PLAY, MOVES, THINGS, WHO_IS_WHO];
+export const REFERENCE: ReferenceSection[] = [
+    BACKSTORY,
+    SO_FAR,
+    CONTROLS,
+    HOW_TO_PLAY,
+    MOVES,
+    THINGS,
+    WHO_IS_WHO,
+];
 
 export const MANUAL: Manual = {
     sections: [
         { id: 'story', title: 'Story', kind: 'story', ref: BACKSTORY.id, soFar: SO_FAR.id },
         { id: 'buttons', title: 'Controls', kind: 'controls', ref: CONTROLS.id },
         { id: 'play', title: 'How to play', kind: 'people', ref: HOW_TO_PLAY.id },
-        { id: 'can', title: 'Moves', kind: 'people', ref: MOVES.id },
+        { id: 'can', title: 'Moves', kind: 'moves', ref: MOVES.id },
         { id: 'things', title: 'Things', kind: 'items', ref: THINGS.id },
         ON_SCREEN,
         { id: 'who', title: 'People', kind: 'people', ref: WHO_IS_WHO.id },

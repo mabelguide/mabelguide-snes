@@ -20,10 +20,7 @@
       "rivalsOrPlayers": "none"
     }
   },
-  "vitals": [
-    "hp",
-    "mp"
-  ],
+  "vitals": ["hp", "mp"],
   "icons": "rom",
   "reference": [
     "backstory",
@@ -38,11 +35,37 @@
   "features": {
     "map.render": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-31: what was read in a shop, the desert, a mine and the last cave, drawn in the app beside the game's pictures of those moments"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: what was read in a shop, the desert, a mine and the last cave, drawn in the app beside the game's pictures of those moments",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 385,
+        "of": 385
+      }
     },
     "map.outline": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “the Outline has the ground, water, walls and doors apart” and “every place is built, each door leads on, and each step has its pin”"
+      "seen": "Held by tests, run 2027-01-01: “the Outline has the ground, water, walls and doors apart” and “every place is built, each door leads on, and each step has its pin”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 385,
+        "of": 385
+      }
     },
     "map.hybrid": {
       "state": "no"
@@ -52,200 +75,1135 @@
     },
     "map.rotate": {
       "state": "partial",
-      "note": "Two fingers turn it, but a turned map is cut off at the edge of its own sheet",
-      "seen": "Held by a test, run 2027-01-01: “a two-finger twist turns a floor without a camera, as before”"
+      "note": "Two fingers turn it. The ground is painted from one side, as the game draws it",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 385,
+        "of": 385
+      }
     },
     "map.heightShading": {
       "state": "na"
     },
     "map.floors": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-31: a house's floors and a shop, as he went from one to the next"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: a house's floors and a shop, as he went from one to the next",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 74,
+        "of": 74
+      }
     },
     "map.floorNames": {
       "state": "partial",
-      "note": "By the town and what a room is; the game names few rooms, so the rest are told by where they lie",
-      "seen": "Held by a test, run 2027-01-01: “houses of a kind in several towns are called by it, and that is no secret”"
+      "note": "The others share a name, as the rooms of a hotel do, or have a number of ours",
+      "seen": "Held by a test, run 2027-01-01: “houses of a kind in several towns are called by it, and that is no secret”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 195,
+        "of": 310,
+        "missing": [
+          "Onett, Hospital, a room",
+          "Onett, Hospital, a room (2)",
+          "Onett, Hospital, a room (3)",
+          "Twoson, Hospital, a room",
+          "Twoson, Hospital, a room (2)",
+          "Twoson, Hospital, a room (3)",
+          "Threed, Hospital, a room",
+          "Threed, Hospital, a room (2)",
+          "Threed, Hospital, a room (3)",
+          "Fourside, Hospital, a room",
+          "Fourside, Hospital, a room (2)",
+          "Fourside, Hospital, a room (3)",
+          "Summers, Hospital, a room",
+          "Summers, Hospital, a room (2)",
+          "Summers, Hospital, a room (3)",
+          "Twoson, House",
+          "Twoson, House (2)",
+          "Twoson, House (3)",
+          "Twoson, House (4)",
+          "Twoson, House (5)",
+          "Twoson, House (6)",
+          "Onett, Hotel, a room",
+          "Onett, Hotel, a room (2)",
+          "Twoson, Hotel, a room",
+          "Twoson, Hotel, a room (2)",
+          "Saturn Valley, House",
+          "Saturn Valley, House (2)",
+          "Saturn Valley, House (3)",
+          "Threed, House",
+          "Threed, House (2)",
+          "Threed, Hotel, a room",
+          "Threed, Hotel, a room (2)",
+          "Monkey Caves 3",
+          "Monkey Caves 4",
+          "Monkey Caves 7",
+          "Monkey Caves 8",
+          "Monkey Caves 9",
+          "Monkey Caves 10",
+          "Monkey Caves 18",
+          "Monkey Caves 2",
+          "Monkey Caves 5",
+          "Monkey Caves 6",
+          "Monkey Caves 11",
+          "Monkey Caves 12",
+          "Monkey Caves 13",
+          "Monkey Caves 14",
+          "Monkey Caves 15",
+          "Monkey Caves 16",
+          "Monkey Caves 17",
+          "Monkey Caves 19",
+          "Monkey Caves 20",
+          "Monkey Caves 21",
+          "Fourside, Monotoli Building 12",
+          "Fourside, Monotoli Building 14",
+          "Fourside, Monotoli Building 16",
+          "Fourside, Monotoli Building 19",
+          "Fourside, Monotoli Building 2",
+          "Fourside, Monotoli Building 17",
+          "Fourside, Monotoli Building 18",
+          "Fourside, Monotoli Building 3",
+          "Fourside, Monotoli Building 15",
+          "Fourside, Monotoli Building 20",
+          "Fourside, Monotoli Building 21",
+          "Fourside, Monotoli Building 4",
+          "Fourside, Monotoli Building 5",
+          "Fourside, Monotoli Building 6",
+          "Fourside, Monotoli Building 8",
+          "Fourside, Monotoli Building 9",
+          "Fourside, Monotoli Building 10",
+          "Fourside, Monotoli Building 11",
+          "Fourside, Monotoli Building 13",
+          "Fourside, Hotel, a room",
+          "Fourside, Hotel, a room (2)",
+          "Winters, Tent",
+          "Winters, Tent (2)",
+          "Winters, Tent (3)",
+          "Winters, Tent (4)",
+          "Winters, Tent (5)",
+          "Stonehenge Base 2",
+          "Stonehenge Base 3",
+          "Stonehenge Base 4",
+          "Stonehenge Base 5",
+          "Pyramid 2",
+          "Pyramid 3",
+          "Pyramid 4",
+          "Pyramid 5",
+          "Pyramid 6",
+          "Pyramid 7",
+          "Pyramid 8",
+          "Pyramid 9",
+          "Pyramid 10",
+          "Pyramid 11",
+          "Pyramid 12",
+          "Pyramid 13",
+          "Pyramid 14",
+          "Pyramid 15",
+          "Scaraba, House",
+          "Scaraba, House (2)",
+          "Stonehenge Base 6",
+          "Stonehenge Base 8",
+          "Summers, House",
+          "Summers, House (2)",
+          "Summers, House (3)",
+          "Summers, House (4)",
+          "Summers, House (5)",
+          "Dalaam, House",
+          "Dalaam, House (2)",
+          "Dalaam, House (3)",
+          "Dalaam, House (4)",
+          "Magicant, House",
+          "Magicant, House (2)",
+          "Magicant, House (3)",
+          "Magicant, House (4)",
+          "A Memory 2",
+          "A Memory 3"
+        ]
+      }
     },
     "map.floorsBelow": {
-      "state": "no"
+      "state": "na"
     },
     "map.wholeMap": {
+      "state": "partial",
+      "note": "Each room is a drawing of its own; a town out of doors is one",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 16,
+        "of": 55,
+        "from": "The rooms of the cartridge’s one great sheet, sorted into places by us; scraps nothing leads to are left out",
+        "missing": [
+          "Onett",
+          "Giant Step Cave",
+          "Twoson",
+          "Cave by Twoson",
+          "Threed",
+          "Peaceful Rest Valley",
+          "Underground Passage",
+          "Under the Graveyard",
+          "Tunnel, Threed to the Desert",
+          "Cave by Happy Happy Village",
+          "Happy Happy Village",
+          "Dusty Dunes Desert",
+          "Monkey Caves",
+          "Gold Mine",
+          "Fourside",
+          "Fourside, Sewers",
+          "Cave by Grapefruit Falls",
+          "Belch’s Base",
+          "Saturn Valley",
+          "Milky Well Cave",
+          "Saturn Valley, Cave",
+          "Winters",
+          "Winters, Cave",
+          "Dungeon Man",
+          "Stonehenge Base",
+          "Scaraba",
+          "Pyramid",
+          "Moonside",
+          "Summers",
+          "Dalaam",
+          "Pink Cloud Cave",
+          "Tenda Village",
+          "Lumine Hall Cave",
+          "Lost Underworld",
+          "Fire Spring Cave",
+          "Magicant",
+          "Cave of the Past",
+          "A Memory",
+          "A Scene of the Story"
+        ]
+      }
+    },
+    "map.overworld": {
       "state": "no"
     },
     "map.everyArea": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “every place is built, each door leads on, and each step has its pin”"
+      "seen": "Held by a test, run 2027-01-01: “every place is built, each door leads on, and each step has its pin”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 149,
+        "of": 149,
+        "from": "The rooms of the cartridge’s one great sheet, sorted into places by us; scraps nothing leads to are left out"
+      }
+    },
+    "map.areaNames": {
+      "state": "na"
+    },
+    "map.closeUp": {
+      "state": "yes",
+      "seen": "Held by tests: a room is drawn alone, a pixel for a pixel, and its pictures were laid beside the game’s own, 2026-12-31",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 385,
+        "of": 385
+      }
     },
     "map.playerPosition": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-31: walks in a shop, a mine and a house, the arrow where he stands in the game's pictures"
+      "seen": "In the emulator’s core alone on a laptop, 2027-01-01: sent through the game’s own doors into each place, and read where he came out",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what was seen of the running game, in each place and with each enemy",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 144,
+        "of": 149,
+        "missing": [
+          "Sea of Eden",
+          "A Memory 3",
+          "A Scene of the Story",
+          "A Scene of the Story 2",
+          "A Scene of the Story 3"
+        ]
+      }
     },
     "map.playerHeading": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-31: up, down, left and right, as pictured"
+      "seen": "In the emulator’s core alone on a laptop, 2027-01-01: sent through the game’s own doors into each place, and read as he faced",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what was seen of the running game, in each place and with each enemy",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 144,
+        "of": 149,
+        "missing": [
+          "Sea of Eden",
+          "A Memory 3",
+          "A Scene of the Story",
+          "A Scene of the Story 2",
+          "A Scene of the Story 3"
+        ]
+      }
     },
     "map.follow": {
       "state": "yes"
     },
     "map.fogOfWar": {
-      "state": "partial",
-      "note": "A town waits until he has been there; inside one that he knows every room is listed",
-      "seen": "Held by a test, run 2027-01-01: “a floor of another town isn’t listed before he has been to that town”"
+      "state": "no",
+      "note": "A town waits until you have been there; no drawing fills in as you walk"
     },
     "map.secretAreasHidden": {
       "state": "no"
     },
+    "map.roomsLeft": {
+      "state": "na"
+    },
     "map.enemies": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “is marked where it stands, by name, with its own card” and “everybody about him is an enemy of the cartridge, with no more HP than it has there”"
+      "seen": "In the emulator’s core alone on a laptop, 2027-01-01: fights started by the game’s own order, each enemy read as the game drew it",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what was seen of the running game, in each place and with each enemy",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 132,
+        "of": 138,
+        "from": "The names of the enemies on the cartridge, the story’s own fights apart",
+        "missing": [
+          "Electro Swoosh",
+          "Even Slimier Little Pile",
+          "Uncontrollable Sphere",
+          "Crooked Cop",
+          "Fobby",
+          "Pogo Punk"
+        ]
+      }
     },
     "map.enemyPictures": {
       "state": "yes",
+      "seen": "Held by tests, run 2027-01-01: “every enemy has a card the app takes, with its picture but for who is never drawn” and “is its own picture, in the open and in a fight, and plain for one that has none”. Looked at in the app at a phone's and an iPad's size with made-up states, 2027-01-01, not beside the running game: clear in the open, while a fight's row stands so close that they cover each other",
       "count": {
         "have": 138,
         "of": 139,
         "missing": ["Magic Butterfly"]
-      },
-      "seen": "Held by tests, run 2027-01-01: “every enemy has a card the app takes, with its picture but for who is never drawn” and “is its own picture, in the open and in a fight, and plain for one that has none”. Looked at in the app at a phone's and an iPad's size with made-up states, 2027-01-01, not beside the running game: clear in the open, while a fight's row stands so close that they cover each other"
+      }
+    },
+    "map.bossPictures": {
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: every enemy has its picture but for who is never drawn",
+      "count": {
+        "have": 22,
+        "of": 22,
+        "from": "The story’s own enemies that stand on the Map"
+      }
     },
     "map.enemyHealthBars": {
-      "state": "partial",
-      "note": "Only in a fight: in the open the game keeps none. Nobody has seen one go down beside the game’s own screen",
-      "seen": "Held by tests, run 2027-01-01: “has each enemy of it before him with the HP it has left, and not who walks about” and “everybody about him is an enemy of the cartridge, with no more HP than it has there”"
+      "state": "yes",
+      "seen": "In the emulator’s core alone on a laptop, 2027-01-01: fights started by the game’s own order, each enemy’s HP read as its cartridge has it. In the open the game keeps none",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what was seen of the running game, in each place and with each enemy",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 132,
+        "of": 132
+      }
     },
     "map.enemyTips": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “is made of what it may do, the worst first” and “every enemy has a card the app takes, with its picture but for who is never drawn”"
+      "seen": "Held by tests, run 2027-01-01: “is made of what it may do, the worst first” and “every enemy has a card the app takes, with its picture but for who is never drawn”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 138,
+        "of": 138
+      }
     },
     "map.bosses": {
-      "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “who stands and fights, and the mark of it, are as their own scripts have it” and “has a mark that waits until he has met one, and ticks once it is beaten”"
+      "state": "partial",
+      "note": "The others come in a scene, or right after another, and have no mark before the fight",
+      "seen": "Held by tests, run 2027-01-01: “who stands and fights, and the mark of it, are as their own scripts have it” and “has a mark that waits until he has met one, and ticks once it is beaten”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 22,
+        "of": 29,
+        "from": "The enemies that the story has one fight, by the names on the cartridge",
+        "missing": [
+          "Giygas",
+          "Diamond Dog",
+          "Boogey Tent",
+          "Everdred",
+          "Frankystein Mark II",
+          "Heavily Armed Pokey",
+          "Starman Junior"
+        ]
+      }
     },
     "map.bossTips": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “what a boss’s advice says of PSI is what the cartridge has” and “each enemy has one card with a name of its own, and each fight an enemy”"
+      "seen": "Held by tests, run 2027-01-01: “what a boss’s advice says of PSI is what the cartridge has” and “each enemy has one card with a name of its own, and each fight an enemy”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 29,
+        "of": 29,
+        "from": "The enemies that the story has one fight, by the names on the cartridge"
+      }
     },
     "map.people": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “somebody he has met is named where they are, and only while they are there” and “who has something for him is marked once he has been there, and ticked as it is given” and “whoever is named on the Map stands somewhere” and “every place is built, each door leads on, and each step has its pin”"
+      "seen": "Held by tests, run 2027-01-01: “somebody he has met is named where they are, and only while they are there” and “who has something for him is marked once he has been there, and ticked as it is given” and “whoever is named on the Map stands somewhere” and “every place is built, each door leads on, and each step has its pin”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 28,
+        "of": 32,
+        "from": "Who is who in Ref but for the one you lead, with the shops and whoever gives something",
+        "missing": ["Your father", "Buzz Buzz", "Giygas", "Mr. Saturn"]
+      }
+    },
+    "map.peoplePictures": {
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: each is drawn with the figure the game has for them",
+      "count": {
+        "have": 26,
+        "of": 28,
+        "missing": ["Shop", "Has something for you"]
+      }
     },
     "map.rivals": {
       "state": "na"
     },
+    "map.partners": {
+      "state": "na"
+    },
     "map.items": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-31: the present he stood by"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: the present he stood by",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 177,
+        "of": 177,
+        "from": "The presents that stand on the cartridge’s own lists"
+      }
+    },
+    "map.itemPictures": {
+      "state": "no",
+      "note": "The places of the melodies have a sign of ours, and so have the presents"
+    },
+    "map.holds": {
+      "state": "yes",
+      "seen": "Held by a test on the player’s own cartridge: every present there is, with what is in it",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/things-cartridge.test.ts",
+        "name": "EB-71, EB-73: every present and keeper there is, where they stand and with what",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 213,
+        "of": 213
+      }
     },
     "map.exits": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “a way out says where it leads, and opens it” and “every place is built, each door leads on, and each step has its pin”"
+      "seen": "Held by tests, run 2027-01-01: “a way out says where it leads, and opens it” and “every place is built, each door leads on, and each step has its pin”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 808,
+        "of": 810,
+        "from": "The doors of the cartridge, those side by side taken as one",
+        "missing": ["A way out, Scaraba", "A way out, Lumine Hall"]
+      }
+    },
+    "map.tapExit": {
+      "state": "partial",
+      "note": "The others lead to a room of the same place, or beside a door that opens it",
+      "count": {
+        "have": 425,
+        "of": 810,
+        "missing": [
+          "To 2, Pyramid",
+          "To 3, Pyramid",
+          "To Pyramid, Pyramid",
+          "To 4, Pyramid",
+          "To north-east way out, Pyramid",
+          "To 2, Pyramid (2)",
+          "To 6, Pyramid",
+          "To 7, Pyramid",
+          "To 3, Pyramid (2)",
+          "To 8, Pyramid"
+        ]
+      }
     },
     "map.stairLinks": {
-      "state": "no"
+      "state": "no",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 0,
+        "of": 385,
+        "missing": [
+          "To Ness’s House, Onett",
+          "To Arcade, Onett",
+          "To passage, Giant Step Cave, way in",
+          "To passage, Giant Step Cave",
+          "To east side, Giant Step Cave",
+          "To south-west side, Giant Step Cave",
+          "To south side, Giant Step Cave",
+          "To The Minches’ House, upstairs, Onett, The Minches’ House",
+          "To Ness’s House, upstairs, Onett, Ness’s House",
+          "To Police Station, corridor, Onett, Police Station"
+        ]
+      }
+    },
+    "map.lockedDoors": {
+      "state": "no",
+      "note": "They say that they open with the story, and not with what",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 0,
+        "of": 142,
+        "from": "The doors of the cartridge that open by a mark of the story",
+        "missing": [
+          "Onett",
+          "Onett (2)",
+          "Onett (3)",
+          "Onett (4)",
+          "Onett (5)",
+          "Onett (6)",
+          "Onett (7)",
+          "Onett (8)",
+          "Onett (9)",
+          "Onett (10)"
+        ]
+      }
     },
     "map.pointsOfInterest": {
+      "state": "partial",
+      "note": "A hotel’s and a hospital’s door says what it is; the desk inside has no mark",
+      "seen": "Held by a test, run 2027-01-01: “a telephone and a shop with its prices are where they stand”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 4,
+        "of": 7,
+        "from": "Who or what in the towns sells, saves, pays out, heals or takes one along",
+        "missing": ["The desks of the hotels", "The desks of the hospitals", "Bus stops"]
+      }
+    },
+    "map.pinGroups": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “a telephone and a shop with its prices are where they stand”"
+      "seen": "Held by tests: each kind of mark has its name and its switch",
+      "count": {
+        "have": 250,
+        "of": 250
+      }
     },
     "map.clearsFound": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-31: a present opened in the game ticked, twice"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: a present opened in the game ticked, twice",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 177,
+        "of": 177
+      }
     },
     "map.nextMarked": {
-      "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “where a step is done is drawn for Next alone, in the step’s own place” and “every place is built, each door leads on, and each step has its pin”"
+      "state": "partial",
+      "note": "The other steps open their place, with no mark in it",
+      "seen": "Held by tests, run 2027-01-01: “where a step is done is drawn for Next alone, in the step’s own place” and “every place is built, each door leads on, and each step has its pin”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 52,
+        "of": 70,
+        "missing": [
+          "See what fell on the hill",
+          "Ask after the girl at the preschool",
+          "Go back to the cabin with the key",
+          "Help the band out of its debt",
+          "Ride with the band through the tunnel",
+          "Look around the dark town",
+          "Fly to the voice that called",
+          "Look closely at the tents",
+          "Set a trap in the big tent",
+          "Sleep while the trap does its work",
+          "Go through the other tunnel",
+          "Clear the gold mine",
+          "Free the band once more",
+          "Take to the air again",
+          "Dance before the Sphinx",
+          "Light up the swamp",
+          "Go where nobody comes back from",
+          "Go home the long way"
+        ]
+      }
     },
     "map.routes": {
       "state": "partial",
-      "note": "A straight line to the pin, not a way he can walk",
-      "seen": "Held by a test, run 2027-01-01: “a floor without the field is as before: from the spot the game gives”"
+      "note": "The app’s own straight line to the pin, not a way they can walk",
+      "seen": "Held by a test, run 2027-01-01: “a floor without the field is as before: from the spot the game gives”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 385,
+        "of": 385
+      }
     },
     "map.notes": {
       "state": "yes"
     },
     "items.carried": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-31: every bag, for three, four and one of them, as on the Goods pages"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: every bag, for three, four and one of them, as on the Goods pages",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 253,
+        "of": 253,
+        "from": "The list of things on the cartridge"
+      }
     },
     "items.equipment": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-31: all that is worn, as on the Equip pages"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: all that is worn, as on the Equip pages",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 4,
+        "of": 4,
+        "from": "Weapon, Body, Arms and Other, as the Equip page has them"
+      }
     },
     "items.counts": {
       "state": "partial",
-      "note": "Money, and how many things each carries. Two alike in one bag are drawn once, with no number",
-      "seen": "Held by tests, run 2027-01-01: “things are told by who carries them, and none of who isn’t with him” and “the opened are counted from the save”"
+      "note": "Two alike in one bag are drawn once, with no number",
+      "seen": "Held by tests, run 2027-01-01: “things are told by who carries them, and none of who isn’t with him” and “the opened are counted from the save”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 3,
+        "of": 4,
+        "from": "The status page, the cash machine and the Goods page of the game",
+        "missing": ["How many of one thing are in a bag"]
+      }
     },
     "items.vitals": {
       "state": "yes",
-      "seen": "Saves players shared, on the gaming PC, 2026-12-31: HP and PP, in a fight too, rolling as the game's meter did"
+      "seen": "Saves players shared, on the gaming PC, 2026-12-31: HP and PP, in a fight too, rolling as the game's meter did",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 2,
+        "of": 2,
+        "from": "HP and PP, in the boxes of a fight"
+      }
     },
     "items.level": {
       "state": "partial",
       "note": "Level and experience of each. How much is missing for the next level isn’t shown",
       "seen": "Held by a test, run 2027-01-01: “on recorded runs each one’s experience fits their level by the game’s own table”"
     },
+    "items.statusLine": {
+      "state": "na"
+    },
     "items.gamePictures": {
-      "state": "partial",
-      "note": "The four things the game draws anywhere. It lists the other 249 by name, and has no picture of them",
-      "seen": "Held by a test, run 2027-01-01: “a thing with a picture has it drawn, and the pack asks for no other”"
+      "state": "no",
+      "note": "The game draws these four alone. It lists the others by name, and has no picture of them",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 4,
+        "of": 253,
+        "missing": [
+          "Franklin badge",
+          "Super plush bear",
+          "Broken machine",
+          "Broken gadget",
+          "Broken air gun",
+          "Broken spray can",
+          "Broken laser",
+          "Broken iron",
+          "Broken pipe",
+          "Broken cannon"
+        ]
+      }
     },
     "items.details": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “each has one note, by which its Inventory name opens it” and “each list of gear goes from the weakest to the strongest” and “food gives back what its band says” and “who alone can use a thing, and what a broken one becomes”"
+      "seen": "Held by tests, run 2027-01-01: “each has one note, by which its Inventory name opens it” and “each list of gear goes from the weakest to the strongest” and “food gives back what its band says” and “who alone can use a thing, and what a broken one becomes”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 253,
+        "of": 253
+      }
     },
     "items.whereToFind": {
-      "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “is told a town at a time, as he gets there” and “every present and keeper there is, where they stand and with what” and “whoever gives a thing does, when the marks let them, and makes the mark of it”"
+      "state": "partial",
+      "note": "The others are left by an enemy, whose card says so, or mended",
+      "seen": "Held by tests, run 2027-01-01: “is told a town at a time, as he gets there” and “every present and keeper there is, where they stand and with what” and “whoever gives a thing does, when the marks let them, and makes the mark of it”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 200,
+        "of": 253,
+        "missing": [
+          "Broken air gun",
+          "Broken antenna",
+          "Hall of fame bat",
+          "Gutsy bat",
+          "Casey bat",
+          "Magic fry pan",
+          "Sword of kings",
+          "Pop gun",
+          "Magnum air gun",
+          "Laser gun",
+          "Spectrum beam",
+          "Baddest beam",
+          "Gaia beam",
+          "Star pendant",
+          "Goddess ribbon",
+          "Talisman coin",
+          "Large pizza",
+          "Jar of Fly Honey",
+          "Counter-PSI unit",
+          "Shield killer",
+          "Heavy bazooka",
+          "Hungry HP-sucker",
+          "Xterminator spray",
+          "Slime generator",
+          "Mummy wrap",
+          "Pair of dirty socks",
+          "Pharaoh’s curse",
+          "Defense shower",
+          "Letter from mom",
+          "Shyness book",
+          "Letter from Tony",
+          "Chicken",
+          "Temporary goods",
+          "Zombie paper",
+          "Hawk eye",
+          "ATM card",
+          "Letter from kids",
+          "Pencil eraser",
+          "Meteotite",
+          "Video relaxant",
+          "Suporma",
+          "Insignificant item",
+          "Tiny ruby",
+          "Tendakraut",
+          "Double beam",
+          "Lucky sandwich (2)",
+          "Lucky sandwich (3)",
+          "Lucky sandwich (4)",
+          "Lucky sandwich (5)",
+          "Lucky sandwich (6)",
+          "Plain roll",
+          "Plain yogurt",
+          "Meteornium"
+        ]
+      }
     },
     "items.showOnMap": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “opens the Map on a present still shut, then on who gives or sells it” and “at no point of the story opens the Map on a place he can’t get to” and “each of them is a place of the Map” and “every place is built, each door leads on, and each step has its pin”"
+      "seen": "Held by tests, run 2027-01-01: “opens the Map on a present still shut, then on who gives or sells it” and “at no point of the story opens the Map on a place he can’t get to” and “each of them is a place of the Map” and “every place is built, each door leads on, and each step has its pin”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 194,
+        "of": 200,
+        "missing": [
+          "Magicant bat",
+          "Legendary bat",
+          "Goddess band",
+          "Handbag strap",
+          "Earth pendant",
+          "Magic pudding"
+        ]
+      }
+    },
+    "items.countOpensList": {
+      "state": "yes",
+      "seen": "Held by a test: the presents opened are counted from the save, and open their list",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/things.test.ts",
+        "name": "EB-73, EB-74: the opened are counted from the save"
+      },
+      "count": {
+        "have": 1,
+        "of": 1
+      }
     },
     "missions.main": {
       "state": "partial",
-      "note": "Counts the story told as chapters of steps. There is no list of main quests beside them",
-      "seen": "Held by a test, run 2027-01-01: “each step is next once the one before it is done”"
+      "note": "The chapters of the walkthrough stand in for them",
+      "seen": "Held by a test, run 2027-01-01: “each step is next once the one before it is done”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 8
+      }
     },
     "missions.walkthrough": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “each step is next once the one before it is done” and “any one of a step’s marks ends it, and nothing does the last”"
+      "seen": "Held by tests, run 2027-01-01: “each step is next once the one before it is done” and “any one of a step’s marks ends it, and nothing does the last”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 69,
+        "of": 70,
+        "missing": ["Go home the long way"]
+      }
+    },
+    "missions.stepPictures": {
+      "state": "no"
     },
     "missions.side": {
       "state": "partial",
-      "note": "The eight melodies. Errands beside the story aren’t listed yet",
-      "seen": "Held by a test, run 2027-01-01: “each ticks by its own mark, and has its own pin”"
+      "note": "The eight melodies. Errands beside the story aren’t listed",
+      "seen": "Held by a test, run 2027-01-01: “each ticks by its own mark, and has its own pin”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 8
+      }
     },
     "missions.optionalBosses": {
       "state": "no"
     },
     "missions.requirements": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “what a step asks for is asked for by a script, and the story asks for nothing else” and “nothing takes a thing that a step needs before the step is over”"
+      "seen": "Held by tests, run 2027-01-01: “what a step asks for is asked for by a script, and the story asks for nothing else” and “nothing takes a thing that a step needs before the step is over”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 19,
+        "of": 19,
+        "from": "The steps whose scripts ask for a thing or take it"
+      }
+    },
+    "missions.progress": {
+      "state": "no"
+    },
+    "missions.rewards": {
+      "state": "no"
     },
     "missions.collectibles": {
+      "state": "partial",
+      "note": "The spots where the photographer comes down aren’t listed",
+      "seen": "Held by tests, run 2027-01-01: “each ticks by its own mark, and says its town once he has been there” and “every present and keeper there is, where they stand and with what”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 2,
+        "of": 3,
+        "from": "What the save ticks of things to find",
+        "missing": ["Photographs"]
+      }
+    },
+    "missions.collectiblesOnMap": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “each ticks by its own mark, and says its town once he has been there” and “every present and keeper there is, where they stand and with what”"
+      "seen": "Held by tests on the player’s own cartridge: every present listed stands on its map",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/things-cartridge.test.ts",
+        "name": "EB-71, EB-73: every present and keeper there is, where they stand and with what",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 177,
+        "of": 177
+      }
     },
     "missions.showOnMap": {
+      "state": "partial",
+      "note": "The other steps open their place, with no mark in it",
+      "seen": "Held by a test, run 2027-01-01: “every place is built, each door leads on, and each step has its pin”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 60,
+        "of": 78,
+        "missing": [
+          "See what fell on the hill",
+          "Ask after the girl at the preschool",
+          "Go back to the cabin with the key",
+          "Help the band out of its debt",
+          "Ride with the band through the tunnel",
+          "Look around the dark town",
+          "Fly to the voice that called",
+          "Look closely at the tents",
+          "Set a trap in the big tent",
+          "Sleep while the trap does its work",
+          "Go through the other tunnel",
+          "Clear the gold mine",
+          "Free the band once more",
+          "Take to the air again",
+          "Dance before the Sphinx",
+          "Light up the swamp",
+          "Go where nobody comes back from",
+          "Go home the long way"
+        ]
+      }
+    },
+    "missions.hiddenUntilReached": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “every place is built, each door leads on, and each step has its pin”"
+      "seen": "Held by tests: a chapter, a step and a melody are told once the story has come to them",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/guide.test.ts",
+        "name": "EB-41: a step is read out once he is past it, not before"
+      },
+      "count": {
+        "have": 84,
+        "of": 84
+      }
     },
     "missions.timeline": {
       "state": "na"
     },
+    "missions.results": {
+      "state": "na"
+    },
+    "look.logo": {
+      "state": "no"
+    },
+    "look.tabIcons": {
+      "state": "no"
+    },
+    "look.colours": {
+      "state": "yes",
+      "seen": "Looked at in the app at a phone’s and an iPad’s size with made-up states, 2027-01-01"
+    },
     "ref.controls": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “each button does what the game’s code does with it”"
+      "seen": "Held by a test, run 2027-01-01: “each button does what the game’s code does with it”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 8,
+        "of": 8,
+        "from": "The buttons that the game’s own code asks for: Y does nothing"
+      }
     },
     "ref.controllerPicture": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “every button the game asks for is on the picture of the pad, and each row names its own” and “each button does what the game’s code does with it”"
+      "seen": "Held by tests, run 2027-01-01: “every button the game asks for is on the picture of the pad, and each row names its own” and “each button does what the game’s code does with it”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 11,
+        "of": 11
+      }
     },
     "ref.onScreen": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “a fight is the size of the screen, its enemy in the middle, and a box with the numbers” and “the box of HP and PP is laid out as the Manual draws it”"
+      "seen": "Held by tests, run 2027-01-01: “a fight is the size of the screen, its enemy in the middle, and a box with the numbers” and “the box of HP and PP is laid out as the Manual draws it”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 6,
+        "of": 6,
+        "from": "What the game shows in a fight: as one walks there is nothing"
+      }
     },
     "ref.howToPlay": {
       "state": "yes",
@@ -253,23 +1211,106 @@
     },
     "ref.moves": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “a PSI is told once its learner’s level has it, and no one’s who isn’t with him” and “who learns which PSI, and at which level, is the cartridge’s”"
+      "seen": "Held by tests, run 2027-01-01: “a PSI is told once its learner’s level has it, and no one’s who isn’t with him” and “who learns which PSI, and at which level, is the cartridge’s”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 33,
+        "of": 33,
+        "from": "The PSI each learns, by the cartridge, and what the menus and buttons let one do"
+      }
     },
     "ref.moveButtons": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “says which buttons each takes, and from which level each strength is had”"
+      "seen": "Held by a test, run 2027-01-01: “says which buttons each takes, and from which level each strength is had”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 32,
+        "of": 33,
+        "missing": ["Mend broken things"]
+      }
     },
     "ref.enemies": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “every enemy has a card the app takes, with its picture but for who is never drawn”"
+      "seen": "Held by a test, run 2027-01-01: “every enemy has a card the app takes, with its picture but for who is never drawn”",
+      "count": {
+        "have": 139,
+        "of": 139,
+        "from": "The names of the enemies on the cartridge, the story’s own fights apart"
+      }
     },
     "ref.enemyPictures": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “every enemy has a card the app takes, with its picture but for who is never drawn”"
+      "seen": "Held by a test, run 2027-01-01: “every enemy has a card the app takes, with its picture but for who is never drawn”",
+      "count": {
+        "have": 138,
+        "of": 139,
+        "missing": ["Magic Butterfly"]
+      }
+    },
+    "ref.bosses": {
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: a card for each, with how the fight is won",
+      "count": {
+        "have": 29,
+        "of": 29,
+        "from": "The enemies that the story has one fight, by the names on the cartridge"
+      }
+    },
+    "ref.bossPictures": {
+      "state": "yes",
+      "seen": "Held by a test on the player’s own cartridge: every enemy has its picture but for who is never drawn",
+      "count": {
+        "have": 29,
+        "of": 29,
+        "from": "The enemies that the story has one fight, by the names on the cartridge"
+      }
     },
     "ref.enemyWeaknesses": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “has its numbers from the cartridge, what works on it and what it leaves”"
+      "seen": "Held by a test, run 2027-01-01: “has its numbers from the cartridge, what works on it and what it leaves”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 168,
+        "of": 168
+      }
+    },
+    "ref.enemyStats": {
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: HP, level and what one wins, from its own record",
+      "count": {
+        "have": 165,
+        "of": 168,
+        "from": "The numbers of the enemies on the cartridge",
+        "missing": ["Giygas", "Heavily Armed Pokey", "Magic Butterfly"]
+      }
+    },
+    "ref.enemyDrops": {
+      "state": "yes",
+      "seen": "Held by tests on the player’s own cartridge: the thing and how often, from its own record",
+      "count": {
+        "have": 135,
+        "of": 135,
+        "from": "What each enemy leaves, by the cartridge"
+      }
+    },
+    "ref.enemyPlaces": {
+      "state": "no"
     },
     "ref.enemyFilters": {
       "state": "yes",
@@ -277,7 +1318,16 @@
     },
     "ref.storySoFar": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-01: “says nothing before anything has happened, and one thing more at a time”"
+      "seen": "Held by a test, run 2027-01-01: “says nothing before anything has happened, and one thing more at a time”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 16,
+        "of": 16
+      }
     },
     "ref.backstory": {
       "state": "yes",
@@ -285,15 +1335,83 @@
     },
     "ref.people": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “has those at home from the start, and everybody else once he has met them” and “everybody who has a picture stands somewhere in the game with it, by the game’s name”"
+      "seen": "Held by tests, run 2027-01-01: “has those at home from the start, and everybody else once he has met them” and “everybody who has a picture stands somewhere in the game with it, by the game’s name”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 31,
+        "of": 31,
+        "from": "Whom the story has a hand in, chosen by us"
+      }
+    },
+    "ref.peoplePictures": {
+      "state": "partial",
+      "note": "The other pages are of how to play and of moves, and two people are never drawn",
+      "count": {
+        "have": 28,
+        "of": 36,
+        "missing": [
+          "HP that rolls",
+          "Fights",
+          "Saving and Money",
+          "Things",
+          "What a Night’s Sleep Doesn’t Cure",
+          "Your father",
+          "Buzz Buzz",
+          "Giygas"
+        ]
+      }
+    },
+    "ref.waysOn": {
+      "state": "no",
+      "note": "What bars the way is told in the steps alone"
     },
     "ref.fillsInAsYouPlay": {
-      "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “says nothing before anything has happened, and one thing more at a time” and “is told once he has been through where it lives, or once it has come there too”"
+      "state": "partial",
+      "note": "How to play and those at home are told from the start. Every enemy waits",
+      "seen": "Held by tests, run 2027-01-01: “says nothing before anything has happened, and one thing more at a time” and “is told once he has been through where it lives, or once it has come there too”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 40,
+        "of": 52,
+        "missing": [
+          "Ness",
+          "Your mother",
+          "Your father",
+          "Tracy",
+          "King",
+          "Pokey",
+          "Picky",
+          "HP that rolls",
+          "Fights",
+          "Saving and Money",
+          "Things",
+          "What a Night’s Sleep Doesn’t Cure"
+        ]
+      }
     },
     "chat.knowsYourGame": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “who is with him, how they are, what they wear and carry, and the money” and “in a fight, who is before him, the HP left, and how one of the story’s is won”"
+      "seen": "Held by tests, run 2027-01-01: “who is with him, how they are, what they wear and carry, and the money” and “in a fight, who is before him, the HP left, and how one of the story’s is won”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 4,
+        "of": 4
+      }
+    },
+    "chat.roomThings": {
+      "state": "no"
     },
     "chat.suggestions": {
       "state": "yes",
@@ -301,13 +1419,29 @@
     },
     "chat.hints": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-01: “each answers while Next is its step, and no other then, a part more at a time” and “the file is what the hints make, one for each step”"
+      "seen": "Held by tests, run 2027-01-01: “each answers while Next is its step, and no other then, a part more at a time” and “the file is what the hints make, one for each step”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the pack has, with what is missing by name"
+      },
+      "count": {
+        "have": 70,
+        "of": 70
+      }
     }
   },
   "notInGameReasons": {
-    "map.tilt3d": "The game is drawn flat, from above, so there is nothing to tilt",
-    "map.heightShading": "It is a flat game with no height in its data",
-    "map.rivals": "There are no races against anybody and no other players",
-    "missions.timeline": "The game has no timetable, and no table of best results"
-  }
+    "map.tilt3d": "The game is flat, or each place is one painting",
+    "map.heightShading": "The ground of the game has no height",
+    "map.floorsBelow": "No place's floors lie over each other",
+    "map.areaNames": "Every drawing is of one named area",
+    "map.roomsLeft": "The game keeps no record of rooms walked, or has none to miss",
+    "map.rivals": "The game has no races and no rivals",
+    "map.partners": "The game is for one player",
+    "items.statusLine": "The game shows no clock, day or chapter",
+    "missions.timeline": "The game has no timetable",
+    "missions.results": "The game keeps no times or results"
+  },
+  "featureList": 2
 }

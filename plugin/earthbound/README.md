@@ -6,11 +6,11 @@
 |---|---|---|---|---|---|---|---|
 | [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
 
-**4 stars: 80%**
+**3.5 stars: 76%**
 
-Map 19 of 29, Items 6 of 9, Missions 4 of 7, Manual 14 of 14, Chat 3 of 3
+Map 17 of 28, Items 5 of 9, Missions 2 of 7, Manual 13 of 14, Chat 3 of 3
 
-Not in this game: 3D tilt (The game is drawn flat, from above, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Rivals and other players (There are no races against anybody and no other players); Timeline or best results (The game has no timetable, and no table of best results)
+Not in this game: 3D tilt (The game is flat, or each place is one painting); Height shading (The ground of the game has no height); Other floors shown faintly (No place's floors lie over each other); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
@@ -131,6 +131,10 @@ and tried in the emulator's core before, and followed blind. The saves are playe
 - `new`: no save: a new game, from its first scene to the hall downstairs.
 - `walk` and `shop`: two rehearsals of `third` and `first`, in the emulator's core alone on a laptop, 2026-12-31, its memory kept twice a second. `recorded.test.ts`
   reads them. They prove what the game's memory holds of enemies; Mabel has not been open beside a game with one in sight.
+- A tour of the whole game, in the emulator's core alone on a laptop, 2027-01-01, its memory kept three times for each stop: through the game's
+  own doors into 144 of its 149 places, and into 109 fights that hold 132 of its 138 ordinary enemies. The core put the door, or the fight, on
+  the game's own list of things to do; the game did the rest. `counted.test.ts` reads it: each place by name with where he stands, and each
+  enemy with its health. No door leads to the other five (Sea of Eden, A Memory 3 and three places of scenes), and six enemies weren't met.
 
 Four more, 2027-01-01, 04:57 to 05:06, the same way, with no sound stream at any time: `first` and `third` again with this version, and two on the first
 save changed by us. No value counts for having been put there:

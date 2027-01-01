@@ -38,7 +38,8 @@ const withoutHidden = (entry: ReferenceEntry, state: GameState): ReferenceEntry 
               rows: entry.rows.filter(
                   ({ revealWhen }) =>
                       !revealWhen ||
-                      evaluate(revealWhen, state, createEvaluationContext(catalogue, state)) === 'met',
+                      evaluate(revealWhen, state, createEvaluationContext(catalogue, state)) ===
+                          'met',
               ),
           }
         : {}),
@@ -48,7 +49,13 @@ const toldIn = (id: string, state: GameState): string[] => {
     return section(id)
         .entries.filter(({ revealWhen }) => {
             const safe = revealWhen && evaluate(revealWhen, state, context);
-            return spoilerView('found', { found: 'none', kind: 'title', ...(safe ? { safe } : {}) }) === 'shown';
+            return (
+                spoilerView('found', {
+                    found: 'none',
+                    kind: 'title',
+                    ...(safe ? { safe } : {}),
+                }) === 'shown'
+            );
         })
         .map(e => e.id);
 };
@@ -57,7 +64,14 @@ const withLevels = (levels: Record<string, number>, marks: readonly number[] = [
     counters: levels,
 });
 const atStep = (id: string): GameState =>
-    stateWith(need(moments().find(m => m.step.id === id), `no step ${id}`).marks);
+    stateWith(
+        need(
+            moments().find(m => m.step.id === id),
+            `no step ${id}`,
+        ).marks,
+    );
+
+const NAMES_A_BUTTON = /\b(?:A|B|L|R|D-pad)\b/;
 
 describe('the Manual', () => {
     it('EB-60: has a page for the story, the controls, how to play, the moves, a fight, the people and the enemies', () => {
@@ -65,7 +79,7 @@ describe('the Manual', () => {
             ['Story', 'story'],
             ['Controls', 'controls'],
             ['How to play', 'people'],
-            ['Moves', 'people'],
+            ['Moves', 'moves'],
             ['Things', 'items'],
             ['On screen', 'onScreen'],
             ['People', 'people'],
@@ -88,7 +102,11 @@ describe('the Manual', () => {
         const rows = entries.flatMap(e => e.rows ?? []);
         expect(rows.every(r => (r.buttons?.length ?? 0) > 0)).toBe(true);
         const named = new Set(rows.flatMap(r => r.buttons ?? []));
-        expect([...named].sort()).toEqual(padButtonIds('snes').filter(id => id !== 'Y').sort());
+        expect([...named].sort()).toEqual(
+            padButtonIds('snes')
+                .filter(id => id !== 'Y')
+                .sort(),
+        );
     });
 });
 
@@ -139,7 +157,10 @@ describe('who is who', () => {
         const takenBack = marks.filter(mark => TAKEN_BACK.has(mark));
         expect(takenBack.length).toBeGreaterThan(6);
         for (const gone of takenBack)
-            expect(toldIn('who-is-who', stateWith(marks.filter(m => m !== gone))), `${gone}`).toEqual(everybody);
+            expect(
+                toldIn('who-is-who', stateWith(marks.filter(m => m !== gone))),
+                `${gone}`,
+            ).toEqual(everybody);
     });
 
     it('EB-62: who joins him is named only once they are in the story', () => {
@@ -168,7 +189,9 @@ describe('a friend’s name', () => {
             const known = toldIn('who-is-who', state);
             for (const { id, entries } of catalogue.reference) {
                 const shown = toldIn(id, state);
-                const text = JSON.stringify(entries.filter(e => shown.includes(e.id)).map(e => withoutHidden(e, state)));
+                const text = JSON.stringify(
+                    entries.filter(e => shown.includes(e.id)).map(e => withoutHidden(e, state)),
+                );
                 for (const [who, name] of friends) {
                     if (known.includes(who)) continue;
                     asked++;
@@ -193,10 +216,16 @@ describe('what each can do', () => {
     });
 
     it('EB-63: says which buttons each takes, and from which level each strength is had', () => {
-        for (const { id, rows } of section('moves').entries)
-            expect(need(rows, id)[0]?.label, id).toBe('Buttons');
+        const without = section('moves').entries.filter(
+            ({ sequence = [] }) => !sequence.some(press => NAMES_A_BUTTON.test(press)),
+        );
+        /* he mends in his sleep */
+        expect(without.map(({ id, sequence }) => [id, sequence])).toEqual([
+            ['move-mend', ['Sleep at a hotel']],
+        ]);
         const lifeup = section('moves').entries.find(e => e.id === 'psi-ness-lifeup');
-        expect(lifeup?.rows?.[1]).toEqual({
+        expect(lifeup?.sequence).toEqual(['In a fight:', 'A on PSI,', 'then Recover']);
+        expect(lifeup?.rows?.[0]).toEqual({
             label: 'Learnt',
             detail: 'α at level 2, β at level 20, γ at level 39, Ω at level 70',
         });
@@ -251,7 +280,10 @@ describe('the Manual’s pictures', () => {
         expect(screen.at(left + 8 + 1, top + 8)).toEqual(BLUE);
         expect(screen.at(left + 8 + 2, top + 8)).toEqual(WHITE);
         /* HP in the first part's colour, its digits in the second's */
-        expect([screen.at(left + 8, top + 24), screen.at(left + 24, top + 24)]).toEqual([GREEN, BLUE]);
+        expect([screen.at(left + 8, top + 24), screen.at(left + 24, top + 24)]).toEqual([
+            GREEN,
+            BLUE,
+        ]);
         expect(screen.at(96, 88)).toEqual(RED);
         expect(screen.at(0, 223)).toEqual([0, 0, 0, 255]);
     });
