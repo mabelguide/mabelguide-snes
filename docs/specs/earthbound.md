@@ -81,6 +81,8 @@ own words, and nothing told before he comes to it.
 - **EB-58** The card of one that walks about says how much Offense wins at a touch, and how strong the whole party has to be before it
   runs away at the latest: some run sooner, once what guards their place is beaten.
 - **EB-59** Each card has the picture the game draws in a fight, from the player's cartridge.
+- **EB-84** That picture is also the enemy's mark on the Map, in the open and in a fight, as in every game that has them _(the maintainer,
+  2027-01-01)_. One without a picture keeps the plain mark, and one he hasn't had on his screen has no mark.
 
 ## The Manual
 

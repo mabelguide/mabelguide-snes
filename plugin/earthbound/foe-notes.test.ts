@@ -3,6 +3,7 @@ import {
     actorFilterEntryProblems,
     createEvaluationContext,
     evaluate,
+    findPinPicture,
     type ActorFacts,
     type Condition,
 } from '@mabelguide/sdk';
@@ -22,6 +23,7 @@ import { TAKEN_BACK } from './guide.js';
 import { happened } from './marks.js';
 import { pack } from './pack.js';
 import { pinsOf } from './room-pins.js';
+import { FakeGame } from './running.fixtures.js';
 import { moments, stateWith } from './story.fixtures.js';
 
 /* The enemies' cards, from a cartridge made up. */
@@ -42,7 +44,7 @@ describe('an enemy’s card', () => {
     it('EB-57: has its numbers from the cartridge, what works on it and what it leaves', () => {
         expect(card('coil_snake')).toMatchObject({
             name: 'Coil Snake',
-            picture: 'foe-coil_snake',
+            picture: 'coil_snake',
             hp: 18,
             weakTo: ['PSI Fire', 'Hypnosis'],
             resists: ['PSI Freeze', 'Flashes'],
@@ -83,7 +85,7 @@ describe('an enemy’s card', () => {
     });
 
     it('EB-59: has its picture put together from the console’s squares, in its own colours', () => {
-        const picture = outputs.find(o => o.kind === 'image' && o.id === 'foe-coil_snake');
+        const picture = outputs.find(o => o.kind === 'image' && o.id === 'coil_snake');
         if (picture?.kind !== 'image') throw new Error('no picture');
         expect([picture.width, picture.height]).toEqual([64, 32]);
         const at = (x: number, y: number) => [...picture.pixels.subarray((y * 64 + x) * 4).subarray(0, 4)];
@@ -92,6 +94,46 @@ describe('an enemy’s card', () => {
         expect(at(8, 0)).toEqual([0, 0, 0, 0]);
         expect(at(32, 0)).toEqual([0, 0, 255, 255]);
         expect(card('runaway_dog').picture).toBeUndefined();
+    });
+});
+
+describe('an enemy’s mark on the Map', () => {
+    const art = {
+        actors: new Set(outputs.flatMap(o => (o.kind === 'image' ? [o.id] : []))),
+        icons: new Set<string>(),
+        actorNotes: actors,
+    };
+    const marksIn = (game: FakeGame) => {
+        const state = need(game.state(), 'no state');
+        const context = { pinRules: pack.catalogue.pinRules, locationId: state.locationId };
+        return (state.enemies ?? []).map(({ id, label, notes: key }) => ({
+            label,
+            drawn: findPinPicture({ id, kind: 'enemy', label, notes: key }, art, context)?.id,
+            isMet: evaluate(
+                need(card(need(key, label)).seenWhen, label),
+                state,
+                createEvaluationContext(pack.catalogue, state),
+            ),
+        }));
+    };
+    const SNAKES = { label: 'Coil Snake', drawn: 'coil_snake', isMet: 'met' };
+
+    it('EB-84: is its own picture, in the open and in a fight, and plain for one that has none', () => {
+        const open = new FakeGame();
+        open.figure(0, { x: 1000, y: 1980, person: 0x8007, foe: SNAKE });
+        open.figure(1, { x: 1040, y: 1980, person: 0x8007, foe: 121 });
+        expect(marksIn(open)).toEqual([SNAKES, { label: 'Runaway Dog', drawn: undefined, isMet: 'met' }]);
+        const fight = new FakeGame();
+        need(fight.state(), 'no state');
+        fight.fighting(true);
+        fight.fighter(8, { foe: SNAKE, left: 3, full: 18 });
+        expect(marksIn(fight)).toEqual([SNAKES]);
+    });
+
+    it('EB-84: isn’t there for one he has not had on his screen', () => {
+        const game = new FakeGame();
+        game.figure(0, { x: 1200, y: 1980, person: 0x8007, foe: SNAKE });
+        expect(marksIn(game)).toEqual([]);
     });
 });
 
