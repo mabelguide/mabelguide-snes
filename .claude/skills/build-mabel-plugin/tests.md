@@ -436,3 +436,8 @@ Read before you write the plugin's tests.
 - **A tour through the game's own doors counts what a few saves can't.** In the emulator's core alone, put each door and each
   fight on the game's own list of things to do, and keep its memory. Read each fight with the looks from before it: a reader
   that keeps the last place through a fight says nothing when it starts inside one, which looked like 109 fights unread (2027-01-01).
+- **What opens a door is in the scripts twice: in who makes its mark, and in what is used on whoever stands before it.** Sort the shut doors by the
+  mark they ask for, then search the whole cartridge for what makes each. A mark nothing makes is a door that never opens, and its sign on the Map
+  was wrong: three such marks had nine doors (EarthBound, 2027-01-01).
+- **A list of things to find is looked for in the save before it is called untracked.** Thirty-two photographs stood as "not listed"; the order that
+  takes one sits beside the order that makes its mark, and the cartridge's own list has the spots (EarthBound, 2027-01-01).

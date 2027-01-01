@@ -1,6 +1,6 @@
 import type { Cartridge } from '../console/rom.js';
 import { ROM } from './addresses.js';
-import { readBlock, type Block } from './scripts.js';
+import { ordersOf, readBlock, type Block } from './scripts.js';
 
 /*
  * All the scripts of the cartridge, for a test that asks what the game ever does. They are read as
@@ -62,7 +62,7 @@ export function everyScript(rom: Cartridge): Map<number, Block> {
         }
     };
     follow(starts(rom));
-    for (let before = 0; before !== blocks.size; ) {
+    for (let before = 0; before !== blocks.size;) {
         before = blocks.size;
         const known = [...blocks.keys()].sort((a, b) => a - b);
         for (const [i, from] of known.entries()) {
@@ -78,4 +78,33 @@ export function everyScript(rom: Cartridge): Map<number, Block> {
         }
     }
     return blocks;
+}
+
+/* a thing of the room that one looks at, and what its script then does: a mark, or something given */
+const LOOKED_AT = 5;
+const DOES: readonly number[] = [0x04, 0x1d00, 0x1d0e];
+const SQUARE_PX = 256;
+const ACROSS = 32;
+/** The spots of the rooms with nobody there, where a look makes a mark of the save or gives him something. */
+export function spotsThatDo(rom: Cartridge): Array<{ readonly x: number; readonly y: number }> {
+    const out: Array<{ readonly x: number; readonly y: number }> = [];
+    for (let square = 0; square < SQUARES; square++) {
+        const list = rom.long(ROM.doors + square * 4);
+        const count = rom.word(list);
+        if (count > MOST_IN_A_SQUARE) continue;
+        for (let i = 0; i < count; i++) {
+            const at = list + 2 + i * 5;
+            const kind = rom.byte(at + 2);
+            if (kind > LAST_KIND) break;
+            if (kind !== LOOKED_AT) continue;
+            const script = rom.long(BANK | rom.word(at + 3));
+            if (!isScript(script) || ![...ordersOf(rom, script)].some(o => DOES.includes(o.order)))
+                continue;
+            out.push({
+                x: (square % ACROSS) * SQUARE_PX + rom.byte(at + 1) * 8,
+                y: Math.floor(square / ACROSS) * SQUARE_PX + rom.byte(at) * 8,
+            });
+        }
+    }
+    return out;
 }

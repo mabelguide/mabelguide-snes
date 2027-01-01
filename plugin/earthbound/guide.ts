@@ -6,7 +6,8 @@ import {
     type Walkthrough,
 } from '@mabelguide/sdk';
 import { happened } from './marks.js';
-import { isHeard, isTold, MELODIES } from './melodies.js';
+import { isHeard, isUnguarded, isTold, MELODIES } from './melodies.js';
+import { pictureOf } from './goals.js';
 import { CHAPTERS, STEPS, type Step } from './steps.js';
 
 /*
@@ -99,6 +100,13 @@ const reached = (step: Step): Condition | undefined => {
     return before && isOver(before);
 };
 
+/** The same by a step's id: for what is told from then on. */
+export const isReached = (id: Step['id']): Condition => {
+    const since = reached(stepBy(id));
+    guardNotNull(since, `${id} is the first step`);
+    return since;
+};
+
 const walkthrough: Walkthrough = {
     chapters: CHAPTERS.map(({ id, title, steps }) => {
         const [first] = steps;
@@ -116,6 +124,7 @@ const walkthrough: Walkthrough = {
                     title: step.title,
                     text: step.text,
                     locationId: step.place,
+                    shows: [{ icon: pictureOf(step) }],
                     ...(step.pin === undefined ? {} : { pinId: step.pin }),
                     ...(step.needs ? { needs: step.needs.map(thing => `thing_${thing}`) } : {}),
                     ...(done ? { done } : {}),
@@ -135,20 +144,25 @@ const missions: CatalogueMission[] = MELODIES.map((melody, i) => ({
     group: 'side',
     section: SANCTUARIES,
     where: melody.where,
-    detail: 'Beat what guards it, then walk on into the light. The Sound Stone keeps the melody.',
+    detail: 'Walk on into the light and stand still. The Sound Stone keeps the melody.',
     done: isHeard(i),
+    steps: [
+        { id: `melody-${i + 1}-guard`, label: 'Beat what guards it', done: isUnguarded(i) },
+        { id: `melody-${i + 1}-heard`, label: 'Hear it', done: isHeard(i) },
+    ],
     revealWhen: isTold(melody, i),
     pins: [{ locationId: melody.place, pinId: `sanctuary-${i + 1}` }],
 }));
 
-export const GUIDE: Pick<
-    Catalogue,
-    'conditions' | 'missions' | 'missionSections' | 'walkthrough'
-> = {
-    conditions: CONDITIONS,
-    missions,
-    missionSections: [
-        { section: SANCTUARIES, note: 'Part of the main story. They are kept here too, so you can see which are still to hear: some can be heard early, and one can be passed by.' },
-    ],
-    walkthrough,
-};
+export const GUIDE: Pick<Catalogue, 'conditions' | 'missions' | 'missionSections' | 'walkthrough'> =
+    {
+        conditions: CONDITIONS,
+        missions,
+        missionSections: [
+            {
+                section: SANCTUARIES,
+                note: 'Part of the main story. They are kept here too, so you can see which are still to hear: some can be heard early, and one can be passed by.',
+            },
+        ],
+        walkthrough,
+    };

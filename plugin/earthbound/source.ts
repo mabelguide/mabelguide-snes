@@ -29,7 +29,7 @@ import {
 } from './places.js';
 import { isBegun, PEOPLE, readSave, WORN_PLACES, type Save, type WornPlace } from './save.js';
 import { SECTORS_ACROSS, SHEET_PX } from './sheet.js';
-import { PRESENT_MARKS, PRESENTS_OPENED } from './presents.js';
+import { PHOTOGRAPH_MARKS, PHOTOGRAPHS_TAKEN, PRESENT_MARKS, PRESENTS_OPENED } from './presents.js';
 import { THING_NAMES } from './things.js';
 
 /*
@@ -144,11 +144,15 @@ function bitsOf(numbers: readonly number[]): number[] {
 const isMade = (story: readonly number[], mark: number): boolean =>
     (((story[(mark - 1) >> 3] ?? 0) >> ((mark - 1) & 7)) & 1) === 1;
 
-function countersOf({ party, money, bank, stored, story }: Save, tracked: Tracked): Record<string, number> {
+function countersOf(
+    { party, money, bank, stored, story }: Save,
+    tracked: Tracked,
+): Record<string, number> {
     const counters: Record<string, number> = {};
     if (tracked.has('money')) Object.assign(counters, { money, bank });
     if (tracked.has('story'))
         counters[PRESENTS_OPENED] = PRESENT_MARKS.filter(mark => isMade(story, mark)).length;
+    counters[PHOTOGRAPHS_TAKEN] = PHOTOGRAPH_MARKS.filter(mark => isMade(story, mark)).length;
     if (tracked.has('stored')) counters[STORED_COUNT] = stored.length;
     const [first] = party;
     if (tracked.has('party') && first) counters[LEADER] = first.who;
@@ -165,7 +169,11 @@ function countersOf({ party, money, bank, stored, story }: Save, tracked: Tracke
     return counters;
 }
 
-function stateOf({ save, x, y, facing, isFighting, ...raw }: Raw, asOf: number, tracked: Tracked): GameState {
+function stateOf(
+    { save, x, y, facing, isFighting, ...raw }: Raw,
+    asOf: number,
+    tracked: Tracked,
+): GameState {
     const { party, stored, story } = save;
     const [wx, wy, wz] = toWorld(x, y);
     /* one list: a thing left off reads as not held, so it is given only when all of it is read */
@@ -200,14 +208,20 @@ function stateOf({ save, x, y, facing, isFighting, ...raw }: Raw, asOf: number, 
         flags: {
             [THINGS_READ]: isAllRead,
             ...(tracked.has('fighters') ? { [FIGHTING]: isFighting } : {}),
-            ...(tracked.has('party') ? { [LOW]: party.some(({ hp, maxHp }) => hp <= maxHp * LOW_SHARE) } : {}),
+            ...(tracked.has('party')
+                ? { [LOW]: party.some(({ hp, maxHp }) => hp <= maxHp * LOW_SHARE) }
+                : {}),
         },
         counters: countersOf(save, tracked),
     };
 }
 
 /** Who is about him at this moment, and whom he has met by now. */
-function about({ figures, fighters, isFighting, x, y }: Raw, met: readonly number[], tracked: Tracked) {
+function about(
+    { figures, fighters, isFighting, x, y }: Raw,
+    met: readonly number[],
+    tracked: Tracked,
+) {
     const isShown = tracked.has('position') && tracked.has(isFighting ? 'fighters' : 'figures');
     if (!isShown) return { marks: {}, met: withMet(met, []) };
     const { met: now, ...marks } = isFighting

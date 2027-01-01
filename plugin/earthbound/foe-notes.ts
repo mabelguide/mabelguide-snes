@@ -10,6 +10,7 @@ import type { Cartridge } from '../console/rom.js';
 import { findBoss, metBoss } from './bosses.js';
 import { FOE_AREAS } from './foe-areas.js';
 import { drawFoe, foePicture } from './foe-pictures.js';
+import { findFightAt } from './fights.js';
 import { AREA_FILTER, BOSS_KIND, FOE_KIND, FOE_NOTES, KIND_FILTER } from './foe-reference.js';
 import { foeRecord, homesOf, type FoeRecord, type Home } from './foe-table.js';
 import { tipFor } from './foe-tips.js';
@@ -104,7 +105,25 @@ function listedUnder(kind: string, homes: readonly Home[]): NonNullable<ActorFac
     return { [KIND_FILTER]: [kind], ...(areas.length > 0 ? { [AREA_FILTER]: areas } : {}) };
 }
 
-function factsOf(foe: Foe, shapes: readonly FoeRecord[], homes: readonly Home[], picture: string | null): ActorFacts {
+/* said only of one that lives in one place: whoever has met it has been there. Of any other the card would name places he hasn't
+ * seen, for all its lines are told at once */
+export function livesIn(areas: readonly string[]): Pick<ActorFacts, 'where'> {
+    const [only, ...more] = new Set(areas);
+    return only === undefined || more.length > 0 ? {} : { where: [only] };
+}
+
+interface Met {
+    /** where it walks about, and the towns and caves where it stands and waits */
+    readonly homes: readonly Home[];
+    readonly stands: readonly string[];
+}
+
+function factsOf(
+    foe: Foe,
+    shapes: readonly FoeRecord[],
+    { homes, stands }: Met,
+    picture: string | null,
+): ActorFacts {
     const first = need(shapes[0], foe.name);
     const boss = foe.numbers.map(findBoss).find(b => b !== undefined);
     /* one that comes in several shapes has no one number of anything */
@@ -114,6 +133,7 @@ function factsOf(foe: Foe, shapes: readonly FoeRecord[], homes: readonly Home[],
         name: foe.name,
         seenWhen: { any: [met, ...seenAt(homes)] },
         ...(picture === null ? {} : { picture }),
+        ...livesIn([...homes.map(({ area }) => area), ...stands]),
         filters: listedUnder(boss ? BOSS_KIND : FOE_KIND, homes),
         ...(isOne ? { hp: first.hp, stats: numbersOf(shapes, first, homes.length > 0) } : {}),
         ...(isOne ? worksOn(first) : {}),
@@ -142,18 +162,30 @@ const butterfly = (homes: readonly Home[]): ActorFacts => ({
 export function foeOutputs(gazetteer: Gazetteer): AssetOutput[] {
     const { rom } = gazetteer.world;
     const homes = homesOf(gazetteer);
+    const standing = gazetteer.floors.flatMap(({ people, area }) =>
+        people.flatMap(({ id }) => {
+            const fight = findFightAt(id);
+            return fight ? [{ enemy: fight.foe, area }] : [];
+        }),
+    );
     const pictures: AssetOutput[] = [];
     const cards = FOES.map(foe => {
         const shapes = foe.numbers.map(number => foeRecord(rom, number));
         const picture = drawnOf(rom, shapes);
         if (picture) pictures.push(foePicture(foe.key, picture));
         const at = homes.filter(home => foe.numbers.includes(home.foe));
-        return [foe.key, factsOf(foe, shapes, at, picture && foe.key)] as const;
+        const stands = standing
+            .filter(({ enemy }) => foe.numbers.includes(enemy))
+            .map(({ area }) => area);
+        return [foe.key, factsOf(foe, shapes, { homes: at, stands }, picture && foe.key)] as const;
     });
     const file: ActorNotesFile = {
         actors: Object.fromEntries([
             ...cards,
-            [actorLabelToSlug(foeName(BUTTERFLY)), butterfly(homes.filter(h => h.foe === BUTTERFLY))],
+            [
+                actorLabelToSlug(foeName(BUTTERFLY)),
+                butterfly(homes.filter(h => h.foe === BUTTERFLY)),
+            ],
         ]),
     };
     return [...pictures, { kind: 'notes', id: FOE_NOTES, json: JSON.stringify(file) }];

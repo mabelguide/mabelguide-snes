@@ -2,16 +2,21 @@ import type { Condition, MapLandmark } from '@mabelguide/sdk';
 import { ROM } from './addresses.js';
 import { findBoss, metBoss } from './bosses.js';
 import { CAST_BY_FIGURE } from './cast.js';
-import { findFight } from './fights.js';
+import { findDesk } from './desks.js';
+import { findFight, findFightAt } from './fights.js';
 import { foeName, FOES, isMet } from './foes.js';
 import type { Floor, Gazetteer } from './gazetteer.js';
 import { everHappened } from './guide.js';
+import { lockOf, neverOpens } from './locks.js';
+import { CASH_MACHINES, TELEPHONES } from './looks.js';
 import { happened, holdsWhen } from './marks.js';
-import { isHeard, isTold, MELODIES } from './melodies.js';
+import { isHeard, isTold } from './melodies.js';
 import type { Door, Held, Person } from './people.js';
+import { photographPins } from './photographs.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
+import { sanctuariesOf, sanctuaryPin } from './sanctuaries.js';
 import { toWorld } from './places.js';
-import { GOALS } from './steps.js';
+import { GOALS, spotOf } from './goals.js';
 import { GIVERS } from './thing-places.js';
 import { givesByMarks } from './thing-reference.js';
 import { THING_NAMES } from './things.js';
@@ -30,12 +35,12 @@ const HELPS: ReadonlyArray<{
     readonly context?: string;
 }> = [
     {
-        looks: [215, 216, 385, 411, 427],
+        looks: TELEPHONES,
         label: 'Telephone',
         category: PIN_CATEGORIES.phones,
         context: 'Call your father from here to save.',
     },
-    { looks: [259, 428, 447], label: 'Cash machine', category: PIN_CATEGORIES.cash },
+    { looks: CASH_MACHINES, label: 'Cash machine', category: PIN_CATEGORIES.cash },
     {
         looks: [189],
         label: 'Healer',
@@ -109,17 +114,30 @@ function personPin(gazetteer: Gazetteer, person: Person): MapLandmark | null {
             context: `Sells ${goodsOf(gazetteer, shop)}.`,
             ...awayWhen(person),
         };
+    const desk = findDesk(id);
+    if (desk)
+        return {
+            id: `desk-${id}`,
+            label: desk.label,
+            world,
+            kind: 'poi',
+            category: PIN_CATEGORIES.desks,
+            ...awayWhen(person),
+        };
     const help = HELPS.find(h => h.looks.includes(looks));
     if (!help) return null;
     const { looks: _looks, ...pin } = help;
     return { id: `help-${id}`, ...pin, world, kind: 'poi', ...awayWhen(person) };
 }
 
-/** Where a door leads, in words: within a town or cave, only what is there. */
+/** Where a door leads, in words: within a town or cave, only what is there. A room with a number alone keeps
+ * the place's last word, "Caves 3". */
 export function wayName(here: Floor, there: Floor | undefined): string {
     if (there === undefined) return 'A way out';
-    const isSameTown = there.area === here.area && there.name !== there.area;
-    return `To ${isSameTown ? there.name.slice(there.area.length).replace(/^[, ]+/, '') : there.name}`;
+    if (there.area !== here.area || there.name === there.area) return `To ${there.name}`;
+    const rest = there.name.slice(there.area.length).replace(/^[, ]+/, '');
+    const isNumber = /^\d+$/.test(rest);
+    return `To ${isNumber ? `${there.area.split(' ').at(-1)} ` : ''}${rest}`;
 }
 
 /** A house of the town with nobody in it who sells or heals: its door is one of the quiet ones. */
@@ -139,7 +157,7 @@ function exitPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
     for (const door of here.doors) {
         const there = gazetteer.at(door.toX, door.toY);
         /* a house that is only ever locked: its door leads to its own doorstep */
-        if (there === here) continue;
+        if (there === here || neverOpens(door.opensWhen)) continue;
         const group = groups.find(g => g.there === there && g.doors.some(d => isBeside(d, door)));
         if (group) group.doors.push(door);
         else groups.push({ there, doors: [door] });
@@ -162,22 +180,18 @@ function exitPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
             /* a house of the town he stands in is no secret: only another town's name waits */
             ...(there && there.area !== here.area ? { area: there.place } : {}),
             ...(isFirst ? { opensPlace: there.place } : {}),
-            ...(doors.every(d => d.opensWhen !== null)
-                ? { context: 'Shut at times: it opens with the story.' }
-                : {}),
+            /* a door to another room of the same place: the Map changes to it */
+            ...(there?.place === here.place ? { opensFloor: there.id } : {}),
+            ...lockOf(doors),
         };
     });
 }
 
 function sanctuaryPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
-    const { rom } = gazetteer.world;
-    return MELODIES.map((melody, i) => {
-        const at = ROM.sanctuaries + i * 4;
-        return { melody, i, x: rom.word(at) * TILE_PX, y: rom.word(at + 2) * TILE_PX };
-    })
+    return sanctuariesOf(gazetteer)
         .filter(({ x, y }) => gazetteer.at(x, y) === here)
         .map(({ melody, i, x, y }) => ({
-            id: `sanctuary-${i + 1}`,
+            id: sanctuaryPin(i),
             label: 'Your Sanctuary',
             world: toWorld(x, y),
             kind: 'poi',
@@ -187,22 +201,29 @@ function sanctuaryPins(gazetteer: Gazetteer, here: Floor): MapLandmark[] {
         }));
 }
 
+/* of several who are to be fought, one that is beaten is no longer where to go */
+function wonAlready(person: number): Pick<MapLandmark, 'hiddenWhen'> {
+    const fight = findFight(person);
+    return fight ? { hiddenWhen: everHappened(fight.won) } : {};
+}
+
 /** Where a step of the story is done, if somebody or something stands there: drawn for Next alone. */
 const goalPins = ({ people, place }: Floor): MapLandmark[] =>
     people
         .filter(({ id }) => GOALS.get(id) === place)
         .map(({ id, x, y }) => ({
             id: `goal-${id}`,
-            label: 'Here',
+            label: spotOf(id),
             world: toWorld(x, y),
             kind: 'objective',
             goal: { locationId: place, pinId: `goal-${id}` },
+            ...wonAlready(id),
         }));
 
 /** Who stands there and fights: told once he has met one, and ticked once the fight is won. */
 function fightPins({ people }: Floor): MapLandmark[] {
     return people.flatMap((person): MapLandmark[] => {
-        const fight = findFight(person.id);
+        const fight = findFightAt(person.id);
         if (!fight) return [];
         const won = everHappened(fight.won);
         const boss = findBoss(fight.foe);
@@ -242,9 +263,16 @@ function givesPins({ people }: Floor): MapLandmark[] {
                 kind: 'npc' as const,
                 ...(first.sells
                     ? { label: 'Shop', category: PIN_CATEGORIES.shops, context: `Sells ${things}.` }
-                    : { label: 'Has something for you', category: PIN_CATEGORIES.gives, holds: things }),
+                    : {
+                          label: 'Has something for you',
+                          category: PIN_CATEGORIES.gives,
+                          holds: things,
+                      }),
                 hiddenWhen: {
-                    any: [not({ any: gifts.map(gift => givesByMarks(gift).told) }), ...goneWhen(person)],
+                    any: [
+                        not({ any: gifts.map(gift => givesByMarks(gift).told) }),
+                        ...goneWhen(person),
+                    ],
                 },
                 ...(isTicked ? { collectedBy: { all: given } } : {}),
             },
@@ -256,7 +284,7 @@ function givesPins({ people }: Floor): MapLandmark[] {
 function knownPins({ people }: Floor): MapLandmark[] {
     return people.flatMap(person => {
         const known = CAST_BY_FIGURE.get(person.looks);
-        if (!known || person.present || findFight(person.id)) return [];
+        if (!known || person.present || findFightAt(person.id)) return [];
         /* who has something for him is marked for that, for as long as it waits */
         const gifts = GIVERS.filter(({ id }) => id === person.id);
         const waits = gifts.map(gift => givesByMarks(gift).waits);
@@ -279,6 +307,7 @@ function knownPins({ people }: Floor): MapLandmark[] {
 export const pinsOf = (gazetteer: Gazetteer, floor: Floor): MapLandmark[] => [
     ...exitPins(gazetteer, floor),
     ...sanctuaryPins(gazetteer, floor),
+    ...photographPins(gazetteer, floor),
     ...goalPins(floor),
     ...fightPins(floor),
     ...givesPins(floor),

@@ -15,17 +15,25 @@ own words, and nothing told before he comes to it.
   from the cartridge's own header, letter for letter.
 - **EB-07** A room is told from the others of its place by where it lies or what is there ("Hotel, corridor", "Gold Mine, east side").
   Ordinary houses, tents and the rooms one sleeps in need no telling apart. A number of ours is left only where nothing does better.
-- **EB-08** Where a place has rooms of several towns, each is listed once he has been to its town, or stands in it.
+- **EB-08** Where a place has rooms of several towns, each is listed once he has been to its town or through its cave, or stands in it.
 
 ## What is marked
 
 - **EB-10** Each way out says where it leads and opens that place's map. Within a town a house is named at once; another town's name
-  waits until he has been there. A house that is only ever locked has no mark. Inside a town or cave a sign leaves that name off.
+  waits until he has been there. A house that is only ever locked has no mark. Inside a town or cave a sign leaves that name off. No sign is a number alone: it reads “To Caves 3”.
 - **EB-11** Each present is marked, and ticks from its own mark in the save. What is in it waits for a tap.
 - **EB-12** Telephones, healers, cash machines and shops are marked where they stand; a shop with what it sells and for how much.
 - **EB-13** Each of the eight Sanctuaries is marked, and ticks once its melody is heard. It is drawn once the story
   has come near it, as its side quest is told.
 - **EB-14** Where a step names a spot, that spot is on the map of the step's place, drawn for Next alone.
+- **EB-87** That spot is called in Next by who or what is there, in our own words ("The man upstairs", "The ship"). It names no place, no enemy and nobody
+  he hasn't met.
+- **EB-90** The desks of the hotels and the hospitals are marked where they stand, of one kind that the filter can hide.
+- **EB-91** A present is drawn on the Map as it stands there: a box, a basket, a bin or a casket. So are a telephone and a cash machine.
+- **EB-92** The sign of a door that is shut says what opens it, for as long as it is shut: a key, a fight, what the monkey beside it asks for, the
+  morning. Where that isn't known it says only that the story opens it. A door that waits for a mark nothing in the game makes has no sign.
+- **EB-93** The 32 spots where his picture is taken are marked, and listed by town. Each ticks by its own mark in the save; how many are
+  taken stands in the Inventory beside the presents, and opens the list.
 - **EB-15** An ordinary house, with nobody in it who sells or heals, is of a kind of its own that is off at first.
 
 ## What is read
@@ -54,10 +62,13 @@ own words, and nothing told before he comes to it.
 - **EB-42** Each melody ticks by its own mark, and none is told of before the story has come near it, nor hidden again after.
 - **EB-43** Each melody has a step, done by its own mark alone: one passed by stays to be heard, and is next until its chapter is over. One
   heard before its turn ends no other step.
+- **EB-94** Each melody's side goal has two parts: what guards it is beaten, and it is heard.
 - **EB-44** What can be lost for good is said while it can still be had: the last shopping, the Sword of kings, and what Magicant holds.
 - **EB-45** The way to the last machine is a step for each stop, each with its own place and mark.
 - **EB-46** The old writing is next until it has been read and the copy of it is had, though he has sailed: the ship asks for neither, and without
   the reading the Sphinx takes no notice of him. Once anything past the sea is done it is behind him.
+- **EB-88** Each step has the picture of its spot, cut from the game's own drawing on the player's PC. Who is in it is only somebody he has met before
+  that step, or somebody Ref never names; whoever fights there is left out.
 
 ## Enemies
 
@@ -65,7 +76,8 @@ own words, and nothing told before he comes to it.
   edge of the screen isn't told, nor one that is gone.
 - **EB-51** A Magic Butterfly is marked as no enemy, for it fights nobody and gives PP back.
 - **EB-52** Who stands in the world and fights, a boss or not, has a mark there once he has met one, ticked by the save's own mark once it is
-  beaten. A boss is marked as he comes before it. One hidden in a box that looks like a present is told by nothing.
+  beaten. A boss is marked as he comes before it, and where a scene starts the fight, at the spot of that scene. One hidden in a box that looks like a
+  present is told by nothing.
 - **EB-53** In a fight its enemies stand before him on the Map, each with the HP the game has for it. One that is beaten is gone, and
   once the fight is over nobody of it is left. One that goes over to another of its numbers in the midst of a fight, for the second half of
   its tricks, stays the same enemy: name, card, HP and all.
@@ -83,6 +95,7 @@ own words, and nothing told before he comes to it.
 - **EB-59** Each card has the picture the game draws in a fight, from the player's cartridge.
 - **EB-84** That picture is also the enemy's mark on the Map, in the open and in a fight, as in every game that has them _(the maintainer,
   2027-01-01)_. One without a picture keeps the plain mark, and one he hasn't had on his screen has no mark.
+- **EB-86** A card says where an enemy lives when that is one place alone. One that lives in several says nothing of it, for that would name the others.
 
 ## The Manual
 
@@ -96,6 +109,9 @@ own words, and nothing told before he comes to it.
 - **EB-63** The moves say what each can do and with which buttons. A PSI is told once its learner's level has it, with the levels its
   strengths come at, which are the cartridge's. What only one of them can do waits until they are with him.
 - **EB-64** What is on the screen is a fight drawn from the player's cartridge with the game's own tiles, numbered, with a line for each part.
+- **EB-96** The game's own name, as its title screen ends up, is in the bar at the top and on the Manual: from the player's cartridge, without the lines on who
+  made it. The five pages have pictures from the game.
+- **EB-97** What stands in the way has a page: each kind, what gets him past it, and whether it is open to him: he has the thing, or it is behind him. Each kind is told of once the story comes to it.
 
 ## What he carries, and where it is had
 
@@ -106,6 +122,7 @@ own words, and nothing told before he comes to it.
 - **EB-72** "Show on map" opens a present with it that is still shut, else who gives it and hasn't yet, else who sells it furthest along. Never a
   place he can't get to at that point of the story, nor somebody who isn't there or whose door is shut. What lies where no way leads back to is told
   as that.
+- **EB-89** A thing's card says which enemies leave it, each once he has met that enemy.
 - **EB-73** Every present is in a list by town, ticked by its own mark in the save. Its row says the floor and the side of it, and no two of a town
   read the same. A town's wait until he has been there.
 - **EB-74** How many things each carries of the fourteen there is room for, how many are with Escargo Express, and how many presents are opened
@@ -127,6 +144,7 @@ own words, and nothing told before he comes to it.
 - **EB-81** Each question is offered only while it fits (a place to rest once somebody is down to a quarter of their HP), and none names a friend, an enemy or a place before its time.
 - **EB-82** There is a hint for every step, in three parts that say more each time. It answers only while Next is that step, wherever he is, and the
   last part is what Next says.
+- **EB-95** Chat knows the presents, telephones, cash machines and floor switches within reach of where he stands, and which presents are open. What is in a shut one it isn't told.
 
 ## The support record
 

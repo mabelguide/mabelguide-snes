@@ -13,7 +13,7 @@ import { Cartridge, hirom } from '../console/rom.js';
 import { COMES_WITH, GHOST, madeUpCartridge, PUNK, SNAKE, withFoes } from './cartridge.fixtures.js';
 import { FIGHTS } from './fights.js';
 import { FOE_AREAS } from './foe-areas.js';
-import { foeOutputs } from './foe-notes.js';
+import { foeOutputs, livesIn } from './foe-notes.js';
 import { FOES_REFERENCE } from './foe-reference.js';
 import { foeRecord, type FoeRecord } from './foe-table.js';
 import { tipFor } from './foe-tips.js';
@@ -60,8 +60,14 @@ describe('an enemy’s card', () => {
     it('EB-58: says how strong he has to be to win at a touch, and from when it runs from him', () => {
         /* half of 18 and 5, upwards; six and ten times level 2 */
         expect(card('coil_snake').stats?.slice(2)).toEqual([
-            { label: 'Won at a touch', value: 'alone and from behind, once one of you has 12 Offense' },
-            { label: 'Runs from you', value: 'at the latest once your levels add up to more than 20; some from 12' },
+            {
+                label: 'Won at a touch',
+                value: 'alone and from behind, once one of you has 12 Offense',
+            },
+            {
+                label: 'Runs from you',
+                value: 'at the latest once your levels add up to more than 20; some from 12',
+            },
         ]);
         /* who doesn't walk about does neither */
         expect(card('titanic_ant').stats?.map(s => s.label)).toEqual(['Experience', 'Money']);
@@ -78,6 +84,15 @@ describe('an enemy’s card', () => {
         expect(card('mad_duck').seenWhen).toEqual({ any: [met(88)] });
     });
 
+    it('EB-86: says where it lives when that is one place, and nothing when there are more', () => {
+        expect(card('coil_snake').where).toEqual(['Onett']);
+        /* one that is nowhere */
+        expect(card('mad_duck').where).toBeUndefined();
+        expect(livesIn(['Onett', 'Onett'])).toEqual({ where: ['Onett'] });
+        expect(livesIn(['Onett', 'Twoson'])).toEqual({});
+        expect(livesIn([])).toEqual({});
+    });
+
     it('EB-56: is listed by kind and place, as the page’s filters have them', () => {
         expect(card('coil_snake').filters).toEqual({ kind: ['enemy'], area: ['onett'] });
         expect(card('titanic_ant').filters).toEqual({ kind: ['boss'] });
@@ -88,7 +103,9 @@ describe('an enemy’s card', () => {
         const picture = outputs.find(o => o.kind === 'image' && o.id === 'coil_snake');
         if (picture?.kind !== 'image') throw new Error('no picture');
         expect([picture.width, picture.height]).toEqual([64, 32]);
-        const at = (x: number, y: number) => [...picture.pixels.subarray((y * 64 + x) * 4).subarray(0, 4)];
+        const at = (x: number, y: number) => [
+            ...picture.pixels.subarray((y * 64 + x) * 4).subarray(0, 4),
+        ];
         expect(at(0, 0)).toEqual([255, 0, 0, 255]);
         expect(at(7, 7)).toEqual([255, 0, 0, 255]);
         expect(at(8, 0)).toEqual([0, 0, 0, 0]);
@@ -122,7 +139,10 @@ describe('an enemy’s mark on the Map', () => {
         const open = new FakeGame();
         open.figure(0, { x: 1000, y: 1980, person: 0x8007, foe: SNAKE });
         open.figure(1, { x: 1040, y: 1980, person: 0x8007, foe: 121 });
-        expect(marksIn(open)).toEqual([SNAKES, { label: 'Runaway Dog', drawn: undefined, isMet: 'met' }]);
+        expect(marksIn(open)).toEqual([
+            SNAKES,
+            { label: 'Runaway Dog', drawn: undefined, isMet: 'met' },
+        ]);
         const fight = new FakeGame();
         need(fight.state(), 'no state');
         fight.fighting(true);
@@ -152,16 +172,24 @@ describe('the advice', () => {
 
     it.each([
         [{}, 'It only hits, or wastes its turn: Auto Fight will do.'],
-        [{ startsWith: 2 }, 'It starts with a shield that throws PSI back at you: hit it until that is gone.'],
+        [
+            { startsWith: 2 },
+            'It starts with a shield that throws PSI back at you: hit it until that is gone.',
+        ],
         [{ startsWith: 6 }, 'It only hits, or wastes its turn: Auto Fight will do.'],
-        [{ type: 2, does: [66] }, 'It steals from your bag. Made of metal: a Rust promoter hurts it.'],
+        [
+            { type: 2, does: [66] },
+            'It steals from your bag. Made of metal: a Rust promoter hurts it.',
+        ],
     ])('EB-57: says of %o: %s', (more, says) => {
         expect(saying(more)).toBe(says);
     });
 
     it('EB-57: fits its card whatever an enemy may do', () => {
         const all = Array.from({ length: 318 }, (_, i) => i);
-        expect(saying({ does: all, falls: 64, startsWith: 1, type: 1 }).length).toBeLessThanOrEqual(400);
+        expect(saying({ does: all, falls: 64, startsWith: 1, type: 1 }).length).toBeLessThanOrEqual(
+            400,
+        );
     });
 });
 
@@ -207,7 +235,10 @@ describe('who stands and fights', () => {
             );
             const after = marks.filter(mark => mark !== won);
             expect([knows(pin.revealWhen, []), knows(pin.collectedBy, [])]).toEqual([false, false]);
-            expect([knows(pin.revealWhen, after), knows(pin.collectedBy, after)], `${person}`).toEqual([true, true]);
+            expect(
+                [knows(pin.revealWhen, after), knows(pin.collectedBy, after)],
+                `${person}`,
+            ).toEqual([true, true]);
         }
     });
 
@@ -217,8 +248,14 @@ describe('who stands and fights', () => {
             const { been } = need(FOE_AREAS.get(area), area);
             return evaluate(been, state, createEvaluationContext(pack.catalogue, state)) === 'met';
         };
-        expect([isTold('Fourside', [211, 214]), isTold('Fourside', [211, 300, 214])]).toEqual([false, true]);
-        expect([isTold('Lost Underworld', [220]), isTold('Lost Underworld', [197])]).toEqual([true, true]);
+        expect([isTold('Fourside', [211, 214]), isTold('Fourside', [211, 300, 214])]).toEqual([
+            false,
+            true,
+        ]);
+        expect([isTold('Lost Underworld', [220]), isTold('Lost Underworld', [197])]).toEqual([
+            true,
+            true,
+        ]);
         expect(isTold('Lost Underworld', [219])).toBe(false);
         expect([isTold('Belch’s Base', [71]), isTold('Belch’s Base', [370])]).toEqual([true, true]);
     });

@@ -2,7 +2,16 @@ import { evaluate, isValidAssetOutput, type AssetOutput } from '@mabelguide/sdk'
 import { describe, expect, it, vi } from 'vitest';
 import { Cartridge, hirom } from '../console/rom.js';
 import { need } from '../console/need.js';
-import { fileOf, KEEPER, madeUpCartridge, MONEY, PHONE, PRESENT, withFoes, withPictures } from './cartridge.fixtures.js';
+import {
+    fileOf,
+    KEEPER,
+    madeUpCartridge,
+    MONEY,
+    PHONE,
+    PRESENT,
+    withFoes,
+    withPictures,
+} from './cartridge.fixtures.js';
 import { OUTLINE } from './colours.js';
 import { Gazetteer, type Floor } from './gazetteer.js';
 import { CATEGORY_LIST } from './pin-categories.js';
@@ -81,8 +90,10 @@ describe('the parts to build', () => {
             { id: 'place-81', label: 'Rooms 2', locations: ['place-81'] },
             { id: 'enemies', label: 'Enemies' },
             { id: 'manual', label: 'Pictures for the Manual' },
+            { id: 'steps', label: 'Pictures for Missions' },
         ]);
-        for (const { id } of assets)
+        /* nobody of the story stands on this cartridge: the steps' are held to the real one */
+        for (const { id } of assets.filter(asset => asset.id !== 'steps'))
             for (const output of built(id)) expect(isValidAssetOutput(output)).toBe(true);
         expect(() => built('place-9')).toThrow(/no part called place-9/);
     });
@@ -125,8 +136,12 @@ describe('a map', () => {
         expect(placeNameOf(both)).toBe('Hospital');
         const known = need(reachedOf(both).reachedWhen, 'kept back');
         expect(evaluate(known, stateWith())).toBe('met');
-        expect(placeNameOf([floorOf('Onett', 'House'), floorOf('Twoson', 'Hotel')])).toBe('Indoors');
-        expect(placeNameOf([floorOf('A Cave', null), floorOf('A Tunnel', null)])).toBe('On the Way');
+        expect(placeNameOf([floorOf('Onett', 'House'), floorOf('Twoson', 'Hotel')])).toBe(
+            'Indoors',
+        );
+        expect(placeNameOf([floorOf('A Cave', null), floorOf('A Tunnel', null)])).toBe(
+            'On the Way',
+        );
     });
 
     it('EB-08: a floor of another town isn’t listed before he has been to that town', () => {
@@ -145,6 +160,9 @@ describe('a map', () => {
         expect([seen(twoson, 209), seen(twoson, 210)]).toEqual(['unmet', 'met']);
         /* no mark says he was there: only standing on it does */
         expect([seen(unmarked, 1), seen(unmarked, 2)]).toEqual(['unmet', 'unmet']);
+        /* a cave is listed once what is at its end is beaten */
+        const [spring] = listed('Fire Spring', 'Fire Spring Cave');
+        expect([seen(spring, 197), seen(spring, 188)]).toEqual(['met', 'unmet']);
         /* rooms of one town keep nothing from him */
         expect(listed('Onett', 'Onett')).toEqual([undefined, undefined]);
     });
@@ -207,11 +225,16 @@ describe('what is marked', () => {
             ['To Hotel, by the cash machine', undefined],
         ]);
         expect(ways.map(p => p.area)).toEqual([undefined, undefined]);
+        /* a tap on the way to another room of the place opens that floor */
+        expect(ways.map(p => p.opensFloor)).toEqual([undefined, floorsOf('place-81')[1]?.id]);
     });
 
     it('EB-10: the name of another town waits until he has been there', () => {
         const gazetteer = new Gazetteer(bytes);
-        const town = need(gazetteer.floors.find(f => f.place === 'place-8'), 'no town');
+        const town = need(
+            gazetteer.floors.find(f => f.place === 'place-8'),
+            'no town',
+        );
         const areaTo = (there: Floor) => {
             vi.spyOn(gazetteer, 'at').mockReturnValue(there);
             return pinsOn(gazetteer, town)
@@ -227,9 +250,13 @@ describe('what is marked', () => {
         const [someone] = new Gazetteer(bytes).floors.flatMap(f => f.people);
         const people = [{ ...need(someone, 'nobody'), id: 124 }];
         const goalsIn = (place: string) =>
-            pinsOn(new Gazetteer(bytes), { ...town, place, people }).filter(p => p.label === 'Here');
+            pinsOn(new Gazetteer(bytes), { ...town, place, people }).filter(p => p.goal);
         expect(goalsIn('place-8')).toMatchObject([
-            { id: 'goal-124', goal: { locationId: 'place-8', pinId: 'goal-124' } },
+            {
+                id: 'goal-124',
+                label: 'Behind what fell',
+                goal: { locationId: 'place-8', pinId: 'goal-124' },
+            },
         ]);
         expect(goalsIn('place-9')).toEqual([]);
     });
@@ -245,6 +272,9 @@ describe('what is marked', () => {
         expect(wayName(far, cave)).toBe('To Gold Mine');
         expect(wayName(town, far)).toBe('To Gold Mine, east side');
         expect(wayName(town, undefined)).toBe('A way out');
+        /* a number alone says nothing */
+        const caves = floorOf('Monkey Caves', null, 'Monkey Caves 2');
+        expect(wayName(caves, floorOf('Monkey Caves', null, 'Monkey Caves 3'))).toBe('To Caves 3');
     });
 
     it('EB-15: an ordinary house is of a quiet kind, off at first', () => {
@@ -298,4 +328,3 @@ describe('what is marked', () => {
         expect([hidden([]), hidden([80]), hidden([182])]).toEqual(['met', 'unmet', 'unmet']);
     });
 });
-

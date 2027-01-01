@@ -23,7 +23,14 @@ describe('a sample', () => {
          * about him, and the clock */
         const about = [0xa62, 0xb8e, 0xbca, 0x2c9a, 0x2d12];
         expect(whole.reads.slice(first)).toEqual([
-            2, 0xa92, 0x436e, 0x9643, 0x97f5, 2, ...about, 2,
+            2,
+            0xa92,
+            0x436e,
+            0x9643,
+            0x97f5,
+            2,
+            ...about,
+            2,
         ]);
         for (const failing of Array.from({ length: 11 }, (_, i) => i)) {
             const game = new FakeGame();
@@ -94,18 +101,21 @@ describe('where he is', () => {
         [5, 225],
         /* he faces no way at all: up */
         [8, 0],
-    ])('EB-22: on his spot, facing %i as %i degrees, in the room by its sector', (way, headingDeg) => {
-        const game = new FakeGame();
-        game.at(1000, 2000, way);
-        /* 256 pixels across and 128 down, 32 to a row */
-        expect(stateOf(game).position).toEqual({
-            x: 1000,
-            y: 0,
-            z: -2000,
-            headingDeg,
-            roomId: 15 * 32 + 3,
-        });
-    });
+    ])(
+        'EB-22: on his spot, facing %i as %i degrees, in the room by its sector',
+        (way, headingDeg) => {
+            const game = new FakeGame();
+            game.at(1000, 2000, way);
+            /* 256 pixels across and 128 down, 32 to a row */
+            expect(stateOf(game).position).toEqual({
+                x: 1000,
+                y: 0,
+                z: -2000,
+                headingDeg,
+                roomId: 15 * 32 + 3,
+            });
+        },
+    );
 
     it('EB-23: while the game goes from one place to another, what was last so stands', () => {
         const game = new FakeGame();
@@ -253,18 +263,19 @@ describe('what he has', () => {
             person3_weapon: 36,
             storedCount: 2,
             presentsOpened: 0,
+            photographsTaken: 0,
         });
-        expect(inventory).toEqual(
-            [88, 17, 74, 36, 103, 5].map(thing => `thing_${thing}`),
-        );
+        expect(inventory).toEqual([88, 17, 74, 36, 103, 5].map(thing => `thing_${thing}`));
     });
 
     it('EB-30: every held thing has its place on a page: the app lists the rest as Gear', () => {
         const drawn = new Set(
             pack.catalogue.inventoryLayouts.flatMap(layout =>
-                layout.kind === 'slotGrid' ? layout.slots.flatMap(slot =>
+                layout.kind === 'slotGrid'
+                    ? layout.slots.flatMap(slot =>
                           typeof slot === 'object' && 'id' in slot ? [slot.id] : [],
-                      ) : [],
+                      )
+                    : [],
             ),
         );
         expect(pack.catalogue.items.filter(({ id }) => !drawn.has(id))).toEqual([]);
@@ -274,7 +285,9 @@ describe('what he has', () => {
         const game = together();
         game.party(3, 1);
         expect(stateOf(game).counters).toMatchObject({ leader: 3 });
-        expect(pack.ui?.statusStrip?.(stateOf(game), noLabelsContext(pack.catalogue))).toMatchObject({
+        expect(
+            pack.ui?.statusStrip?.(stateOf(game), noLabelsContext(pack.catalogue)),
+        ).toMatchObject({
             detail: 'Jeff 50/58 HP',
         });
     });

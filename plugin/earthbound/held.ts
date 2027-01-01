@@ -1,8 +1,16 @@
 import type { Catalogue, CatalogueLayout, Condition } from '@mabelguide/sdk';
 import { PEOPLE, WORN_PLACES, type WornPlace } from './save.js';
 import { CARRIED, STORED } from './addresses.js';
-import { PRESENT_MARKS, PRESENTS_OPENED } from './presents.js';
-import { carriedCounter, LEADER, personCounter, STORED_COUNT, STORED_SET, THINGS_READ, thingsSet } from './source.js';
+import { PHOTOGRAPH_MARKS, PHOTOGRAPHS_TAKEN, PRESENT_MARKS, PRESENTS_OPENED } from './presents.js';
+import {
+    carriedCounter,
+    LEADER,
+    personCounter,
+    STORED_COUNT,
+    STORED_SET,
+    THINGS_READ,
+    thingsSet,
+} from './source.js';
 import { thingPicture } from './thing-pictures.js';
 import { THING_NAMES } from './things.js';
 
@@ -72,6 +80,7 @@ export const HELD_COUNTERS: Catalogue['counters'] = [
     { id: 'money', label: 'On hand', amount: true },
     { id: 'bank', label: 'In the bank', amount: true },
     { id: PRESENTS_OPENED, label: 'Presents', max: PRESENT_MARKS.length },
+    { id: PHOTOGRAPHS_TAKEN, label: 'Photographs', max: PHOTOGRAPH_MARKS.length },
     { id: STORED_COUNT, label: 'With Escargo Express', max: STORED, amount: true },
     {
         id: LEADER,
@@ -114,7 +123,13 @@ const listOf = (id: string, title: string, set: string): CatalogueLayout => ({
 });
 
 export const HELD_LAYOUTS: Catalogue['inventoryLayouts'] = [
-    { kind: 'counters', id: 'found', title: 'Found', hideMissing: true, counters: [PRESENTS_OPENED] },
+    {
+        kind: 'counters',
+        id: 'found',
+        title: 'Found',
+        hideMissing: true,
+        counters: [PRESENTS_OPENED, PHOTOGRAPHS_TAKEN],
+    },
     ...PEOPLE.flatMap((name, i): CatalogueLayout[] => [
         {
             kind: 'counters',
@@ -122,15 +137,18 @@ export const HELD_LAYOUTS: Catalogue['inventoryLayouts'] = [
             title: name,
             hideMissing: true,
             revealWhen: SAFE_TO_NAME,
-            counters: [
-                ...(['level', 'experience', 'hp', 'pp'] as const),
-                ...WORN_PLACES,
-            ]
+            counters: [...(['level', 'experience', 'hp', 'pp'] as const), ...WORN_PLACES]
                 .map(key => personCounter(i + 1, key))
                 .concat(carriedCounter(i + 1)),
         },
         listOf(`things-${i + 1}`, `${name} Carries`, thingsSet(i + 1)),
     ]),
-    { kind: 'counters', id: 'bank', title: 'Bank', hideMissing: true, counters: ['bank', STORED_COUNT] },
+    {
+        kind: 'counters',
+        id: 'bank',
+        title: 'Bank',
+        hideMissing: true,
+        counters: ['bank', STORED_COUNT],
+    },
     listOf('stored', 'With Escargo Express', STORED_SET),
 ];

@@ -7,11 +7,14 @@ import { tipFor } from './foe-tips.js';
 import { FOES, type Foe } from './foes.js';
 import type { Floor, Gazetteer } from './gazetteer.js';
 import { ITEMS } from './held.js';
+import { SHUT_AT_TIMES } from './locks.js';
 import { MELODIES } from './melodies.js';
 import { pack } from './pack.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { pinsOf } from './room-pins.js';
+import { roomThings, squaresNear } from './room-things.js';
 import { PEOPLE, WORN_PLACES } from './save.js';
+import { spotsThatDo } from './scripts.fixtures.js';
 import { STEPS } from './steps.js';
 
 /*
@@ -72,24 +75,34 @@ const isBoss = ({ numbers }: Foe): boolean =>
 /** Every enemy by its name, the story's own apart. */
 export const ORDINARY = FOES.filter(foe => !isBoss(foe));
 const STORYS_OWN = FOES.filter(isBoss);
-const GIFTS_AND_SHOPS = 2;
+/* in a step, a place or a hint, and on no page of their own */
+const NAMED_ELSEWHERE = ['Lier X. Agerate', 'Jackie', 'Captain Strong'];
 /* the leader, who is the arrow, is no mark */
 const NOT_ON_MAP = pageOf('who-is-who')
     .map(nameOf)
     .filter(name => name !== PEOPLE[0] && !CAST_ON_MAP.some(({ match }) => match.label === name));
 
 /** What the pack alone settles, by the feature of the support list. */
+/* who stands on the Map under what they do, not a name */
+const KINDS_ON_MAP: readonly string[] = ['Shop', 'Has something for you'];
+
 export const ofPack = (): Record<string, RecordedCount> => ({
     'map.nextMarked': share(steps, { has: ({ pinId }) => pinId !== undefined, name: nameOf }),
-    'map.people': {
-        have: CAST_ON_MAP.length + GIFTS_AND_SHOPS,
-        of: CAST_ON_MAP.length + NOT_ON_MAP.length + GIFTS_AND_SHOPS,
-        from: 'Who is who in Ref but for the one you lead, with the shops and whoever gives something',
-        missing: NOT_ON_MAP,
-    },
+    'map.people': written(
+        [...CAST_ON_MAP.flatMap(({ match }) => match.label ?? []), ...KINDS_ON_MAP],
+        [...NOT_ON_MAP, ...NAMED_ELSEWHERE],
+        'Whoever this app names anywhere but the one you lead and the bosses, and two kinds: shops, and who has something',
+    ),
     'map.pointsOfInterest': written(
-        ['Shops', 'Telephones', 'Cash machines', 'Healers'],
-        ['The desks of the hotels', 'The desks of the hospitals', 'Bus stops'],
+        [
+            'Shops',
+            'Telephones',
+            'Cash machines',
+            'Healers',
+            'The desks of the hotels',
+            'The desks of the hospitals',
+        ],
+        ['Bus stops'],
         'Who or what in the towns sells, saves, pays out, heals or takes one along',
     ),
     'items.carried': every(ITEMS.length, 'The list of things on the cartridge'),
@@ -121,6 +134,14 @@ export const ofPack = (): Record<string, RecordedCount> => ({
     ),
     'missions.main': { have: pack.catalogue.walkthrough?.chapters.length ?? 0 },
     'missions.walkthrough': share(steps, { has: ({ done }) => done !== undefined, name: nameOf }),
+    'ref.waysOn': every(
+        pageOf('in-the-way').length,
+        'Who or what the cartridge’s scripts let him by only for a thing, a ride or a book, sorted into kinds by us',
+    ),
+    'missions.progress': every(
+        MELODIES.length,
+        'Each melody has what guards it beaten, and is then heard',
+    ),
     'missions.side': { have: MELODIES.length },
     /* which these are, and that there are no others, `things-cartridge.test.ts` asks the scripts */
     'missions.requirements': every(
@@ -128,8 +149,8 @@ export const ofPack = (): Record<string, RecordedCount> => ({
         'The steps whose scripts ask for a thing or take it',
     ),
     'missions.collectibles': written(
-        ['Presents', 'Melodies'],
-        ['Photographs'],
+        ['Presents', 'Photographs'],
+        [],
         'What the save ticks of things to find',
     ),
     'missions.showOnMap': share(
@@ -210,8 +231,19 @@ export function ofCartridge(gazetteer: Gazetteer): Record<string, RecordedCount>
     const presents = pins.filter(({ pin }) => pin.category === PIN_CATEGORIES.presents);
     const areas = new Map<string, Floor[]>();
     for (const floor of floors) areas.set(floor.area, [...(areas.get(floor.area) ?? []), floor]);
-    const shut = floors.flatMap(floor =>
-        floor.doors.flatMap(({ opensWhen }) => (opensWhen === null ? [] : [floor])),
+    const shut = ways.filter(({ pin }) => pin.context !== undefined);
+    const told = new Set(floors.flatMap(floor => roomThings(gazetteer, floor)).map(t => t.room));
+    /* where the cartridge has more to look at than the app tells, by the room's name */
+    const untold = new Map(
+        spotsThatDo(rom)
+            .flatMap(spot => {
+                const floor = gazetteer.at(spot.x, spot.y);
+                if (!floor) return [];
+                return squaresNear(floor, spot).map(
+                    (square, i) => [square, `${floor.name}, ${i + 1}`] as const,
+                );
+            })
+            .filter(([square]) => !told.has(square)),
     );
     const tipped = (foe: Foe): boolean =>
         tipFor(foe.numbers.map(number => foeRecord(rom, number))).length > 0;
@@ -258,9 +290,14 @@ export function ofCartridge(gazetteer: Gazetteer): Record<string, RecordedCount>
             { has: ({ pin }) => pin.opensFloor !== undefined, name: named },
         ),
         'map.lockedDoors': share(shut, {
-            has: () => false,
-            name: ({ name }) => name,
-            from: 'The doors of the cartridge that open by a mark of the story',
+            has: ({ pin }) => pin.context !== SHUT_AT_TIMES,
+            name: named,
+            from: 'The doors of the cartridge that open or shut by a mark of the story, those side by side as one',
+        }),
+        'chat.roomThings': share([...told, ...untold.keys()], {
+            has: square => told.has(square),
+            name: square => untold.get(square) ?? `${square}`,
+            from: 'The squares of the sheet beside a present, a telephone, a cash machine, a switch or a spot that does something',
         }),
         'map.enemyTips': share(ORDINARY, { has: tipped, name: ({ name }) => name }),
         'map.bosses': share(STORYS_OWN, {

@@ -1,12 +1,25 @@
 import type { Condition, ReferenceEntry, ReferenceSection, RowPin } from '@mabelguide/sdk';
 import { need } from '../console/need.js';
 import { metFriend, metSomebody } from './cast.js';
+import { findBoss, metBoss } from './bosses.js';
+import { LEFT_BY } from './drops.js';
+import { foeName, isMet, withDoubles } from './foes.js';
 import { FOE_AREAS } from './foe-areas.js';
 import { isPast, isPastByMarks } from './guide.js';
 import { happened } from './marks.js';
 import { HEALS_INTRO, KINDS, MENDS, THING_NOTES, type Kind, type Note } from './thing-notes.js';
 import { canReach, isShutForGood } from './reach.js';
-import { GIVERS, type Giver, type Keeper, KEEPER_TIMES, KEEPERS, openedMark, PRESENTS, type Times, townOf } from './thing-places.js';
+import {
+    GIVERS,
+    type Giver,
+    type Keeper,
+    KEEPER_TIMES,
+    KEEPERS,
+    openedMark,
+    PRESENTS,
+    type Times,
+    townOf,
+} from './thing-places.js';
 import { THING_NAMES } from './things.js';
 import { PEOPLE } from './save.js';
 import type { Step } from './steps.js';
@@ -15,7 +28,6 @@ import type { Step } from './steps.js';
  * Every thing there is: what it does, and where it is had. A place is told once he has been there, and
  * a thing once he has one or has been where it is had. An item tapped in the Inventory opens the same.
  */
-
 
 /* one place a thing is had in: what it says there, and the marks on the Map for it, the best first */
 type Rows = NonNullable<ReferenceEntry['rows']>;
@@ -34,7 +46,9 @@ const both = (conditions: readonly Condition[]): Condition => ({ all: [...condit
 export function atTimes({ once = [], until = [], unless }: Times): Condition[] {
     const none: Condition[] = until.map(mark => ({ not: happened(mark) }));
     return [
-        ...once.map(mark => (typeof mark === 'number' ? happened(mark) : { any: mark.map(happened) })),
+        ...once.map(mark =>
+            typeof mark === 'number' ? happened(mark) : { any: mark.map(happened) },
+        ),
         ...(unless === undefined ? none : [{ any: [both(none), happened(unless)] }]),
     ];
 }
@@ -54,7 +68,10 @@ function tellsWhen(giver: Giver, past: (step: Step['id']) => Condition): Conditi
 const notYet = ({ givenMark }: Giver): Condition[] =>
     givenMark === null ? [] : [{ not: happened(givenMark) }];
 /** For their mark on the Map: told of, and still to be had. */
-export function givesByMarks(giver: Giver): { readonly told: Condition; readonly waits: Condition } {
+export function givesByMarks(giver: Giver): {
+    readonly told: Condition;
+    readonly waits: Condition;
+} {
     const told = tellsWhen(giver, isPastByMarks);
     return { told, waits: both([told, ...notYet(giver)]) };
 }
@@ -63,10 +80,15 @@ export function givesByMarks(giver: Giver): { readonly told: Condition; readonly
  * He stands in the shop and the keeper is there: what they sell may be read on their card. The mark that he has been
  * in the town can come later, or only once all that happens there is over.
  */
-const standsAt = ({ place }: Pick<Keeper, 'place'>, times: Times = {}): Condition => both([{ at: place }, ...atTimes(times)]);
+const standsAt = ({ place }: Pick<Keeper, 'place'>, times: Times = {}): Condition =>
+    both([{ at: place }, ...atTimes(times)]);
 const mayReadOf = (thing: number): Condition[] => [
-    ...KEEPERS.filter(({ sells }) => sells.includes(thing)).map(k => standsAt(k, KEEPER_TIMES.get(k.id))),
-    ...GIVERS.filter(giver => giver.sells && giver.thing === thing).map(giver => standsAt(giver, giver)),
+    ...KEEPERS.filter(({ sells }) => sells.includes(thing)).map(k =>
+        standsAt(k, KEEPER_TIMES.get(k.id)),
+    ),
+    ...GIVERS.filter(giver => giver.sells && giver.thing === thing).map(giver =>
+        standsAt(giver, giver),
+    ),
 ];
 
 function inPresents(thing: number): Had[] {
@@ -80,10 +102,19 @@ function inPresents(thing: number): Had[] {
             pinId: `present-${present}`,
         }));
         const says = mine.length === 1 ? 'in a present' : `in ${mine.length} presents`;
-        return [{ town: nameOfTown(area), says, when, presents: isShutForGood(area) ? [] : pins, people: [] }];
+        return [
+            {
+                town: nameOfTown(area),
+                says,
+                when,
+                presents: isShutForGood(area) ? [] : pins,
+                people: [],
+            },
+        ];
     });
 }
-const nameOfTown = (area: string): string => `${townOf(area)}${isShutForGood(area) ? ' (no way back)' : ''}`;
+const nameOfTown = (area: string): string =>
+    `${townOf(area)}${isShutForGood(area) ? ' (no way back)' : ''}`;
 const inPart = (part: string | null): string => (part === null ? '' : ` (${part})`);
 function sold(thing: number): Had[] {
     return KEEPERS.filter(({ sells }) => sells.includes(thing)).map(({ id, area, part, place }) => {
@@ -154,6 +185,17 @@ function usedBy({ only }: Note): Rows {
     const row = { label: 'Only for', detail: need(PEOPLE[only - 1], 'nobody') };
     return [when ? { ...row, revealWhen: when } : row];
 }
+/* each enemy is named once he has met it */
+function leftBy(thing: number): Rows {
+    return (LEFT_BY.get(thing) ?? []).map(number => {
+        const boss = findBoss(number);
+        return {
+            label: 'Left by',
+            detail: foeName(number),
+            revealWhen: boss ? metBoss(boss) : isMet({ numbers: withDoubles([number]) }),
+        };
+    });
+}
 /* what is mended is told where it is had as well: there, and nowhere else perhaps */
 function notesOf(thing: number): string[] {
     const mended = MENDED.get(thing);
@@ -173,11 +215,12 @@ function hadOf(thing: number): Had[] {
     return found;
 }
 const BY_NAME = new Map<string, number[]>();
-for (const [thing, name] of THING_NAMES.entries()) BY_NAME.set(name, [...(BY_NAME.get(name) ?? []), thing]);
+for (const [thing, name] of THING_NAMES.entries())
+    BY_NAME.set(name, [...(BY_NAME.get(name) ?? []), thing]);
 const KIND = 'kind';
 function entryOf(thing: number, note: Note): ReferenceEntry {
     const had = hadOf(thing);
-    const rows = [...usedBy(note), ...rowsOf(had)];
+    const rows = [...usedBy(note), ...rowsOf(had), ...leftBy(thing)];
     const pins = pinsOfThing(had);
     const notes = notesOf(thing);
     const named = NAMED.get(thing);
@@ -208,9 +251,7 @@ export const THINGS: ReferenceSection = {
     title: 'Things',
     defaultOpen: false,
     intro: `What each does, and where it is had as far as you have been. ${HEALS_INTRO}`,
-    filters: [
-        { id: KIND, label: 'Kind', choices: KIND_IDS.map(id => ({ id, label: KINDS[id] })) },
-    ],
+    filters: [{ id: KIND, label: 'Kind', choices: KIND_IDS.map(id => ({ id, label: KINDS[id] })) }],
     entries: [...THING_NOTES]
         .sort(([a], [b]) => a - b)
         .map(([thing, note]) => entryOf(thing, note)),

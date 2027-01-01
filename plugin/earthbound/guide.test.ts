@@ -56,9 +56,16 @@ describe('the story', () => {
     });
 
     it('EB-43: a melody passed by stays to be heard, and is asked for while its chapter lasts', () => {
-        const at = (id: string) => need(moments().find(m => m.step.id === id), id).marks;
+        const at = (id: string) =>
+            need(
+                moments().find(m => m.step.id === id),
+                id,
+            ).marks;
         const unheard = at('step-bus').filter(mark => mark !== 183);
-        const lilliput = need(drawn.find(s => s.id === 'step-lilliput'), 'no such step');
+        const lilliput = need(
+            drawn.find(s => s.id === 'step-lilliput'),
+            'no such step',
+        );
         expect(holds(lilliput.done, stateWith(unheard))).toBe('unmet');
         expect(holds(lilliput.revealWhen, stateWith(unheard))).toBe('met');
         expect(nextOf(stateWith(unheard))).toBe('step-lilliput');
@@ -75,7 +82,10 @@ describe('the story', () => {
 
     it('EB-43: one heard before its turn ends no other step', () => {
         for (const id of ['step-lab', 'step-ghosts', 'step-belch', 'step-mine']) {
-            const { marks } = need(moments().find(m => m.step.id === id), id);
+            const { marks } = need(
+                moments().find(m => m.step.id === id),
+                id,
+            );
             expect(nextOf(stateWith([...marks, 184, 185, 189]))).toBe(id);
         }
     });
@@ -89,7 +99,10 @@ describe('the story', () => {
 
     it('EB-41: a step is read out once he is past it, not before', () => {
         for (const { step, marks } of moments()) {
-            const { revealWhen } = need(drawn.find(s => s.id === step.id), step.id);
+            const { revealWhen } = need(
+                drawn.find(s => s.id === step.id),
+                step.id,
+            );
             const [mark] = step.over;
             if (mark === undefined) {
                 /* the last, which nothing ends: once he comes to it */
@@ -124,12 +137,21 @@ describe('the story', () => {
             ['place-2', undefined, [73]],
         ]);
         /* the mark of setting down goes as the next is made */
-        const before = need(moments().find(m => m.step.id === 'step-past'), 'no such step').marks;
+        const before = need(
+            moments().find(m => m.step.id === 'step-past'),
+            'no such step',
+        ).marks;
         expect(nextOf(stateWith(before.filter(mark => mark !== 332)))).toBe('step-past');
     });
 
     it('EB-46: the ruby is next until it is paid, though he has sailed', () => {
-        const [sea, sands] = ['step-ruby', 'step-sphinx'].map(id => need(moments().find(m => m.step.id === id), id).marks);
+        const [sea, sands] = ['step-ruby', 'step-sphinx'].map(
+            id =>
+                need(
+                    moments().find(m => m.step.id === id),
+                    id,
+                ).marks,
+        );
         const [paid, read, copied, sailed] = [346, 148, 343, 217];
         const unpaid = need(sands, 'no marks').filter(mark => ![paid, read, copied].includes(mark));
         expect(unpaid).toContain(sailed);
@@ -140,7 +162,11 @@ describe('the story', () => {
     });
 
     it('EB-46: the old writing is next until it is read and its copy had, though he has sailed', () => {
-        const at = (id: string) => need(moments().find(m => m.step.id === id), id).marks;
+        const at = (id: string) =>
+            need(
+                moments().find(m => m.step.id === id),
+                id,
+            ).marks;
         const [sea, sands] = [at('step-writing'), at('step-sphinx')];
         const [read, copied, sailed] = [148, 343, 217];
         const unread = sands.filter(mark => mark !== read && mark !== copied);
@@ -148,21 +174,34 @@ describe('the story', () => {
         /* passed by altogether; his copy taken from the man there, who never asks; and read, with no room for the copy */
         for (const marks of [unread, [...unread, copied], [...unread, read]]) {
             expect(nextOf(stateWith(marks))).toBe('step-writing');
-            const { revealWhen } = need(drawn.find(s => s.id === 'step-writing'), 'no such step');
+            const { revealWhen } = need(
+                drawn.find(s => s.id === 'step-writing'),
+                'no such step',
+            );
             expect(holds(revealWhen, stateWith(marks))).toBe('met');
         }
         expect(nextOf(stateWith([...unread, read, copied]))).toBe('step-sphinx');
         /* nor does sailing hold him up once he has it, whatever melody is left (EB-43) */
         expect(nextOf(stateWith([...sea, read, copied, sailed]))).toBe('step-sphinx');
         /* with nowhere to put the copy the man gives none, and its mark stays off: so the words say to leave a place */
-        expect(need(drawn.find(s => s.id === 'step-writing'), 'no such step').text).toMatch(/[Ll]eave a free place/);
+        expect(
+            need(
+                drawn.find(s => s.id === 'step-writing'),
+                'no such step',
+            ).text,
+        ).toMatch(/[Ll]eave a free place/);
         /* and none of it matters once the Sphinx has let him by */
-        for (const past of [342, 348]) expect(nextOf(stateWith([...unread, past]))).not.toBe('step-writing');
+        for (const past of [342, 348])
+            expect(nextOf(stateWith([...unread, past]))).not.toBe('step-writing');
     });
 
     it('EB-40: the opening, whose scene has marks of its own, ends no step', () => {
         /* every mark a new game had set from its first scene to the way downstairs */
-        for (const marks of [[11, 469], [11, 469, 477, 532, 749], [11, 476, 513, 517, 533, 749]])
+        for (const marks of [
+            [11, 469],
+            [11, 469, 477, 532, 749],
+            [11, 476, 513, 517, 533, 749],
+        ])
             expect(nextOf(stateWith(marks))).toBe('step-hill');
     });
 
@@ -230,13 +269,30 @@ describe('the eight melodies', () => {
         }
     });
 
+    it('EB-94: a melody has two parts, and what guards it is done once it is heard', () => {
+        for (const [i, { steps = [] }] of catalogue.missions.entries()) {
+            const done = (marks: number[]): string[] =>
+                steps.map(s => holds(s.done, stateWith(marks)));
+            expect(steps.map(({ label }) => label)).toEqual(['Beat what guards it', 'Hear it']);
+            const [beaten, heard] = [190 + i, 182 + i];
+            expect([done([]), done([beaten]), done([heard])]).toEqual([
+                ['unmet', 'unmet'],
+                ['met', 'unmet'],
+                ['met', 'met'],
+            ]);
+        }
+    });
+
     it('EB-42: none is told before the story has come near it', () => {
         const told = (marks: readonly number[]): string[] =>
             catalogue.missions
                 .filter(m => holds(m.revealWhen, stateWith(marks)) === 'met')
                 .map(m => m.id);
         expect(told([])).toEqual([]);
-        const giant = need(moments().find(m => m.step.id === 'step-giant'), 'no such step');
+        const giant = need(
+            moments().find(m => m.step.id === 'step-giant'),
+            'no such step',
+        );
         expect(told(giant.marks)).toEqual(['melody-1']);
         /* each is told by the time its step is next */
         for (const { step, marks } of moments()) {

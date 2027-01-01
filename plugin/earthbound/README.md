@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (8), chips, hints, wayfind UI |
+| [EarthBound](README.md) | `SNES-EARTH-BOUND.4048.v0` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading+room), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (9), chips, hints, wayfind UI |
 
-**3.5 stars: 76%**
+**4 stars: 80%**
 
-Map 17 of 28, Items 5 of 9, Missions 2 of 7, Manual 13 of 14, Chat 3 of 3
+Map 20 of 29, Items 5 of 9, Missions 4 of 7, Manual 13 of 14, Chat 3 of 3
 
-Not in this game: 3D tilt (The game is flat, or each place is one painting); Height shading (The ground of the game has no height); Other floors shown faintly (No place's floors lie over each other); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
+Not in this game: 3D tilt (The game is flat, or each place is one painting); Height shading (The ground of the game has no height); Rivals and other players (The game has no races and no rivals); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
@@ -36,7 +36,7 @@ Decomp search (2026-12-31): `Herringway/ebsrc` is a disassembly that builds this
 | monofuel/decompbound | MIT | Code: the unpacker and how a block is drawn, rewritten (`THIRD_PARTY_NOTICES.md`). Facts: where the running game keeps things |
 | clickysteve/Oh-Mother-Earthbound-Save-File-Editor | MIT | Facts only: how a save is laid out, a second time |
 | Herringway/ebsrc | None | Facts only: where the lists are, what the bytes and orders mean, the marks' numbers |
-| pk-hack/CoilSnake | GPL-3.0 | Facts only: how the world is laid out, a second time |
+| pk-hack/CoilSnake | GPL-3.0 | Facts only: how the world is laid out, a second time; where the title's picture and the list of photographs are, held by what comes out and by the scripts that take them |
 | iSynic/earthbound-decomp-codex | MPL-2.0 | Facts only: the running game's values, a third time |
 
 No player's guide was read: the steps are written from which script on the cartridge sets each mark, and from knowing the game.
@@ -52,7 +52,9 @@ No player's guide was read: the steps are written from which script on the cartr
 - **Whether he is in play.** Somebody has to be led: the game's list of saves has each of them in memory by turns, with nobody led.
   Where that is kept is from ebsrc and decompbound, which agree.
 - **Pins:** ways out, presents (what is in one waits for a tap), telephones, shops with what they sell and for how much, healers, cash
-  machines, the eight Sanctuaries, and where Next is done. Ordinary houses are a kind of their own, off at first.
+  machines, the desks of hotels and hospitals, the eight Sanctuaries, and where Next is done, called by who or what is there. A present,
+  a telephone and a cash machine are drawn as they stand in the game. A shut door says what opens it, as far as the scripts tell. The 32 spots
+  where his picture is taken are marked too. Ordinary houses are a kind of their own, off at first.
 - **People:** somebody he has met, by name, where they are at that point of the story, by the game's own marks for who is there. Who has something
   for him has a mark of its own, without saying who, until it is given.
 - **Enemies:** those on the screen with him, where the game has them, each drawn as in a fight; in a fight, those who are in it, with the HP each has left. The game
@@ -72,9 +74,9 @@ and the Map on a present with it, on who gives it or on who sells it.
 **HP in a fight.** The meter rolls. The game keeps two numbers for each person: the one the meter shows, and the one it rolls to. The
 one shown is the one read here, so Mabel's number rolls with the screen's: 260 down to 227 in two seconds, after a bite in a run.
 
-Missions is the story in 8 chapters of short steps, with the eight melodies under Side Quests too, since some can be heard early, and all the presents in a list by town. Ref is a manual in our own words: how
-things stood, the story as far as he is, the buttons on a picture of the pad, how to play, each move and PSI with its buttons and levels, a fight's screen with its parts
-numbered, what each thing does and where it is had, who is who with the game's own figures, and every enemy.
+Missions is the story in 8 chapters of short steps, each with a picture of its spot cut from the sheet, with the eight melodies under Side Quests too, since some can be heard early, and the Inventory's counts of presents and photographs open lists by town. Ref is a manual in our own words: how
+things stood, the story as far as he is, the buttons on a picture of the pad, how to play, each move and PSI with its buttons and levels, what stands in the way and what gets him past it, a fight's screen with its parts
+numbered, what each thing does, where it is had and which enemies leave it, who is who with the game's own figures, and every enemy, with where it lives when that is one place.
 
 ## Limitations
 
@@ -83,6 +85,10 @@ numbered, what each thing does and where it is had, who is who with the game's o
 - **Not shown:** pictures of things. The game lists them by name, and a thing's record holds no picture. Four are drawn somewhere as a figure, and those have it: the
   Teddy bear, the Jar of Fly Honey, the Hawk eye and the Bicycle.
 - **Not shown:** of who gives a thing, somebody who phones or comes by themselves has no mark: they stand nowhere.
+- **Not shown:** floors that lie over each other. A house or a tower has each of them on its own, as the sheet has; no picture shows the one below.
+- **Not shown:** an enemy that lives in more than one place has no line on where, for it would name places he hasn't been to.
+- **Not shown:** where the bus stops.
+- **Not shown:** of 15 shut doors, what opens them: they say that it is the story.
 - **Not shown:** at the very end the game doesn't save, so the last step never ticks.
 - **Can be wrong:** 28 of the 2,560 squares the sheet is divided into hold pieces of more than one room of the same place. There the
   Map can show the room beside the one he is in.

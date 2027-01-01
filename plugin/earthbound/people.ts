@@ -121,3 +121,23 @@ export function doorsOf(rom: Cartridge): Door[] {
     }
     return out;
 }
+
+const SWITCH = 0;
+/** What is stepped on to open a way: where each lies, in pixels. */
+export function switchesOf(rom: Cartridge): Array<{ readonly x: number; readonly y: number }> {
+    const out: Array<{ readonly x: number; readonly y: number }> = [];
+    for (let square = 0; square < ACROSS * DOWN; square++) {
+        const list = rom.long(ROM.doors + square * 4);
+        for (let i = 0; i < rom.word(list); i++) {
+            const at = list + 2 + i * DOOR_BYTES;
+            const kind = rom.byte(at + 2);
+            if (kind > LAST_KIND) break;
+            if (kind !== SWITCH) continue;
+            out.push({
+                x: (square % ACROSS) * SQUARE_PX + rom.byte(at + 1) * TILE_PX,
+                y: Math.floor(square / ACROSS) * SQUARE_PX + rom.byte(at) * TILE_PX,
+            });
+        }
+    }
+    return out;
+}

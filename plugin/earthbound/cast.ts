@@ -224,9 +224,10 @@ const CAST: readonly Person[] = [
     },
 ];
 
+const marksOf = ({ from }: Person): readonly number[] => (from === undefined ? [] : [from].flat());
 /** Null for who is at home with him as it begins. */
-function metWhen({ from }: Person): Condition | null {
-    const marks = from === undefined ? [] : [from].flat();
+function metWhen(person: Person): Condition | null {
+    const marks = marksOf(person);
     const [only, ...more] = marks.map(everHappened);
     return more.length > 0 ? { any: marks.map(everHappened) } : (only ?? null);
 }
@@ -272,19 +273,32 @@ const NOT_MARKED = new Set(['ness', 'saturn']);
 /** Who somebody on the Map is, by what they look like. */
 export const CAST_BY_FIGURE: ReadonlyMap<
     number,
-    { readonly name: string; readonly met: Condition | null }
+    { readonly name: string; readonly met: Condition | null; readonly from: readonly number[] }
 > = new Map(
     CAST.filter(({ id }) => !NOT_MARKED.has(id)).flatMap(person =>
         person.figure === undefined
             ? []
-            : [[person.figure, { name: person.name, met: metWhen(person) }] as const],
+            : [
+                  [
+                      person.figure,
+                      { name: person.name, met: metWhen(person), from: marksOf(person) },
+                  ] as const,
+              ],
     ),
 );
 
 /** On the Map each has the figure the game draws for them. */
 export const CAST_ON_MAP: readonly PinRule[] = CAST.filter(({ id }) => !NOT_MARKED.has(id)).flatMap(
     ({ id, name, figure }) =>
-        figure === undefined ? [] : [{ id: `figure-of-${id}`, match: { kind: 'npc' as const, label: name }, icon: figureId(figure) }],
+        figure === undefined
+            ? []
+            : [
+                  {
+                      id: `figure-of-${id}`,
+                      match: { kind: 'npc' as const, label: name },
+                      icon: figureId(figure),
+                  },
+              ],
 );
 
 /** Every figure the page shows, by the game's number. */

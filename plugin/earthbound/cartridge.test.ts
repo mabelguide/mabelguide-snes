@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import {
     actorFilterEntryProblems,
     ActorNotesFileSchema,
+    findPinIconAt,
     isValidAssetOutput,
     type MapLandmark,
 } from '@mabelguide/sdk';
@@ -14,7 +15,10 @@ import { ROM as WHERE } from './addresses.js';
 import { fileOf } from './cartridge.fixtures.js';
 import { earthboundExtractor } from './extractor.js';
 import { CAST_FIGURES } from './cast.js';
-import { FIGHTS } from './fights.js';
+import { DESKS } from './desks.js';
+import { LEFT_BY } from './drops.js';
+import { figureId } from './figures.js';
+import { FIGHTS, findFightAt } from './fights.js';
 import { FOE_AREAS } from './foe-areas.js';
 import { FOE_NAMES } from './foe-names.js';
 import { foeOutputs } from './foe-notes.js';
@@ -33,6 +37,9 @@ import { WORN_PLACES } from './save.js';
 import { ordersOf } from './scripts.js';
 import { everyScript } from './scripts.fixtures.js';
 import { PSI, STRENGTHS } from './psi.js';
+import { pinsOf } from './room-pins.js';
+import { pictureOf } from './goals.js';
+import { spotPictures } from './spot-pictures.js';
 import { STEPS } from './steps.js';
 import { THING_NAMES } from './things.js';
 
@@ -167,7 +174,8 @@ describe.runIf(ROM)('the real cartridge', () => {
         }
         const called = deeds.filter(d => CALLS.includes(d.deed));
         expect(called.length).toBeGreaterThan(20);
-        for (const { foe, beside } of called) expect(isFoe(beside), `${foe} calls ${beside}`).toBe(true);
+        for (const { foe, beside } of called)
+            expect(isFoe(beside), `${foe} calls ${beside}`).toBe(true);
         /* and who is left out is reached by nobody, and in no fight */
         const FIGHTS_COUNT = 484;
         const met = new Set([
@@ -207,14 +215,16 @@ describe.runIf(ROM)('the real cartridge', () => {
             if (rom.byte(here) !== 0xa0) return [];
             const number = rom.word(here + 1);
             if (rom.byte(here + 3) === 0xbb && isCall(here + 4)) return [`${number} ${number}`];
-            if (rom.byte(here + 3) === 0xa2 && isCall(here + 6)) return [`${rom.word(here + 4)} ${number}`];
+            if (rom.byte(here + 3) === 0xa2 && isCall(here + 6))
+                return [`${rom.word(here + 4)} ${number}`];
             return [];
         });
     }
     it('EB-57: what an enemy’s advice warns of is what the routine of it does', () => {
         const rom = new Cartridge(read(), hirom);
         const deeds = [...new Set(foesOf(rom).map(d => d.deed))].filter(deed => deed !== 0);
-        const saysOf = (deed: number): string[] => WARNINGS.filter(w => w.does.has(deed)).map(w => w.says);
+        const saysOf = (deed: number): string[] =>
+            WARNINGS.filter(w => w.does.has(deed)).map(w => w.says);
         const byRoutine = new Map<number, number[]>();
         for (const deed of deeds) {
             const routine = rom.long(DEEDS + deed * DEED_BYTES + DEED_ROUTINE) & 0xffffff;
@@ -232,10 +242,12 @@ describe.runIf(ROM)('the real cartridge', () => {
             const left = isHis ? leftWith(rom, routine) : [];
             for (const what of left) held.add(what);
             const said = (words[0] ?? []).join(' ');
-            for (const what of left) expect(said, `${same.join()} leaves ${what}`).toMatch(need(LEAVES[what], what));
+            for (const what of left)
+                expect(said, `${same.join()} leaves ${what}`).toMatch(need(LEAVES[what], what));
             /* and nothing is said that it doesn't do; flashes have theirs further in */
             if (left.length === 0 && !/flashes/.test(said))
-                for (const word of Object.values(LEAVES)) expect(said, `${same.join()}`).not.toMatch(word);
+                for (const word of Object.values(LEAVES))
+                    expect(said, `${same.join()}`).not.toMatch(word);
         }
         expect([...held].sort()).toEqual(Object.keys(LEAVES).sort());
         expect(WARNINGS.flatMap(w => [...w.does]).filter(deed => HARMLESS.has(deed))).toEqual([]);
@@ -267,8 +279,10 @@ describe.runIf(ROM)('the real cartridge', () => {
             [3, /halves your blows/],
             [4, /[Hh]alf of each blow (?:back|comes back)|gives back half of each blow/],
         ] as const;
-        const told = (text: string): number[] => SAYS.flatMap(([kind, says]) => (says.test(text) ? [kind] : []));
-        for (const [kind, text] of STARTS_WITH) if (kind <= 4) expect(told(text), text).toEqual([kind]);
+        const told = (text: string): number[] =>
+            SAYS.flatMap(([kind, says]) => (says.test(text) ? [kind] : []));
+        for (const [kind, text] of STARTS_WITH)
+            if (kind <= 4) expect(told(text), text).toEqual([kind]);
         const shields = new Map<number, number>();
         for (const deed of new Set(foesOf(rom).map(d => d.deed))) {
             const kind = kindIn(rom.long(DEEDS + deed * DEED_BYTES + DEED_ROUTINE) & 0xffffff);
@@ -300,7 +314,8 @@ describe.runIf(ROM)('the real cartridge', () => {
         const made = new Set<number>();
         for (const [from, { orders }] of scripts)
             if (from < TESTERS.from || from >= TESTERS.to)
-                for (const { order, at } of orders) if (order === MAKES_MARK) made.add(rom.word(at));
+                for (const { order, at } of orders)
+                    if (order === MAKES_MARK) made.add(rom.word(at));
         /* a present's own mark is made by the game's code as it is opened, and stands in its record */
         for (const { present } of new Gazetteer(read()).floors.flatMap(f => f.people))
             if (present) made.add(present.openedMark);
@@ -325,7 +340,9 @@ describe.runIf(ROM)('the real cartridge', () => {
         });
         /* all but two, whose mark the list leaves out: one is brought something, and the last has none */
         expect(placed).toHaveLength(STEPS.length - 2);
-        expect(placed.map(s => s.id)).toEqual([...placed].sort((a, b) => a.at - b.at).map(s => s.id));
+        expect(placed.map(s => s.id)).toEqual(
+            [...placed].sort((a, b) => a.at - b.at).map(s => s.id),
+        );
     });
 
     it('EB-62: which of the steps’ marks the game takes back is what its scripts do', () => {
@@ -362,11 +379,15 @@ describe.runIf(ROM)('the real cartridge', () => {
         }
         /* the officer a second time, one met at another place than his house, one who sends others, and a sailor */
         const listed = new Set(FIGHTS.map(f => f.person));
-        expect([...found.keys()].filter(id => !listed.has(id)).sort()).toEqual([1065, 254, 439, 71]);
+        expect([...found.keys()].filter(id => !listed.has(id)).sort()).toEqual([
+            1065, 254, 439, 71,
+        ]);
     });
 
     /* what the bosses' advice may claim of PSI, and the byte of the enemy's record each is held to */
-    const CLAIMS: ReadonlyArray<readonly [says: RegExp, which: readonly number[], is: readonly number[]]> = [
+    const CLAIMS: ReadonlyArray<
+        readonly [says: RegExp, which: readonly number[], is: readonly number[]]
+    > = [
         [/PSI Fire (?:and PSI Freeze )?do(?:es)? all/, [0], [0]],
         [/PSI Freeze do all/, [1], [0]],
         [/PSI Fire does next to nothing/, [0], [3]],
@@ -381,6 +402,96 @@ describe.runIf(ROM)('the real cartridge', () => {
         [/Paralysis works one time in ten/, [3], [2]],
         [/\bparalysis nearly always/, [3], [0]],
     ];
+    it('EB-89: what each enemy leaves is in its own record, and nothing is left out', () => {
+        const { rom } = new Gazetteer(read()).world;
+        const left = new Map<number, Set<string>>();
+        for (const { name, numbers } of FOES)
+            for (const number of numbers) {
+                const { drop } = foeRecord(rom, number);
+                if (drop) left.set(drop.thing, (left.get(drop.thing) ?? new Set()).add(name));
+            }
+        const sorted = (names: Iterable<string>): string[] => [...names].sort();
+        expect([...LEFT_BY.keys()].sort()).toEqual([...left.keys()].sort());
+        for (const [thing, foes] of LEFT_BY)
+            expect(sorted(foes.map(foeName)), `${thing}`).toEqual(sorted(left.get(thing) ?? []));
+    });
+
+    it('EB-86: who is said to live in one place is called in nowhere else', () => {
+        const gazetteer = new Gazetteer(read());
+        const areas = new Map<number, Set<string>>();
+        const livesAt = (foe: number, area: string): void => {
+            for (const number of withDoubles([foe]))
+                areas.set(number, (areas.get(number) ?? new Set()).add(area));
+        };
+        for (const { foe, area } of homesOf(gazetteer)) livesAt(foe, area);
+        for (const { people, area } of gazetteer.floors)
+            for (const { id } of people) {
+                const fight = findFightAt(id);
+                if (fight) livesAt(fight.foe, area);
+            }
+        const called = foesOf(gazetteer.world.rom).filter(({ deed }) => CALLS.includes(deed));
+        const astray = called.flatMap(({ foe, beside }) => {
+            const [home, ...more] = areas.get(beside) ?? [];
+            if (home === undefined || more.length > 0) return [];
+            return [...(areas.get(foe) ?? [])]
+                .filter(area => area !== home)
+                .map(area => `${foeName(beside)} in ${area}`);
+        });
+        expect([...new Set(astray)]).toEqual([]);
+    });
+
+    it('EB-90: who stands at a desk is in a hotel or a hospital, and each of them has one', () => {
+        const { floors } = new Gazetteer(read());
+        for (const { label, people } of DESKS) {
+            const kind = label === 'Hotel desk' ? /hotel/i : /hospital/i;
+            const rooms = people.map(person =>
+                need(
+                    floors.find(f => f.people.some(({ id }) => id === person)),
+                    `no ${person}`,
+                ),
+            );
+            expect(rooms.filter(({ name }) => !kind.test(name)).map(({ name }) => name)).toEqual(
+                [],
+            );
+            const towns = floors
+                .filter(({ part }) => part !== null && kind.test(part))
+                .map(({ area }) => area);
+            expect([...new Set(rooms.map(({ area }) => area))].sort()).toEqual(
+                [...new Set(towns)].sort(),
+            );
+        }
+    });
+
+    it('EB-91: each present is drawn on the Map as it stands there', () => {
+        const gazetteer = new Gazetteer(read());
+        const presents = gazetteer.floors.flatMap(floor =>
+            floor.people.flatMap(({ id, looks, present }) =>
+                present ? [{ id, looks, floor }] : [],
+            ),
+        );
+        expect(presents.length).toBeGreaterThan(170);
+        for (const { id, looks, floor } of presents) {
+            const pin = need(
+                pinsOf(gazetteer, floor).find(p => p.id === `present-${id}`),
+                `no ${id}`,
+            );
+            expect(findPinIconAt(pin, pack.catalogue.pinRules ?? [], floor.place), `${id}`).toBe(
+                figureId(looks),
+            );
+        }
+    });
+
+    it('EB-88: each step has the picture of its spot, cut from the sheet', () => {
+        const pictures = spotPictures(new Gazetteer(read()));
+        expect(pictures.map(({ id }) => id)).toEqual(STEPS.map(pictureOf));
+        for (const picture of pictures) {
+            expect(isValidAssetOutput(picture), picture.id).toBe(true);
+            if (picture.kind !== 'image') throw new Error(`${picture.id} is no picture`);
+            const colours = new Set(new Uint32Array(picture.pixels.slice().buffer));
+            expect(colours.size, picture.id).toBeGreaterThan(4);
+        }
+    });
+
     it('EB-57: what a boss’s advice says of PSI is what the cartridge has', () => {
         const rom = new Cartridge(read(), hirom);
         const held = new Set<RegExp>();
@@ -406,7 +517,9 @@ describe.runIf(ROM)('the real cartridge', () => {
             Array.from({ length: PSI_KINDS }, (_, i) => {
                 const at = WHERE.psi + (i + 1) * 15;
                 const level = rom.byte(at + { 1: 6, 2: 7, 4: 8 }[who]);
-                return level === 0 ? '' : `${rom.byte(at)} ${STRENGTHS[rom.byte(at + 1) - 1]} ${level}`;
+                return level === 0
+                    ? ''
+                    : `${rom.byte(at)} ${STRENGTHS[rom.byte(at + 1) - 1]} ${level}`;
             })
                 /* the one Poo learns by level to go about with is Ness's too: how is told apart */
                 .filter(line => line !== '' && !line.startsWith('17 '));
@@ -459,7 +572,8 @@ describe.runIf(ROM)('the real cartridge', () => {
             expect(painted, id).toBeGreaterThan(80);
         }
         /* the dog has a double of a far higher level: no one number says when either runs */
-        const runs = (key: string) => need(actors[key], key).stats?.find(s => s.label === 'Runs from you');
+        const runs = (key: string) =>
+            need(actors[key], key).stats?.find(s => s.label === 'Runs from you');
         expect([runs('runaway_dog'), runs('coil_snake')?.value]).toEqual([
             undefined,
             expect.stringContaining('at the latest'),
@@ -489,7 +603,10 @@ describe.runIf(ROM)('the real cartridge', () => {
                     expect(isValidAssetOutput(output), id).toBe(true);
                     if (output.kind !== 'location') continue;
                     const layers = output.location.map?.layers ?? [];
-                    pins.set(id, layers.flatMap(l => l.landmarks));
+                    pins.set(
+                        id,
+                        layers.flatMap(l => l.landmarks),
+                    );
                     floors.push(...layers.map(l => l.name));
                 }
             /* a number of ours is left only where rooms in a row or a maze have nothing to tell them apart */
@@ -510,7 +627,11 @@ describe.runIf(ROM)('the real cartridge', () => {
             expect(heard.map(p => p.id).sort()).toHaveLength(8);
             for (const { id, place, pin } of STEPS) {
                 const there = need(pins.get(place), `${id}: no ${place}`);
-                if (pin !== undefined) expect(there.map(p => p.id), id).toContain(pin);
+                if (pin !== undefined)
+                    expect(
+                        there.map(p => p.id),
+                        id,
+                    ).toContain(pin);
             }
         },
         ALL_MS,

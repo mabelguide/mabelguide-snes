@@ -68,6 +68,13 @@ export const MELODIES: readonly Melody[] = [
 const FIRST_HEARD = 182;
 export const isHeard = (i: number): Condition => happened(FIRST_HEARD + i);
 
+/* and for what guards each, in the same order */
+const FIRST_BEATEN = 190;
+/** What guards it is beaten, or it couldn't have been heard. */
+export const isUnguarded = (i: number): Condition => ({
+    any: [happened(FIRST_BEATEN + i), isHeard(i)],
+});
+
 /** Told of once the story has come near it, or once it is heard. */
 export const isTold = ({ from }: Melody, i: number): Condition => ({
     any: [happened(from), isHeard(i)],

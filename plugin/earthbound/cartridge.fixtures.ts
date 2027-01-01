@@ -52,7 +52,7 @@ const longOrder = (what: number, times: number): number[] => [
 /** Packs bytes as the game's are: a run of one byte, or the bytes as they are. */
 export function pack(bytes: readonly number[]): number[] {
     const out: number[] = [];
-    for (let at = 0; at < bytes.length; ) {
+    for (let at = 0; at < bytes.length;) {
         let run = 1;
         while (run < 1024 && bytes[at + run] === bytes[at]) run++;
         if (run > 2) out.push(...longOrder(1, run), bytes[at] ?? 0);
@@ -89,6 +89,8 @@ export function madeUpCartridge(): Uint8Array {
         [...'EARTH BOUND'.padEnd(21)].map(c => c.charCodeAt(0)),
     );
     put(0xc0ffde, word(0x4048));
+    /* a title with nothing on it */
+    for (const packed of [0xe1b211, 0xe1af7d, 0xe1cde1, 0xe1aefd, 0xe1ae83]) put(packed, pack([]));
 
     /* a row of the sheet is in the list of its last three bits, 32 blocks to a list's own row */
     const LISTS = 0xc10000;
@@ -120,7 +122,9 @@ export function madeUpCartridge(): Uint8Array {
     }
     put(0xe08000, pack(tiles));
     const block = (n: number): number[] =>
-        Array.from({ length: BLOCK_WORDS }, () => word(n | (2 << 10) | (n === UNDER ? 0x2000 : 0))).flat();
+        Array.from({ length: BLOCK_WORDS }, () =>
+            word(n | (2 << 10) | (n === UNDER ? 0x2000 : 0)),
+        ).flat();
     put(0xe10000, pack([0, GRASS, WALL, DOORWAY, POND, ARCH, UNDER, OVER].flatMap(block)));
     /* no block ever stands in for another */
     put(0xd01598, word(0x2000));
@@ -139,10 +143,15 @@ export function madeUpCartridge(): Uint8Array {
 
     /* doors, by squares of 256: no list has any but the two */
     const NO_DOORS = 0xcf0100;
-    for (let square = 0; square < 32 * 40; square++)
-        put(0xd00000 + square * 4, pointer(NO_DOORS));
+    for (let square = 0; square < 32 * 40; square++) put(0xd00000 + square * 4, pointer(NO_DOORS));
     const door = (at: number, to: { tile: [number, number]; mark: number }): void => {
-        put(at, [...word(0), ...word(0), ...word(to.mark), ...word(to.tile[1]), ...word(to.tile[0])]);
+        put(at, [
+            ...word(0),
+            ...word(0),
+            ...word(to.mark),
+            ...word(to.tile[1]),
+            ...word(to.tile[0]),
+        ]);
     };
     /* from the town's doorway into the hotel, once a mark is made; and out again */
     door(0xcf0200, { tile: [196, 37], mark: 0x8000 | 50 });
@@ -156,7 +165,11 @@ export function madeUpCartridge(): Uint8Array {
     put(0xcf0320, [...word(2), 5, 4, 2, ...word(0x0210), 5, 8, 2, ...word(0x0220)]);
 
     /* who stands where: down, then across */
-    const person = (id: number, looks: number, more: { kind?: number; mark?: number; shown?: number; script?: number; holds?: number }): void => {
+    const person = (
+        id: number,
+        looks: number,
+        more: { kind?: number; mark?: number; shown?: number; script?: number; holds?: number },
+    ): void => {
         const at = 0xcf8985 + id * 17;
         put(at, [more.kind ?? 1, ...word(looks)]);
         put(at + 6, [...word(more.mark ?? 0), more.shown ?? 0, ...long(more.script ?? 0)]);
@@ -208,7 +221,10 @@ export function withFoes(rom: Uint8Array): Uint8Array {
     put(snake + 87, [3, COOKIE, 4]);
 
     /* fights by number: who is in each, and how many */
-    const fight = (number: number, ...foes: ReadonlyArray<readonly [count: number, foe: number]>): void => {
+    const fight = (
+        number: number,
+        ...foes: ReadonlyArray<readonly [count: number, foe: number]>
+    ): void => {
         put(0xd0c60d + number * 8, pointer(0xd31000 + number * 0x20));
         put(0xd31000 + number * 0x20, [...foes.flatMap(([n, foe]) => [n, ...word(foe)]), 0xff]);
     };
@@ -227,7 +243,18 @@ export function withFoes(rom: Uint8Array): Uint8Array {
     put(0xe20000, pack(tiles));
     put(0xce6514 + 3 * 32 + 2, [...word(0x001f), ...word(0x7c00)]);
 
-    put(0xcf7000, [...word(3), ...word(PRESENT), 40, 60, ...word(MONEY), 50, 90, ...word(PUNK), 70, 60]);
+    put(0xcf7000, [
+        ...word(3),
+        ...word(PRESENT),
+        40,
+        60,
+        ...word(MONEY),
+        50,
+        90,
+        ...word(PUNK),
+        70,
+        60,
+    ]);
     put(0xcf8985 + PUNK * 17, [1, ...word(284)]);
     put(0xcf8985 + PUNK * 17 + 6, [...word(363), 1]);
     return rom;

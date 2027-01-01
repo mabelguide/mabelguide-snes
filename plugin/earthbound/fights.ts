@@ -11,7 +11,11 @@ export interface Fight {
     readonly won: number;
 }
 
-const row = ([person, foe, won]: readonly [number, number, number]): Fight => ({ person, foe, won });
+const row = ([person, foe, won]: readonly [number, number, number]): Fight => ({
+    person,
+    foe,
+    won,
+});
 /* people whose numbers and marks go up together */
 const rows = (person: number, foe: number, won: number, count: number): Fight[] =>
     Array.from({ length: count }, (_, i) => ({ person: person + i, foe, won: won + i }));
@@ -101,8 +105,15 @@ export const FIGHTS: readonly Fight[] = [
     ).map(row),
 ];
 
+/* Two whose fight no script of whoever stands there starts: who jumps down from his roof as one comes near, and who stood where a
+ * trash can is now. Each has a mark once met, as the others have. */
+export const SCENE_FIGHTS: readonly Fight[] = [row([334, 110, 66]), row([582, 102, 69])];
+
 const BY_PERSON: ReadonlyMap<number, Fight> = new Map(FIGHTS.map(f => [f.person, f]));
 export const findFight = (person: number): Fight | undefined => BY_PERSON.get(person);
+/** The same, and the fights of scenes: for a mark that stays where it was. */
+export const findFightAt = (person: number): Fight | undefined =>
+    findFight(person) ?? SCENE_FIGHTS.find(fight => fight.person === person);
 
 /* a box like any other present: that somebody is in it is the joke */
 const IN_A_BOX: ReadonlySet<number> = new Set([680, 681]);

@@ -39,6 +39,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'See what fell on the hill',
                 text: 'Dress, go out and follow the road up. The way to the top is shut tonight: speak to the neighbour’s boy there, then go home to bed.',
                 place: 'place-8',
+                pin: 'goal-161',
                 /* in bed; then, once the door is answered, the second in its stead */
                 over: [530, 30],
             },
@@ -110,6 +111,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'Ask after the girl at the preschool',
                 text: 'She is gone. The boss of Burglin Park knows more, but he fights first and talks after: he jumps down from a roof when you come close.',
                 place: 'place-16',
+                pin: 'goal-334',
                 over: [66],
             },
             {
@@ -142,6 +144,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'Go back to the cabin with the key',
                 text: 'She fights beside you from now on. She starts weak, so buy her a pan and stay near the village for a while.',
                 place: 'place-204',
+                pin: 'goal-437',
                 over: [13],
                 needs: [171],
             },
@@ -158,6 +161,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'Help the band out of its debt',
                 text: 'See her parents, then the boss of Burglin Park: he gives you a wad of bills. At the Chaos Theater watch the show, go behind the stage, and take the money to the owner upstairs.',
                 place: 'place-168',
+                pin: 'goal-253',
                 over: [309],
                 needs: [125, 180],
             },
@@ -165,7 +169,8 @@ const FIRST: readonly Chapter[] = [
                 id: 'step-bus',
                 title: 'Ride with the band through the tunnel',
                 text: 'On foot the ghosts in the tunnel always throw you out. They can’t stand the band’s music.',
-                place: 'place-24',
+                place: 'place-16',
+                pin: 'goal-373',
                 over: [211],
             },
         ],
@@ -179,6 +184,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'Look around the dark town',
                 text: 'Every road out is blocked. Shop and rest, then follow the stranger beside the hotel.',
                 place: 'place-137',
+                pin: 'goal-484',
                 /* somebody else's part begins */
                 over: [128],
             },
@@ -221,6 +227,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'Fly to the voice that called',
                 text: 'Take the round machine in the laboratory. Once down, open the locked door with the machine from the school.',
                 place: 'place-185',
+                pin: 'goal-623',
                 needs: [172],
                 over: [14],
             },
@@ -229,6 +236,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'Look closely at the tents',
                 text: 'One by the edge of town isn’t a tent. Fire hurts it. Search the trash can it leaves: you want that jar later.',
                 place: 'place-24',
+                pin: 'goal-582',
                 over: [69],
             },
             {
@@ -236,6 +244,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'Set a trap in the big tent',
                 text: 'A phone call and a delivery bring you Zombie paper. Use it inside the circus tent.',
                 place: 'place-200',
+                pin: 'goal-457',
                 over: [124],
                 needs: [174],
             },
@@ -244,6 +253,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'Sleep while the trap does its work',
                 text: 'Take a room at the hotel in Threed and sleep the night through.',
                 place: 'place-137',
+                pin: 'goal-483',
                 over: [300],
             },
             {
@@ -290,6 +300,7 @@ const FIRST: readonly Chapter[] = [
                 title: 'Go through the other tunnel',
                 text: 'The sun is back over Threed and the ghosts are gone. Bring Wet towels: the desert gives you sunstroke.',
                 place: 'place-64',
+                pin: 'goal-757',
                 over: [370],
             },
         ],
@@ -306,6 +317,7 @@ const SECOND: readonly Chapter[] = [
                 title: 'Clear the gold mine',
                 text: 'Give the digger by the road some food, then come back later: he has dug a mine. Five of a kind hide in its maze, and each fight is the same.',
                 place: 'place-240',
+                pin: 'goal-831',
                 over: [282],
             },
             {
@@ -321,6 +333,7 @@ const SECOND: readonly Chapter[] = [
                 title: 'Free the band once more',
                 text: 'The band plays in Fourside now, at the Topolla Theater, and owes even more. See the show, then offer the owner your find.',
                 place: 'place-186',
+                pin: 'goal-839',
                 over: [146],
                 needs: [182],
             },
@@ -386,6 +399,7 @@ const SECOND: readonly Chapter[] = [
                 title: 'Take to the air again',
                 text: 'In the laboratory in the snow a new flying machine stands ready. It goes on south.',
                 place: 'place-185',
+                pin: 'goal-623',
                 over: [215],
             },
         ],
@@ -483,6 +497,7 @@ const SECOND: readonly Chapter[] = [
                 title: 'Dance before the Sphinx',
                 text: 'Step on the five plates in the order of the old writing you read: look at your copy of it.',
                 place: 'place-144',
+                pin: 'goal-1143',
                 over: [347, 342],
             },
             {
@@ -516,6 +531,7 @@ const SECOND: readonly Chapter[] = [
                 title: 'Light up the swamp',
                 text: 'Use the Hawk eye as soon as it is dark. If it went with the prince, call your sister and have it brought. The deep water hurts: go from shore to shore, and buy what you need from the doctor and the monkeys.',
                 place: 'place-51',
+                pin: 'goal-1231',
                 over: [288],
                 needs: [175],
             },
@@ -645,6 +661,7 @@ const SECOND: readonly Chapter[] = [
                 title: 'Go home the long way',
                 text: 'Nothing attacks you any more, and everybody has something new to say. It is over when you speak to your mother.',
                 place: 'place-131',
+                pin: 'goal-14',
                 over: [],
             },
         ],
@@ -653,12 +670,3 @@ const SECOND: readonly Chapter[] = [
 
 export const CHAPTERS: readonly Chapter[] = [...FIRST, ...SECOND];
 export const STEPS: readonly Step[] = CHAPTERS.flatMap(({ steps }) => steps);
-
-const GOAL = /^goal-(\d+)$/;
-/** Whom a step is done with, by their numbers, and in which place: their pins are drawn for Next alone. */
-export const GOALS: ReadonlyMap<number, string> = new Map(
-    STEPS.flatMap(({ pin, place }) => {
-        const person = GOAL.exec(pin ?? '')?.[1];
-        return person === undefined ? [] : [[Number(person), place] as const];
-    }),
-);

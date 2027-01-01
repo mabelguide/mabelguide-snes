@@ -1,6 +1,6 @@
 {
   "name": "mabelguide-snes",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-or-later",
@@ -20,7 +20,7 @@
     "postinstall": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@mabelguide/sdk": "^0.65.0"
+    "@mabelguide/sdk": "^0.66.0"
   },
   "devDependencies": {
     "@eslint/js": "^9",

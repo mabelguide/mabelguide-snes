@@ -15,34 +15,45 @@ import { FOE_NOTES_FILE, FOES_REFERENCE } from './foe-reference.js';
 import { foeName, MET_SET } from './foes.js';
 import { GAME_ID } from './game-id.js';
 import { GUIDE } from './guide.js';
+import { LOOKS_ON_MAP, TAB_ICONS } from './looks.js';
 import { HELD_CONDITIONS, HELD_COUNTERS, HELD_LAYOUTS, ITEMS } from './held.js';
 import { MANUAL, REFERENCE } from './manual.js';
 import { STORY_SET } from './marks.js';
+import { PHOTOGRAPHS_LIST } from './photographs.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { MENUS } from './places.js';
 import { PRESENTS_LIST } from './presents-list.js';
 import { PRESENT_MARKS, PRESENTS_OPENED } from './presents.js';
 import { REACH_CONDITIONS } from './reach.js';
 import { PEOPLE, WORN_PLACES } from './save.js';
-import { carriedCounter, FIGHTING, LEADER, LOW_SHARE, personCounter, STORED_SET, thingsSet } from './source.js';
+import { ROOM_THINGS } from './room-things.js';
+import {
+    carriedCounter,
+    FIGHTING,
+    LEADER,
+    LOW_SHARE,
+    personCounter,
+    STORED_SET,
+    thingsSet,
+} from './source.js';
 import { THING_NAMES } from './things.js';
+import { LOGO } from './title.js';
 
 const catalogue: Catalogue = {
     items: ITEMS,
     counters: HELD_COUNTERS,
     flagSets: [STORY_SET, STORED_SET, MET_SET, ...PEOPLE.map((_, i) => thingsSet(i + 1))],
-    counterRow: [
-        { kind: 'count', counter: 'money' },
-    ],
+    counterRow: [{ kind: 'count', counter: 'money' }],
     inventoryLayouts: HELD_LAYOUTS,
     ...GUIDE,
     reference: REFERENCE,
     manual: MANUAL,
     conditions: { ...GUIDE.conditions, ...REACH_CONDITIONS, ...HELD_CONDITIONS },
-    collectibles: [PRESENTS_LIST],
+    collectibles: [PRESENTS_LIST, PHOTOGRAPHS_LIST],
+    roomThings: ROOM_THINGS,
     actorNotes: { file: FOE_NOTES_FILE, reference: FOES_REFERENCE },
     chips: CHIPS,
-    pinRules: [...CAST_ON_MAP],
+    pinRules: [...CAST_ON_MAP, ...LOOKS_ON_MAP],
     pinCategories: CATEGORY_LIST,
 };
 
@@ -75,8 +86,15 @@ function statusStrip(
 
 /* one who walks with him: nobody else has a number */
 function personLine(name: string, who: number, { counters = {} }: GameState): string[] {
-    const of = (key: Parameters<typeof personCounter>[1]): number | undefined => counters[personCounter(who, key)];
-    const [level, hp, maxHp, pp, maxPp] = [of('level'), of('hp'), of('maxHp'), of('pp'), of('maxPp')];
+    const of = (key: Parameters<typeof personCounter>[1]): number | undefined =>
+        counters[personCounter(who, key)];
+    const [level, hp, maxHp, pp, maxPp] = [
+        of('level'),
+        of('hp'),
+        of('maxHp'),
+        of('pp'),
+        of('maxPp'),
+    ];
     if (level === undefined) return [];
     const worn = WORN_PLACES.flatMap(place => {
         const thing = of(place);
@@ -96,7 +114,9 @@ function personLine(name: string, who: number, { counters = {} }: GameState): st
 function foeLines({ flags, enemies = [] }: GameState): string[] {
     if (!flags[FIGHTING]) return [];
     return enemies.map(({ label, health }) => {
-        const boss = BOSSES.find(({ numbers }) => numbers.some(number => foeName(number) === label));
+        const boss = BOSSES.find(({ numbers }) =>
+            numbers.some(number => foeName(number) === label),
+        );
         const left = health ? `, ${health.left} of ${health.full} HP left` : '';
         return `In the fight: ${label}${left}.${boss ? ` ${boss.how}` : ''}`;
     });
@@ -126,7 +146,11 @@ export const pack: GamePack = {
     title: 'EarthBound',
     world: { unitsPerMeter: 16, northIsPositiveZ: true },
     /* a night sky over the hill, and the red of a cap */
-    theme: themeFromSeeds({ base: '#1a1c3a', accent: '#ff7a66', page: ['#b7c4d8', '#8b98b3'] }),
+    theme: {
+        ...themeFromSeeds({ base: '#1a1c3a', accent: '#ff7a66', page: ['#b7c4d8', '#8b98b3'] }),
+        tabIcons: TAB_ICONS,
+        logo: LOGO,
+    },
     catalogue,
     ui: { statusStrip },
     describeState: describe,

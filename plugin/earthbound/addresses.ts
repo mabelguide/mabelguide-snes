@@ -31,6 +31,8 @@ export const ROM = {
     things: 0xd55000,
     /** the middles of the eight places where the melody is heard, in tiles: across, then down */
     sanctuaries: 0xc4de78,
+    /** 62 bytes for each of the 32 photographs: the mark of the save it makes, then where, across and down in tiles */
+    photographs: 0xe12f8a,
     /** seven things for each shop */
     shops: 0xd576b2,
     /** 94 bytes for each enemy (FOE) */
@@ -51,6 +53,14 @@ export const ROM = {
     windowColours: 0xe01fc8,
     /** two pointers for the letters a window is written in: how wide each is, and their shapes */
     letters: 0xc3f054,
+    /** the title's picture, packed: its tiles, which goes where, its colours, and the sets its glow and its letters go through */
+    title: {
+        tiles: 0xe1b211,
+        screen: 0xe1af7d,
+        colours: 0xe1cde1,
+        glow: 0xe1aefd,
+        letters: 0xe1ae83,
+    },
     /** 15 bytes for each strength of each PSI */
     psi: 0xd58a50,
 } as const;

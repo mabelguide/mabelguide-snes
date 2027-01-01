@@ -15,11 +15,13 @@ import { earthboundExtractor } from './extractor.js';
 import { figureId } from './figures.js';
 import { TAKEN_BACK } from './guide.js';
 import { MANUAL } from './manual.js';
+import { LOOK_FIGURES } from './looks.js';
 import { ON_SCREEN, SCREEN } from './on-screen.js';
 import { BOX, meterWords } from './on-screen-picture.js';
 import { pack } from './pack.js';
 import { PSI, STRENGTHS } from './psi.js';
 import { moments, stateWith } from './story.fixtures.js';
+import { LOGO } from './title.js';
 
 /* The Manual: what is told from the start, what waits for the save, and its pictures. */
 
@@ -74,13 +76,14 @@ const atStep = (id: string): GameState =>
 const NAMES_A_BUTTON = /\b(?:A|B|L|R|D-pad)\b/;
 
 describe('the Manual', () => {
-    it('EB-60: has a page for the story, the controls, how to play, the moves, a fight, the people and the enemies', () => {
+    it('EB-60: has a page for the story, the controls, how to play, the moves, what stands in the way, a fight, the people and the enemies', () => {
         expect(MANUAL.sections.map(s => [s.title, s.kind])).toEqual([
             ['Story', 'story'],
             ['Controls', 'controls'],
             ['How to play', 'people'],
             ['Moves', 'moves'],
             ['Things', 'items'],
+            ['In the way', 'obstacles'],
             ['On screen', 'onScreen'],
             ['People', 'people'],
             ['Enemies', 'bestiary'],
@@ -261,8 +264,19 @@ describe('the Manual’s pictures', () => {
         const named = section('who-is-who').entries.flatMap(e => e.icon ?? []);
         expect(named).toHaveLength(CAST_FIGURES.length);
         const all = [...named, ...pack.catalogue.items.flatMap(i => i.icon ?? [])];
-        expect(outputs.map(o => o.id).sort()).toEqual([ON_SCREEN.picture, ...all].sort());
         expect(new Set(all).size).toBe(all.length);
+        /* beside them only the game's name, and what stands for a kind of mark or for a page of the app */
+        const looks = LOOK_FIGURES.map(figureId).filter(id => !all.includes(id));
+        expect(outputs.map(o => o.id).sort()).toEqual(
+            [LOGO, ON_SCREEN.picture, ...all, ...new Set(looks)].sort(),
+        );
+        const drawn = new Set(outputs.map(o => o.id));
+        const asked = [
+            ...Object.values(pack.theme?.tabIcons ?? {}),
+            ...(pack.catalogue.pinRules ?? []).flatMap(({ icon }) => icon ?? []),
+        ];
+        expect(asked.length).toBeGreaterThan(30);
+        expect(asked.filter(id => !drawn.has(id))).toEqual([]);
     });
 
     it('EB-62: somebody is drawn as they face us, turned round where the game turns them', () => {

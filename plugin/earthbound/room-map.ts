@@ -5,9 +5,11 @@ import type { Floor, Gazetteer } from './gazetteer.js';
 import { TILES_ACROSS, type Ground } from './ground.js';
 import { happened } from './marks.js';
 import { beenSince } from './been.js';
+import { FOE_AREAS } from './foe-areas.js';
 import { BEEN_THERE } from './names.js';
 import { toWorld } from './places.js';
 import { pinsOf } from './room-pins.js';
+import { roomThings } from './room-things.js';
 import type { Room } from './rooms.js';
 import { BLOCK_PX } from './sheet.js';
 
@@ -95,7 +97,8 @@ const NOTHING_TELLS: Condition = { all: [happened(1), { not: happened(1) }] };
 function listedWhen(floor: Floor, floors: readonly Floor[]): Pick<MapLayer, 'revealWhen'> {
     if (floors.every(other => other.area === floor.area)) return {};
     const mark = BEEN_THERE.get(floor.area);
-    return { revealWhen: mark === undefined ? NOTHING_TELLS : beenSince(mark) };
+    if (mark !== undefined) return { revealWhen: beenSince(mark) };
+    return { revealWhen: FOE_AREAS.get(floor.area)?.been ?? NOTHING_TELLS };
 }
 
 const layerOf = (gazetteer: Gazetteer, floor: Floor, floors: readonly Floor[]): MapLayer => ({
@@ -115,6 +118,7 @@ const layerOf = (gazetteer: Gazetteer, floor: Floor, floors: readonly Floor[]): 
     ],
     headingOffsetDeg: 0,
     headingSign: 1,
+    things: roomThings(gazetteer, floor),
     landmarks: [...pinsOf(gazetteer, floor), ...cornersOf(floor.room)],
     ...listedWhen(floor, floors),
 });

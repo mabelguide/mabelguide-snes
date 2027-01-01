@@ -34,6 +34,7 @@ const BEEN_THROUGH: ReadonlyMap<string, number> = new Map([
     ['Dungeon Man', 218],
     ['Lumine Hall Cave', 196],
     ['Fire Spring Cave', 197],
+    ['Fire Spring', 197],
     ['Magicant', 74],
     ['Sea of Eden', 74],
     ['Cave of the Past', 73],
@@ -72,6 +73,11 @@ export const FOE_AREAS: ReadonlyMap<string, FoeArea> = new Map(
         const mark = BEEN_THROUGH.get(name);
         return mark === undefined
             ? []
-            : [[name, { id: slugOf(name), name, places: placesOf(name), been: beenSince(mark) }] as const];
+            : [
+                  [
+                      name,
+                      { id: slugOf(name), name, places: placesOf(name), been: beenSince(mark) },
+                  ] as const,
+              ];
     }),
 );

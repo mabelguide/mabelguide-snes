@@ -2,7 +2,7 @@ import { Drawings } from './drawings.js';
 import { Behaviours } from './ground.js';
 import { need } from '../console/need.js';
 import { ALIKE, AREAS, LIES, PARTS, SEEDS } from './names.js';
-import { doorsOf, peopleOf, type Door, type Person } from './people.js';
+import { doorsOf, peopleOf, switchesOf, type Door, type Person } from './people.js';
 import { placeId } from './places.js';
 import { roomsOf, type Room } from './rooms.js';
 import { shopsOf } from './scripts.js';
@@ -76,6 +76,8 @@ export class Gazetteer {
     readonly floors: readonly Floor[];
     /** which shop a keeper has, by where their script begins */
     readonly shops: ReadonlyMap<number, number>;
+    /** what is stepped on to open a way */
+    readonly switches: ReadonlyArray<{ readonly x: number; readonly y: number }>;
     private readonly byRoom: ReadonlyMap<Room | null, Floor>;
     private readonly roomAt: (x: number, y: number) => Room | null;
 
@@ -95,6 +97,7 @@ export class Gazetteer {
             rom,
             people.map(p => p.script),
         );
+        this.switches = switchesOf(rom);
         this.floors = this.floorsOf(rooms.all, doorsOf(rom), people);
         this.byRoom = new Map(this.floors.map(floor => [floor.room, floor]));
     }

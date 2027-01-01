@@ -12,12 +12,13 @@ interface Lying {
     readonly y: number;
 }
 
+/** Which side of its floor a spot lies on. */
 const third = (at: number, from: number, across: number): 0 | 1 | 2 => {
     const part = (at - from * BLOCK_PX) / (across * BLOCK_PX);
     if (part < 1 / 3) return 0;
     return part < 2 / 3 ? 1 : 2;
 };
-function sideOf({ room }: Floor, { x, y }: Lying): string {
+export function sideOf({ room }: Floor, { x, y }: Pick<Lying, 'x' | 'y'>): string {
     const down = ['north', '', 'south'][third(y, room.top, room.down)] ?? '';
     const across = ['west', '', 'east'][third(x, room.left, room.across)] ?? '';
     if (down !== '' && across !== '') return `${down}-${across}`;
@@ -30,10 +31,16 @@ function apart(side: string, lying: readonly Lying[]): Array<[number, string]> {
     const [one, other] = lying;
     if (!one) return [];
     if (!other) return [[one.id, side]];
-    const spread = (of: (l: Lying) => number): number => Math.max(...lying.map(of)) - Math.min(...lying.map(of));
+    const spread = (of: (l: Lying) => number): number =>
+        Math.max(...lying.map(of)) - Math.min(...lying.map(of));
     const isAcross = spread(l => l.x) >= spread(l => l.y);
-    const sorted = [...lying].sort((a, b) => (isAcross ? a.x - b.x || a.y - b.y : a.y - b.y || a.x - b.x));
-    return sorted.map(({ id }, i) => [id, `${side}, ${COUNT[i] ?? i + 1} from the ${isAcross ? 'west' : 'north'}`]);
+    const sorted = [...lying].sort((a, b) =>
+        isAcross ? a.x - b.x || a.y - b.y : a.y - b.y || a.x - b.x,
+    );
+    return sorted.map(({ id }, i) => [
+        id,
+        `${side}, ${COUNT[i] ?? i + 1} from the ${isAcross ? 'west' : 'north'}`,
+    ]);
 }
 
 /* its name without the town's: none out in the open, and a cave that has only a number keeps the whole */
@@ -56,7 +63,8 @@ export function presentSpots(floors: readonly Floor[]): Map<number, string> {
         floors.flatMap(floor => {
             const bySide = new Map<string, Lying[]>();
             for (const p of floor.people)
-                if (p.present) bySide.set(sideOf(floor, p), [...(bySide.get(sideOf(floor, p)) ?? []), p]);
+                if (p.present)
+                    bySide.set(sideOf(floor, p), [...(bySide.get(sideOf(floor, p)) ?? []), p]);
             const room = roomOf(floor, whichOf(floor, floors));
             const isAlone = bySide.size === 1 && [...bySide.values()][0]?.length === 1;
             return [...bySide].flatMap(([side, lying]) =>

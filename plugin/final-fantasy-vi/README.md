@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|---|
 | [Final Fantasy VI](README.md) | `SNES-FINAL-FANTASY-3.8A60.v1` (unit) | 2D surfaces · per-room | pan/zoom, 2D rotate | player (heading), enemies (dots) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (9), chips, hints, wayfind UI |
 
-**4 stars: 79%**
+**3.5 stars: 79%**
 
 Map 19 of 29, Items 8 of 9, Missions 5 of 7, Manual 13 of 14, Chat 2 of 3
 

@@ -29,6 +29,7 @@
     "how-to-play",
     "moves",
     "things",
+    "in-the-way",
     "who-is-who",
     "enemies"
   ],
@@ -98,8 +99,8 @@
       "seen": "Saves players shared, on the gaming PC, 2026-12-31: a house's floors and a shop, as he went from one to the next",
       "proof": {
         "kind": "test",
-        "file": "plugin/earthbound/counted.test.ts",
-        "name": "EB-85: are what the cartridge has",
+        "file": "plugin/earthbound/cartridge.test.ts",
+        "name": "EB-01, EB-07, EB-10, EB-14: every place is built, each door leads on, and each step has its pin",
         "ranWithPlayersDisc": {
           "date": "2027-01-01",
           "pluginVersion": "0.10.0"
@@ -246,7 +247,8 @@
       }
     },
     "map.floorsBelow": {
-      "state": "na"
+      "state": "no",
+      "note": "Houses and towers have floors above each other: each is drawn apart"
     },
     "map.wholeMap": {
       "state": "partial",
@@ -336,12 +338,8 @@
       "seen": "Held by tests: a room is drawn alone, a pixel for a pixel, and its pictures were laid beside the game’s own, 2026-12-31",
       "proof": {
         "kind": "test",
-        "file": "plugin/earthbound/counted.test.ts",
-        "name": "EB-85: are what the cartridge has",
-        "ranWithPlayersDisc": {
-          "date": "2027-01-01",
-          "pluginVersion": "0.10.0"
-        }
+        "file": "plugin/earthbound/map.test.ts",
+        "name": "EB-02: a room is drawn alone, a pixel for a pixel"
       },
       "count": {
         "have": 385,
@@ -448,8 +446,8 @@
       "state": "yes",
       "seen": "Held by tests on the player’s own cartridge: every enemy has its picture but for who is never drawn",
       "count": {
-        "have": 22,
-        "of": 22,
+        "have": 24,
+        "of": 24,
         "from": "The story’s own enemies that stand on the Map"
       }
     },
@@ -488,8 +486,8 @@
       }
     },
     "map.bosses": {
-      "state": "partial",
-      "note": "The others come in a scene, or right after another, and have no mark before the fight",
+      "state": "yes",
+      "note": "The others come right after another, and have no mark before the fight",
       "seen": "Held by tests, run 2027-01-01: “who stands and fights, and the mark of it, are as their own scripts have it” and “has a mark that waits until he has met one, and ticks once it is beaten”",
       "proof": {
         "kind": "test",
@@ -501,14 +499,12 @@
         }
       },
       "count": {
-        "have": 22,
+        "have": 24,
         "of": 29,
         "from": "The enemies that the story has one fight, by the names on the cartridge",
         "missing": [
           "Giygas",
           "Diamond Dog",
-          "Boogey Tent",
-          "Everdred",
           "Frankystein Mark II",
           "Heavily Armed Pokey",
           "Starman Junior"
@@ -534,7 +530,8 @@
       }
     },
     "map.people": {
-      "state": "yes",
+      "state": "partial",
+      "note": "Two of them are kinds and no names: “Shop” and “Has something for you”. Mr. Saturn is a whole village",
       "seen": "Held by tests, run 2027-01-01: “somebody he has met is named where they are, and only while they are there” and “who has something for him is marked once he has been there, and ticked as it is given” and “whoever is named on the Map stands somewhere” and “every place is built, each door leads on, and each step has its pin”",
       "proof": {
         "kind": "test",
@@ -543,9 +540,17 @@
       },
       "count": {
         "have": 28,
-        "of": 32,
-        "from": "Who is who in Ref but for the one you lead, with the shops and whoever gives something",
-        "missing": ["Your father", "Buzz Buzz", "Giygas", "Mr. Saturn"]
+        "of": 35,
+        "from": "Whoever this app names anywhere but the one you lead and the bosses, and two kinds: shops, and who has something",
+        "missing": [
+          "Your father",
+          "Buzz Buzz",
+          "Giygas",
+          "Mr. Saturn",
+          "Lier X. Agerate",
+          "Jackie",
+          "Captain Strong"
+        ]
       }
     },
     "map.peoplePictures": {
@@ -583,7 +588,61 @@
     },
     "map.itemPictures": {
       "state": "no",
-      "note": "The places of the melodies have a sign of ours, and so have the presents"
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/cartridge.test.ts",
+        "name": "EB-91: each present is drawn on the Map as it stands there",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 0,
+        "of": 40,
+        "missing": [
+          "Photograph, Winters",
+          "Photograph, Winters (2)",
+          "Your Sanctuary, Rainy Circle",
+          "Photograph, Scaraba",
+          "Photograph, Scaraba (2)",
+          "Photograph, Scaraba (3)",
+          "Photograph, Twoson",
+          "Photograph, Twoson (2)",
+          "Photograph, Fourside, Department Store",
+          "Photograph, Fourside, Museum",
+          "Photograph, Summers, Restaurant",
+          "Photograph, Onett, House by the Sea",
+          "Your Sanctuary, Lumine Hall",
+          "Your Sanctuary, Fire Spring",
+          "Photograph, Brick Road’s Dungeon",
+          "Photograph, Threed",
+          "Photograph, Threed (2)",
+          "Photograph, Tenda Village",
+          "Your Sanctuary, Fourside",
+          "Photograph, Fourside",
+          "Photograph, Fourside (2)",
+          "Photograph, Peaceful Rest Valley",
+          "Photograph, Peaceful Rest Valley (2)",
+          "Photograph, Grapefruit Falls",
+          "Photograph, Saturn Valley",
+          "Photograph, Saturn Valley (2)",
+          "Photograph, Deep Darkness",
+          "Your Sanctuary, Lilliput Steps",
+          "Your Sanctuary, Milky Well",
+          "Photograph, Summers",
+          "Photograph, Summers (2)",
+          "Photograph, Summers (3)",
+          "Photograph, Dusty Dunes Desert",
+          "Photograph, Dusty Dunes Desert (2)",
+          "Photograph, Dusty Dunes Desert (3)",
+          "Photograph, Dalaam",
+          "Photograph, Dalaam, Palace",
+          "Your Sanctuary, Pink Cloud",
+          "Your Sanctuary, Onett",
+          "Photograph, Onett"
+        ]
+      }
     },
     "map.holds": {
       "state": "yes",
@@ -615,63 +674,166 @@
         }
       },
       "count": {
-        "have": 808,
-        "of": 810,
+        "have": 804,
+        "of": 806,
         "from": "The doors of the cartridge, those side by side taken as one",
         "missing": ["A way out, Scaraba", "A way out, Lumine Hall"]
       }
     },
     "map.tapExit": {
-      "state": "partial",
+      "state": "yes",
       "note": "The others lead to a room of the same place, or beside a door that opens it",
+      "seen": "The bakery opened from its door’s mark in the first town, in the app at a phone’s size, 2027-01-01",
       "count": {
-        "have": 425,
-        "of": 810,
+        "have": 744,
+        "of": 806,
         "missing": [
-          "To 2, Pyramid",
-          "To 3, Pyramid",
-          "To Pyramid, Pyramid",
-          "To 4, Pyramid",
-          "To north-east way out, Pyramid",
-          "To 2, Pyramid (2)",
-          "To 6, Pyramid",
-          "To 7, Pyramid",
-          "To 3, Pyramid (2)",
-          "To 8, Pyramid"
+          "To Tent, Winters",
+          "To Tent, Winters (2)",
+          "To Tent, Winters (3)",
+          "To Tent, Winters (4)",
+          "To Monotoli Building 10, Fourside, Monotoli Building",
+          "To Monotoli Building 13, Fourside, Monotoli Building",
+          "To Monotoli Building 13, Fourside, Monotoli Building (2)",
+          "To Monotoli Building 18, Fourside, Monotoli Building",
+          "To Monotoli Building 21, Fourside, Monotoli Building",
+          "To Hotel, a room, Twoson, Hotel",
+          "To Hotel, a room, Threed, Hotel",
+          "To Hotel, a room, Fourside, Hotel",
+          "To Hotel, Scaraba",
+          "To House, Scaraba",
+          "A way out, Scaraba",
+          "To Department Store, south-west room, Fourside, Department Store",
+          "To Topolla Theater, Fourside, Topolla Theater",
+          "To Chaos Theater, Twoson, Chaos Theater",
+          "To Onett, Onett, Arcade",
+          "To Onett, Onett, House",
+          "A way out, Lumine Hall",
+          "To Caves 4, Monkey Caves",
+          "To Monkey Caves, Monkey Caves",
+          "To Caves 8, Monkey Caves",
+          "To Caves 3, Monkey Caves",
+          "To Caves 10, Monkey Caves",
+          "To Caves 4, Monkey Caves (2)",
+          "To Caves 9, Monkey Caves",
+          "To Caves 2, Monkey Caves",
+          "To Caves 2, Monkey Caves (2)",
+          "To Caves 5, Monkey Caves",
+          "To Caves 12, Monkey Caves",
+          "To Caves 6, Monkey Caves",
+          "To Caves 6, Monkey Caves (2)",
+          "To Caves 13, Monkey Caves",
+          "To Base 6, Stonehenge Base",
+          "To House, Threed",
+          "To Monotoli Building, lobby, Fourside",
+          "To Topolla Theater, Fourside",
+          "To Museum, Moonside",
+          "To House, Magicant",
+          "To House, Magicant (2)",
+          "To House, Magicant (3)",
+          "To House, Saturn Valley",
+          "To House, Saturn Valley (2)",
+          "To House, Summers",
+          "To House, Summers (2)",
+          "To House, Summers (3)",
+          "To House, Summers (4)",
+          "To House, Summers (5)",
+          "To House, Dalaam",
+          "To House, Dalaam (2)",
+          "To House, Dalaam (3)",
+          "To Arcade, Onett",
+          "To Monotoli Building 12, Fourside, Monotoli Building",
+          "To Monotoli Building 12, Fourside, Monotoli Building (2)",
+          "To Hotel, a room, Onett, Hotel",
+          "To Hospital, a room, Hospital",
+          "To Hospital, a room, Hospital (2)",
+          "To Hospital, a room, Hospital (3)",
+          "To Hospital, a room, Hospital (4)",
+          "To Hospital, a room, Hospital (5)"
         ]
       }
     },
     "map.stairLinks": {
-      "state": "no",
+      "state": "yes",
+      "seen": "A town’s and a cave’s ways out in the app, each with where it leads, 2027-01-01",
       "proof": {
         "kind": "test",
-        "file": "plugin/earthbound/counted.test.ts",
-        "name": "EB-85: are what the cartridge has",
-        "ranWithPlayersDisc": {
-          "date": "2027-01-01",
-          "pluginVersion": "0.10.0"
-        }
+        "file": "plugin/earthbound/map.test.ts",
+        "name": "EB-10: a way out says where it leads, and opens it"
       },
       "count": {
-        "have": 0,
-        "of": 385,
+        "have": 322,
+        "of": 384,
         "missing": [
-          "To Ness’s House, Onett",
           "To Arcade, Onett",
-          "To passage, Giant Step Cave, way in",
-          "To passage, Giant Step Cave",
-          "To east side, Giant Step Cave",
-          "To south-west side, Giant Step Cave",
-          "To south side, Giant Step Cave",
-          "To The Minches’ House, upstairs, Onett, The Minches’ House",
-          "To Ness’s House, upstairs, Onett, Ness’s House",
-          "To Police Station, corridor, Onett, Police Station"
+          "To Onett, Onett, House",
+          "To Onett, Onett, Arcade",
+          "To Hospital, a room, Onett, Hospital, corridor",
+          "To Hotel, a room, Onett, Hotel, corridor",
+          "To Hospital, a room, Twoson, Hospital, corridor",
+          "To Hotel, a room, Twoson, Hotel, corridor",
+          "To Chaos Theater, Twoson, Chaos Theater, stage",
+          "To House, Threed",
+          "To Hotel, a room, Threed, Hotel, corridor",
+          "To Hospital, a room, Threed, Hospital, corridor",
+          "To Monotoli Building, lobby, Fourside",
+          "To Topolla Theater, Fourside",
+          "To Caves 4, Monkey Caves 2",
+          "To Monkey Caves, Monkey Caves 2",
+          "To Department Store, south-west room, Fourside, Department Store",
+          "To Caves 2, Monkey Caves 3",
+          "To Caves 2, Monkey Caves 4",
+          "To Hospital, a room, Fourside, Hospital, corridor",
+          "To Topolla Theater, Fourside, Topolla Theater, stage",
+          "To Hotel, a room, Fourside, Hotel, corridor",
+          "To Caves 8, Monkey Caves 5",
+          "To Caves 3, Monkey Caves 5",
+          "To Caves 10, Monkey Caves 6",
+          "To Caves 4, Monkey Caves 6",
+          "To Caves 5, Monkey Caves 7",
+          "To Caves 12, Monkey Caves 8",
+          "To Caves 6, Monkey Caves 9",
+          "To Caves 6, Monkey Caves 10",
+          "To House, Saturn Valley",
+          "To House, Saturn Valley (2)",
+          "To Caves 9, Monkey Caves 13",
+          "To Caves 13, Monkey Caves 18",
+          "To Monotoli Building 12, Fourside, Monotoli Building 10",
+          "To Monotoli Building 10, Fourside, Monotoli Building 12",
+          "To Monotoli Building 13, Fourside, Monotoli Building 12",
+          "To Monotoli Building 13, Fourside, Monotoli Building 12 (2)",
+          "To Monotoli Building 12, Fourside, Monotoli Building 13",
+          "To Tent, Winters",
+          "To Tent, Winters (2)",
+          "To Tent, Winters (3)",
+          "To Tent, Winters (4)",
+          "To Hotel, Scaraba",
+          "To House, Scaraba",
+          "A way out, Scaraba",
+          "To Base 6, Stonehenge Base 7",
+          "To Museum, Moonside",
+          "To House, Summers",
+          "To House, Summers (2)",
+          "To House, Summers (3)",
+          "To House, Summers (4)",
+          "To House, Summers (5)",
+          "To Hospital, a room, Summers, Hospital, corridor",
+          "To House, Dalaam",
+          "To House, Dalaam (2)",
+          "To House, Dalaam (3)",
+          "A way out, Lumine Hall",
+          "To House, Magicant",
+          "To House, Magicant (2)",
+          "To House, Magicant (3)",
+          "To Monotoli Building 18, Fourside, Monotoli Building 16",
+          "To Monotoli Building 21, Fourside, Monotoli Building 19"
         ]
       }
     },
     "map.lockedDoors": {
-      "state": "no",
-      "note": "They say that they open with the story, and not with what",
+      "state": "yes",
+      "note": "The others still say that they open with the story",
+      "seen": "A door in the Monkey Caves with what its monkey asks for, in the app at a phone’s size, 2027-01-01",
       "proof": {
         "kind": "test",
         "file": "plugin/earthbound/counted.test.ts",
@@ -682,26 +844,31 @@
         }
       },
       "count": {
-        "have": 0,
-        "of": 142,
-        "from": "The doors of the cartridge that open by a mark of the story",
+        "have": 62,
+        "of": 77,
+        "from": "The doors of the cartridge that open or shut by a mark of the story, those side by side as one",
         "missing": [
-          "Onett",
-          "Onett (2)",
-          "Onett (3)",
-          "Onett (4)",
-          "Onett (5)",
-          "Onett (6)",
-          "Onett (7)",
-          "Onett (8)",
-          "Onett (9)",
-          "Onett (10)"
+          "To Ness’s House, Onett",
+          "To Under Lier X. Agerate’s House, Onett, Lier X. Agerate’s House",
+          "To Onett, Onett, Ness’s House",
+          "To Chaos Theater, stage, Twoson, Chaos Theater",
+          "To Twoson, Twoson, Apple Kid’s House",
+          "To Twoson, Tunnel, Twoson to Threed",
+          "To Police Station, corridor, Onett, Police Station, back room",
+          "To Road to the Desert, Tunnel, Threed to the Desert",
+          "To House, Happy Happy Village",
+          "To Monotoli Building 4, Fourside, Monotoli Building 2",
+          "To Monotoli Building, lobby, Fourside, Monotoli Building 3",
+          "To Monotoli Building 14, Fourside, Monotoli Building 15",
+          "To Pyramid, north-east way out, Scaraba",
+          "To Monotoli Building 19, Fourside, Monotoli Building 20",
+          "To Monotoli Building 19, Fourside, Monotoli Building 21"
         ]
       }
     },
     "map.pointsOfInterest": {
-      "state": "partial",
-      "note": "A hotel’s and a hospital’s door says what it is; the desk inside has no mark",
+      "state": "yes",
+      "note": "A bus stop is the bus itself, where it is part of a step",
       "seen": "Held by a test, run 2027-01-01: “a telephone and a shop with its prices are where they stand”",
       "proof": {
         "kind": "test",
@@ -709,18 +876,18 @@
         "name": "EB-85: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 4,
+        "have": 6,
         "of": 7,
         "from": "Who or what in the towns sells, saves, pays out, heals or takes one along",
-        "missing": ["The desks of the hotels", "The desks of the hospitals", "Bus stops"]
+        "missing": ["Bus stops"]
       }
     },
     "map.pinGroups": {
       "state": "yes",
       "seen": "Held by tests: each kind of mark has its name and its switch",
       "count": {
-        "have": 250,
-        "of": 250
+        "have": 298,
+        "of": 298
       }
     },
     "map.clearsFound": {
@@ -741,8 +908,8 @@
       }
     },
     "map.nextMarked": {
-      "state": "partial",
-      "note": "The other steps open their place, with no mark in it",
+      "state": "yes",
+      "note": "The step that goes back in time has nobody to stand at",
       "seen": "Held by tests, run 2027-01-01: “where a step is done is drawn for Next alone, in the step’s own place” and “every place is built, each door leads on, and each step has its pin”",
       "proof": {
         "kind": "test",
@@ -750,28 +917,9 @@
         "name": "EB-85: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 52,
+        "have": 69,
         "of": 70,
-        "missing": [
-          "See what fell on the hill",
-          "Ask after the girl at the preschool",
-          "Go back to the cabin with the key",
-          "Help the band out of its debt",
-          "Ride with the band through the tunnel",
-          "Look around the dark town",
-          "Fly to the voice that called",
-          "Look closely at the tents",
-          "Set a trap in the big tent",
-          "Sleep while the trap does its work",
-          "Go through the other tunnel",
-          "Clear the gold mine",
-          "Free the band once more",
-          "Take to the air again",
-          "Dance before the Sphinx",
-          "Light up the swamp",
-          "Go where nobody comes back from",
-          "Go home the long way"
-        ]
+        "missing": ["Go where nobody comes back from"]
       }
     },
     "map.routes": {
@@ -844,8 +992,8 @@
       "seen": "Saves players shared, on the gaming PC, 2026-12-31: HP and PP, in a fight too, rolling as the game's meter did",
       "proof": {
         "kind": "test",
-        "file": "plugin/earthbound/counted.test.ts",
-        "name": "EB-85: are what the pack has, with what is missing by name"
+        "file": "plugin/earthbound/source.test.ts",
+        "name": "EB-30: is of whoever walks with him, HP and PP as the meters show them"
       },
       "count": {
         "have": 2,
@@ -901,7 +1049,7 @@
     },
     "items.whereToFind": {
       "state": "partial",
-      "note": "The others are left by an enemy, whose card says so, or mended",
+      "note": "What an enemy leaves is told once he has met it, which the app’s own count doesn’t see",
       "seen": "Held by tests, run 2027-01-01: “is told a town at a time, as he gets there” and “every present and keeper there is, where they stand and with what” and “whoever gives a thing does, when the marks let them, and makes the mark of it”",
       "proof": {
         "kind": "test",
@@ -909,36 +1057,25 @@
         "name": "EB-85: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 200,
+        "have": 213,
         "of": 253,
         "missing": [
           "Broken air gun",
-          "Broken antenna",
           "Hall of fame bat",
-          "Gutsy bat",
-          "Casey bat",
-          "Magic fry pan",
-          "Sword of kings",
           "Pop gun",
           "Magnum air gun",
           "Laser gun",
           "Spectrum beam",
           "Baddest beam",
           "Gaia beam",
-          "Star pendant",
-          "Goddess ribbon",
           "Talisman coin",
-          "Large pizza",
           "Jar of Fly Honey",
           "Counter-PSI unit",
           "Shield killer",
           "Heavy bazooka",
           "Hungry HP-sucker",
-          "Xterminator spray",
           "Slime generator",
-          "Mummy wrap",
           "Pair of dirty socks",
-          "Pharaoh’s curse",
           "Defense shower",
           "Letter from mom",
           "Shyness book",
@@ -950,7 +1087,6 @@
           "ATM card",
           "Letter from kids",
           "Pencil eraser",
-          "Meteotite",
           "Video relaxant",
           "Suporma",
           "Insignificant item",
@@ -963,8 +1099,7 @@
           "Lucky sandwich (5)",
           "Lucky sandwich (6)",
           "Plain roll",
-          "Plain yogurt",
-          "Meteornium"
+          "Plain yogurt"
         ]
       }
     },
@@ -978,14 +1113,27 @@
       },
       "count": {
         "have": 194,
-        "of": 200,
+        "of": 213,
         "missing": [
+          "Broken antenna",
           "Magicant bat",
           "Legendary bat",
+          "Gutsy bat",
+          "Casey bat",
+          "Magic fry pan",
+          "Sword of kings",
+          "Star pendant",
           "Goddess band",
+          "Goddess ribbon",
+          "Large pizza",
+          "Xterminator spray",
+          "Mummy wrap",
           "Handbag strap",
+          "Pharaoh’s curse",
+          "Meteotite",
           "Earth pendant",
-          "Magic pudding"
+          "Magic pudding",
+          "Meteornium"
         ]
       }
     },
@@ -998,8 +1146,8 @@
         "name": "EB-73, EB-74: the opened are counted from the save"
       },
       "count": {
-        "have": 1,
-        "of": 1
+        "have": 2,
+        "of": 2
       }
     },
     "missions.main": {
@@ -1030,7 +1178,21 @@
       }
     },
     "missions.stepPictures": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Each step’s picture looked at on one sheet made from the player’s own cartridge, 2027-01-01",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/cartridge.test.ts",
+        "name": "EB-88: each step has the picture of its spot, cut from the sheet",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 70,
+        "of": 70
+      }
     },
     "missions.side": {
       "state": "partial",
@@ -1063,14 +1225,25 @@
       }
     },
     "missions.progress": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Three melodies heard and one with its two parts left, in the app at a phone’s size, 2027-01-01",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/guide.test.ts",
+        "name": "EB-94: a melody has two parts, and what guards it is done once it is heard"
+      },
+      "count": {
+        "have": 8,
+        "of": 8,
+        "from": "Each melody has what guards it beaten, and is then heard"
+      }
     },
     "missions.rewards": {
       "state": "no"
     },
     "missions.collectibles": {
-      "state": "partial",
-      "note": "The spots where the photographer comes down aren’t listed",
+      "state": "yes",
+      "note": "The melodies are Missions’ side goals",
       "seen": "Held by tests, run 2027-01-01: “each ticks by its own mark, and says its town once he has been there” and “every present and keeper there is, where they stand and with what”",
       "proof": {
         "kind": "test",
@@ -1079,9 +1252,8 @@
       },
       "count": {
         "have": 2,
-        "of": 3,
-        "from": "What the save ticks of things to find",
-        "missing": ["Photographs"]
+        "of": 2,
+        "from": "What the save ticks of things to find"
       }
     },
     "missions.collectiblesOnMap": {
@@ -1097,13 +1269,13 @@
         }
       },
       "count": {
-        "have": 177,
-        "of": 177
+        "have": 209,
+        "of": 209
       }
     },
     "missions.showOnMap": {
-      "state": "partial",
-      "note": "The other steps open their place, with no mark in it",
+      "state": "yes",
+      "note": "The step that goes back in time has nobody to stand at",
       "seen": "Held by a test, run 2027-01-01: “every place is built, each door leads on, and each step has its pin”",
       "proof": {
         "kind": "test",
@@ -1111,28 +1283,9 @@
         "name": "EB-85: are what the pack has, with what is missing by name"
       },
       "count": {
-        "have": 60,
+        "have": 77,
         "of": 78,
-        "missing": [
-          "See what fell on the hill",
-          "Ask after the girl at the preschool",
-          "Go back to the cabin with the key",
-          "Help the band out of its debt",
-          "Ride with the band through the tunnel",
-          "Look around the dark town",
-          "Fly to the voice that called",
-          "Look closely at the tents",
-          "Set a trap in the big tent",
-          "Sleep while the trap does its work",
-          "Go through the other tunnel",
-          "Clear the gold mine",
-          "Free the band once more",
-          "Take to the air again",
-          "Dance before the Sphinx",
-          "Light up the swamp",
-          "Go where nobody comes back from",
-          "Go home the long way"
-        ]
+        "missing": ["Go where nobody comes back from"]
       }
     },
     "missions.hiddenUntilReached": {
@@ -1155,14 +1308,34 @@
       "state": "na"
     },
     "look.logo": {
-      "state": "no"
+      "state": "yes",
+      "seen": "The name in the bar at the top, in the app at an iPad’s size, 2027-01-01",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/on-the-map.test.ts",
+        "name": "EB-96: the game’s name is drawn from its title screen, without who made it",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      }
     },
     "look.tabIcons": {
-      "state": "no"
+      "state": "yes",
+      "seen": "The pages’ own pictures in the app at a phone’s and an iPad’s size, 2027-01-01",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/manual.test.ts",
+        "name": "EB-62, EB-78: every picture the page of people and the Inventory name is built, once"
+      },
+      "count": {
+        "have": 5,
+        "of": 5
+      }
     },
     "look.colours": {
       "state": "yes",
-      "seen": "Looked at in the app at a phone’s and an iPad’s size with made-up states, 2027-01-01"
+      "seen": "Looked at in the app on the state of the shared save with four people in the last cave, at a phone’s and an iPad’s size, 2027-01-01"
     },
     "ref.controls": {
       "state": "yes",
@@ -1196,8 +1369,8 @@
       "seen": "Held by tests, run 2027-01-01: “a fight is the size of the screen, its enemy in the middle, and a box with the numbers” and “the box of HP and PP is laid out as the Manual draws it”",
       "proof": {
         "kind": "test",
-        "file": "plugin/earthbound/counted.test.ts",
-        "name": "EB-85: are what the pack has, with what is missing by name"
+        "file": "plugin/earthbound/manual.test.ts",
+        "name": "EB-64: a fight is the size of the screen, its enemy in the middle, and a box with the numbers"
       },
       "count": {
         "have": 6,
@@ -1310,7 +1483,71 @@
       }
     },
     "ref.enemyPlaces": {
-      "state": "no"
+      "state": "partial",
+      "note": "Said of those that live in one place. Of the others it would name places you haven’t been to",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/foe-notes.test.ts",
+        "name": "EB-86: says where it lives when that is one place, and nothing when there are more"
+      },
+      "count": {
+        "have": 116,
+        "of": 168,
+        "missing": [
+          "Insane Cultist",
+          "Black Antoid",
+          "Ramblin’ Evil Mushroom",
+          "Struttin’ Evil Mushroom",
+          "Mobile Sprout",
+          "Tough Mobile Sprout",
+          "Enraged Fire Plug",
+          "Mystical Record",
+          "Annoying Old Party Man",
+          "Unassuming Local Guy",
+          "New Age Retro Hippie",
+          "Cranky Lady",
+          "Giygas",
+          "Scalding Coffee Cup",
+          "Arachnid!",
+          "Cop",
+          "Coil Snake",
+          "Elder Batty",
+          "Violent Roach",
+          "Crazed Sign",
+          "Ghost of Starman",
+          "Uncontrollable Sphere",
+          "Urban Zombie",
+          "Zombie Possessor",
+          "Zombie Dog",
+          "Crooked Cop",
+          "Diamond Dog",
+          "Mad Duck",
+          "Dali’s Clock",
+          "Fobby",
+          "Lesser Mook",
+          "Mook Senior",
+          "Attack Slug",
+          "Rowdy Mouse",
+          "Runaway Dog",
+          "Frankystein Mark II",
+          "Cute Li’l UFO",
+          "Beautiful UFO",
+          "Mad Taxi",
+          "Worthless Protoplasm",
+          "Heavily Armed Pokey",
+          "Mole Playing Rough",
+          "Ranboob",
+          "High-class UFO",
+          "Robo-pump",
+          "Strong Crocodile",
+          "No Good Fly",
+          "Spiteful Crow",
+          "Struttin’ Evil Mushroom, a weaker kind",
+          "Starman Junior",
+          "Farm Zombie",
+          "Magic Butterfly"
+        ]
+      }
     },
     "ref.enemyFilters": {
       "state": "yes",
@@ -1349,7 +1586,7 @@
     },
     "ref.peoplePictures": {
       "state": "partial",
-      "note": "The other pages are of how to play and of moves, and two people are never drawn",
+      "note": "The others are pages of how to play, and three people without a picture",
       "count": {
         "have": 28,
         "of": 36,
@@ -1366,8 +1603,22 @@
       }
     },
     "ref.waysOn": {
-      "state": "no",
-      "note": "What bars the way is told in the steps alone"
+      "state": "yes",
+      "seen": "The page in the app at a phone’s and an iPad’s size, 2027-01-01",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/on-the-map.test.ts",
+        "name": "EB-97: what a thing is used on to clear the way is told of, with that thing",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 11,
+        "of": 11,
+        "from": "Who or what the cartridge’s scripts let him by only for a thing, a ride or a book, sorted into kinds by us"
+      }
     },
     "ref.fillsInAsYouPlay": {
       "state": "partial",
@@ -1402,8 +1653,8 @@
       "seen": "Held by tests, run 2027-01-01: “who is with him, how they are, what they wear and carry, and the money” and “in a fight, who is before him, the HP left, and how one of the story’s is won”",
       "proof": {
         "kind": "test",
-        "file": "plugin/earthbound/counted.test.ts",
-        "name": "EB-85: are what the pack has, with what is missing by name"
+        "file": "plugin/earthbound/chat.test.ts",
+        "name": "EB-80: who is with him, how they are, what they wear and carry, and the money"
       },
       "count": {
         "have": 4,
@@ -1411,7 +1662,37 @@
       }
     },
     "chat.roomThings": {
-      "state": "no"
+      "state": "yes",
+      "note": "What he can use where he stands and in the squares beside it",
+      "seen": "What chat is sent in the first town beside a shut present, 2027-01-01",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/earthbound/counted.test.ts",
+        "name": "EB-85: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-01",
+          "pluginVersion": "0.10.0"
+        }
+      },
+      "count": {
+        "have": 731,
+        "of": 743,
+        "from": "The squares of the sheet beside a present, a telephone, a cash machine, a switch or a spot that does something",
+        "missing": [
+          "Onett, 1",
+          "Onett, 2",
+          "Onett, 3",
+          "Onett, 4",
+          "Onett, 5",
+          "Onett, 6",
+          "Onett, 9",
+          "Onett, Library, west room, 1",
+          "Onett, Library, east room, 1",
+          "Pyramid 9, 1",
+          "Threed, Hospital, a room, 1",
+          "Summers, Museum, room upstairs, 1"
+        ]
+      }
     },
     "chat.suggestions": {
       "state": "yes",
@@ -1434,7 +1715,6 @@
   "notInGameReasons": {
     "map.tilt3d": "The game is flat, or each place is one painting",
     "map.heightShading": "The ground of the game has no height",
-    "map.floorsBelow": "No place's floors lie over each other",
     "map.areaNames": "Every drawing is of one named area",
     "map.roomsLeft": "The game keeps no record of rooms walked, or has none to miss",
     "map.rivals": "The game has no races and no rivals",
