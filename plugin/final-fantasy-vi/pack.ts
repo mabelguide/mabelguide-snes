@@ -8,6 +8,7 @@ import {
     type StatusStripView,
 } from '@mabelguide/sdk';
 import { CHIPS } from './chips.js';
+import { FIGHT_CONDITIONS } from './stuck.js';
 import { FLAG_SETS } from './flags.js';
 import { FOES_FILE, FOES_REFERENCE } from './foes.js';
 import { GAME_ID } from './game-id.js';
@@ -53,7 +54,7 @@ const catalogue: Catalogue = {
         },
     ],
     ...GUIDE,
-    conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS, ...ITEM_CONDITIONS },
+    conditions: { ...GUIDE.conditions, ...HELD_CONDITIONS, ...ITEM_CONDITIONS, ...FIGHT_CONDITIONS },
     itemGuide: [...ITEM_GUIDE],
     levelProgress: LEVEL_COUNTERS,
     collectibles: [...LISTS],

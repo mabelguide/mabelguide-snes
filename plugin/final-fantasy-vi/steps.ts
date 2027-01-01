@@ -17,6 +17,8 @@ export interface Fight {
     readonly tip: string;
     /** Their numbers in the cartridge, for the list of enemies. */
     readonly foes?: readonly number[];
+    /** Each name he may ask of, and who has it: where not all of them go by the one name. */
+    readonly called?: ReadonlyArray<readonly [name: string, foes: readonly number[]]>;
     /** Which of them it is drawn as, where that isn't the last. */
     readonly drawnAs?: number;
     /** The mark the game sets as this one is won, where the step goes on after it. */
@@ -180,6 +182,7 @@ const BEFORE: readonly Chapter[] = [
                         spot: [23, 32],
                         tip: 'Beat his two bears first. When he is left alone with one of you, only a Blitz ends it: choose Blitz, then press left, right, left and A.',
                         foes: [259, 333],
+                        called: [['Vargas', [259]]],
                         drawnAs: 259,
                     },
                 ],
@@ -365,6 +368,7 @@ const BEFORE: readonly Chapter[] = [
                         spot: [13, 10],
                         tip: 'On the way down small fish come first, then this one. It is weak to lightning.',
                         foes: [340, 341],
+                        called: [['Rizopas', [341]]],
                     },
                 ],
             },
@@ -474,8 +478,9 @@ const BEFORE: readonly Chapter[] = [
                 title: 'Learn the words, then go on stage',
                 place: 'map-238-96-1',
                 spot: [97, 7],
-                over: [0x056],
-                text: 'Read the pages in the dressing room more than once: on stage you choose the next line yourself. Too many wrong ones and you start the evening over.',
+                /* set as the scene on stage ends: a failed try never gets there */
+                over: [0x111],
+                text: 'Read the pages in the dressing room more than once: on stage you choose the next line yourself. After the song, take the flowers up to the balcony. Too many wrong ones and you start the evening over.',
             },
             {
                 id: 'step-rafters',
@@ -523,6 +528,10 @@ const BEFORE: readonly Chapter[] = [
                         spot: [3, 8],
                         tip: 'They change places. Ifrit is weak to ice and drinks fire, Shiva the other way round. Plain blows are safe on both.',
                         foes: [264, 265],
+                        called: [
+                            ['Ifrit', [265]],
+                            ['Shiva', [264]],
+                        ],
                     },
                 ],
             },
@@ -697,6 +706,10 @@ const BEFORE: readonly Chapter[] = [
                         spot: [22, 6],
                         tip: 'Ultros is weak to fire, which Chupon takes in. Chupon ends the fight by himself, and the next one begins at once.',
                         foes: [303, 360],
+                        called: [
+                            ['Ultros', [360]],
+                            ['Chupon', [303]],
+                        ],
                     },
                     {
                         /* straight after the one before, at the same spot: one mark is enough */
@@ -932,6 +945,12 @@ const AFTER: readonly Chapter[] = [
                         place: 'map-337-0-0',
                         spot: [8, 6],
                         tip: 'Three parts come before him, and each is weak to something else. He himself is weak to nothing, and can bring everybody down to 1 HP: heal all at once after it.',
+                        called: [
+                            ['the first part', [343, 344, 345]],
+                            ['the second part', [346, 347, 348, 349]],
+                            ['the third part', [350, 351]],
+                            ['Kefka', [298]],
+                        ],
                     },
                 ],
             },

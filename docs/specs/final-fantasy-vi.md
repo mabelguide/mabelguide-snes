@@ -112,8 +112,9 @@ proved in runs on the game (`plugin/final-fantasy-vi/README.md`).
   takes are the cartridge's own.
 - **FFVI-77** How much experience whoever leads needs for the next level is shown, and that the last level is the last.
 - **FFVI-78** Chat offers a question only while it is one to ask: how to beat whoever of the story he fights, by name; one of its own
-  on each of eight steps where players get stuck or can't come back; and what goes by the shop he is in, his GP, his espers and
-  the bets he can make. None names anybody who can join.
+  at each of ten moments where players get stuck or can't come back, which in the opera, at dinner and on the way back to the ship
+  go by the scene itself; and what goes by the shop he is in, his GP, his espers and the bets he can make. In a fight only the
+  fight is asked about. None names anybody who can join, or who isn't there yet.
 - **FFVI-71** An enemy's card says how to beat it: the story's fights in our own words by hand, the rest from what the cartridge
   says it is weak to, healed by or held back by. It says nothing where the cartridge has nothing.
 - **FFVI-72** Whoever is fought has the cartridge's own name and its card, by the same numbers.

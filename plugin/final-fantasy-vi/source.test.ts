@@ -550,7 +550,7 @@ describe('what he has', () => {
 
     it('FFVI-60: what the core waits for as it loads the plugin stays small', () => {
         /* it loads in a tenth of the time the core gives it: 250 ms of 3 s, 2027-01-01 */
-        const MOST_LETTERS = 490 * 1024;
+        const MOST_LETTERS = 500 * 1024;
         expect(JSON.stringify(pack.catalogue).length).toBeLessThan(MOST_LETTERS);
     });
 

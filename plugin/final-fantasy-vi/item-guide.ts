@@ -89,8 +89,18 @@ const BEEN: Readonly<Record<string, Condition>> = {
 };
 
 const townName = (town: string): string => `in-${actorLabelToSlug(town).replaceAll('_', '-')}`;
+const opensName = (shop: number): string => `opens-${shop}`;
 const sellsName = (shop: number): string => `sells-${shop}`;
 const beenName = (been: string): string => `been-${been}`;
+/** He stands where somebody sells things now: some shops stand empty for part of the story. */
+export const IN_A_SHOP: Condition = {
+    any: [...new Set(STOCKS.map(([, place]) => place))].map(at => ({
+        all: [
+            { at },
+            { any: STOCKS.filter(([, place]) => place === at).map(([shop]) => ({ ref: opensName(shop) })) },
+        ],
+    })),
+};
 const closedName = ([, bit]: Chest): string => `closed-${bit}`;
 export const BETS_OPEN = 'bets-open';
 
@@ -104,11 +114,15 @@ function beenTo(town: string): Condition {
 
 export const ITEM_CONDITIONS: Record<string, Condition> = {
     ...Object.fromEntries(Object.keys(TOWNS).map(town => [townName(town), beenTo(town)])),
-    /* the keeper is there, sells this now, and he has been to the town */
+    /* the keeper is there, and sells this now */
     ...Object.fromEntries(
-        STOCKS.map(([shop, , town, , marks]): [string, Condition] => [
+        STOCKS.map(([shop, , , , marks]): [string, Condition] => [opensName(shop), allMarked(marks)]),
+    ),
+    /* and he has been to the town */
+    ...Object.fromEntries(
+        STOCKS.map(([shop, , town]): [string, Condition] => [
             sellsName(shop),
-            { all: [{ ref: townName(town) }, allMarked(marks)] },
+            { all: [{ ref: townName(town) }, { ref: opensName(shop) }] },
         ]),
     ),
     ...Object.fromEntries(Object.entries(BEEN).map(([id, when]) => [beenName(id), when])),

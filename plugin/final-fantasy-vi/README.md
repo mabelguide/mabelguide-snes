@@ -66,7 +66,7 @@ A tap on a thing says what it is good for, in our words, with its power or defen
 it; the towns that sell it now, of those the story lets him go to; a chest left closed on the way; and, once bets can be made, what
 to bet for it. "Show on map" opens the shop or the chest. Every shop's goods are followed as the story changes them.
 
-Chat offers questions that fit the moment: how to beat whom he fights, by name; one of its own for eight steps where players get stuck
+Chat offers questions that fit the moment: how to beat whom he fights, by name; one of its own at ten moments where players get stuck
 or can't come back; what a shop he stands in has for him; and espers, bets, levels and GP. It has no written hints yet.
 
 The level bar says how much experience whoever leads needs for the next level.
@@ -87,6 +87,7 @@ story's fights by the step they are in; and the enemies already fought.
   fights among them: Ref forgets them again.
 - **Not shown:** a mark for six steps with no one spot (the three roads, the last tower with three parties), three of the story's fights, and two
   errands that are met by chance.
+- **Not shown:** some enemies that only come in midway through a fight have no mark on the Map and no card in Ref.
 - **Not shown:** among the people to talk to, eight who stand where a step, a fight or an errand has its own mark.
 - **Not shown:** of what no shop sells, chests in places one can't go back to, and what somebody hands over. Who can steal it is on the enemy's card.
 - **Not shown:** a picture for each thing: the game has one for each kind, a sword or a ring, so Items has their names.
