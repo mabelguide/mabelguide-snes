@@ -4,13 +4,13 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (10), chips, hints, wayfind UI |
+| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (main+side+collectibles) | ref (10), chips, hints, wayfind UI |
 
-**4 stars: 89%**
+**4.5 stars: 93%**
 
-Map 19 of 24, Items 8 of 8, Missions 4 of 7, Manual 14 of 14, Chat 3 of 3
+Map 21 of 24, Items 8 of 8, Missions 6 of 7, Manual 12 of 14, Chat 3 of 3
 
-Not in this game: 3D tilt (The game is drawn from the side, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Switch floors (No area has a second drawing: each is one, from top to bottom); Floor names as in the game (No area has a second drawing to name); Other floors shown faintly (No area has a second drawing to lie under another); People (There is nobody to meet and talk to); Rivals and other players (There are no races and no other players); Tap a stair to change floor (No area has a second drawing to change to); Level and experience (There are no levels); Timeline or best results (The game has no timetable, and no table of best results)
+Not in this game: 3D tilt (The game is flat, or each place is one painting); Height shading (The ground of the game has no height); Switch floors (No place has a second floor); Floor names as in the game (No place has a second floor); Other floors shown faintly (No place has a second floor); People (There is nobody to meet); Rivals and other players (The game has no races and no rivals); Tap a stair to change floor (No place has a second floor); Level and experience (The game has no levels to gain); Timeline or best results (The game has no timetable)
 
 <!-- mabel:game-support:end -->
 
@@ -32,6 +32,10 @@ this same file) and `InsaneFirebat/sm_disassembly` (0BSD). They were read for fa
 - **Seven areas**, each one map: the game's own rooms from its own tiles, a pixel to a pixel, or as an outline.
 - **Render leaves a room out until you have been in it,** and shows all of it once you have. Outline draws the rooms you
   haven't been in too, in grey. Either way their pins wait until you go in.
+- **Areas not explored** (a switch in the Map's options, off at first) marks the rooms of an area that you haven't been in,
+  once you have been in the area. No page lists or counts them: the game gives its rooms no names.
+- **Hidden rooms**, those the game's own map stations don't show, aren't drawn in either way or marked before you have found them,
+  unless you choose to see everything.
 - **Items**: all 100, each where it lies with the game's own picture, ticked from the save. One in an orb is marked as
   an orb, and its card says what is in it. One inside a block that looks like the others isn't marked, named or
   counted until you have it, or you choose to see everything. A tick is only ever in a room that is drawn.
@@ -95,6 +99,8 @@ frozen, from your own cartridge, with a tip in our words. It can be kept to one 
   names and health bars, with one enemy's card. A reviewer, in the app: Controls at a phone's and an iPad's size, Moves and
   four pictures of Chat at a phone's, and the maps of Brinstar, Norfair, Maridia and the Wrecked Ship. The rest of the marks
   rest on tests.
+- Looked at by the project's lead, who didn't build them, in the app on files players shared (2027-01-02), at an iPad's and a phone's
+  size: Controls with its D-pad opened, and the Map with Areas not explored on. At an iPad's size: Brinstar and Norfair at 8x.
 - The pages as they are now, in the app at a phone's and an iPad's size (2026-12-31), fed three files players shared, from the
   middle to the end: Missions, the lists and the way from a list's row to the Map, an item's place, who is who.
 - A new game from power-on (2026-12-31), its buttons found and pressed by a program in Snes9x with no window, off the gaming

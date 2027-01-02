@@ -13,6 +13,8 @@ what there is to find in them. The same day: Items with the game's own pictures,
 - **SMETROID-04** The arrow is where she is on the area's map, and points the way she faces.
 - **SMETROID-05** A room, and every pin in it, is shown once she has been in it, and stays shown when she is in
   another area. It isn't shown early, not even when a map station has given its place.
+- **SMETROID-60** A room that its area's map station doesn't show, as the cartridge has it, is hidden: neither its picture
+  nor its outline is drawn before she has been in it, at any level but Everything.
 - **SMETROID-06** A part of a room nobody can get into isn't drawn.
 - **SMETROID-07** Only the cartridge these maps were made for is taken. Any other file builds nothing, and says why.
 - **SMETROID-40** A boss's mark opens its page: its picture, its health and how it is beaten, once she has been in its room.
@@ -22,6 +24,10 @@ what there is to find in them. The same day: Items with the game's own pictures,
 
 ## What is marked
 
+- **SMETROID-59** The Map's switch "Areas not explored" marks the rooms of an area that she hasn't been in, once she has
+  been in that area. A hidden room (SMETROID-60) is marked only once she has found it. The station she
+  starts on isn't in it, nor is a room whose every square of the map is another's too: the game keeps no mark of her having
+  been there. No page lists the rooms, for the game names none. _(the lead, 2027-01-02)_
 - **SMETROID-08** Every item in the ground is marked where it lies, and ticks from its own bit in the save.
 - **SMETROID-14** An orb is marked as an orb, and doesn't say what is in it: that is on its card, behind a tap.
 - **SMETROID-15** An item inside a block that looks like the others is not drawn, named or counted before she has it,
@@ -126,3 +132,4 @@ what there is to find in them. The same day: Items with the game's own pictures,
   end. Each names what Mabel knows the answer by, so the answer goes with the question.
 - **SMETROID-58** Each step has a hint of its own in three parts: a nudge that names no place, then the place or the one
   trick, then what Next says. Chat is given the hint of the step that is next and no other. None names a boss.
+- **SMETROID-61** Each count in `support.json` is what the pack or the cartridge has, and what is missing is named.

@@ -10,6 +10,7 @@ import { MANUAL, REFERENCE } from './manual.js';
 import { ITEM_PERCENT, MISSION_SECTIONS, MISSIONS } from './missions.js';
 import { CATEGORY_LIST } from './pin-categories.js';
 import { LOGO } from './picture-ids.js';
+import { ROOMS_LIST } from './room-list.js';
 import { WALKTHROUGH } from './walkthrough.js';
 
 /* each shot of a kind she has, and how many she can carry */
@@ -61,7 +62,7 @@ const catalogue: Catalogue = {
     ],
     missions: MISSIONS,
     missionSections: MISSION_SECTIONS,
-    collectibles: [...FOUND_LISTS],
+    collectibles: [...FOUND_LISTS, ROOMS_LIST],
     reference: REFERENCE,
     actorNotes: { file: ENEMIES_FILE, reference: ENEMIES_REFERENCE },
     manual: MANUAL,

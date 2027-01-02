@@ -109,7 +109,8 @@ describe.runIf(ROM)('the real cartridge', () => {
             for (const { label, bits } of KINDS) expect([label, bitsOf(label)]).toEqual([label, bits]);
             expect(KINDS.flatMap(k => k.bits)).toHaveLength(ITEMS - ITEMS_LIST.length);
             /* a row for each, opening the very pin; the hidden ones wait */
-            const rows = Object.values(rowsIn(extractor.buildAsset(LISTS_ASSET, [file])));
+            const { rooms: _rooms = [], ...found } = rowsIn(extractor.buildAsset(LISTS_ASSET, [file]));
+            const rows = Object.values(found);
             expect(rows.map(r => r.length)).toEqual(KINDS.map(k => k.bits.length));
             for (const { pinId, locationId, id, when } of rows.flat()) {
                 const it = need(pinned.find(p => p.pin.id === pinId), id);

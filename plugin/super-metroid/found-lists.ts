@@ -1,7 +1,7 @@
-import type { AssetOutput, CollectibleEntry, Condition, MapLandmark } from '@mabelguide/sdk';
+import type { CollectibleEntry, Condition, MapLandmark } from '@mabelguide/sdk';
 import { itemTaken } from './flags.js';
 import { holdsLine } from './pins.js';
-import { KINDS, LISTS_ASSET, type Kind } from './kinds.js';
+import { KINDS, type Kind } from './kinds.js';
 
 /*
  * The rows of the five lists, from the pins of the areas: each opens its own on the Map. An item in
@@ -52,8 +52,5 @@ function rowsOf({ label, icon }: Kind, areas: readonly PinnedArea[]): Collectibl
     });
 }
 
-export const foundLists = (areas: readonly PinnedArea[]): AssetOutput => ({
-    kind: 'notes',
-    id: LISTS_ASSET,
-    json: JSON.stringify(Object.fromEntries(KINDS.map(kind => [kind.id, rowsOf(kind, areas)]))),
-});
+export const foundLists = (areas: readonly PinnedArea[]): Record<string, CollectibleEntry[]> =>
+    Object.fromEntries(KINDS.map(kind => [kind.id, rowsOf(kind, areas)]));

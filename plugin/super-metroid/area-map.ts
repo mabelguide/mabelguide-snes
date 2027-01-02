@@ -3,10 +3,12 @@ import { ROM } from './addresses.js';
 import { BLOCK_PX, SCREEN_BLOCKS, SCREEN_PX, usedScreens } from './blocks.js';
 import { beenIn, roomSeen } from './flags.js';
 import { foundLists } from './found-lists.js';
+import { LISTS_ASSET } from './kinds.js';
 import { cellOf, pinsCellOf, pinsOf } from './pins.js';
 import { PLACES, toWorld, type Place } from './places.js';
 import type { Rom } from './rom.js';
 import { Outline, UNITS_A_PX } from './room-outline.js';
+import { isShownByStation, roomRows, type ListedRoom } from './room-list.js';
 import { readTileSet, RoomTiles, type TileSet } from './room-tiles.js';
 import { readLevel, type Level, type Room } from './rooms.js';
 import { meshOf, pack, type Packing, type Strip } from './sheet.js';
@@ -146,16 +148,35 @@ export function roomsIn(rom: Rom, area: number, everyRoom: readonly Room[]) {
     const byId = new Map(everyRoom.map(room => [room.id, room]));
     return rooms.map(drawn => {
         const { room, level } = drawn;
-        const seen = roomSeen(room, ownScreens(drawn, rooms));
-        return { ...drawn, seen, ...pinsOf({ rom, room, level, rooms: byId, seen }) };
+        const own = ownScreens(drawn, rooms);
+        const seen = roomSeen(room, own);
+        const listed: ListedRoom = {
+            cell: cellOf(room),
+            seen,
+            isHidden: !isShownByStation(rom, area, screensOf(drawn)),
+            isRecorded: own.length > 0,
+        };
+        return { ...drawn, seen, listed, ...pinsOf({ rom, room, level, rooms: byId, seen }) };
     });
 }
 
-/** The five lists of what there are many of, over every area. */
-export const listOutput = (rom: Rom, everyRoom: readonly Room[]): AssetOutput =>
-    foundLists(
-        PLACES.map(({ id }, area) => ({ place: id, rooms: roomsIn(rom, area, everyRoom) })),
-    );
+/* the game keeps no map of the station she starts on, and nobody goes back there */
+const isListed = ({ id }: Place): boolean => id !== 'ceres';
+
+/** The lists of what there are many of, over every area, and that of the rooms. */
+export function listOutput(rom: Rom, everyRoom: readonly Room[]): AssetOutput {
+    const areas = PLACES.map((place, area) => ({ place, area, rooms: roomsIn(rom, area, everyRoom) }));
+    return {
+        kind: 'notes',
+        id: LISTS_ASSET,
+        json: JSON.stringify({
+            ...foundLists(areas.map(({ place, rooms }) => ({ place: place.id, rooms }))),
+            rooms: areas
+                .filter(({ place }) => isListed(place))
+                .flatMap(({ place, area, rooms }) => roomRows(place.id, area, rooms.map(r => r.listed))),
+        }),
+    };
+}
 
 /** Everything the Map has of one area: its picture, the outline and the pins. */
 export function areaOutputs(
@@ -172,6 +193,8 @@ export function areaOutputs(
     const secretWhen = Object.fromEntries([
         ...[...seen].map(([room, when]) => [pinsCellOf(room), when] as const),
         ...rooms.flatMap(({ secrets }) => Object.entries(secrets)),
+        /* a room the game's own map keeps back: no level but Everything draws so much as its outline */
+        ...rooms.filter(d => d.listed.isHidden).map(d => [cellOf(d.room), d.seen] as const),
     ]);
     const outline = new Outline(rom);
     for (const drawn of rooms) {
@@ -199,11 +222,11 @@ export function areaOutputs(
         headingOffsetDeg: 0,
         headingSign: 1,
         exploredWhen: {
-            ...Object.fromEntries([...seen].map(([room, when]) => [cellOf(room), when])),
             /* the app wants each pin's cell here too: once open, there is nothing more to it */
             ...Object.fromEntries(
                 Object.keys(secretWhen).map(cell => [cell, { flag: beenIn(area) }]),
             ),
+            ...Object.fromEntries([...seen].map(([room, when]) => [cellOf(room), when])),
         },
         secretWhen,
         landmarks: [

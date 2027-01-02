@@ -6,7 +6,7 @@ import type { CatalogueCounter, CollectibleSet } from '@mabelguide/sdk';
  */
 
 export const LISTS_ASSET = 'lists';
-const FILE = `notes/${LISTS_ASSET}.json`;
+export const LISTS_FILE = `notes/${LISTS_ASSET}.json`;
 
 export interface Kind {
     readonly id: string;
@@ -101,7 +101,7 @@ export const FOUND_LISTS: readonly CollectibleSet[] = KINDS.map(
         noun,
         icon,
         counter,
-        localSource: { file: FILE, key: id },
+        localSource: { file: LISTS_FILE, key: id },
     }),
 );
 

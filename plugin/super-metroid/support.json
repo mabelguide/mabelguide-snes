@@ -39,11 +39,29 @@
   "features": {
     "map.render": {
       "state": "yes",
-      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Brinstar, Norfair, Maridia and the Wrecked Ship. Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “has each block in its own place and colours”"
+      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Brinstar, Norfair, Maridia and the Wrecked Ship. Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “has each block in its own place and colours”",
+      "count": {
+        "have": 7,
+        "of": 7
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "map.outline": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “draws a slope as it slopes, turned as it is turned” and “marks spikes and doors, and tells nothing of what breaks”"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “draws a slope as it slopes, turned as it is turned” and “marks spikes and doors, and tells nothing of what breaks”",
+      "count": {
+        "have": 7,
+        "of": 7
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "map.hybrid": {
       "state": "no"
@@ -54,7 +72,16 @@
     "map.rotate": {
       "state": "partial",
       "note": "Two fingers turn it, but a turned map is cut off at the edge of its own sheet",
-      "seen": "Held by a test, run 2026-12-31: “a two-finger twist turns a floor without a camera, as before”"
+      "seen": "Held by a test, run 2026-12-31: “a two-finger twist turns a floor without a camera, as before”",
+      "count": {
+        "have": 7,
+        "of": 7
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "map.heightShading": {
       "state": "na"
@@ -69,37 +96,180 @@
       "state": "na"
     },
     "map.wholeMap": {
-      "state": "partial",
-      "note": "Each of the seven areas is whole, but they are never drawn together",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “has every screen she can be in, where the game’s own map has it”"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “has every screen she can be in, where the game’s own map has it”",
+      "count": {
+        "have": 7,
+        "of": 7,
+        "from": "The areas the cartridge has rooms of"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
+    },
+    "map.overworld": {
+      "state": "no",
+      "note": "The seven areas are never drawn together: their lifts don’t fit one picture"
     },
     "map.everyArea": {
       "state": "yes",
-      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Brinstar, Norfair, Maridia and the Wrecked Ship. Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “names every place for the app, before and after its map is built”"
+      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Brinstar, Norfair, Maridia and the Wrecked Ship. Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “names every place for the app, before and after its map is built”",
+      "count": {
+        "have": 7,
+        "of": 7,
+        "from": "The areas the cartridge has rooms of"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
+    },
+    "map.areaNames": {
+      "state": "na"
+    },
+    "map.closeUp": {
+      "state": "yes",
+      "seen": "Looked at by the project’s lead, who did not build it, 2027-01-02, at 8x in the app at an iPad’s size: Brinstar and Norfair, every tile’s own pixels crisp, no blur, and the doors and the lift read at once. At a phone’s size, Norfair looked at by its builder alone, the same day: the same",
+      "count": {
+        "have": 7,
+        "of": 7
+      }
     },
     "map.playerPosition": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “in area %i, on the map of %s” and “on the area’s map, by the room’s place in it; facing %i is %i”"
+      "seen": "Held by tests, run 2026-12-31: “in area %i, on the map of %s” and “on the area’s map, by the room’s place in it; facing %i is %i”",
+      "count": {
+        "have": 7,
+        "of": 7
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what a recorded run of the game shows",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      }
     },
     "map.playerHeading": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “on the area’s map, by the room’s place in it; facing %i is %i”"
+      "seen": "Held by a test, run 2026-12-31: “on the area’s map, by the room’s place in it; facing %i is %i”",
+      "count": {
+        "have": 7,
+        "of": 7
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what a recorded run of the game shows",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      }
     },
     "map.follow": {
       "state": "yes"
     },
     "map.fogOfWar": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every room and pin waits until she has been in the room” and “a room is seen on any of its screens: from this area’s map, or as she left it”"
+      "seen": "Held by tests, run 2026-12-31: “every room and pin waits until she has been in the room” and “a room is seen on any of its screens: from this area’s map, or as she left it”",
+      "count": {
+        "have": 7,
+        "of": 7
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "map.secretAreasHidden": {
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-02: “nothing draws or marks it at “%s” before she finds it”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      },
+      "count": {
+        "have": 58,
+        "of": 58,
+        "from": "The rooms that no map station of the cartridge shows"
+      }
+    },
+    "map.roomsLeft": {
       "state": "partial",
-      "note": "Render leaves out rooms you have not been in. Outline draws them all, in grey",
-      "seen": "Held by tests, run 2026-12-31: “every room and pin waits until she has been in the room” and “an item in a block has a cell of its own, shut until she has it”"
+      "count": {
+        "have": 252,
+        "of": 261,
+        "missing": [
+          "A room, Crateria (7)",
+          "A room, Crateria (18)",
+          "A room, Maridia (38)",
+          "A room, Ceres Station",
+          "A room, Ceres Station (2)",
+          "A room, Ceres Station (3)",
+          "A room, Ceres Station (4)",
+          "A room, Ceres Station (5)",
+          "A room, Ceres Station (6)"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      },
+      "note": "The Map’s switch “Areas not explored” marks each room she hasn’t been in. Nothing says how many they are",
+      "seen": "Held by a test, run 2027-01-02: “each is ticked once she has been in it, and opens the Map on itself”. Looked at in the app on shared saves, 2027-01-02, by its builder and the project’s lead"
     },
     "map.enemies": {
       "state": "yes",
-      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: enemies' places, names and health bars (320 of 320, then 140 of 320), and one enemy's card with how to beat it"
+      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: enemies' places, names and health bars (320 of 320, then 140 of 320), and one enemy's card with how to beat it",
+      "count": {
+        "have": 64,
+        "of": 80,
+        "from": "The kinds that stand in a room of the cartridge and can hurt her: bosses, and parts of another, are left out",
+        "missing": [
+          "Tatori",
+          "Kihunter, red",
+          "Geega",
+          "Squeept",
+          "Kago",
+          "Shaktool",
+          "Space Pirate, gold fighter",
+          "Space Pirate, pink, on a wall",
+          "Space Pirate, silver fighter",
+          "The crushers",
+          "The jets of fire",
+          "The flames that rise",
+          "The stones out of the lava",
+          "The sparks",
+          "The stone that rolls",
+          "One that lets go by itself, in the last area"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what a recorded run of the game shows",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      }
     },
     "map.enemyPictures": {
       "state": "yes",
@@ -109,137 +279,680 @@
       },
       "seen": "Held by tests, run 2027-01-01: “a picture is kept under the very key a mark on the Map names” and “every enemy on the list lives somewhere, and has its page and picture”. Looked at in the app at a phone's and an iPad's size with made-up states, 2027-01-01, not beside the running game. The Choot's alone was held beside the game's own screen, by the lead"
     },
+    "map.bossPictures": {
+      "state": "yes",
+      "count": {
+        "have": 10,
+        "of": 10,
+        "from": "The bosses whose defeat the save marks, by the cartridge"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      },
+      "seen": "Held by a test on the player’s own cartridge, run 2027-01-02: “every area is drawn as a sheet, with each item pinned once”, which finds each boss’s picture as the app does"
+    },
     "map.enemyHealthBars": {
       "state": "yes",
-      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: enemies' places, names and health bars (320 of 320, then 140 of 320), and one enemy's card with how to beat it"
+      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: enemies' places, names and health bars (320 of 320, then 140 of 320), and one enemy's card with how to beat it",
+      "count": {
+        "have": 62,
+        "of": 64,
+        "missing": [
+          "Work Robot",
+          "Oum"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what a recorded run of the game shows",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      }
     },
     "map.enemyTips": {
       "state": "yes",
-      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: enemies' places, names and health bars (320 of 320, then 140 of 320), and one enemy's card with how to beat it. Held by a test, run 2026-12-31: “its health, its touch and what hurts it are the cartridge’s own”"
+      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: enemies' places, names and health bars (320 of 320, then 140 of 320), and one enemy's card with how to beat it. Held by a test, run 2026-12-31: “its health, its touch and what hurts it are the cartridge’s own”",
+      "count": {
+        "have": 73,
+        "of": 73
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "map.bosses": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a boss is named in the room, and one who comes in from outside is in its middle”"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a boss is named in the room, and one who comes in from outside is in its middle”",
+      "count": {
+        "have": 10,
+        "of": 10,
+        "from": "The bosses whose defeat the save marks, by the cartridge"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "map.bossTips": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “every boss has its page in the list, by the key the app makes of its name”"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “every boss has its page in the list, by the key the app makes of its name”",
+      "count": {
+        "have": 10,
+        "of": 10,
+        "from": "The bosses whose defeat the save marks, by the cartridge"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "map.people": {
+      "state": "na"
+    },
+    "map.peoplePictures": {
       "state": "na"
     },
     "map.rivals": {
       "state": "na"
     },
+    "map.partners": {
+      "state": "na"
+    },
     "map.items": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “an item is where it lies, and ticks from its own bit”"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “an item is where it lies, and ticks from its own bit”",
+      "count": {
+        "have": 100,
+        "of": 100,
+        "from": "The items that lie in the rooms of the cartridge"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      }
+    },
+    "map.itemPictures": {
+      "state": "partial",
+      "note": "An orb shows an orb: its card says what was in it once she has it",
+      "seen": "Held by a test, run 2027-01-02: “an orb tells what it holds only on its card, once she has it”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/area-map.test.ts",
+        "name": "SMETROID-14: an orb tells what it holds only on its card, once she has it"
+      },
+      "count": {
+        "have": 77,
+        "of": 100,
+        "missing": [
+          "Chozo orb, Brinstar",
+          "Chozo orb, Brinstar (2)",
+          "Chozo orb, Brinstar (3)",
+          "Chozo orb, Brinstar (4)",
+          "Chozo orb, Brinstar (5)",
+          "Chozo orb, Brinstar (6)",
+          "Chozo orb, Brinstar (7)",
+          "Chozo orb, Brinstar (8)",
+          "Chozo orb, Brinstar (9)",
+          "Chozo orb, Crateria",
+          "Chozo orb, Maridia",
+          "Chozo orb, Maridia (2)",
+          "Chozo orb, Maridia (3)",
+          "Chozo orb, Maridia (4)",
+          "Chozo orb, Norfair",
+          "Chozo orb, Norfair (2)",
+          "Chozo orb, Norfair (3)",
+          "Chozo orb, Norfair (4)",
+          "Chozo orb, Norfair (5)",
+          "Chozo orb, Norfair (6)",
+          "Chozo orb, Norfair (7)",
+          "Chozo orb, Wrecked Ship",
+          "Chozo orb, Wrecked Ship (2)"
+        ]
+      }
+    },
+    "map.holds": {
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-02: “an orb tells what it holds only on its card, once she has it”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/area-map.test.ts",
+        "name": "SMETROID-14: an orb tells what it holds only on its card, once she has it"
+      },
+      "count": {
+        "have": 23,
+        "of": 23
+      }
     },
     "map.exits": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a way to another area opens its map; a door within the area is no pin”. Counted by the same reviewer, 2026-12-31, on maps built from the cartridge: a way out for each of the 31 doors between areas"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a way to another area opens its map; a door within the area is no pin”. Counted by the same reviewer, 2026-12-31, on maps built from the cartridge: a way out for each of the 31 doors between areas",
+      "count": {
+        "have": 32,
+        "of": 32,
+        "from": "The doors and lifts of the cartridge that lead to another area"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      }
+    },
+    "map.tapExit": {
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-02: “a way to another area opens its map; a door within the area is no pin”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/area-map.test.ts",
+        "name": "SMETROID-11: a way to another area opens its map; a door within the area is no pin"
+      },
+      "count": {
+        "have": 32,
+        "of": 32
+      }
     },
     "map.stairLinks": {
       "state": "na"
     },
+    "map.lockedDoors": {
+      "state": "yes",
+      "count": {
+        "have": 125,
+        "of": 147,
+        "from": "The coloured doors and the gates in the rooms of the cartridge",
+        "missing": [
+          "Gate",
+          "Gate (2)",
+          "Gate (3)",
+          "Gate (4)",
+          "Gate (5)",
+          "Gate (6)",
+          "Gate (7)",
+          "Gate (8)",
+          "Gate (9)",
+          "Gate (10)",
+          "Gate (11)",
+          "Grey door of a room in its other state",
+          "Grey door of a room in its other state (2)",
+          "Grey door of a room in its other state (3)",
+          "Grey door of a room in its other state (4)",
+          "Grey door of a room in its other state (5)",
+          "Grey door of a room in its other state (6)",
+          "Grey door of a room in its other state (7)",
+          "Grey door of a room in its other state (8)",
+          "Grey door of a room in its other state (9)",
+          "Grey door of a room in its other state (10)",
+          "Grey door of a room in its other state (11)"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      },
+      "note": "The gates that a shot opens aren’t marked, nor are grey doors that shut only once the story has moved on",
+      "seen": "Held by a test, run 2027-01-02: “a door says what opens it, in its colour, and goes once open for good”"
+    },
     "map.pointsOfInterest": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “the stations are marked, and the map station ticks”"
+      "seen": "Held by a test, run 2026-12-31: “the stations are marked, and the map station ticks”",
+      "count": {
+        "have": 4,
+        "of": 5,
+        "from": "The kinds of place that save, fill her up or give a map, by the cartridge",
+        "missing": [
+          "The ship"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      }
+    },
+    "map.pinGroups": {
+      "state": "yes",
+      "seen": "Each kind of mark has its name and its switch in Map Options, looked at in the app at an iPad’s size, 2027-01-02, by its builder",
+      "count": {
+        "have": 271,
+        "of": 271
+      }
     },
     "map.clearsFound": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “each bit is its own, in its own list”"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “each bit is its own, in its own list”",
+      "count": {
+        "have": 100,
+        "of": 100
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the cartridge has",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      }
     },
     "map.nextMarked": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a step points where its pin is, or at its spot in a room”"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a step points where its pin is, or at its spot in a room”",
+      "count": {
+        "have": 31,
+        "of": 31
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "map.routes": {
       "state": "partial",
       "note": "A straight line to the pin, not a way she can walk",
-      "seen": "Held by a test, run 2026-12-31: “a floor without the field is as before: from the spot the game gives”"
+      "seen": "Held by a test, run 2026-12-31: “a floor without the field is as before: from the spot the game gives”",
+      "count": {
+        "have": 7,
+        "of": 7
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "map.notes": {
       "state": "yes"
     },
     "items.carried": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “item bit %i is %s” and “beam bit %i is %s”"
+      "seen": "Held by tests, run 2026-12-31: “item bit %i is %s” and “beam bit %i is %s”",
+      "count": {
+        "have": 16,
+        "of": 16,
+        "from": "The bits of what she owns, and of her beams, in the save"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "items.equipment": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “each thing she has is said to be off when it is, and only then” and “item bit %i is %s”"
+      "seen": "Held by tests, run 2026-12-31: “each thing she has is said to be off when it is, and only then” and “item bit %i is %s”",
+      "count": {
+        "have": 16,
+        "of": 16,
+        "from": "What the game’s own pause screen can switch off"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "items.counts": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “counts what she has, and says nothing of a kind she has none of yet”"
+      "seen": "Held by a test, run 2026-12-31: “counts what she has, and says nothing of a kind she has none of yet”",
+      "count": {
+        "have": 5,
+        "of": 5,
+        "from": "What the game counts over play and on its pause screen"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "items.vitals": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “counts what she has, and says nothing of a kind she has none of yet”"
+      "seen": "Held by a test, run 2026-12-31: “counts what she has, and says nothing of a kind she has none of yet”",
+      "count": {
+        "have": 2,
+        "of": 2,
+        "from": "The gauges the game draws"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "items.level": {
       "state": "na"
     },
+    "items.statusLine": {
+      "state": "no"
+    },
     "items.gamePictures": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every picture Items names is built, once” and “a thing every room shares is that block, and one of its own is its own tiles”"
+      "seen": "Held by tests, run 2026-12-31: “every picture Items names is built, once” and “a thing every room shares is that block, and one of its own is its own tiles”",
+      "count": {
+        "have": 16,
+        "of": 16
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "items.details": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “each thing she can find says what it does and where it lies”"
+      "seen": "Held by a test, run 2026-12-31: “each thing she can find says what it does and where it lies”",
+      "count": {
+        "have": 16,
+        "of": 16
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "items.whereToFind": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “each thing she can find says what it does and where it lies”"
+      "seen": "Held by a test, run 2026-12-31: “each thing she can find says what it does and where it lies”",
+      "count": {
+        "have": 16,
+        "of": 16
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "items.showOnMap": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “each thing she can find opens its own place on the Map”"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “each thing she can find opens its own place on the Map”",
+      "count": {
+        "have": 16,
+        "of": 16
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
+    },
+    "items.countOpensList": {
+      "state": "yes",
+      "note": "The rooms have no card: the Map’s switch is where they show",
+      "seen": "Held by a test, run 2027-01-02: “there is one for each kind, opened by how many she has found”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/found-lists.test.ts",
+        "name": "SMETROID-41: there is one for each kind, opened by how many she has found"
+      },
+      "count": {
+        "have": 5,
+        "of": 6,
+        "missing": [
+          "Rooms"
+        ]
+      }
     },
     "missions.main": {
-      "state": "no"
+      "state": "partial",
+      "count": {
+        "have": 7
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      },
+      "note": "The chapters of the walkthrough stand in for them",
+      "seen": "Held by a test, run 2027-01-02: “played in the usual order every step comes up once, in turn”"
     },
     "missions.walkthrough": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “played in the usual order every step comes up once, in turn” and “only the run home is never done”"
+      "seen": "Held by tests, run 2026-12-31: “played in the usual order every step comes up once, in turn” and “only the run home is never done”",
+      "count": {
+        "have": 30,
+        "of": 31,
+        "missing": [
+          "Run for your ship"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
+    },
+    "missions.stepPictures": {
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-02: “every step has a picture but the two that are about a place”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/missions.test.ts",
+        "name": "SMETROID-54: every step has a picture but the two that are about a place"
+      },
+      "count": {
+        "have": 29,
+        "of": 31,
+        "missing": [
+          "Break the glass tunnel",
+          "Go to the golden statues"
+        ]
+      }
     },
     "missions.side": {
-      "state": "partial",
-      "note": "The two things the game counts as you play. A quick finish, which it counts only as it ends, is left out",
-      "seen": "Held by tests, run 2026-12-31: “how much she has found is counted as the ending counts it” and “her friends are spoken of on the way out, and away once the game says so”"
+      "state": "yes",
+      "note": "A quick finish, which the game counts only as it ends, is left out",
+      "seen": "Held by tests, run 2026-12-31: “how much she has found is counted as the ending counts it” and “her friends are spoken of on the way out, and away once the game says so”",
+      "count": {
+        "have": 6,
+        "of": 7,
+        "from": "The fights that can be left out, and what the ending goes by: how much was found, the friends and the time",
+        "missing": [
+          "Be quick about it"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "missions.optionalBosses": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “the way down asks for four bosses, and none of the fights she can leave out”, “no room the end needs lies only behind one of them”, “%s ticks from the save, and is named once met” and “every area is drawn as a sheet, with each item pinned once”"
+      "seen": "Held by tests, run 2026-12-31: “the way down asks for four bosses, and none of the fights she can leave out”, “no room the end needs lies only behind one of them”, “%s ticks from the save, and is named once met” and “every area is drawn as a sheet, with each item pinned once”",
+      "count": {
+        "have": 4,
+        "of": 4,
+        "from": "The fights that no way to the end needs, by the cartridge’s doors; the first statue is a step"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "missions.requirements": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every step says what she’ll want, but those that ask for nothing” and “the doors a step speaks of are on its way, in the cartridge”"
+      "seen": "Held by tests, run 2026-12-31: “every step says what she’ll want, but those that ask for nothing” and “the doors a step speaks of are on its way, in the cartridge”",
+      "count": {
+        "have": 18,
+        "of": 18,
+        "from": "The steps whose way asks for a thing: the doors by the cartridge, the rest judged by us"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
+    },
+    "missions.progress": {
+      "state": "partial",
+      "note": "Finding everything shows its number of a hundred, not which parts are done",
+      "seen": "Held by a test, run 2027-01-02: “how much she has found is counted as the ending counts it”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/missions.test.ts",
+        "name": "SMETROID-53: how much she has found is counted as the ending counts it"
+      },
+      "count": {
+        "have": 1,
+        "of": 1,
+        "from": "The one goal of the game that has more than one part"
+      }
+    },
+    "missions.rewards": {
+      "state": "no"
     },
     "missions.collectibles": {
-      "state": "partial",
-      "note": "Five lists. One inside a block that looks like any other is listed only once found",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a hidden one is in no list, and leaves no gap, before she has it”"
+      "state": "yes",
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a hidden one is in no list, and leaves no gap, before she has it”",
+      "count": {
+        "have": 5,
+        "of": 5,
+        "from": "The kinds of thing that the cartridge has more than one of"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
+    },
+    "missions.collectiblesOnMap": {
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-02: “every row opens its own pin, and only a hidden one waits in a cell of its own”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/found-lists.test.ts",
+        "name": "SMETROID-41: every row opens its own pin, and only a hidden one waits in a cell of its own"
+      },
+      "count": {
+        "have": 336,
+        "of": 336
+      }
     },
     "missions.showOnMap": {
       "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a step points where its pin is, or at its spot in a room”"
+      "seen": "Held by tests, run 2026-12-31: “every area is drawn as a sheet, with each item pinned once” and “a step points where its pin is, or at its spot in a room”",
+      "count": {
+        "have": 36,
+        "of": 37,
+        "missing": [
+          "Find everything"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
+    },
+    "missions.hiddenUntilReached": {
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-02: “a chapter is named only once it has begun”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/next.test.ts",
+        "name": "SMETROID-32: a chapter is named only once it has begun"
+      },
+      "count": {
+        "have": 42,
+        "of": 42
+      }
     },
     "missions.timeline": {
       "state": "na"
     },
+    "missions.results": {
+      "state": "no"
+    },
+    "look.logo": {
+      "state": "yes",
+      "seen": "The name in the bar at the top, in the app at an iPad’s size, 2027-01-02",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/cartridge.test.ts",
+        "name": "SMETROID-55: the bar’s picture is the title’s own",
+        "ranWithPlayersDisc": {
+          "date": "2027-01-02",
+          "pluginVersion": "0.12.0"
+        }
+      }
+    },
+    "look.tabIcons": {
+      "state": "no"
+    },
+    "look.colours": {
+      "state": "yes",
+      "seen": "Looked at in the app at an iPad’s and a phone’s size, 2027-01-02"
+    },
     "ref.controls": {
       "state": "yes",
-      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Controls, at a phone's and an iPad's size. Held by a test, run 2026-12-31: “every button of the pad is told of, and each move and thing says which it takes”"
+      "seen": "Looked at in the app at an iPad’s and a phone’s size by the project’s lead, who did not build it, 2027-01-02, with the D-pad opened: each button’s use stands beside the drawn pad, and the D-pad’s four say which way to press",
+      "count": {
+        "have": 9,
+        "of": 9,
+        "from": "The buttons of the pad, each with a use in a new game"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "ref.controllerPicture": {
       "state": "yes",
-      "seen": "Held by a test, run 2027-01-02: SMETROID-48, every row names a button the drawn pad has, with a short label of its own"
+      "seen": "Looked at in the app at an iPad’s and a phone’s size by the project’s lead, who did not build it, 2027-01-02, with the D-pad opened: each button’s use stands beside the drawn pad, and the D-pad’s four say which way to press",
+      "count": {
+        "have": 12,
+        "of": 12
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "ref.onScreen": {
       "state": "yes",
-      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: energy, tanks, the three counts and the little map. The words on a tank's worth were corrected after"
+      "seen": "Looked at by the project's lead, 2026-12-31, beside the game's own screen, in an emulator run that a program had changed: not the gaming PC, and nobody was playing: energy, tanks, the three counts and the little map. The words on a tank's worth were corrected after",
+      "count": {
+        "have": 9,
+        "of": 9,
+        "from": "What the game draws over play"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "ref.howToPlay": {
       "state": "yes",
@@ -247,23 +960,143 @@
     },
     "ref.moves": {
       "state": "yes",
-      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Moves, at a phone's size. Held by a test, run 2026-12-31: “a move is told of once she can make it”"
+      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Moves, at a phone's size. Held by a test, run 2026-12-31: “a move is told of once she can make it”",
+      "count": {
+        "have": 6,
+        "of": 7,
+        "from": "The moves that take more than one button and that the game never tells of, as far as we know them",
+        "missing": [
+          "Walking backwards, which the game’s own options switch on"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "ref.moveButtons": {
-      "state": "yes",
-      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Moves, at a phone's size. Held by a test, run 2026-12-31: “every button of the pad is told of, and each move and thing says which it takes”"
+      "state": "no",
+      "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Moves, at a phone's size. Held by a test, run 2026-12-31: “every button of the pad is told of, and each move and thing says which it takes”",
+      "count": {
+        "have": 0,
+        "of": 6,
+        "missing": [
+          "Off the wall",
+          "Higher as a ball",
+          "Five at once",
+          "Straight up",
+          "A shot with a power bomb in it",
+          "All your energy back"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      },
+      "note": "Each move says its buttons in words, as “X held, then Down twice”; none is drawn"
     },
     "ref.enemies": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “every enemy on the list lives somewhere, and has its page and picture”"
+      "seen": "Held by a test, run 2026-12-31: “every enemy on the list lives somewhere, and has its page and picture”",
+      "count": {
+        "have": 73,
+        "of": 80,
+        "from": "The kinds that stand in a room of the cartridge and can hurt her: bosses, and parts of another, are left out",
+        "missing": [
+          "The crushers",
+          "The jets of fire",
+          "The flames that rise",
+          "The stones out of the lava",
+          "The sparks",
+          "The stone that rolls",
+          "One that lets go by itself, in the last area"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "ref.enemyPictures": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “every enemy on the list lives somewhere, and has its page and picture”. Looked at by a reviewer, 2026-12-31: all 77 pictures, none blank or garbled. The Choot's alone was held beside the game's own screen, by the lead"
+      "seen": "Held by a test, run 2026-12-31: “every enemy on the list lives somewhere, and has its page and picture”. Looked at by a reviewer, 2026-12-31: all 77 pictures, none blank or garbled. The Choot's alone was held beside the game's own screen, by the lead",
+      "count": {
+        "have": 73,
+        "of": 73
+      }
+    },
+    "ref.bosses": {
+      "state": "yes",
+      "count": {
+        "have": 10,
+        "of": 10,
+        "from": "The bosses whose defeat the save marks, by the cartridge"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/enemy-notes.test.ts",
+        "name": "SMETROID-52: every boss has its page in the list, by the key the app makes of its name"
+      },
+      "seen": "Held by a test, run 2027-01-02: “every boss has its page in the list, by the key the app makes of its name”"
+    },
+    "ref.bossPictures": {
+      "state": "yes",
+      "count": {
+        "have": 10,
+        "of": 10,
+        "from": "The bosses whose defeat the save marks, by the cartridge"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      },
+      "seen": "Held by a test, run 2027-01-02: “a boss that can be drawn has its picture, on its page and for the Map”"
     },
     "ref.enemyWeaknesses": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “its health, its touch and what hurts it are the cartridge’s own”"
+      "seen": "Held by a test, run 2026-12-31: “its health, its touch and what hurts it are the cartridge’s own”",
+      "count": {
+        "have": 83,
+        "of": 83
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
+    },
+    "ref.enemyStats": {
+      "state": "yes",
+      "note": "Of the others the cartridge’s number is none you can take from them",
+      "seen": "Held by a test, run 2027-01-02: “its health, its touch and what hurts it are the cartridge’s own”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/enemy-notes.test.ts",
+        "name": "SMETROID-47: its health, its touch and what hurts it are the cartridge’s own"
+      },
+      "count": {
+        "have": 77,
+        "of": 83,
+        "from": "The enemies and bosses with a page",
+        "missing": [
+          "Tatori",
+          "Kago",
+          "Work Robot",
+          "Oum",
+          "Crocomire",
+          "Mother Brain"
+        ]
+      }
+    },
+    "ref.enemyDrops": {
+      "state": "no"
+    },
+    "ref.enemyPlaces": {
+      "state": "no"
     },
     "ref.enemyFilters": {
       "state": "yes",
@@ -271,7 +1104,16 @@
     },
     "ref.storySoFar": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “the story goes no further than she has”"
+      "seen": "Held by a test, run 2026-12-31: “the story goes no further than she has”",
+      "count": {
+        "have": 5,
+        "of": 5
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     },
     "ref.backstory": {
       "state": "yes",
@@ -279,15 +1121,111 @@
     },
     "ref.people": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “nobody is told of before the game has shown them”"
+      "seen": "Held by a test, run 2026-12-31: “nobody is told of before the game has shown them”",
+      "count": {
+        "have": 11,
+        "of": 11,
+        "from": "Whom the story has a hand in, chosen by us"
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
+    },
+    "ref.peoplePictures": {
+      "state": "partial",
+      "note": "The others are pages of how to play and moves, and three without a picture",
+      "seen": "Held by a test, run 2027-01-02: “whom the game can show is drawn beside their name”",
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/manual.test.ts",
+        "name": "SMETROID-54: whom the game can show is drawn beside their name"
+      },
+      "count": {
+        "have": 8,
+        "of": 21,
+        "missing": [
+          "Samus Aran",
+          "The scientists",
+          "The four on the statue",
+          "Energy",
+          "Saving",
+          "Hidden ways",
+          "Wearing less",
+          "Off the wall",
+          "Higher as a ball",
+          "Five at once",
+          "Straight up",
+          "A shot with a power bomb in it",
+          "All your energy back"
+        ]
+      }
+    },
+    "ref.waysOn": {
+      "state": "partial",
+      "count": {
+        "have": 6,
+        "of": 14,
+        "from": "The kinds of door, block and ground that stop her, sorted by us",
+        "missing": [
+          "Gates that a shot opens",
+          "Blocks that a bomb breaks",
+          "Blocks that a power bomb breaks",
+          "Blocks that a missile breaks",
+          "Blocks to run through",
+          "Blocks to hook on",
+          "Heat",
+          "Deep water"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      },
+      "note": "The six kinds of door. Blocks, heat and water are told of where a step needs it",
+      "seen": "Held by a test, run 2027-01-02: “four of the rules and all that came before are told from the start”"
     },
     "ref.fillsInAsYouPlay": {
-      "state": "yes",
-      "seen": "Held by tests, run 2026-12-31: “the story goes no further than she has” and “a boss is told of once she has stood in its room, or has beaten it” and “is named once she has been in a room where it lives”"
+      "state": "partial",
+      "seen": "Held by tests, run 2026-12-31: “the story goes no further than she has” and “a boss is told of once she has stood in its room, or has beaten it” and “is named once she has been in a room where it lives”",
+      "count": {
+        "have": 18,
+        "of": 26,
+        "missing": [
+          "Samus Aran",
+          "The hatchling",
+          "The Chozo",
+          "Energy",
+          "Saving",
+          "Hidden ways",
+          "Wearing less",
+          "Off the wall"
+        ]
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      },
+      "note": "The rules of play are told from the start. The story, people, moves and every enemy wait"
     },
     "chat.knowsYourGame": {
       "state": "yes",
-      "seen": "Held by a test, run 2026-12-31: “with a question go her place, what she holds, her counts and the step that is next”"
+      "seen": "Held by a test, run 2026-12-31: “with a question go her place, what she holds, her counts and the step that is next”",
+      "count": {
+        "have": 4,
+        "of": 4
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
+    },
+    "chat.roomThings": {
+      "state": "no"
     },
     "chat.suggestions": {
       "state": "yes",
@@ -295,19 +1233,32 @@
     },
     "chat.hints": {
       "state": "yes",
-      "seen": "Held by tests, run 2027-01-02: SMETROID-58, each of the 31 steps has a hint of its own, given while that step is next and at no other time"
+      "seen": "Held by tests, run 2027-01-02: SMETROID-58, each of the 31 steps has a hint of its own, given while that step is next and at no other time",
+      "count": {
+        "have": 31,
+        "of": 31
+      },
+      "proof": {
+        "kind": "test",
+        "file": "plugin/super-metroid/counted.test.ts",
+        "name": "SMETROID-61: are what the pack has, with what is missing by name"
+      }
     }
   },
   "notInGameReasons": {
-    "map.tilt3d": "The game is drawn from the side, so there is nothing to tilt",
-    "map.heightShading": "It is a flat game with no height in its data",
-    "map.floors": "No area has a second drawing: each is one, from top to bottom",
-    "map.floorNames": "No area has a second drawing to name",
-    "map.floorsBelow": "No area has a second drawing to lie under another",
-    "map.stairLinks": "No area has a second drawing to change to",
-    "map.people": "There is nobody to meet and talk to",
-    "map.rivals": "There are no races and no other players",
-    "items.level": "There are no levels",
-    "missions.timeline": "The game has no timetable, and no table of best results"
-  }
+    "map.tilt3d": "The game is flat, or each place is one painting",
+    "map.heightShading": "The ground of the game has no height",
+    "map.floors": "No place has a second floor",
+    "map.floorNames": "No place has a second floor",
+    "map.floorsBelow": "No place has a second floor",
+    "map.areaNames": "Every drawing is of one named area",
+    "map.people": "There is nobody to meet",
+    "map.peoplePictures": "There is nobody to meet",
+    "map.rivals": "The game has no races and no rivals",
+    "map.partners": "The game is for one player",
+    "map.stairLinks": "No place has a second floor",
+    "items.level": "The game has no levels to gain",
+    "missions.timeline": "The game has no timetable"
+  },
+  "featureList": 2
 }

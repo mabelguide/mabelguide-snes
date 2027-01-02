@@ -8,7 +8,7 @@ import { rowsIn } from './lists.fixtures.js';
 import { pack } from './pack.js';
 import { FakeGame, type FakeGameOptions } from './running.fixtures.js';
 
-const lists = rowsIn(superMetroidExtractor().buildAsset(LISTS_ASSET, [fileOf(fakeCartridge())]));
+const { rooms: _, ...lists } = rowsIn(superMetroidExtractor().buildAsset(LISTS_ASSET, [fileOf(fakeCartridge())]));
 const stateOf = (options: FakeGameOptions) => need(new FakeGame(options).state(), 'no state');
 const isMet = (when: CollectibleEntry['when'], options: FakeGameOptions) => {
     const state = stateOf(options);

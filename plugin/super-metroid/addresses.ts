@@ -158,6 +158,8 @@ export const ROM = {
     skyBank: 0x8a0000,
     /** where each area's own map is, three bytes for each */
     areaMaps: 0x82964a,
+    /** a word for each area: which squares its map station shows, a bit each, as `exploredBit` has them */
+    stationMaps: 0x829717,
     /** what is drawn over play: its tiles, its four rows of words, its digits and three pictures */
     displayTiles: 0x9ab200,
     display: 0x80988b,

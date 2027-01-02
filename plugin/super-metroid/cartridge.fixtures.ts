@@ -159,6 +159,9 @@ export function fakeCartridge(): Uint8Array {
         0x7fc0,
     );
     cart.bytes.set([0xdf, 0xf8], 0x7fde);
+    /* the first area's map station shows the first screen of FIRST, and nothing of CAVE */
+    cart.words(0x829717, 0x9727);
+    cart.bytes.set([0x20], 0x1173c);
     cart.room({
         id: FIRST,
         area: 0,
