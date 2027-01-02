@@ -294,7 +294,8 @@
       "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: four pictures of Chat, at a phone's size. Held by tests, run 2026-12-31: “each is asked of in its room until beaten, with how to beat it” and “doors are asked of until she can open each, with all five”"
     },
     "chat.hints": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by tests, run 2027-01-02: SMETROID-58, each of the 31 steps has a hint of its own, given while that step is next and at no other time"
     }
   },
   "notInGameReasons": {

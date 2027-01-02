@@ -1,13 +1,20 @@
 import {
     createEvaluationContext,
     evaluate,
+    filterHintGraph,
     findNextStep,
+    HintGraphSchema,
     getChapterStatus,
     type Condition,
     type GameState,
 } from '@mabelguide/sdk';
 import { describe, expect, it } from 'vitest';
 import { need } from '../console/need.js';
+import hintsFile from '../registry/games/super-metroid/hints.json';
+import { hintGraph } from './hint-graph.js';
+import { HINTS } from './hints.js';
+import { nextFlag } from './next.js';
+import { PLACES } from './places.js';
 import { BOSSES, metBoss, pageOfBoss } from './foes.js';
 import { pack } from './pack.js';
 import { FakeGame } from './running.fixtures.js';
@@ -293,5 +300,66 @@ describe('the step that is next', () => {
     it('SMETROID-32: a step ahead of the next one is counted, not read out', () => {
         for (const step of WALKTHROUGH.chapters.flatMap(c => c.steps).slice(0, -1))
             expect(step.revealWhen, step.id).toEqual(step.done);
+    });
+});
+
+describe('the hints', () => {
+    /* the hints of whatever is next in a save, as Chat is given them at each level */
+    const shownIn = (save: Save) => {
+        const graph = HintGraphSchema.parse(hintsFile);
+        return ([1, 2, 3] as const).map(tier =>
+            filterHintGraph(graph, stateOf(save), tier, { shuffled: false, objectives: new Map() }),
+        );
+    };
+    /* each save leaves one step next; between them these are early, in the middle, out of order and last */
+    const SAVES: readonly Save[] = [
+        { area: 6 },
+        {},
+        { area: 1 },
+        { gear: BALL },
+        EARLY,
+        { ...WITH_SUPERS },
+        RICH,
+        { ...RICH, beaten: FOUR.filter(b => b !== PHANTOON), events: [0, 0x0b, 0x0c] },
+        { ...RICH, beaten: FOUR },
+        { ...RICH, beaten: [...FOUR, [5, 2]], events: [0, 0x0a, 0x0e] },
+    ];
+
+    it('SMETROID-58: the file is what the hints make, one for each step', async () => {
+        await expect(`${JSON.stringify(hintGraph())}\n`).toMatchFileSnapshot(
+            '../registry/games/super-metroid/hints.json',
+        );
+        expect(Object.keys(HINTS)).toEqual(STEPS.map(s => s.id));
+    });
+
+    it('SMETROID-58: each answers while Next is its step, and no other then, a part more at a time', () => {
+        for (const save of SAVES) {
+            const id = need(next(save), 'nothing is next');
+            const [nudge, more] = need(HINTS[id], id);
+            const text = need(STEPS.find(s => s.id === id), id).text;
+            /* what the reader says is next is what the app works out for itself */
+            expect(Object.keys(stateOf(save).flags).filter(f => f.startsWith('next-'))).toEqual([nextFlag(id)]);
+            expect(shownIn(save).map(hints => hints.map(h => h.availableTiers))).toEqual([
+                [{ 1: nudge }],
+                [{ 1: nudge, 2: more }],
+                [{ 1: nudge, 2: more, 3: text }],
+            ]);
+        }
+        expect(new Set(SAVES.map(next)).size).toBe(SAVES.length);
+    });
+
+    it('SMETROID-58: none is said out of play', () => {
+        const title = need(new FakeGame({ words: { 0x998: 1 } }).state(), 'no state');
+        expect(title.phase).toBe('title');
+        expect(title.flags).toEqual({});
+    });
+
+    it('SMETROID-58: a hint names nobody she may not have met, and a nudge no place', () => {
+        const names = BOSSES.map(b => b.name);
+        for (const [id, [nudge, more]] of Object.entries(HINTS)) {
+            expect(names.filter(name => `${nudge} ${more}`.includes(name)), id).toEqual([]);
+            expect(PLACES.filter(({ name }) => nudge.includes(name)), id).toEqual([]);
+            expect(new Set([nudge, more, STEPS.find(s => s.id === id)?.title, STEPS.find(s => s.id === id)?.text]).size, id).toBe(4);
+        }
     });
 });

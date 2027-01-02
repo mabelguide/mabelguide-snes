@@ -217,7 +217,7 @@ describe('what she has done', () => {
 
     it('SMETROID-13: an area is known once she has been in it', () => {
         const flags = stateOf({ area: 2, bytes: { [0xcd52 + 0x400 + 9]: 1 } }).flags;
-        const known = Object.entries(flags).filter(([, is]) => is);
+        const known = Object.entries(flags).filter(([flag, is]) => is && flag.startsWith('been-in-'));
         expect(known.map(([flag]) => flag)).toEqual(['been-in-2', 'been-in-4']);
     });
 });

@@ -24,6 +24,7 @@ import { GAME_ID, JU_BUILD } from './game-id.js';
 import { offCounter, readGear } from './items.js';
 import { foundIn } from './kinds.js';
 import { ITEM_PERCENT } from './missions.js';
+import { nextFlags } from './next.js';
 import { MENUS, PLACES, toWorld } from './places.js';
 
 /*
@@ -254,7 +255,11 @@ export const source: GamePlugin = {
                 if (!sample) return null;
                 follow(sample.value);
                 const state = stateOf(sample.value, Date.now(), full);
-                if (state !== 'between') last = state;
+                if (state !== 'between')
+                    last =
+                        state.flagSets === undefined
+                            ? state
+                            : { ...state, flags: { ...state.flags, ...nextFlags(state) } };
                 return last;
             },
             close: () => {},

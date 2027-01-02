@@ -124,3 +124,5 @@ what there is to find in them. The same day: Items with the game's own pictures,
 - **SMETROID-50** Chat offers questions that fit the moment, and only then: how to beat the boss whose room she stands in,
   what opens each door, where to fill up when she is low, what is left to pick up here, two moves, and the way out at the
   end. Each names what Mabel knows the answer by, so the answer goes with the question.
+- **SMETROID-58** Each step has a hint of its own in three parts: a nudge that names no place, then the place or the one
+  trick, then what Next says. Chat is given the hint of the step that is next and no other. None names a boss.

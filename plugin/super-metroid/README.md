@@ -4,11 +4,11 @@
 
 | Game | Builds | Map & Layers | Camera | Live on Map | Pins & Wayfind | Inventory & Missions | Ref & AI |
 |---|---|---|---|---|---|---|---|
-| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (10), chips, wayfind UI |
+| [Super Metroid](README.md) | `SNES-Super-Metroid.F8DF.v0` (attract) | 2D surfaces · single | pan/zoom, 2D rotate | player (heading), enemies (tokens) | exits, items, objectives, POIs, auto-hide, wayfind, notes | items (full)+gear+game icons; missions (side+collectibles) | ref (10), chips, hints, wayfind UI |
 
-**4 stars: 87%**
+**4 stars: 89%**
 
-Map 19 of 24, Items 8 of 8, Missions 4 of 7, Manual 14 of 14, Chat 2 of 3
+Map 19 of 24, Items 8 of 8, Missions 4 of 7, Manual 14 of 14, Chat 3 of 3
 
 Not in this game: 3D tilt (The game is drawn from the side, so there is nothing to tilt); Height shading (It is a flat game with no height in its data); Switch floors (No area has a second drawing: each is one, from top to bottom); Floor names as in the game (No area has a second drawing to name); Other floors shown faintly (No area has a second drawing to lie under another); People (There is nobody to meet and talk to); Rivals and other players (There are no races and no other players); Tap a stair to change floor (No area has a second drawing to change to); Level and experience (There are no levels); Timeline or best results (The game has no timetable, and no table of best results)
 
