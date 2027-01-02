@@ -2,7 +2,7 @@
   "id": "snes",
   "name": "Super Nintendo",
   "author": "Ryandev",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "sdkApi": 5,
   "minSdk": "0.65.0",
   "credits": [
@@ -137,7 +137,7 @@
     },
     {
       "id": "super-metroid",
-      "mapsSince": "0.10.0",
+      "mapsSince": "0.13.0",
       "title": "Super Metroid",
       "aliases": ["sm"],
       "inputs": [

@@ -140,7 +140,7 @@ function doorKind(id: number) {
     return undefined;
 }
 
-function doorIn({ id, x, y, value }: Placed): Found[] {
+export function doorIn({ id, x, y, value }: Placed): Found[] {
     const door = doorKind(id);
     if (!door) return [];
     const { label, context, tint, isLying } = door;

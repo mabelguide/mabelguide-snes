@@ -211,6 +211,8 @@ export const PLACED = {
     yellowDoor: 0xc85a,
     greenDoor: 0xc872,
     redDoor: 0xc88a,
+    /** a gate that is down until a shot hits the block beside it */
+    gate: 0xc82a,
     /** a grey door of its own, in one room */
     torizoDoor: 0xbaf4,
     eyeDoorRight: 0xdb4c,

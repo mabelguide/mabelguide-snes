@@ -14,7 +14,8 @@ what there is to find in them. The same day: Items with the game's own pictures,
 - **SMETROID-05** A room, and every pin in it, is shown once she has been in it, and stays shown when she is in
   another area. It isn't shown early, not even when a map station has given its place.
 - **SMETROID-60** A room that its area's map station doesn't show, as the cartridge has it, is hidden: neither its picture
-  nor its outline is drawn before she has been in it, at any level but Everything.
+  nor its outline is drawn before she has been in it, at any level but Everything. Next's own pin may stand in a room not seen
+  yet, for it says where to go.
 - **SMETROID-06** A part of a room nobody can get into isn't drawn.
 - **SMETROID-07** Only the cartridge these maps were made for is taken. Any other file builds nothing, and says why.
 - **SMETROID-40** A boss's mark opens its page: its picture, its health and how it is beaten, once she has been in its room.

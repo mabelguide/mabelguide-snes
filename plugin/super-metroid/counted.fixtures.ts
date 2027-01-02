@@ -1,6 +1,7 @@
 import type { Condition, GameState, RecordedCount } from '@mabelguide/sdk';
 import hintFile from '../registry/games/super-metroid/hints.json';
 import { share } from '../earthbound/counted.fixtures.js';
+import { PLACED } from './addresses.js';
 import { roomsIn } from './area-map.js';
 import { doorsNamed } from './blocks.js';
 import { ENEMIES } from './enemy-list.js';
@@ -12,7 +13,8 @@ import { pack } from './pack.js';
 import { PIN_CATEGORIES } from './pin-categories.js';
 import { PLACES } from './places.js';
 import type { Rom } from './rom.js';
-import { findRooms } from './rooms.js';
+import { doorIn } from './pins.js';
+import { findRooms, placedIn, type Placed, type Room } from './rooms.js';
 import { STEPS } from './walkthrough.js';
 import { WANTS } from './wants.js';
 
@@ -180,9 +182,30 @@ export const ofPack = (): Record<string, RecordedCount> => {
     };
 };
 
-/* what shuts the way in a room and has no mark: the gates, and the grey doors of a room’s other state */
-const GATES = 11;
-const GREY_IN_ANOTHER_STATE = 11;
+/** What shuts the way in a room and has no mark: the gates, and the doors that only another state of the room has. */
+function shutWithoutMark(rom: Rom, { state, states }: Room): { label: string; isMarked: boolean }[] {
+    const spot = ({ x, y }: Placed): string => `${x}-${y}`;
+    const marked = new Set(
+        placedIn(rom, state)
+            .filter(thing => doorIn(thing).length > 0)
+            .map(spot),
+    );
+    const ever = new Map(
+        states.flatMap(one => placedIn(rom, one)).map(thing => [`${thing.id} ${spot(thing)}`, thing]),
+    );
+    const gates = [...ever.values()].filter(({ id }) => id === PLACED.gate).map(() => 'Gate');
+    const doors = new Map(
+        [...ever.values()]
+            .filter(thing => !marked.has(spot(thing)))
+            .flatMap(thing =>
+                doorIn(thing).map(({ named }): [string, string] => [
+                    spot(thing),
+                    `${named.label} of a room in its other state`,
+                ]),
+            ),
+    );
+    return [...gates, ...doors.values()].map(label => ({ label, isMarked: false }));
+}
 
 /** What only the cartridge settles. */
 export function ofCartridge(rom: Rom): Record<string, RecordedCount> {
@@ -224,11 +247,7 @@ export function ofCartridge(rom: Rom): Record<string, RecordedCount> {
         'map.lockedDoors': share(
             [
                 ...doors.map(({ label }) => ({ label, isMarked: true })),
-                ...Array.from({ length: GATES }, () => ({ label: 'Gate', isMarked: false })),
-                ...Array.from({ length: GREY_IN_ANOTHER_STATE }, () => ({
-                    label: 'Grey door of a room in its other state',
-                    isMarked: false,
-                })),
+                ...everyRoom.flatMap(room => shutWithoutMark(rom, room)),
             ],
             {
                 has: ({ isMarked }) => isMarked,
