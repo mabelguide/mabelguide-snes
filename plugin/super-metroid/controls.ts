@@ -3,7 +3,7 @@ import type { Catalogue, Condition, ReferenceEntry } from '@mabelguide/sdk';
 /*
  * The buttons as a new game sets them (the words at 09B2 of work RAM, where its option screen keeps
  * the player's own), and the moves that take more than one. A button is called what is printed on it.
- * The sdk has no pad of this console to draw them on yet: until it has, the rows name them in words.
+ * Each row names the pad's own buttons, so the page draws them.
  */
 
 type Section = Catalogue['reference'][number];
@@ -19,29 +19,29 @@ const BUTTONS: ReadonlyArray<readonly [id: string, title: string, rows: readonly
         'moving',
         'To move',
         [
-            { label: 'Left, Right', detail: 'Walk. As a ball: roll' },
-            { label: 'B', detail: 'Held with left or right: run' },
-            { label: 'A', detail: 'Jump: the longer you hold it, the higher. On the move: a spinning jump' },
-            { label: 'Down', detail: 'Crouch. Again, once you can: roll up. Up is the way back' },
+            { label: 'Left, Right', buttons: ['dpad'], short: 'Walk, roll', detail: 'Walk. As a ball: roll' },
+            { label: 'B', buttons: ['B'], short: 'Run', detail: 'Held with left or right: run' },
+            { label: 'A', buttons: ['A'], short: 'Jump', detail: 'Jump: the longer you hold it, the higher. On the move: a spinning jump' },
+            { label: 'Down', buttons: ['dpad'], short: 'Crouch, roll up', detail: 'Crouch. Again, once you can: roll up. Up is the way back' },
         ],
     ],
     [
         'shooting',
         'To shoot',
         [
-            { label: 'X', detail: 'Fire what is picked. As a ball: lay a bomb, once you have them' },
-            { label: 'Select', detail: 'Pick the next thing at the top of the screen, and after the last your beam again' },
-            { label: 'Y', detail: 'Back to your beam at once' },
+            { label: 'X', buttons: ['X'], short: 'Fire, lay a bomb', detail: 'Fire what is picked. As a ball: lay a bomb, once you have them' },
+            { label: 'Select', buttons: ['select'], short: 'Next weapon', detail: 'Pick the next thing at the top of the screen, and after the last your beam again' },
+            { label: 'Y', buttons: ['Y'], short: 'Back to your beam', detail: 'Back to your beam at once' },
         ],
     ],
     [
         'aiming',
         'To aim',
         [
-            { label: 'Up', detail: 'Straight up; on the run, up at a slant' },
-            { label: 'R', detail: 'Up at a slant, standing or running' },
-            { label: 'L', detail: 'Down at a slant, standing or running' },
-            { label: 'Down', detail: 'In the air: straight down' },
+            { label: 'Up', buttons: ['dpad'], short: 'Aim up', detail: 'Straight up; on the run, up at a slant' },
+            { label: 'R', buttons: ['R'], short: 'Aim up at a slant', detail: 'Up at a slant, standing or running' },
+            { label: 'L', buttons: ['L'], short: 'Aim down at a slant', detail: 'Down at a slant, standing or running' },
+            { label: 'Down', buttons: ['dpad'], short: 'Aim down', detail: 'In the air: straight down' },
         ],
     ],
     [
@@ -50,6 +50,8 @@ const BUTTONS: ReadonlyArray<readonly [id: string, title: string, rows: readonly
         [
             {
                 label: 'Start',
+                buttons: ['start'],
+                short: 'Map, and what you wear',
                 detail: 'The game’s own map. From there R goes to what you wear, where a thing can be switched off',
             },
         ],
@@ -63,6 +65,7 @@ export const NEW_GAME_BUTTONS =
 export const CONTROLS: Section = {
     id: 'controls',
     title: 'Controls',
+    pad: 'snes',
     intro: 'As a new game sets them. The game’s option screen can change them, and Mabel doesn’t see that.',
     entries: BUTTONS.map(([id, title, rows]) => ({ id, title, rows: [...rows] })),
 };

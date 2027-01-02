@@ -234,7 +234,8 @@
       "seen": "Looked at by a reviewer who did not build it, 2026-12-31, in the app: Controls, at a phone's and an iPad's size. Held by a test, run 2026-12-31: “every button of the pad is told of, and each move and thing says which it takes”"
     },
     "ref.controllerPicture": {
-      "state": "no"
+      "state": "yes",
+      "seen": "Held by a test, run 2027-01-02: SMETROID-48, every row names a button the drawn pad has, with a short label of its own"
     },
     "ref.onScreen": {
       "state": "yes",

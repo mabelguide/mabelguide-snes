@@ -109,8 +109,8 @@ what there is to find in them. The same day: Items with the game's own pictures,
 - **SMETROID-47** An enemy's page has its health, what its touch costs, what hurts it most, what does nothing to it and
   whether it can be frozen, read from the player's cartridge. What nothing hurts has no health there, and one that
   counts hits says so in place of weapons. The list can be kept to one area, and opens on hers.
-- **SMETROID-48** Ref says what each button does in a new game, by the name on it, and that the game's own options can
-  change it. Each move, and each thing that is worked by hand, says which to press, and its
+- **SMETROID-48** Ref says what each button does in a new game, by the name on it and on a drawing of the console's pad,
+  and that the game's own options can change it. Each move, and each thing that is worked by hand, says which to press, and its
   page says that these are a new game's.
 - **SMETROID-49** Ref shows what the game draws over play, on a picture made on the player's PC from the cartridge, and says
   what each part is, with a tank's worth as the cartridge has it. It names no suit, beam or ability. It does name the

@@ -217,6 +217,13 @@ describe('the manual', () => {
         const told = new Set(rows.flatMap(r => r.label.split(', ')));
         const pad = ['Up', 'Down', 'Left', 'Right', 'A', 'B', 'X', 'Y', 'L', 'R', 'Start', 'Select'];
         expect([...told].sort()).toEqual([...pad].sort());
+        /* the drawn pad lights what the row names, and nothing else */
+        expect(section('controls').pad).toBe('snes');
+        const ways = ['Up', 'Down', 'Left', 'Right'];
+        const lit = (name: string) => (ways.includes(name) ? 'dpad' : name.length === 1 ? name : name.toLowerCase());
+        expect(rows.map(r => r.buttons)).toEqual(
+            rows.map(r => [...new Set(r.label.split(', ').map(lit))]),
+        );
         expect(need(section('controls').intro, 'no intro')).toContain('option screen can change them');
         for (const id of ['tricks', 'worn', 'beams'])
             expect(section(id).intro, id).toContain('option screen can change them');

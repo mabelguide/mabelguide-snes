@@ -145,7 +145,7 @@ export const MANUAL: Manual = {
     sections: [
         { id: 'story', title: 'Story', kind: 'story', ref: 'backstory', soFar: 'so-far' },
         { id: 'who', title: 'Who is who', kind: 'people', ref: 'who' },
-        { id: 'buttons', title: 'Controls', kind: 'people', ref: CONTROLS.id },
+        { id: 'buttons', title: 'Controls', kind: 'controls', ref: CONTROLS.id },
         ON_SCREEN,
         { id: 'play', title: 'How to play', kind: 'people', ref: 'how-to-play' },
         { id: 'ways', title: 'Doors', kind: 'obstacles', ref: 'doors' },
