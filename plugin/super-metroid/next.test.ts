@@ -336,7 +336,10 @@ describe('the hints', () => {
         for (const save of SAVES) {
             const id = need(next(save), 'nothing is next');
             const [nudge, more] = need(HINTS[id], id);
-            const text = need(STEPS.find(s => s.id === id), id).text;
+            const text = need(
+                WALKTHROUGH.chapters.flatMap(chapter => chapter.steps).find(s => s.id === id)?.text,
+                id,
+            );
             /* what the reader says is next is what the app works out for itself */
             expect(Object.keys(stateOf(save).flags).filter(f => f.startsWith('next-'))).toEqual([nextFlag(id)]);
             expect(shownIn(save).map(hints => hints.map(h => h.availableTiers))).toEqual([

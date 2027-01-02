@@ -49,8 +49,8 @@ export const CONTROLS: ReferenceSection = {
             revealWhen: happened(0x05e),
             rows: [
                 row(['A'], 'A', 'Forward', 'Forward'),
-                row(['dpad'], 'Left and Right', 'Turn', 'Turn. With L or R as well: turn sharply'),
-                row(['dpad'], 'Up and Down', 'Lower, higher', 'Lower and higher'),
+                row(['dpad'], 'Left and Right', 'Turn', 'Left or right: turn. With L or R as well: turn sharply'),
+                row(['dpad'], 'Up and Down', 'Lower, higher', 'Up or down: lower or higher'),
                 row(['Y'], 'Y with a direction', 'Slide', 'Slide that way without turning', { when: ['with a direction'] }),
                 row(['B'], 'B', 'Land', 'Land'),
                 row(['X'], 'X', 'Go below', 'Go below, to change the party or save'),

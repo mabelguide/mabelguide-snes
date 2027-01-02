@@ -4,7 +4,7 @@ import { GAME_ID } from './game-id.js';
 import { HINTS } from './hints.js';
 import { nextFlag } from './next.js';
 import { PLACES } from './places.js';
-import { STEPS } from './walkthrough.js';
+import { STEPS, told } from './walkthrough.js';
 
 /*
  * The chat's own hints as the registry has them: `hints.json` is made from this by its test. One answers only while Next is
@@ -13,7 +13,8 @@ import { STEPS } from './walkthrough.js';
 export const hintGraph = (): HintGraph => ({
     schemaVersion: 1,
     gameId: GAME_ID,
-    hints: STEPS.map(({ id, text }) => {
+    hints: STEPS.map(step => {
+        const { id } = step;
         const [nudge, more] = need(HINTS[id], `no hint for ${id}`);
         return {
             id: `hint-${id}`,
@@ -22,7 +23,7 @@ export const hintGraph = (): HintGraph => ({
             excludes: {},
             reveals: [],
             isPlotSpoiler: false,
-            tiers: { '1': nudge, '2': more, '3': text },
+            tiers: { '1': nudge, '2': more, '3': told(step) },
         };
     }),
 });

@@ -3,7 +3,8 @@ import type { Catalogue, Condition, ReferenceEntry } from '@mabelguide/sdk';
 /*
  * The buttons as a new game sets them (the words at 09B2 of work RAM, where its option screen keeps
  * the player's own), and the moves that take more than one. A button is called what is printed on it.
- * Each row names the pad's own buttons, so the page draws them.
+ * Each row names the pad's own buttons, so the page draws them: the page leaves its label out, so the way to press is in
+ * `withDirection` or opens the detail.
  */
 
 type Section = Catalogue['reference'][number];
@@ -19,10 +20,10 @@ const BUTTONS: ReadonlyArray<readonly [id: string, title: string, rows: readonly
         'moving',
         'To move',
         [
-            { label: 'Left, Right', buttons: ['dpad'], short: 'Walk, roll', detail: 'Walk. As a ball: roll' },
-            { label: 'B', buttons: ['B'], short: 'Run', detail: 'Held with left or right: run' },
+            { label: 'Left, Right', buttons: ['dpad'], short: 'Walk, roll', detail: 'Left or right: walk. As a ball: roll' },
+            { label: 'B', buttons: ['B'], when: ['held'], short: 'Run', detail: 'Held with left or right: run' },
             { label: 'A', buttons: ['A'], short: 'Jump', detail: 'Jump: the longer you hold it, the higher. On the move: a spinning jump' },
-            { label: 'Down', buttons: ['dpad'], short: 'Crouch, roll up', detail: 'Crouch. Again, once you can: roll up. Up is the way back' },
+            { label: 'Down', buttons: ['dpad'], withDirection: 'down', short: 'Crouch, roll up', detail: 'Crouch. Again, once you can: roll up. Up is the way back' },
         ],
     ],
     [
@@ -38,10 +39,10 @@ const BUTTONS: ReadonlyArray<readonly [id: string, title: string, rows: readonly
         'aiming',
         'To aim',
         [
-            { label: 'Up', buttons: ['dpad'], short: 'Aim up', detail: 'Straight up; on the run, up at a slant' },
-            { label: 'R', buttons: ['R'], short: 'Aim up at a slant', detail: 'Up at a slant, standing or running' },
-            { label: 'L', buttons: ['L'], short: 'Aim down at a slant', detail: 'Down at a slant, standing or running' },
-            { label: 'Down', buttons: ['dpad'], short: 'Aim down', detail: 'In the air: straight down' },
+            { label: 'Up', buttons: ['dpad'], withDirection: 'up', short: 'Aim up', detail: 'Straight up; on the run, up at a slant' },
+            { label: 'R', buttons: ['R'], when: ['held'], short: 'Aim up at a slant', detail: 'Up at a slant, standing or running' },
+            { label: 'L', buttons: ['L'], when: ['held'], short: 'Aim down at a slant', detail: 'Down at a slant, standing or running' },
+            { label: 'Down', buttons: ['dpad'], withDirection: 'down', short: 'Aim down', detail: 'In the air: straight down' },
         ],
     ],
     [

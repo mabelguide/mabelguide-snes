@@ -445,7 +445,8 @@ export const stepPin = (id: string): string => `step-${id}`;
 const isOver = ({ over }: Step): Condition | undefined =>
     over.length === 0 ? undefined : { any: [...over, ESCAPING] };
 
-const told = ({ id, text }: Step): string => {
+/** What a step says, with what it asks for. */
+export const told = ({ id, text }: Step): string => {
     const want = WANTS[id];
     return want === undefined ? text : `${text} You’ll want ${want}.`;
 };

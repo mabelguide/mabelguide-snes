@@ -451,3 +451,5 @@ Read before you write the plugin's tests.
   from their bytes. A list written by hand left out the points printed beside each level ("1:11"), and no test could say so (Secret of Mana, 2027-01-01).
 - **A number that grows is tested where it stops,** and the card says why it stands: skill goes back to 0/99 until the weapon is forged, which reads
   as broken. What one page calls a person, every other page asks the same condition for (Secret of Mana, 2027-01-01).
+- **Beside a drawn pad a row's label isn't shown:** the way to press goes in `withDirection`, or opens the detail ("Left or right: walk"). Four
+  rows of Super Metroid lost theirs when the pad came, and two of Final Fantasy VI; look at the page with the D-pad opened (2027-01-02).
